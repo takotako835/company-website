@@ -2,7 +2,7 @@
 //
 // 使い方:
 //   node scripts/ad-video/build.mjs            … SNS広告用(15秒・縦型 1080×1920)
-//   node scripts/ad-video/build.mjs explain         … LPに置くサービス説明・筋トレ版(約43秒・1080×1350)。public/movie/ にも置く
+//   node scripts/ad-video/build.mjs explain         … LPに置くサービス説明・筋トレ版(約45秒・1080×1350)。public/movie/ にも置く
 //   node scripts/ad-video/build.mjs explain-suhada  … 同じく美容版
 //   node scripts/ad-video/build.mjs hp              … HPに置く、サービスと会社の説明(約50秒・1080×1350)。public/movie/ にも置く
 //   どれも、後ろに --no-video を付けると、プレビューHTMLと止め絵だけを書き出す
@@ -51,13 +51,13 @@ const VIDEOS = {
     sources: ['lpExplain.ts', 'yoyuuAd15.ts'],
     width: 1080,
     height: 1350,
-    duration: 43,
+    duration: 45,
     bitsPerSecond: 2_500_000,
     stillPrefix: '止め絵_',
     label: 'サービス説明の動画。内容は、LPの「動画の内容を、文字で読む」に書いてあります。',
     outDir: 'output/納品_20261130_Segment3LP/05_広告と集客/アニメーション/サービス説明動画',
     name: 'サービス説明_筋トレ版_1080x1350',
-    title: 'サービス説明の動画のプレビュー(筋トレ版・約43秒)',
+    title: 'サービス説明の動画のプレビュー(筋トレ版・約45秒)',
     stillNames: ['1_挙がらない', '2_5つの力', '3_流れは3つ', '4_測る', '5_受け取る', '6_相談する', '7_コース', '8_余裕は鍛えられる'],
     // LPで使うファイル(public/ の中の置き場所)。poster は、再生前に見せる絵にする止め絵の番号(0始まり)
     site: { video: 'public/movie/yoyuu-explain.mp4', poster: 'public/movie/yoyuu-explain.webp', posterStill: 2 },
@@ -67,13 +67,13 @@ const VIDEOS = {
     sources: ['lpExplain.ts', 'yoyuuAd15.ts'],
     width: 1080,
     height: 1350,
-    duration: 43,
+    duration: 45,
     bitsPerSecond: 2_500_000,
     stillPrefix: '止め絵_',
     label: 'サービス説明の動画。内容は、LPの「動画の内容を、文字で読む」に書いてあります。',
     outDir: 'output/納品_20261207_美容版LP/05_サービス説明動画',
     name: 'サービス説明_美容版_1080x1350',
-    title: 'サービス説明の動画のプレビュー(美容版・約43秒)',
+    title: 'サービス説明の動画のプレビュー(美容版・約45秒)',
     stillNames: ['1_語れない', '2_5つの力', '3_流れは3つ', '4_測る', '5_受け取る', '6_相談する', '7_コース', '8_余裕は育てられる'],
     site: { video: 'public/movie/suhada-explain.mp4', poster: 'public/movie/suhada-explain.webp', posterStill: 2 },
   },

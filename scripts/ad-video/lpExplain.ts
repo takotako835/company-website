@@ -1,5 +1,5 @@
 /**
- * LPに置く、サービス説明の動画(約43秒・1080×1350)。筋トレ版と美容版を、同じ組み立てで作る。音なし・字幕だけで伝わる作り。
+ * LPに置く、サービス説明の動画(約45秒・1080×1350)。筋トレ版と美容版を、同じ組み立てで作る。音なし・字幕だけで伝わる作り。
  * 読むのが大変な方が、この1本でLP全体の話をつかめるようにする。書いてあることは、すべてLPの本文にあること。
  *
  * 演出の決まり(2026年12月7日・CMの作り方で見直した):
@@ -28,10 +28,10 @@ import { ACCENT, BG, CREAM, DEEP, FLOOR, INK, JP, NUM, ORANGE, POWERS, clamp, ea
 /**
  * 8つの場面が、それぞれ終わる時刻(秒)。最後の値が、動画の長さになる。
  * 音声(代表の語り)を合わせるときは、語りの切れ目に合わせた値を渡す(各場面は、絵が出そろったあと、そのまま待つ)。
- * 場面の中の動きに要る長さ: 冒頭 5.8/5つの力 3.4/流れ 2.0/測る 4.4/受け取る 4.4/相談する 5.4/コース 3.2/締め 2.2 秒より短くはしない
+ * 場面の中の動きに要る長さ: 冒頭 5.8/5つの力 5.0/流れ 2.0/測る 4.4/受け取る 4.4/相談する 5.4/コース 3.2/締め 2.2 秒より短くはしない
  */
-export const DEFAULT_CUTS = [5.8, 10.0, 13.2, 20.0, 26.4, 33.8, 38.2, 43];
-const MIN_LENGTHS = [5.8, 3.4, 2.0, 4.4, 4.4, 5.4, 3.2, 2.2];
+export const DEFAULT_CUTS = [5.8, 11.6, 14.8, 21.6, 28.0, 35.4, 39.8, 45];
+const MIN_LENGTHS = [5.8, 5.0, 2.0, 4.4, 4.4, 5.4, 3.2, 2.2];
 
 /** 場面の切れ目が、8つ・昇順・それぞれ必要な長さ以上かを確かめる */
 export function checkCuts(cuts: number[]): number[] {
@@ -276,6 +276,22 @@ function hookLabels(ctx: Ctx, theme: ExplainTheme, s: number, alpha: number): vo
   ctx.restore();
 }
 
+/** 5つの力が答える問い。仕事が進む順番(src/lib/fivePowers.ts と同じ並び・同じ文) */
+export const POWER_ASKS = ['どこへ行くのか', 'いま、どこにいるのか', 'どの道で行くのか', '詰まったら、どう抜くか', 'それを、人にどう渡すか'];
+
+/** 5つの力を、順番・問い・名前の3つで1行ずつ出す */
+export function powerRows(ctx: Ctx, s: number, alpha: number, top: number, pitch: number, start: number, step: number): void {
+  POWERS.forEach((name, index) => {
+    const begin = start + index * step;
+    const show = alpha * easeOut(span(s, begin, begin + 0.3));
+    if (show <= 0) return;
+    const y = top + index * pitch;
+    mixed(ctx, `0${index + 1}`, 96, y, 40, INK, show * 0.55, 'left', INK);
+    text(ctx, POWER_ASKS[index]!, 180, y, 46, INK, show, 'left');
+    text(ctx, name, 180, y + 40, 26, INK, show * 0.62, 'left');
+  });
+}
+
 /** 性格ではない。5つの力 */
 function scenePowers(ctx: Ctx, theme: ExplainTheme, s: number, alpha: number): void {
   if (alpha <= 0) return;
@@ -283,23 +299,9 @@ function scenePowers(ctx: Ctx, theme: ExplainTheme, s: number, alpha: number): v
   const sub = alpha * easeOut(span(s, 0.7, 1.0));
   mixed(ctx, theme.reframe[0], CX, 430, 58, INK, sub);
   mixed(ctx, theme.reframe[1], CX, 512, 58, INK, sub);
-  const levels = [0.86, 0.52, 0.7, 0.92, 0.38];
-  POWERS.forEach((name, index) => {
-    const begin = 1.3 + index * 0.2;
-    const show = easeOut(span(s, begin, begin + 0.3));
-    if (show <= 0) return;
-    const y = 680 + index * 96;
-    text(ctx, name, 96, y + 16, 44, INK, alpha * show, 'left');
-    ctx.globalAlpha = alpha * show;
-    roundRect(ctx, 590, y - 9, 394, 18, 9);
-    ctx.fillStyle = FLOOR;
-    ctx.fill();
-    roundRect(ctx, 590, y - 9, Math.max(18, 394 * levels[index]! * easeOut(span(s, begin + 0.1, begin + 0.7))), 18, 9);
-    ctx.fillStyle = index === 4 ? INK : ORANGE;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-  });
-  text(ctx, '人によって、弱いところが違います。', CX, 1190, 44, INK, alpha * easeOut(span(s, 2.7, 3.0)));
+  powerRows(ctx, s, alpha, 632, 100, 1.3, 0.3);
+  text(ctx, '1つ抜けると、次へ進めません。', CX, 1146, 44, INK, alpha * easeOut(span(s, 3.1, 3.4)));
+  text(ctx, '人によって、弱いところが違います。', CX, 1208, 38, INK, alpha * 0.8 * easeOut(span(s, 4.0, 4.3)));
 }
 
 /** 流れは、3つです。 */

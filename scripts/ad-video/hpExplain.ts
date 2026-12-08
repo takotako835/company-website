@@ -23,8 +23,8 @@
  * 書き出し: node scripts/ad-video/build.mjs hp
  */
 import { roundRect } from '../../src/lib/lp/barbellAnim';
-import { mixed, scene, timeline } from './lpExplain';
-import { ACCENT, BG, CREAM, DEEP, FLOOR, INK, ORANGE, POWERS, JP, NUM, clamp, easeInOut, easeOut, span, text } from './yoyuuAd15';
+import { mixed, powerRows, scene, timeline } from './lpExplain';
+import { ACCENT, BG, CREAM, DEEP, FLOOR, INK, ORANGE, JP, NUM, clamp, easeInOut, easeOut, span, text } from './yoyuuAd15';
 
 /** 8つの場面が、それぞれ終わる時刻(秒)。最後の値が、動画の長さ */
 export const HP_CUTS = [5.0, 10.5, 16.0, 26.5, 32.0, 39.5, 45.5, 50];
@@ -111,24 +111,10 @@ function sceneWhat(ctx: Ctx, s: number, alpha: number): void {
 function scenePowers(ctx: Ctx, s: number, alpha: number): void {
   if (alpha <= 0) return;
   mixed(ctx, '鍛える部位は、5つです。', CX, 340, 76, INK, alpha);
-  text(ctx, '職場が変わっても、使える力です。', CX, 430, 44, INK, alpha * 0.85 * easeOut(span(s, 0.6, 0.9)));
-  const levels = [0.86, 0.52, 0.7, 0.92, 0.38];
-  POWERS.forEach((name, index) => {
-    const begin = 1.0 + index * 0.22;
-    const show = easeOut(span(s, begin, begin + 0.3));
-    if (show <= 0) return;
-    const y = 620 + index * 100;
-    text(ctx, name, 96, y + 16, 44, INK, alpha * show, 'left');
-    ctx.globalAlpha = alpha * show;
-    roundRect(ctx, 590, y - 9, 394, 18, 9);
-    ctx.fillStyle = FLOOR;
-    ctx.fill();
-    roundRect(ctx, 590, y - 9, Math.max(18, 394 * levels[index]! * easeOut(span(s, begin + 0.1, begin + 0.7))), 18, 9);
-    ctx.fillStyle = index === 4 ? INK : ORANGE;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-  });
-  mixed(ctx, '診断で、いちばん弱い1か所が分かります。', CX, 1190, 44, INK, alpha * easeOut(span(s, 2.8, 3.2)), 'center', INK);
+  text(ctx, '仕事が進む順番に、並んでいます。', CX, 430, 44, INK, alpha * 0.85 * easeOut(span(s, 0.6, 0.9)));
+  powerRows(ctx, s, alpha, 610, 100, 1.0, 0.3);
+  text(ctx, '1つ抜けると、次へ進めません。', CX, 1150, 44, INK, alpha * easeOut(span(s, 2.8, 3.1)));
+  mixed(ctx, '診断で、いちばん弱い1か所が分かります。', CX, 1220, 40, INK, alpha * 0.8 * easeOut(span(s, 3.7, 4.0)), 'center', INK);
 }
 
 /** 4 メニューは3つ */
