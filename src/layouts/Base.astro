@@ -49,6 +49,7 @@ const organizationLd = {
   logo: new URL(symbolOrange.src, Astro.site).toString(),
   foundingDate: SITE.foundingDate,
   founder: { '@type': 'Person', name: SITE.representative },
+  sameAs: [SITE.noteUrl],
   address: {
     '@type': 'PostalAddress',
     addressCountry: 'JP',

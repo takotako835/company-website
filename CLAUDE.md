@@ -57,6 +57,7 @@ npm run tidy:output             # output/ で2日以上さわっていないも�
 npm run tidy:output -- --dry-run # 何が移るかを見るだけ
 node scripts/fonts/subset-display.mjs  # 見出しの題字の書体を抜き出し直す(題字の文を変えたとき)
 node scripts/fonts/subset-hand.mjs     # 手書きの書体を抜き出し直す
+node scripts/note/import-note.mjs      # 代表の note の新しい記事を、コラムに取り込む(docs/content/news.md)
 ```
 
 ## カスタムスラッシュコマンド

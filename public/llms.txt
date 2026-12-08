@@ -19,3 +19,5 @@
 - [代表プロフィール](https://maido-crafts-website.onrender.com/profile/)
 - [会社案内](https://maido-crafts-website.onrender.com/about/)
 - [個別相談・お問い合わせ](https://maido-crafts-website.onrender.com/contact/)
+- [お知らせ・コラム](https://maido-crafts-website.onrender.com/news/): 代表が書いたコラムの一覧。note と同じ内容
+- [代表のnote](https://note.com/takoyakiman0106): コラムの初出

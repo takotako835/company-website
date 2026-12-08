@@ -9,6 +9,8 @@ const news = defineCollection({
     date: z.coerce.date(),
     category: z.enum(['お知らせ', 'プレスリリース', 'コラム']),
     draft: z.boolean().default(false),
+    // note から取り込んだ記事の、元のURL(scripts/note/import-note.mjs が書く)
+    noteUrl: z.string().url().optional(),
   }),
 });
 

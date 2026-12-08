@@ -21,13 +21,22 @@ const articleLd = {
   '@type': 'Article',
   headline: entry.data.title,
   datePublished: dateIso,
-  author: { '@type': 'Organization', name: SITE.companyName },
+  // note から取り込んだコラムは、代表が自分の名前で書いたもの
+  author: entry.data.noteUrl
+    ? { '@type': 'Person', name: SITE.representative, url: SITE.noteUrl }
+    : { '@type': 'Organization', name: SITE.companyName },
   publisher: { '@type': 'Organization', name: SITE.companyName },
 };
 
 // 記事のdescriptionは本文冒頭から生成(Markdown記法を除いた素のテキスト)
 const description = entry.body
-  ? entry.body.replace(/[#*\[\]()>\-\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 110)
+  ? entry.body
+      .replace(/<[^>]+>/g, '')
+      .replace(/\]\([^)]*\)/g, ' ')
+      .replace(/[#*\[\]()>\-\n\\]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 110)
   : entry.data.title;
 ---
 
@@ -50,6 +59,23 @@ const description = entry.body
     <div class="news-body">
       <Content />
     </div>
+
+    {
+      entry.data.noteUrl && (
+        <p class="mt-10 border-t border-edge pt-6 text-sm text-muted">
+          この記事は、代表の玉岡が
+          <a
+            href={entry.data.noteUrl}
+            target="_blank"
+            rel="noopener"
+            class="font-bold text-ink underline underline-offset-4"
+          >
+            noteに書いたもの<span class="sr-only">(新しいタブで開きます)</span>
+          </a>
+          と同じ内容です。
+        </p>
+      )
+    }
 
     <p class="mt-12">
       <a

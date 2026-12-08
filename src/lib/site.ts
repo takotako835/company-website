@@ -11,6 +11,8 @@ export const SITE = {
   // 問い合わせ窓口はサイト内のフォームとLINEに一本化する(メールアドレスは掲載しない)。
   // フォームの送信先は環境変数 CONTACT_TO で設定する
   contactPath: '/contact/',
+  /** 代表が書いている note。コラムはここと同じ内容を載せている */
+  noteUrl: 'https://note.com/takoyakiman0106',
   /** LINE公式アカウントに「個別相談」と送る導線(最重要CV) */
   lineUrl:
     'https://line.me/R/oaMessage/@798sqegp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87',

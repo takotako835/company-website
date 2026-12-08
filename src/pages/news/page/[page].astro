@@ -1,0 +1,17 @@
+---
+// お知らせ・コラムの2ページ目以降(/news/page/2/ など)。1ページ目は /news/
+import { getCollection } from 'astro:content';
+import NewsIndex from '../../../components/news/NewsIndex.astro';
+
+const raw = Astro.params.page ?? '';
+const page = /^[1-9][0-9]{0,3}$/.test(raw) ? Number(raw) : 0;
+if (page === 1) return Astro.redirect('/news/', 301);
+
+const total = (await getCollection('news', ({ data }) => !data.draft)).length;
+// 件数は NewsIndex の PER_PAGE(10)と合わせる
+if (page < 2 || page > Math.ceil(total / 10)) {
+  return new Response(null, { status: 404 });
+}
+---
+
+<NewsIndex page={page} />

@@ -1,0 +1,122 @@
+---
+// お知らせ・コラムの一覧(1ページ目 /news/ と、2ページ目以降 /news/page/N/ で共用)
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../layout/Breadcrumb.astro';
+import Section from '../layout/Section.astro';
+import CtaSection from '../sections/CtaSection.astro';
+import { SITE, formatDate } from '../../lib/site';
+
+interface Props {
+  page?: number;
+}
+const { page = 1 } = Astro.props;
+
+/** 1ページの件数(docs/content/news.md) */
+const PER_PAGE = 10;
+
+const all = (await getCollection('news', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const lastPage = Math.max(1, Math.ceil(all.length / PER_PAGE));
+const news = all.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+const pageHref = (n: number) => (n === 1 ? '/news/' : `/news/page/${n}/`);
+const pages = Array.from({ length: lastPage }, (_, i) => i + 1);
+const pagerLink =
+  'inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-edge bg-white px-3 text-sm font-bold transition-colors duration-200 hover:bg-paper-subtle';
+---
+
+<Base
+  title={page === 1 ? 'お知らせ・コラム' : `お知らせ・コラム(${page}ページ目)`}
+  description="maido&crafts strategy株式会社からのお知らせと、仕事の考え方をつづるコラムの一覧です。"
+>
+  <Breadcrumb items={[{ label: 'お知らせ・コラム' }]} />
+
+  <div class="mx-auto max-w-[800px] px-5 pt-10 pb-8 md:pt-16 lg:px-10">
+    <h1 class="text-[28px] font-bold md:text-4xl">お知らせ・コラム</h1>
+    <p class="mt-4 text-sm text-muted">
+      コラムは、代表の玉岡が
+      <a
+        href={SITE.noteUrl}
+        target="_blank"
+        rel="noopener"
+        class="font-bold text-ink underline underline-offset-4"
+        >note<span class="sr-only">(新しいタブで開きます)</span></a
+      >
+      に書いているものと同じ内容です。
+    </p>
+  </div>
+
+  <Section narrow>
+    {
+      news.length === 0 ? (
+        <p class="text-muted">現在、お知らせはありません。</p>
+      ) : (
+        <ul class="divide-y divide-edge rounded-lg border border-edge bg-white">
+          {news.map((item) => (
+            <li>
+              <a
+                href={`/news/${item.id}/`}
+                class="flex flex-col gap-1 px-6 py-4 transition-colors duration-200 hover:bg-paper-subtle sm:flex-row sm:items-center sm:gap-4"
+              >
+                <time
+                  datetime={item.data.date.toISOString().slice(0, 10)}
+                  class="flex-none text-sm text-muted"
+                >
+                  {formatDate(item.data.date)}
+                </time>
+                <span class="flex-none rounded-sm bg-paper-subtle px-2 py-0.5 text-xs font-bold text-muted">
+                  {item.data.category}
+                </span>
+                <span class="font-medium">{item.data.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    {
+      lastPage > 1 && (
+        <nav aria-label="ページ送り" class="mt-8">
+          <ul class="flex flex-wrap items-center justify-center gap-2">
+            {page > 1 && (
+              <li>
+                <a href={pageHref(page - 1)} rel="prev" class={pagerLink}>
+                  前へ
+                </a>
+              </li>
+            )}
+            {pages.map((n) => (
+              <li>
+                {n === page ? (
+                  <span
+                    aria-current="page"
+                    class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-ink bg-ink px-3 text-sm font-bold text-white"
+                  >
+                    <span class="sr-only">現在のページ: </span>
+                    {n}
+                  </span>
+                ) : (
+                  <a href={pageHref(n)} class={pagerLink}>
+                    <span class="sr-only">ページ</span>
+                    {n}
+                  </a>
+                )}
+              </li>
+            ))}
+            {page < lastPage && (
+              <li>
+                <a href={pageHref(page + 1)} rel="next" class={pagerLink}>
+                  次へ
+                </a>
+              </li>
+            )}
+          </ul>
+        </nav>
+      )
+    }
+  </Section>
+
+  <CtaSection />
+</Base>
