@@ -8,9 +8,11 @@ import { CONSULT } from '../../lib/site';
 interface Props {
   /** 見出しのid(1ページに1つ) */
   id?: string;
+  /** トップページ用。幅をトップの章(1120px)にそろえ、見終わった人に「測る」への道を1行で示す */
+  home?: boolean;
 }
 
-const { id = 'site-movie-heading' } = Astro.props;
+const { id = 'site-movie-heading', home = false } = Astro.props;
 const SECONDS = 50;
 
 const script = [
@@ -26,7 +28,7 @@ const script = [
 ---
 
 <section aria-labelledby={id} class="bg-paper pb-12 md:pb-20">
-  <div class="mx-auto max-w-[800px] px-5 lg:px-10">
+  <div class:list={['mx-auto px-5 lg:px-10', home ? 'max-w-[1120px]' : 'max-w-[800px]']}>
     <p class="flex items-center gap-2.5 text-xs font-bold tracking-[0.2em] text-muted">
       <span class="h-1.5 w-1.5 flex-none bg-brand-orange" aria-hidden="true"></span>
       読む時間のない方へ
@@ -38,6 +40,7 @@ const script = [
     <div class="mt-6 md:grid md:grid-cols-[minmax(0,340px)_1fr] md:items-start md:gap-10">
       <div class="mx-auto max-w-[420px] md:mx-0">
         <video
+          id={`${id}-video`}
           class="block aspect-[4/5] w-full rounded-md border border-edge bg-paper"
           width="1080"
           height="1350"
@@ -52,7 +55,16 @@ const script = [
         </video>
         <p id={`${id}-note`} class="mt-2 text-xs text-muted">音は出ません。同じ内容を、文字でも置いています。</p>
       </div>
-      <details class="group mt-6 border-t border-b border-edge text-sm md:mt-0">
+      <div class="mt-6 md:mt-0">
+        {
+          home && (
+            <p id={`${id}-next`} class="mb-4 font-bold" aria-live="polite" hidden>
+              ここまでが、全体です。次は、
+              <a href="#home-doors" class="underline underline-offset-4">2分で測ってみてください</a>。
+            </p>
+          )
+        }
+      <details class="group border-t border-b border-edge text-sm">
         <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 font-bold [&::-webkit-details-marker]:hidden">
           動画の内容を、文字で読む
           <span class="font-normal text-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
@@ -61,6 +73,18 @@ const script = [
           {script.map((line) => <li>{line}</li>)}
         </ol>
       </details>
+      </div>
     </div>
   </div>
 </section>
+
+{
+  home && (
+    <script is:inline define:vars={{ id }}>
+      // 見終わった人にだけ、次の一歩を出す
+      const video = document.getElementById(id + '-video');
+      const next = document.getElementById(id + '-next');
+      if (video && next) video.addEventListener('ended', () => { next.hidden = false; });
+    </script>
+  )
+}

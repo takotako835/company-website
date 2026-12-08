@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import HomeSection from '../components/home/HomeSection.astro';
 import RepTitle from '../components/ui/RepTitle.astro';
+import SiteMovie from '../components/ui/SiteMovie.astro';
 import { CONSULT, consultPriceLabel, SITE } from '../lib/site';
 import { QUESTIONS, SKILLS } from '../lib/lp/yoyuuDiag';
 import { VOICES, VOICES_NOTE } from '../lib/lp/yoyuuVoices';
@@ -66,7 +67,8 @@ const menu = [
   },
 ];
 
-const lpVoices = VOICES.filter((voice) => voice.id === 't' || voice.id === 'm');
+// 声は1つだけ(2026年12月9日。動画を足した分、外した)
+const lpVoices = VOICES.filter((voice) => voice.id === 't');
 
 // よくある質問。画面と、構造化データ(FAQPage)の両方に同じ文を出す。事実だけを書く
 const faqs = [
@@ -209,6 +211,9 @@ const diagButton =
     </div>
   </div>
 
+  <!-- 読まない人のための道。最初の画面には入れない(最初の画面は、診断のボタンだけ) -->
+  <SiteMovie home />
+
   <HomeSection tone="white" labelledby="home-scenes-heading" no="01" label="症状">
     <Fragment slot="title">鏡の前では、仕上がっている。<span class="block">会議室では、こうなる。</span></Fragment>
     <ul class="border-t border-lp-carbon">
@@ -272,7 +277,7 @@ const diagButton =
 
   <HomeSection quiet tone="white" labelledby="home-voices-heading" no="04" label="先に鍛えた人" wide>
     <Fragment slot="title">先に鍛えた人が、<span class="block md:inline">気づいたこと</span></Fragment>
-    <div class="grid gap-10 md:grid-cols-2 md:gap-12">
+    <div class="max-w-[42em]">
       {lpVoices.map((voice) => (
         <figure class="border-t border-lp-carbon pt-6">
           <p class="text-lg leading-[1.5] font-bold">{voice.title}</p>
