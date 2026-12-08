@@ -79,7 +79,8 @@ const VIDEOS = {
   },
   hp: {
     entry: 'entry-hp.ts',
-    sources: ['hpExplain.ts', 'yoyuuAd15.ts'],
+    // lpExplain.ts の文(5つの問い)も、この動画に出る。書体に入れる字を数えるために、ここに挙げる
+    sources: ['hpExplain.ts', 'lpExplain.ts', 'yoyuuAd15.ts'],
     width: 1080,
     height: 1350,
     duration: 50,
