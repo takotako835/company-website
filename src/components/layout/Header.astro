@@ -25,7 +25,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
       </span>
     </a>
 
-    <nav aria-label="グローバルナビゲーション" class="hidden items-center gap-6 md:flex">
+    <nav aria-label="グローバルナビゲーション" class="hidden items-center gap-6 whitespace-nowrap xl:flex">
       {NAV.map((item) => (
         <a
           href={item.href}
@@ -53,7 +53,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     <button
       id="menu-button"
       type="button"
-      class="flex h-11 w-11 flex-col items-center justify-center gap-1.5 md:hidden"
+      class="flex h-11 w-11 flex-col items-center justify-center gap-1.5 xl:hidden"
       aria-expanded="false"
       aria-controls="mobile-menu"
       aria-label="メニューを開く"
@@ -64,7 +64,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     </button>
   </div>
 
-  <div id="mobile-menu" class="hidden border-t border-edge bg-white md:hidden">
+  <div id="mobile-menu" class="hidden border-t border-edge bg-white xl:hidden">
     <nav aria-label="モバイルナビゲーション" class="px-5 py-4">
       <ul>
         {NAV.map((item) => (

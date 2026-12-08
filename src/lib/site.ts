@@ -33,13 +33,17 @@ export const LEGAL_NAV = [
   { href: '/tokushoho/', label: '特定商取引法に基づく表記' },
 ] as const;
 
-/** グローバルナビ(5項目以内 + CTA — 03_ux-guidelines §3) */
+/**
+ * グローバルナビ(5項目以内 + CTA — 03_ux-guidelines §3)。
+ * 2026年12月9日: 主な相手を「自分磨きをしている人」に変えたので、30秒診断(新任リーダー向け)を外し、
+ * 「法人の方へ」を足した。30秒診断は、トップ下部の「チームで通いたい方へ」とフッターから行ける
+ */
 export const NAV = [
-  { href: '/shindan/', label: '30秒診断' },
   { href: '/services/', label: 'サービス' },
   { href: '/about/', label: '会社案内' },
   { href: '/profile/', label: '代表プロフィール' },
   { href: '/news/', label: 'お知らせ・コラム' },
+  { href: '/services/#corporate', label: '法人の方へ' },
 ] as const;
 
 /**

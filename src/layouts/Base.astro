@@ -18,13 +18,15 @@ interface Props {
   abVariants?: Record<string, string>;
   /** 広告LPなど、ヘッダー・フッター・固定CTAを出さないページで true にする(ページ側で用意する) */
   bare?: boolean;
-  /** あたたかい配色(広告LPと同じ世界観)で出す。2026年12月8日からトップページで使用 */
+  /** トップページの題の、社名のあとに付ける一言(省くと「人の成長が価値を倍増させる」) */
+  tagline?: string;
+  /** あたたかい配色(広告LPと同じ世界観)で出す。2026年12月9日から、ヘッダーのある全ページで既定(false を渡すと、以前のネイビーに戻る) */
   warm?: boolean;
   /** スマホの固定ボタンで、診断を先に出す(入口を診断にそろえるページ) */
   stickyDiag?: boolean;
 }
 
-const { title, description, jsonLd = [], noindex = false, abVariants = {}, bare = false, warm = false, stickyDiag = false } = Astro.props;
+const { title, description, jsonLd = [], noindex = false, abVariants = {}, bare = false, warm = true, stickyDiag = false, tagline = '人の成長が価値を倍増させる' } = Astro.props;
 
 const abDataAttrs = Object.fromEntries(
   Object.entries(abVariants).map(([key, value]) => [`data-ab-${key.replaceAll('_', '-')}`, value]),
@@ -32,7 +34,7 @@ const abDataAttrs = Object.fromEntries(
 
 const fullTitle = title
   ? `${title}｜${SITE.companyName}`
-  : `${SITE.companyName}｜人の成長が価値を倍増させる`;
+  : `${SITE.companyName}｜${tagline}`;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // TODO: OGP画像はロゴを白背景に置いた仮版(public/ogp.png)。デザイン版ができたら差し替える
@@ -74,7 +76,7 @@ const organizationLd = {
     <link rel="icon" href="/favicon.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content={warm ? '#2F2A26' : '#1F3A5F'} />
+    <meta name="theme-color" content={warm && !bare ? '#2F2A26' : '#1F3A5F'} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -91,7 +93,7 @@ const organizationLd = {
       <script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />
     ))}
   </head>
-  <body class:list={[!bare && 'pb-20 md:pb-0', warm && 'theme-warm']} {...abDataAttrs}>
+  <body class:list={[!bare && 'pb-20 md:pb-0', warm && !bare && 'theme-warm']} {...abDataAttrs}>
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:bg-white focus:px-4 focus:py-2 focus:text-primary-700"

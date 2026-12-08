@@ -1,527 +1,444 @@
 ---
-import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import LpSection from '../components/lp/LpSection.astro';
+import HomeSection from '../components/home/HomeSection.astro';
 import Button from '../components/ui/Button.astro';
 import RepTitle from '../components/ui/RepTitle.astro';
 import CtaSection from '../components/sections/CtaSection.astro';
-import MethodSteps from '../components/sections/MethodSteps.astro';
-import Positioning from '../components/sections/Positioning.astro';
-import VoicesStats from '../components/sections/VoicesStats.astro';
-import CaseList from '../components/sections/CaseList.astro';
-import { consultPriceLabel } from '../lib/site';
-import { formatDate } from '../lib/site';
-import { visitorHash } from '../lib/analytics/db';
-import { HERO_VALUE_PROP_VARIANTS, pickVariant } from '../lib/analytics/ab';
+import { CONSULT, consultPriceLabel, SITE } from '../lib/site';
+import { QUESTIONS, SKILLS } from '../lib/lp/yoyuuDiag';
+import { VOICES, VOICES_NOTE } from '../lib/lp/yoyuuVoices';
 import tamaoka from '../assets/tamaoka.jpg';
 
-// 2026年12月8日 リニューアル(ユーザー決定): 広告LPで得た知見を、トップページに入れた。
-//   見た目は広告LPと同じ世界観(生成り・墨色・オレンジ、太い見出し、章番号、箱で囲まず罫線と余白)
-//   最初の入口は「30秒診断」と「サービスを見る」の2つだけ。個別相談は文字のリンクに下げた
-//   「ここから先は」の帯と行き先の3つで、詳しく読む人と読まない人を分ける
-//   文章は、承認済みのものをそのまま使っている(構成と見せ方だけを変えた)。原稿は docs/content/home.md
+// 2026年12月9日 作り直し(ユーザー決定): HPの主な相手を「筋トレ・美容など、自分磨きをしている人・興味がある人」にした。
+//   名乗りは「中身の、パーソナルジム。」。サービスをジムの言葉(測定・フォームチェック・パーソナルトレーニング)で言う
+//   冒頭の入口は、扉が2つ(鍛えている人へ/整えている人へ)。どちらも、広告LPの診断へ進む
+//   法人・新任リーダーの方は、下の「チームで通いたい方へ」から、これまでのページへ
+//   文章は、広告LPで承認済みのものを主に使っている。新しく書いた文は docs/content/home.md §0 に一覧がある
+//   検索とAIの回答のために: h1 は1つ/「何の会社か」を文で言い切る/よくある質問を FAQPage の構造化データでも出す
 
-// Hero提供価値のA/Bテスト(候補は docs/content/home.md で承認済みの3案のみ)
-const visitorIp =
-  Astro.request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || Astro.clientAddress || '';
-const heroVariant = await pickVariant(
-  'hero_value_prop',
-  visitorHash(visitorIp, Astro.request.headers.get('user-agent') ?? ''),
-);
-const heroValueProp = HERO_VALUE_PROP_VARIANTS[heroVariant] ?? HERO_VALUE_PROP_VARIANTS.A!;
+// 診断の問いの数(最初の1タップの問い+10問)。広告LPと同じ数え方
+const totalQuestions = QUESTIONS.length + 1;
+const consult = `${CONSULT.minutes}分・${CONSULT.normal}`;
 
-const news = (await getCollection('news', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 3);
-
-// 顧客課題から入る導線。文言は診断LP・会社案内の既存資産から(創作しない)
-const personalWorries = [
-  '部下の仕事を、つい巻き取ってしまう',
-  '感覚でやってきたことを、うまく教えられない',
-  '上司と部下の板挟みで、消耗している',
-  '「戦略を考えろ」と言われて、手が止まる',
-];
-
-const corporateWorries = [
-  '研修をやっても、「知る」で終わってしまう',
-  '外部に任せると、ノウハウが社内に残らない',
-  '若手・中堅が、自走できるチームにしたい',
-];
-
-// 支援で大切にしている価値観(代表プロフィールの3つと同じもの)
-const values = [
-  { title: '先生の顔をしない', sub: '対話型' },
-  { title: '行動がすべて', sub: '行動重視' },
-  { title: '釣りを教える', sub: '自走支援' },
-];
-
-// 誰が、どう変わるのか(まず本人 → 次にまわり → やがて人生・会社、と変化が広がる物語)。
-// 「実績」ではなく「目指す状態」として示す(存在しない成果の創作は禁止事項)。
-// 各項目は承認済みの表現から: 会議・提案は活用例と目指す状態、霧が晴れる系は思考OS前後(資料p.8)
-const BAR_WIDTHS = ['w-1/3', 'w-2/3', 'w-full'];
-
-const reachPersonal = [
+// 扉は2つ。見出しは、それぞれの広告LPの冒頭と同じ文
+const doors = [
   {
-    scope: 'まず、あなたが変わる',
-    body: '課題を整理し、自分でやることと任せることを迷いなく決められるようになります。「ひとりで抱え込むしかない」が、消えていきます。',
+    key: 'yoyuu',
+    to: '鍛えている人へ',
+    lines: ['ベンチプレスは100kg挙がる。', '部長の「で、結論は?」は、', 'まだ挙がらない。'],
+    href: '/lp/yoyuu/#lp-diag',
+    cta: '仕事の戦闘力を、測ってみる',
   },
   {
-    scope: '次に、まわりが変わる',
-    body: '任せた仕事が形になって返ってきて、部下が育ちはじめます。',
-  },
-  {
-    scope: 'やがて、人生が変わる',
-    body: '「このまま今の会社でいいのか」という霧が晴れ、次の一手を自分の言葉で選べるようになります。',
+    key: 'suhada',
+    to: '整えている人へ',
+    lines: ['美容液の成分は、30秒で語れる。', '自分の成果は、', '30秒で語れない。'],
+    href: '/lp/suhada/#lp-diag',
+    cta: '仕事の素肌力を、測ってみる',
   },
 ];
 
-const reachCorporate = [
+// 症状(広告LPと同じ3つ)
+const scenes = [
+  '会議で「で、何が言いたいの?」と聞かれ、自分でも分からなくなる。',
+  '報告の途中で「要するに?」と止められる。用意した説明の、半分も話せない。',
+  '「戦略を考えて」と言われて、頭が真っ白になり、手が止まる。',
+];
+
+// ジムの言葉と、実際のサービスの対応(広告LPで決めた言い方)
+const menu = [
   {
-    scope: 'まず、ひとりが変わる',
-    body: '研修が「知る」で終わらず、現場の行動が変わりはじめます。',
+    gym: '測定',
+    name: '診断',
+    meta: `全${totalQuestions}問・約2分・無料・登録不要`,
+    body: '500点満点の点数と、次に鍛える1か所が、その場で分かります。名前もメールアドレスも聞きません。',
   },
   {
-    scope: '次に、チームが変わる',
-    body: '自分たちで計画を立て、実行できるようになります。',
+    gym: 'フォームチェック',
+    name: '個別相談',
+    meta: `代表と1対1・${consult}・オンライン`,
+    body: 'いま引っかかっている場面を1つ伺い、どこで詰まっているかを一緒に特定します。相談だけで終えていただいて構いません。',
   },
   {
-    scope: 'やがて、会社に残る',
-    body: '支援が終わっても、自分たちで進められる人と型が残り続けます。',
+    gym: 'パーソナルトレーニング',
+    name: '1対1のコース',
+    meta: '講座 全4回+隔週の1on1',
+    body: '題材は、あなたの実際の仕事です。続けたい方だけが進みます。料金は、内容と期間で変わるため、個別にご案内しています。',
   },
 ];
 
-const reachGroups = [
-  { heading: '個人の方(リーダー・マネージャー)', items: reachPersonal },
-  { heading: '法人の方(人事・経営者)', items: reachCorporate },
-];
+const lpVoices = VOICES.filter((voice) => voice.id === 't' || voice.id === 'm');
 
-// サービスの整理(対象・形式・期間のメタ情報つき)
-const personalServices = [
+// よくある質問。画面と、構造化データ(FAQPage)の両方に同じ文を出す。事実だけを書く
+const faqs = [
   {
-    step: 'STEP 0',
-    title: '個別相談',
-    meta: `${consultPriceLabel()}・オンライン`,
-    body: '「どこから手を付けるか」の見立てを、その場で必ずお渡しします。相談だけで終えていただいて構いません。',
+    q: '「中身の、パーソナルジム」とは何ですか',
+    a: `筋トレや美容で外見を磨いてきた方が、仕事で使う「考え方の型」を1対1で鍛える場です。${SITE.companyName}が運営しています。トレーニングジムやエステの施設ではありません。`,
   },
   {
-    step: 'STEP 1',
-    title: '社外参謀 1on1ブートキャンプ',
-    meta: '全4回・マンツーマン',
-    body: '発言や行動のベースとなる「思考OS」を、案件ベースの超実務で構築します。',
+    q: '何を鍛えるのですか',
+    a: `${SKILLS.map((skill) => skill.name).join('、')}の5つです。業種や職種が変わっても使える力で、「ポータブルスキル」と呼ばれています。`,
   },
   {
-    step: 'STEP 2',
-    title: '社外参謀 伴走プログラム',
-    meta: '月2回・3〜6か月',
-    body: '構築した「思考OS」を現場で実装し、目に見える成果を取りに行きます。',
-  },
-];
-
-const corporateServices = [
-  {
-    title: 'チーム研修(基本パッケージ)',
-    meta: '3名程度の少人数・全4回+伴走',
-    body: 'キックオフからワークショップ、計画書づくり、遂行支援まで。自走化を前提に設計します。',
+    q: '診断は無料ですか。何が分かりますか',
+    a: `無料です。全${totalQuestions}問・約2分で、登録は要りません。500点満点の点数と、5つの力のうち次に鍛える1か所が、その場で表示されます。`,
   },
   {
-    title: 'プロジェクト伴走支援・コンサルティング',
-    meta: '週1回 or 隔週',
-    body: '「はい、わかりました」とは言いません。代行ではなく共創で、ノウハウを社内に残します。',
+    q: '筋トレや美容をしていなくても、利用できますか',
+    a: '利用できます。筋トレや美容は、たとえとして使っています。扱うのは、仕事での考え方と伝え方です。',
+  },
+  {
+    q: '料金はいくらですか',
+    a: `個別相談は${consult}(オンライン)です。1対1のコースの料金は、内容と期間で変わるため、個別にご案内しています。`,
+  },
+  {
+    q: '売り込まれませんか',
+    a: '個別相談のご案内はします。ジムでいう、フォームチェックです。申し込むかどうかは、ご自身で決めてください。相談のあとも、こちらからプログラムをお勧めする連絡はしません。',
+  },
+  {
+    q: '法人でも依頼できますか',
+    a: '依頼できます。3名程度の少人数で行うチーム研修と、プロジェクトの伴走支援があります。お問い合わせフォームからご連絡ください。',
   },
 ];
 
-// 安心してご相談いただける理由(信頼材料の4つ)
-const trust = [
-  {
-    title: '実務で磨いた支援スキル',
-    body: '大手SE・戦略コンサル・ベンチャー・カスタマーサクセスの現場経験にもとづく、実践的な伴走です。',
-  },
-  {
-    title: '少人数・高密度の体制',
-    body: 'マンツーマンまたは3名程度の少人数で、一人ひとりの現場に深く入り込みます。',
-  },
-  {
-    title: '土台は「ポータブルスキル」',
-    body: '厚生労働省も定義・推進する、業種や職種が変わっても持ち運べる実践的能力を育てます。',
-    link: { href: '/portable-skills/', label: '解説を読む' },
-  },
-  {
-    title: '自走できたら、卒業',
-    body: '業務の代行はしません。支援が終わったあとに残るのは、報告書ではなく、自分たちで進められる人と型です。',
-  },
-];
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.q,
+    acceptedAnswer: { '@type': 'Answer', text: faq.a },
+  })),
+};
 
-// 「ここから先は」の帯に置く行き先(詳しく読む人だけが使う)
-const jumps = [
-  { href: '#home-method-heading', label: '考え方とやり方' },
-  { href: '#home-voices-heading', label: '実績と、声' },
-  { href: '#home-author-heading', label: '担当する人' },
-];
+const serviceLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: `中身の、パーソナルジム。(${SITE.companyName})`,
+  description:
+    '筋トレや美容で外見を磨いてきた方が、仕事で使う考え方の型を、診断と1対1の伴走で鍛えるサービス。',
+  url: Astro.site?.toString(),
+  founder: { '@type': 'Person', name: SITE.representative },
+  areaServed: 'JP',
+};
 
 const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4';
 const groupLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
+const diagButton =
+  'group flex items-center justify-between gap-3 rounded-full bg-brand-orange py-3 pr-3 pl-6 text-left font-bold text-lp-ink transition-colors duration-200 hover:bg-accent-600';
 ---
 
 <Base
-  description={`ひとりで抱えるリーダーから、チームで成果を出すリーダーへ。1on1と少人数研修で、現場で成果が出るまで伴走します。個人でも、企業のチーム単位でも承っています。個別相談は${consultPriceLabel()}・オンライン。`}
-  abVariants={{ hero_value_prop: heroVariant }}
+  tagline="中身の、パーソナルジム"
+  description={`筋トレや美容で外見を磨いてきた方へ。次に鍛えるのは、仕事で通用する中身です。全${totalQuestions}問・約2分の無料診断で5つの力を測り、代表が1対1で伴走します。個別相談は${consultPriceLabel()}・オンライン。`}
+  jsonLd={[faqLd, serviceLd]}
   warm
   stickyDiag
 >
-  <!-- 冒頭。入口は「診断」と「サービスを見る」の2つだけ。右(スマホでは下)に、理念と担当する人を置く -->
+  <!-- 冒頭。言い切りを1つ、扉を2つ。ほかは置かない -->
   <div class="bg-lp-cream text-lp-carbon">
-    <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-16 md:pt-16 md:pb-24 lg:grid lg:grid-cols-[1.35fr_0.65fr] lg:items-start lg:gap-16 lg:px-10">
-      <div>
-        <p class="flex items-center gap-3 text-xs font-bold tracking-[0.2em] text-lp-muted">
-          <span class="h-2.5 w-2.5 flex-none bg-brand-orange" aria-hidden="true"></span>
-          まいど、から始まる伴走
-        </p>
-        <h1 class="font-jp-display mt-5 text-[clamp(26px,8.2vw,32px)] leading-[1.3] font-black md:text-[56px] md:leading-[1.25] lg:text-[44px]">
-          <span class="block text-lp-muted">ひとりで抱えるリーダーから、</span>
-          <span class="block">チームで成果を出すリーダーへ。</span>
-        </h1>
-        <p class="mt-6 max-w-[34em] font-bold">{heroValueProp}</p>
+    <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-16 md:pt-16 md:pb-24 lg:px-10">
+      <p class="flex items-center gap-3 text-xs font-bold tracking-[0.2em] text-lp-muted">
+        <span class="h-2.5 w-2.5 flex-none bg-brand-orange" aria-hidden="true"></span>
+        中身の、パーソナルジム。
+      </p>
+      <h1 class="font-jp-display mt-5 font-black">
+        <span class="block text-[clamp(22px,6.6vw,32px)] leading-[1.35] text-lp-muted md:text-[44px]">体は、鍛えた。肌も、整えた。</span>
+        <span class="mt-1 block text-[56px] leading-[1.1] md:text-[88px]">次は、中身。</span>
+      </h1>
+      <p class="mt-6 max-w-[36em]">
+        筋トレや美容を続けてきた方のための、<strong>仕事の中身を鍛えるパーソナルジム</strong>です。結論から話す。考えを整理する。そういう力を、測って、1対1で鍛えます。
+      </p>
 
-        <div class="mt-8 max-w-[440px] space-y-3">
-          <a
-            href="/shindan/"
-            data-track="home_shindan_cta"
-            data-loc="hero"
-            class="group flex items-center justify-between gap-3 rounded-full bg-brand-orange py-3 pr-3 pl-7 text-left font-bold text-lp-ink transition-colors duration-200 hover:bg-accent-600"
-          >
-            <span>
-              30秒診断で、伸びしろを見つける
-              <span class="mt-0.5 block text-xs font-bold text-lp-ink/80">無料・登録不要・約30秒・全6問</span>
-            </span>
-            <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lp-ink text-white" aria-hidden="true">
-              <svg class="transition-transform duration-200 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14M13 6l6 6-6 6"></path>
+      <ul id="home-doors" class="mt-8 grid scroll-mt-24 gap-4 md:grid-cols-2 md:gap-6">
+        {doors.map((door) => (
+          <li class="flex flex-col rounded-md border border-lp-carbon bg-white p-5 md:p-8">
+            <p class={groupLabel}>{door.to}</p>
+            {door.key === 'yoyuu' ? (
+              <svg class="mt-5 h-auto w-full max-w-[300px] max-md:order-2 max-md:mt-6" viewBox="0 0 300 96" fill="none" aria-hidden="true">
+                <rect x="6" y="45" width="288" height="6" rx="3" fill="#2f2a26" />
+                <rect x="0" y="40" width="12" height="16" rx="2" fill="#2f2a26" />
+                <rect x="288" y="40" width="12" height="16" rx="2" fill="#2f2a26" />
+                <rect x="34" y="24" width="8" height="48" rx="3" fill="#f39800" />
+                <rect x="46" y="14" width="10" height="68" rx="3" fill="#2f2a26" />
+                <rect x="60" y="6" width="12" height="84" rx="3" fill="#f39800" />
+                <rect x="228" y="6" width="12" height="84" rx="3" fill="#f39800" />
+                <rect x="244" y="14" width="10" height="68" rx="3" fill="#2f2a26" />
+                <rect x="258" y="24" width="8" height="48" rx="3" fill="#f39800" />
+                <rect x="84" y="8" width="132" height="38" rx="8" fill="#2f2a26" />
+                <path d="M142 46h16l-8 9z" fill="#2f2a26" />
+                <text x="150" y="33" text-anchor="middle" font-size="17" font-weight="900" fill="#ffffff" class="font-jp-display">「で、結論は?」</text>
               </svg>
-            </span>
-          </a>
-          <a
-            href="/services/"
-            class="group flex min-h-11 items-center justify-between gap-3 rounded-md border border-lp-carbon bg-white py-3 pr-5 pl-7 font-bold text-lp-carbon transition-colors duration-200 hover:bg-lp-chalk"
-          >
-            <span>
-              サービスを見る
-              <span class="mt-0.5 block text-xs font-bold text-lp-muted">個人向け・法人向け</span>
-            </span>
-            <span class="text-sm transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
-          </a>
-        </div>
-        <p class="mt-4 max-w-[34em] text-sm text-lp-muted">
-          診断の結果は、その場で表示されます。じっくり話したい方は、
-          <a href="/contact/" class="font-bold text-lp-carbon underline underline-offset-4">個別相談({consultPriceLabel()})</a>
-          をご利用ください。
-        </p>
-      </div>
-
-      <div class="mt-12 border-t border-lp-carbon/20 pt-10 lg:mt-2 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
-        <p class={groupLabel}>経営理念</p>
-        <p class="font-jp-display mt-4 text-2xl leading-[1.4] font-black md:text-[32px] lg:text-2xl">
-          人の成長が、<span class="inline-block">価値を倍増させる。</span>
-        </p>
-        <p class="mt-4 text-sm text-lp-muted">
-          同じ予算・設備・情報でも、成果は「人」で何倍にも変わる。だから、人の成長に投資します。
-        </p>
-        <a href="#home-author-heading" class="mt-8 flex min-h-11 items-center gap-4 border-t border-lp-carbon/20 pt-6">
-          <Image
-            src={tamaoka}
-            alt=""
-            width={144}
-            height={144}
-            class="h-[72px] w-[72px] flex-none rounded-md object-cover"
-            loading="eager"
-          />
-          <span class="block">
-            <span class="block text-xs text-lp-muted">伴走を担当する人</span>
-            <span class="mt-1 block font-bold underline underline-offset-4">代表 玉岡 諒太</span>
-          </span>
-        </a>
-      </div>
+            ) : (
+              <div class="mt-5 grid max-w-[300px] grid-cols-2 gap-3 max-md:order-2 max-md:mt-6" aria-hidden="true">
+                <div class="rounded-md border border-lp-carbon/20 p-3">
+                  <p class="text-xs font-bold text-lp-muted">美容液</p>
+                  <p class="mt-2 border-t border-lp-carbon/20 pt-2 text-xs text-lp-muted">成分</p>
+                  <p class="text-sm font-bold">すぐ言える</p>
+                </div>
+                <div class="rounded-md border border-lp-carbon p-3">
+                  <p class="text-xs font-bold text-lp-muted">自分</p>
+                  <p class="mt-2 border-t border-lp-carbon/20 pt-2 text-xs text-lp-muted">今期の成果</p>
+                  <p class="mt-3 h-0.5 w-full bg-brand-orange"></p>
+                </div>
+              </div>
+            )}
+            <h2 class="font-jp-display mt-6 flex-1 text-xl leading-[1.45] font-black max-md:order-2 max-md:mt-5 md:text-2xl">
+              {door.lines.map((line) => (
+                <span class="block">{line}</span>
+              ))}
+            </h2>
+            <a href={door.href} data-track="home_shindan_cta" data-loc={`door_${door.key}`} class:list={[diagButton, 'mt-6 max-md:order-1 max-md:mt-4']}>
+              <span>
+                {door.cta}
+                <span class="mt-0.5 block text-xs font-bold text-lp-ink/80">無料・登録不要・約2分・全{totalQuestions}問</span>
+              </span>
+              <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lp-ink text-white" aria-hidden="true">
+                <svg class="transition-transform duration-200 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14M13 6l6 6-6 6"></path>
+                </svg>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-5 text-sm text-lp-muted">
+        どちらの扉も、測るものは同じ5つの力です。先に話したい方は
+        <a href="/contact/" class="font-bold text-lp-carbon underline underline-offset-4">個別相談({consultPriceLabel()})</a>
+        へ。法人の方は
+        <a href="#home-team-heading" class="font-bold text-lp-carbon underline underline-offset-4">こちら</a>
+        へ。
+      </p>
     </div>
   </div>
 
-  <LpSection tone="white" labelledby="home-worries-heading" no="01" label="悩み" wide>
-    <Fragment slot="title">こんな悩みは、ありませんか</Fragment>
-    <p class="mb-10 max-w-[42em]">
-      その原因は、<strong>あなたの能力ではなく「構造」</strong>にあるのかもしれません。近いものを選んでいただくと、対応するサービスへご案内します。
-    </p>
-
-    <div class="grid gap-12 lg:grid-cols-2 lg:gap-16">
-      <div>
-        <h3 class={groupLabel}>個人の方(リーダー・マネージャー)</h3>
-        <ul class="mt-4 border-t border-lp-carbon/20">
-          {personalWorries.map((worry) => (
-            <li class="border-b border-lp-carbon/20">
-              <a href="/services/#personal" class="group flex min-h-11 items-center justify-between gap-4 py-4 font-bold">
-                <span>{worry}</span>
-                <span class="flex-none text-sm transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div>
-        <h3 class={groupLabel}>法人の方(人事・経営者)</h3>
-        <ul class="mt-4 border-t border-lp-carbon/20">
-          {corporateWorries.map((worry) => (
-            <li class="border-b border-lp-carbon/20">
-              <a href="/services/#corporate" class="group flex min-h-11 items-center justify-between gap-4 py-4 font-bold">
-                <span>{worry}</span>
-                <span class="flex-none text-sm transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-    <p class="mt-8 max-w-[42em] text-sm text-lp-muted">
-      どれが根っこなのか分からないときは、まず
-      <a href="/shindan/" data-track="home_shindan_cta" data-loc="worries" class="font-bold text-lp-carbon underline underline-offset-4">30秒診断(無料・登録不要)</a>
-      へ。チームが伸び悩む「本当のボトルネック」を確かめられます。
-    </p>
-  </LpSection>
-
-  {/* 課題(01)のあとに、誰の人生がどう変わるのかを時間の物語で見せる */}
-  <LpSection tone="cream" labelledby="home-reach-heading" no="02" label="変化" wide>
-    <Fragment slot="title">誰が、どう変わるのか</Fragment>
-    <p class="mb-12 max-w-[42em]">
-      お渡しするのは、その場をしのぐ答えではありません。<strong>業種や職種が変わっても持ち運べる</strong>ポータブルスキルと、そこから組み立てる「思考OS」です。だから、変化はあなた一人では終わりません。
-    </p>
-
-    <div class="grid gap-12 lg:grid-cols-2 lg:gap-16">
-      {reachGroups.map((group) => (
-        <div>
-          <h3 class={groupLabel}>{group.heading}</h3>
-          <ol class="mt-6 space-y-8">
-            {group.items.map((item, i) => (
-              <li>
-                <span
-                  class:list={[
-                    'block h-1.5 rounded-full',
-                    BAR_WIDTHS[i],
-                    i === group.items.length - 1 ? 'bg-brand-orange' : 'bg-lp-carbon/25',
-                  ]}
-                  aria-hidden="true"
-                ></span>
-                <p class="mt-4 font-bold">{item.scope}</p>
-                <p class="mt-1 text-sm text-lp-muted">{item.body}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      ))}
-    </div>
-
-    <p class="mt-12 max-w-[42em] font-bold">
-      そして、変わったあなたを見て、隣の誰かが変わりはじめます。人の成長は、人から人へと響き合っていきます。
-    </p>
-    <p class="mt-6 text-xs text-lp-muted">
-      ※いずれも、プログラムを通じて目指す状態です。到達までの期間や度合いは、状況によって異なります。
-    </p>
-    <p class="mt-4">
-      <a href="/portable-skills/" class={textLink}>なぜ「持ち運べる」のか、ポータブルスキルの解説を読む</a>
-    </p>
-  </LpSection>
-
-  <LpSection tone="white" labelledby="home-services-heading" no="03" label="サービス" wide>
-    <Fragment slot="title">サービス</Fragment>
-    <p class="mb-10 max-w-[42em]">
-      「あと一歩の壁」を超えるための伴走プログラムです。個人は<strong>ステップ式</strong>、法人は<strong>自走化を前提</strong>に設計しています。
-    </p>
-
-    <h3 class={groupLabel}>個人向け|ステップ式</h3>
-    <ol class="mt-4 border-t border-lp-carbon/20">
-      {personalServices.map((service) => (
-        <li class="grid gap-2 border-b border-lp-carbon/20 py-6 md:grid-cols-[96px_1fr_1.3fr] md:items-baseline md:gap-8">
-          <p class="font-display text-xl leading-none text-lp-carbon">{service.step}</p>
-          <div>
-            <h4 class="text-lg leading-[1.5] font-bold">{service.title}</h4>
-            <p class="mt-1 text-xs font-bold text-lp-muted">{service.meta}</p>
-          </div>
-          <p class="text-sm text-lp-muted">{service.body}</p>
-        </li>
-      ))}
-    </ol>
-
-    <h3 class:list={[groupLabel, 'mt-12']}>法人向け</h3>
-    <ul class="mt-4 border-t border-lp-carbon/20">
-      {corporateServices.map((service) => (
-        <li class="grid gap-2 border-b border-lp-carbon/20 py-6 md:grid-cols-[1fr_1.3fr] md:items-baseline md:gap-8">
-          <div>
-            <h4 class="text-lg leading-[1.5] font-bold">{service.title}</h4>
-            <p class="mt-1 text-xs font-bold text-lp-muted">{service.meta}</p>
-          </div>
-          <p class="text-sm text-lp-muted">{service.body}</p>
-        </li>
+  <HomeSection tone="white" labelledby="home-scenes-heading" no="01" label="症状">
+    <Fragment slot="title">鏡の前では、仕上がっている。<span class="block">会議室では、こうなる。</span></Fragment>
+    <ul class="border-t border-lp-carbon">
+      {scenes.map((scene) => (
+        <li class="border-b border-lp-carbon/20 py-5 text-lg leading-[1.6] font-bold">{scene}</li>
       ))}
     </ul>
-
-    <p class="mt-10">
-      <Button href="/services/" variant="secondary">サービスの詳細を見る</Button>
+    <p class="mt-8">
+      性格の問題ではありません。<strong>鍛えていない部位が、あるだけです。</strong>
     </p>
-    <p class="mt-4 text-xs text-lp-muted">
-      プログラム料金は、内容・期間により異なるため個別にご案内しています。
-    </p>
-  </LpSection>
+  </HomeSection>
 
-  <!-- ここまでで、診断と相談はできる。ここから先は、詳しく知りたい方だけが読む -->
-  <section aria-labelledby="home-more-heading" class="bg-lp-deep py-12 text-lp-cream md:py-16">
-    <div class="mx-auto max-w-[800px] px-5 text-center lg:px-10">
-      <p class="text-xs font-bold tracking-[0.2em] text-lp-cream/70">ここから先は</p>
-      <h2 id="home-more-heading" class="mt-3 text-xl leading-[1.5] font-bold md:text-2xl">詳しく知りたい方だけ、お読みください</h2>
-      <p class="mt-3 text-sm text-lp-cream/80">
-        考え方と、実績と、担当する人の話です。読まなくても、診断と相談はできます。
+  <!-- 主張は、ここに1つだけ置く -->
+  <section aria-labelledby="home-reframe-heading" class="bg-lp-deep py-16 text-lp-cream md:py-28">
+    <div class="mx-auto max-w-[1120px] px-5 lg:px-10">
+      <p class="flex items-end gap-4" aria-hidden="true">
+        <span class="font-display text-[44px] leading-[0.8] font-normal md:text-[56px]">02</span>
+        <span class="mb-0.5 h-px flex-1 bg-lp-cream/30"></span>
+        <span class="text-xs leading-none font-bold tracking-[0.2em] text-lp-cream/70">余裕の正体</span>
       </p>
-      <ul class="mt-6 flex flex-wrap justify-center gap-3">
-        {jumps.map((jump) => (
-          <li>
-            <a href={jump.href} class="inline-flex min-h-11 items-center rounded-full border border-lp-cream px-5 text-sm font-bold">
-              {jump.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-      <div class="mx-auto mt-8 max-w-[440px]">
-        <a
-          href="/shindan/"
-          data-track="home_shindan_cta"
-          data-loc="more"
-          class="group flex items-center justify-between gap-3 rounded-full bg-brand-orange py-3 pr-3 pl-7 text-left font-bold text-lp-ink transition-colors duration-200 hover:bg-accent-600"
-        >
-          <span>
-            先に、30秒診断を受ける
-            <span class="mt-0.5 block text-xs font-bold text-lp-ink/80">無料・登録不要・全6問</span>
-          </span>
-          <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lp-ink text-white" aria-hidden="true">
-            <svg class="transition-transform duration-200 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14M13 6l6 6-6 6"></path>
-            </svg>
-          </span>
-        </a>
-      </div>
+      <h2 id="home-reframe-heading" class="font-jp-display mt-10 text-[44px] leading-[1.14] font-black md:mt-14 md:text-[88px] md:leading-[1.1]">
+        余裕は、<span class="block text-brand-orange">鍛えられる。</span>
+      </h2>
+      <p class="mt-8 text-lg leading-[1.7] font-bold md:text-xl">
+        度胸でも、トーク術でもない。<span class="block">話の構造が、見えているだけ。</span>
+      </p>
+      <p class="mt-6 max-w-[42em] text-lp-cream/85">
+        落ち着いて見える人は、いま何の話をしているのか、結論は何か、どこが詰まっているのかが見えています。だから、相手が誰でも慌てません。筋肉と同じです。才能ではなく、鍛え方の問題です。
+      </p>
     </div>
   </section>
 
-  <LpSection quiet tone="cream" labelledby="home-position-heading" no="04" label="立ち位置" wide>
-    <Fragment slot="title">研修でも、コンサルでもなく</Fragment>
-    <Positioning />
-  </LpSection>
+  <HomeSection tone="cream" labelledby="home-menu-heading" no="03" label="メニュー" wide>
+    <Fragment slot="title">測って、直して、鍛える。<span class="block">ジムと同じ順番です</span></Fragment>
+    <ol class="border-t border-lp-carbon">
+      {menu.map((item, index) => (
+        <li class="grid grid-cols-[40px_1fr] gap-x-4 border-b border-lp-carbon/20 py-7 md:grid-cols-[48px_230px_1fr] md:gap-x-6">
+          <p class="font-display text-[32px] leading-none text-lp-carbon" aria-hidden="true">{index + 1}</p>
+          <div>
+            <p class={groupLabel}>{item.gym}</p>
+            <h3 class="mt-2 text-xl leading-[1.4] font-bold">{item.name}</h3>
+            <p class="mt-1 text-xs font-bold text-lp-muted">{item.meta}</p>
+          </div>
+          <p class="col-start-2 mt-3 text-sm text-lp-muted md:col-start-3 md:mt-0">{item.body}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="mt-8 max-w-[42em] text-sm text-lp-muted">
+      診断だけ、相談だけで終えていただいて構いません。次へ進むかどうかは、毎回ご自身で決めてください。
+    </p>
+    <p class="mt-6">
+      <Button href="/services/" variant="secondary">サービスの詳細を見る</Button>
+    </p>
+  </HomeSection>
 
-  <LpSection quiet tone="white" labelledby="home-method-heading" no="05" label="やり方" wide>
-    <Fragment slot="title">私たちのやり方</Fragment>
+  <HomeSection tone="white" labelledby="home-skills-heading" no="04" label="種目" wide>
+    <Fragment slot="title">鍛える部位は、5つです</Fragment>
     <p class="mb-8 max-w-[42em]">
-      知識を教えて終わりにはしません。教育 × 実践 × リフレクションの循環で、<strong>「わかる」を「できる」に変えます。</strong>
+      同じ「で、結論は?」でも、詰まっている場所は人によって違います。だから、考え方の型を5つの力に分けて、いちばん弱い1か所から鍛えます。
     </p>
-    <MethodSteps />
-  </LpSection>
+    <ol class="border-t border-lp-carbon">
+      {SKILLS.map((skill, index) => (
+        <li class="grid grid-cols-[40px_1fr] items-baseline gap-x-4 border-b border-lp-carbon/20 py-5 md:grid-cols-[48px_200px_1fr] md:gap-x-6">
+          <p class="font-display text-xl leading-none text-lp-muted" aria-hidden="true">{String(index + 1).padStart(2, '0')}</p>
+          <h3 class="leading-[1.5] font-bold">{skill.name}</h3>
+          <p class="col-start-2 mt-1 text-sm text-lp-muted md:col-start-3 md:mt-0">{skill.what}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="mt-6">
+      <a href="/portable-skills/" class={textLink}>この5つが、職場が変わっても使える理由(ポータブルスキルの解説)</a>
+    </p>
+  </HomeSection>
 
-  <LpSection quiet tone="cream" labelledby="home-voices-heading" no="06" label="実績" wide>
-    <Fragment slot="title">実績と、声。</Fragment>
-    <VoicesStats>
-      <div slot="after-stats">
-        <h3 class:list={[groupLabel, 'mb-4']}>支援実績</h3>
-        <CaseList />
-      </div>
-    </VoicesStats>
-  </LpSection>
-
-  <LpSection quiet tone="white" labelledby="home-author-heading" no="07" label="担当する人" wide>
-    <Fragment slot="title">安心してご相談いただける理由</Fragment>
-    <div class="grid gap-10 lg:grid-cols-[320px_1fr] lg:gap-16">
-      <div>
-        <div class="flex items-end gap-5">
-          <Image
-            src={tamaoka}
-            alt="代表取締役 玉岡諒太の写真"
-            width={320}
-            height={320}
-            class="h-28 w-28 flex-none rounded-md object-cover min-[360px]:h-32 min-[360px]:w-32"
-            loading="lazy"
-          />
-          <div class="pb-1">
-            <RepTitle />
-            <p class="mt-1.5 text-2xl leading-tight font-bold">玉岡 諒太</p>
-            <p class="mt-1.5 text-xs text-lp-muted">代表取締役・創業者</p>
-          </div>
-        </div>
-        <p class="mt-6 text-sm text-lp-muted">
-          大阪の商店街で育ち、富士通・ベイカレント・ベンチャー・NECを経て独立。「作る側」と「支える側」の両方を歩いてきました。
-        </p>
-        <p class="mt-2">
-          <a href="/profile/" class={textLink}>プロフィールを見る</a>
-        </p>
-        <p>
-          <a href="/story/" class={textLink}>私たちがこの仕事をする理由(ストーリー)</a>
-        </p>
-      </div>
-
-      <dl class="border-t border-lp-carbon/20">
-        {trust.map((item) => (
-          <div class="grid gap-1 border-b border-lp-carbon/20 py-5 md:grid-cols-[220px_1fr] md:gap-8">
-            <dt class="font-bold">{item.title}</dt>
-            <dd class="text-sm text-lp-muted">
-              {item.body}
-              {item.link && (
-                <a href={item.link.href} class="font-bold text-lp-carbon underline underline-offset-4">{item.link.label}</a>
-              )}
-            </dd>
-          </div>
+  <!-- ここまでで、測ることも、相談することもできる。ここから先は、詳しく知りたい方だけが読む -->
+  <section aria-labelledby="home-more-heading" class="bg-lp-chalk py-12 text-lp-carbon md:py-16">
+    <div class="mx-auto max-w-[800px] px-5 text-center lg:px-10">
+      <p class={groupLabel}>ここから先は</p>
+      <h2 id="home-more-heading" class="mt-3 text-xl leading-[1.5] font-bold md:text-2xl">詳しく知りたい方だけ、お読みください</h2>
+      <p class="mt-3 text-sm text-lp-muted">43秒の動画、先に鍛えた人の声、担当する人、よくある質問です。</p>
+      <ul class="mt-6 flex flex-wrap justify-center gap-3">
+        {[
+          { href: '#home-movie-heading', label: '43秒の動画' },
+          { href: '#home-voices-heading', label: '先に鍛えた人' },
+          { href: '#home-author-heading', label: '担当する人' },
+          { href: '#home-faq-heading', label: 'よくある質問' },
+        ].map((jump) => (
+          <li>
+            <a href={jump.href} class="inline-flex min-h-11 items-center rounded-full border border-lp-carbon bg-white px-5 text-sm font-bold">{jump.label}</a>
+          </li>
         ))}
-      </dl>
+      </ul>
     </div>
-    <p class="mt-10">
-      <Button href="/about/" variant="secondary">会社案内を見る</Button>
-    </p>
-  </LpSection>
+  </section>
 
-  <LpSection quiet tone="cream" labelledby="home-news-heading" no="08" label="お知らせ" wide>
-    <Fragment slot="title">お知らせ・コラム</Fragment>
-    {news.length === 0 ? (
-      <p class="text-lp-muted">現在、お知らせはありません。</p>
-    ) : (
-      <ul class="border-t border-lp-carbon/20">
-        {news.map((item) => (
-          <li class="border-b border-lp-carbon/20">
-            <a href={`/news/${item.id}/`} class="flex min-h-11 flex-col gap-1 py-4 sm:flex-row sm:items-center sm:gap-5">
-              <time datetime={item.data.date.toISOString().slice(0, 10)} class="flex-none text-sm text-lp-muted">
-                {formatDate(item.data.date)}
-              </time>
-              <span class="flex-none text-xs font-bold text-lp-muted">{item.data.category}</span>
-              <span class="font-bold">{item.data.title}</span>
+  <HomeSection quiet tone="cream" labelledby="home-movie-heading" no="05" label="動画">
+    <Fragment slot="title">43秒の動画で、全体が分かります</Fragment>
+    <p class="mb-6 max-w-[42em]">読む時間のない方へ。測る、受け取る、相談する、の流れを、動画にまとめました。</p>
+    <div class="max-w-[440px]">
+      <video
+        controls
+        playsinline
+        preload="none"
+        poster="/movie/yoyuu-explain.webp"
+        width="1080"
+        height="1350"
+        class="aspect-[4/5] w-full rounded-md border border-lp-carbon/20 bg-lp-deep"
+        aria-label="サービスの流れを説明する、43秒の動画(音は出ません)"
+      >
+        <source src="/movie/yoyuu-explain.mp4" type="video/mp4" />
+      </video>
+      <p class="mt-3 text-xs text-lp-muted">音は出ません。同じ内容は、上の「メニュー」に文字で書いてあります。</p>
+    </div>
+  </HomeSection>
+
+  <HomeSection quiet tone="white" labelledby="home-voices-heading" no="06" label="先に鍛えた人" wide>
+    <Fragment slot="title">先に鍛えた人が、<span class="block md:inline">気づいたこと</span></Fragment>
+    <div class="grid gap-10 md:grid-cols-2 md:gap-12">
+      {lpVoices.map((voice) => (
+        <figure class="border-t border-lp-carbon pt-6">
+          <p class="text-lg leading-[1.5] font-bold">{voice.title}</p>
+          <blockquote class="mt-4 text-sm text-lp-muted">{voice.quote}</blockquote>
+          <figcaption class="mt-4 text-xs font-bold text-lp-muted">{voice.who}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <p class="mt-8 text-xs text-lp-muted">{VOICES_NOTE}</p>
+  </HomeSection>
+
+  <HomeSection quiet tone="cream" labelledby="home-author-heading" no="07" label="担当する人" wide>
+    <Fragment slot="title">トレーナーは、ひとりです</Fragment>
+    <div class="md:grid md:grid-cols-[200px_1fr] md:items-start md:gap-10">
+      <div class="flex items-end gap-5 md:block">
+        <Image
+          src={tamaoka}
+          alt="代表取締役 玉岡諒太の写真"
+          width={440}
+          height={440}
+          class="h-28 w-28 flex-none rounded-md object-cover min-[360px]:h-32 min-[360px]:w-32 md:h-[200px] md:w-[200px]"
+          loading="lazy"
+        />
+        <div class="pb-1 md:mt-4 md:pb-0">
+          <RepTitle />
+          <p class="mt-1.5 text-2xl leading-tight font-bold">玉岡 諒太</p>
+          <p class="mt-1.5 text-xs text-lp-muted">代表取締役・創業者</p>
+        </div>
+      </div>
+      <div class="mt-8 max-w-[42em] md:mt-0">
+        <p>
+          玉岡です。富士通、ベイカレント、ベンチャー、NECと4社を渡り歩き、<strong>転職のたびに年収を上げてきました。</strong>いまは独立して、おかげさまで3期目です。
+        </p>
+        <p class="mt-4">
+          会社や職種が変わっても通用したのは、専門知識ではなく<strong>考え方の型</strong>でした。生まれつきのものではありません。くり返し鍛えたものです。だから、人に渡せます。
+        </p>
+        <p class="mt-4">
+          診断を作ったのも、個別相談とコースを担当するのも、私ひとりです。先生の顔はしません。同じ側から、一緒に考えます。
+        </p>
+        <p class="mt-4 flex flex-wrap gap-x-6">
+          <a href="/profile/" class={textLink}>プロフィールを見る</a>
+          <a href="/story/" class={textLink}>この仕事をする理由を読む</a>
+        </p>
+      </div>
+    </div>
+  </HomeSection>
+
+  <HomeSection quiet tone="white" labelledby="home-faq-heading" no="08" label="質問">
+    <Fragment slot="title">よくある質問</Fragment>
+    <div class="border-t border-lp-carbon">
+      {faqs.map((faq, index) => (
+        <details class="group border-b border-lp-carbon/20" open={index === 0}>
+          <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-4 font-bold [&::-webkit-details-marker]:hidden">
+            <h3 class="font-bold">{faq.q}</h3>
+            <span class="flex-none font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
+          </summary>
+          <p class="pb-5 text-sm text-lp-muted">{faq.a}</p>
+        </details>
+      ))}
+    </div>
+  </HomeSection>
+
+  <!-- 法人・新任リーダーの方は、これまでのページへ送る -->
+  <HomeSection tone="chalk" labelledby="home-team-heading" no="09" label="法人の方へ">
+    <Fragment slot="title">チームで通いたい方へ</Fragment>
+    <ul class="border-t border-lp-carbon">
+      <li class="border-b border-lp-carbon/20">
+        <a href="/services/#corporate" class="group flex min-h-11 items-center justify-between gap-4 py-5">
+          <span>
+            <span class="block font-bold">法人向けのチーム研修・伴走支援</span>
+            <span class="mt-1 block text-sm text-lp-muted">3名程度の少人数で、現場の仕事を題材に進めます。</span>
+          </span>
+          <span class="flex-none text-sm transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+        </a>
+      </li>
+      <li class="border-b border-lp-carbon/20">
+        <a href="/shindan/" class="group flex min-h-11 items-center justify-between gap-4 py-5">
+          <span>
+            <span class="block font-bold">新任リーダー・マネージャーの方の30秒診断</span>
+            <span class="mt-1 block text-sm text-lp-muted">チームが伸び悩む原因を、6つの質問で確かめます。</span>
+          </span>
+          <span class="flex-none text-sm transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+        </a>
+      </li>
+    </ul>
+  </HomeSection>
+
+  <section aria-labelledby="home-close-heading" class="bg-lp-cream py-16 text-lp-carbon md:py-24">
+    <div class="mx-auto max-w-[1120px] px-5 lg:px-10">
+      <p class="font-jp-display text-xl font-black text-lp-accent md:text-2xl">余裕は、鍛えられる。</p>
+      <h2 id="home-close-heading" class="font-jp-display mt-3 text-[32px] leading-[1.25] font-black md:text-[56px] md:leading-[1.2]">まずは、測るところから。</h2>
+      <ul class="mt-8 grid gap-3 md:grid-cols-2 md:gap-6">
+        {doors.map((door) => (
+          <li>
+            <a href={door.href} data-track="home_shindan_cta" data-loc={`close_${door.key}`} class={diagButton}>
+              <span>
+                {door.cta}
+                <span class="mt-0.5 block text-xs font-bold text-lp-ink/80">{door.to}・無料・約2分・全{totalQuestions}問</span>
+              </span>
+              <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lp-ink text-white" aria-hidden="true">
+                <svg class="transition-transform duration-200 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14M13 6l6 6-6 6"></path>
+                </svg>
+              </span>
             </a>
           </li>
         ))}
       </ul>
-    )}
-    <p class="mt-4">
-      <a href="/news/" class={textLink}>お知らせ・コラムの一覧を見る</a>
-    </p>
-  </LpSection>
-
-  {/* 事業の指針を、一行だけ静かに置く。詳細は会社案内へ送る */}
-  <section aria-labelledby="home-legacy-heading" class="bg-lp-chalk text-lp-carbon">
-    <div class="mx-auto max-w-[800px] px-5 py-16 text-center md:py-24 lg:px-10">
-      <span class="mx-auto block h-px w-10 bg-lp-carbon/25" aria-hidden="true"></span>
-      <h2 id="home-legacy-heading" class="font-jp-display mt-8 text-2xl leading-[1.5] font-black md:text-[32px]">
-        私たちが遺したいのは、<span class="inline-block">お金でも事業でもなく、</span><span class="inline-block">人です。</span>
-      </h2>
-      <ul class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-10">
-        {values.map((value) => (
-          <li>
-            <p class="font-bold">{value.title}</p>
-            <p class="mt-0.5 text-xs text-lp-muted">{value.sub}</p>
-          </li>
-        ))}
-      </ul>
-      <p class="mt-8">
-        <a href="/about/#legacy" data-track="legacy_click" data-loc="home" class={textLink}>
-          「人を遺す」という指針と、私たちの理念を読む
-        </a>
-      </p>
     </div>
   </section>
 

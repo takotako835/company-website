@@ -1,0 +1,36 @@
+---
+// トップページの章。PC幅では「左に見出し、右に中身」の2列にそろえる(2026年12月9日・アートディレクションの見直し)。
+//   どの章も同じ骨組みにして、読む人が「いま何の話か」を左の列で常に確かめられるようにする
+//   左の列は、スクロールしても章のあいだは止まる(sticky)。スマホでは、見出し → 中身の1列
+// 色と書体は広告LPと同じ(docs/02_design-system.md §2c)。箱で囲まず、罫線と余白で区切る
+interface Props {
+  tone?: 'cream' | 'white' | 'chalk';
+  labelledby: string;
+  no: string;
+  label: string;
+  /** LpSection から置き換えたときの名残。ここでは使わない */
+  quiet?: boolean;
+  wide?: boolean;
+}
+
+const { tone = 'cream', labelledby, no, label } = Astro.props;
+const surface = { cream: 'bg-lp-cream', white: 'bg-white', chalk: 'bg-lp-chalk' }[tone];
+---
+
+<section aria-labelledby={labelledby} class:list={['py-16 text-lp-carbon md:py-24 lg:py-32', surface]}>
+  <div class="mx-auto max-w-[1120px] px-5 lg:grid lg:grid-cols-[300px_1fr] lg:gap-20 lg:px-10">
+    <header class="lg:sticky lg:top-28 lg:self-start">
+      <p class="flex items-end gap-4 lg:block" aria-hidden="true">
+        <span class="font-display text-[44px] leading-[0.8] font-normal md:text-[56px] lg:block">{no}</span>
+        <span class="mb-0.5 h-px flex-1 bg-lp-carbon/25 lg:hidden"></span>
+        <span class="text-xs leading-none font-bold tracking-[0.2em] text-lp-muted lg:mt-5 lg:block">{label}</span>
+      </p>
+      <h2 id={labelledby} class="mt-6 scroll-mt-24 text-2xl leading-[1.5] font-bold md:text-[32px] md:leading-[1.4] lg:mt-5 lg:border-t lg:border-lp-carbon lg:pt-5 lg:text-2xl lg:leading-[1.5]">
+        <slot name="title" />
+      </h2>
+    </header>
+    <div class="mt-8 lg:mt-0">
+      <slot />
+    </div>
+  </div>
+</section>

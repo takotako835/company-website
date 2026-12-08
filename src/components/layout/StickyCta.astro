@@ -4,7 +4,7 @@ import { SITE } from '../../lib/site';
 // 既存3ページの画面下固定CTAを踏襲(docs/content/contact.md §6)。
 // PCはヘッダー右端にCTAが常時あるためモバイルのみ表示
 interface Props {
-  /** 診断を先に出す(2026年12月8日: トップページは、入口を診断にそろえる)。個別相談は、その隣に小さく置く */
+  /** 診断を先に出す(トップページ用)。押すと、冒頭の扉(筋トレ版・美容版の診断)へ戻る。個別相談は、その隣に小さく置く */
   diag?: boolean;
 }
 
@@ -18,12 +18,12 @@ const { diag = false } = Astro.props;
     diag ? (
       <div class="flex gap-2">
         <a
-          href="/shindan/"
+          href="#home-doors"
           data-track="home_shindan_cta"
           data-loc="sticky"
           class="flex min-h-11 flex-1 items-center justify-center rounded-full bg-brand-orange px-3 py-3 text-center text-sm font-bold text-lp-ink"
         >
-          30秒診断(無料)
+          2分で、中身を測る(無料)
         </a>
         <a
           href={SITE.lineUrl}
