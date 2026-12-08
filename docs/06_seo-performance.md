@@ -37,6 +37,7 @@
 ### 実装ルール
 - 画像: AVIF/WebP、`width`/`height` 属性必須(CLS対策)、ファーストビュー外は `loading="lazy"`
 - Heroの主要画像は `fetchpriority="high"` + preload
+- (2026年12月8日 追記)HPのリニューアルで、見出しの題字・章番号・手書きの3書体(抜き出したファイル。合計 約135KB)を使う。使う文字だけを抜き出すこと、`font-display: swap` にすることは変えない。リニューアル済みのページから読み込まれる
 - Webフォント: `font-display: swap` + 使用ウェイトのみ読み込み(Noto Sans JP はサブセット化 or `display=swap` のGoogle Fonts)
 - JSは必要なページにのみ読み込む(全ページ共通バンドルを肥大化させない)
 

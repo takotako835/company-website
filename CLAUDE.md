@@ -40,12 +40,23 @@
 - メール送信: Resend(`src/lib/mail.ts` / `src/pages/api/contact.ts`)
 - デプロイ: Render(Web Service・Starter)。設定は `render.yaml`、手順は `docs/07_deploy-render.md`
 
+## HPのリニューアル(2026年12月8日 決定・進行中)
+
+- 見た目を、広告LPと同じ世界観(生成り・墨色・オレンジ)に統一する。**ページ単位で進める。済んだのはトップページだけ**
+- 決まりは `docs/02_design-system.md` §2c。リニューアル済みのページは `<Base warm>`
+- 最初の入口は「30秒診断」。主な相手は変えない(brief §2 の追記)
+- 代表の肩書は「中身のほうの、パーソナルトレーナー」(`RepTitle.astro`)。プログラム名の「社外参謀」は変えない
+
 ## よく使うコマンド
 
 ```bash
 npm run dev      # 開発サーバー起動
 npm run build    # 本番ビルド
 npm run lint     # Lint
+npm run tidy:output             # output/ で2日以上さわっていないものを output/OLD/ へ移す(移さないものは output/.keep に書く)
+npm run tidy:output -- --dry-run # 何が移るかを見るだけ
+node scripts/fonts/subset-display.mjs  # 見出しの題字の書体を抜き出し直す(題字の文を変えたとき)
+node scripts/fonts/subset-hand.mjs     # 手書きの書体を抜き出し直す
 ```
 
 ## カスタムスラッシュコマンド
@@ -60,4 +71,4 @@ npm run lint     # Lint
 - ダミー画像以外の第三者の画像・文章を使用しない(著作権)
 - 存在しない実績・数値をコピーとして創作しない(使える数字は brief の §6 のみ。注記必須)
 - 売り込み調・煽り調のコピーを書かない(ブランドの根幹に反する)
-- **プログラム料金をサイトに掲載しない**(brief §6b)。料金は「お問い合わせください」に統一(例外: 個別相談の60分・3,000円のみ)
+- **プログラム料金をサイトに掲載しない**(brief §6b)。料金は「お問い合わせください」に統一(例外: 個別相談の60分・3,000円のみ。2026年10月31日(土)までのお申し込みは500円で、HPは `src/lib/site.ts` の `CONSULT` で一元管理・自動で戻る。静的LP・PDF・インタビューLPは11月1日に手動で戻す。もう1つの例外: 広告LP `/lp/yoyuu/` だけは、1対1のコース3つの料金を掲載する。2026年12月6日 決定。料金は `src/lib/lp/yoyuuPlans.ts` で一元管理し、コーポレートサイト側には載せない。美容版の広告LP `/lp/suhada/`(2026年12月7日 作成)も同じ料金を載せる。筋トレ版 `/lp/yoyuu/` と別ファイルなので、片方を直したら、もう片方にも要るかを確かめる。原稿は `docs/content/lp-suhada.md`)

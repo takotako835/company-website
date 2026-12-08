@@ -2,18 +2,25 @@
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Section from '../components/layout/Section.astro';
-import SectionTitle from '../components/ui/SectionTitle.astro';
+import LpSection from '../components/lp/LpSection.astro';
 import Button from '../components/ui/Button.astro';
+import RepTitle from '../components/ui/RepTitle.astro';
 import CtaSection from '../components/sections/CtaSection.astro';
 import MethodSteps from '../components/sections/MethodSteps.astro';
 import Positioning from '../components/sections/Positioning.astro';
 import VoicesStats from '../components/sections/VoicesStats.astro';
 import CaseList from '../components/sections/CaseList.astro';
+import { consultPriceLabel } from '../lib/site';
 import { formatDate } from '../lib/site';
 import { visitorHash } from '../lib/analytics/db';
 import { HERO_VALUE_PROP_VARIANTS, pickVariant } from '../lib/analytics/ab';
 import tamaoka from '../assets/tamaoka.jpg';
+
+// 2026年12月8日 リニューアル(ユーザー決定): 広告LPで得た知見を、トップページに入れた。
+//   見た目は広告LPと同じ世界観(生成り・墨色・オレンジ、太い見出し、章番号、箱で囲まず罫線と余白)
+//   最初の入口は「30秒診断」と「サービスを見る」の2つだけ。個別相談は文字のリンクに下げた
+//   「ここから先は」の帯と行き先の3つで、詳しく読む人と読まない人を分ける
+//   文章は、承認済みのものをそのまま使っている(構成と見せ方だけを変えた)。原稿は docs/content/home.md
 
 // Hero提供価値のA/Bテスト(候補は docs/content/home.md で承認済みの3案のみ)
 const visitorIp =
@@ -84,12 +91,17 @@ const reachCorporate = [
   },
 ];
 
+const reachGroups = [
+  { heading: '個人の方(リーダー・マネージャー)', items: reachPersonal },
+  { heading: '法人の方(人事・経営者)', items: reachCorporate },
+];
+
 // サービスの整理(対象・形式・期間のメタ情報つき)
 const personalServices = [
   {
     step: 'STEP 0',
     title: '個別相談',
-    meta: '60分・3,000円・オンライン',
+    meta: `${consultPriceLabel()}・オンライン`,
     body: '「どこから手を付けるか」の見立てを、その場で必ずお渡しします。相談だけで終えていただいて構いません。',
   },
   {
@@ -118,361 +130,398 @@ const corporateServices = [
     body: '「はい、わかりました」とは言いません。代行ではなく共創で、ノウハウを社内に残します。',
   },
 ];
+
+// 安心してご相談いただける理由(信頼材料の4つ)
+const trust = [
+  {
+    title: '実務で磨いた支援スキル',
+    body: '大手SE・戦略コンサル・ベンチャー・カスタマーサクセスの現場経験にもとづく、実践的な伴走です。',
+  },
+  {
+    title: '少人数・高密度の体制',
+    body: 'マンツーマンまたは3名程度の少人数で、一人ひとりの現場に深く入り込みます。',
+  },
+  {
+    title: '土台は「ポータブルスキル」',
+    body: '厚生労働省も定義・推進する、業種や職種が変わっても持ち運べる実践的能力を育てます。',
+    link: { href: '/portable-skills/', label: '解説を読む' },
+  },
+  {
+    title: '自走できたら、卒業',
+    body: '業務の代行はしません。支援が終わったあとに残るのは、報告書ではなく、自分たちで進められる人と型です。',
+  },
+];
+
+// 「ここから先は」の帯に置く行き先(詳しく読む人だけが使う)
+const jumps = [
+  { href: '#home-method-heading', label: '考え方とやり方' },
+  { href: '#home-voices-heading', label: '実績と、声' },
+  { href: '#home-author-heading', label: '担当する人' },
+];
+
+const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4';
+const groupLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
 ---
 
 <Base
-  description="ひとりで抱えるリーダーから、チームで成果を出すリーダーへ。1on1と少人数研修で、現場で成果が出るまで伴走します。個人でも、企業のチーム単位でも承っています。個別相談は60分・3,000円・オンライン。"
+  description={`ひとりで抱えるリーダーから、チームで成果を出すリーダーへ。1on1と少人数研修で、現場で成果が出るまで伴走します。個人でも、企業のチーム単位でも承っています。個別相談は${consultPriceLabel()}・オンライン。`}
   abVariants={{ hero_value_prop: heroVariant }}
+  warm
+  stickyDiag
 >
-  <!-- Hero: タイポグラフィ主体。一文で分かる提供価値をコピーの直下に置く。
-       末尾の線は、ロゴのモチーフ(地平線と昇る太陽)を一筆の線として引いたもの -->
-  <div class="bg-white">
-    <div class="mx-auto max-w-[1120px] px-5 py-24 md:py-32 lg:px-10">
-      <p class="mb-8 text-xs font-bold tracking-[0.24em] text-muted uppercase" data-reveal>
-        maido &amp; crafts strategy
-      </p>
-      <h1 class="text-[32px] leading-[1.35] font-bold md:text-5xl" data-reveal>
-        ひとりで抱えるリーダーから、チームで成果を出すリーダーへ。
-      </h1>
-      <p class="mt-8 max-w-[38em] text-base leading-loose font-bold text-primary-700" data-reveal>
-        {heroValueProp}
-      </p>
-      <p class="mt-4 max-w-[38em] text-sm leading-loose text-muted" data-reveal>
-        人の成長が、価値を倍増させる。同じ予算・設備・情報でも、成果は「人」で何倍にも変わる。だから、人の成長に投資します。
-      </p>
-      <div class="mt-12 flex flex-col gap-4 sm:flex-row" data-reveal>
-        <Button href="/shindan/">無料の30秒診断で、伸びしろを見つける</Button>
-        <Button href="/services/" variant="secondary">サービスを見る</Button>
-      </div>
-      <p class="mt-4 text-sm text-muted" data-reveal>
-        登録は不要で、結果はその場で表示されます。じっくり話したい方は、
-        <a href="/contact/" class="font-bold text-primary-700 underline underline-offset-4">個別相談(60分・3,000円)</a>
-        をご利用ください。
-      </p>
-      <div class="mt-16 flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-5" data-reveal>
-        <svg
-          class="w-full max-w-[520px] text-brand-teal"
-          viewBox="0 0 520 26"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path d="M1 25h518" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-          <path d="M452 25a15 15 0 0 1 30 0Z" fill="var(--color-brand-orange)" />
-        </svg>
-        <span class="flex-none text-xs font-bold tracking-[0.24em] text-muted sm:pb-0.5">
+  <!-- 冒頭。入口は「診断」と「サービスを見る」の2つだけ。右(スマホでは下)に、理念と担当する人を置く -->
+  <div class="bg-lp-cream text-lp-carbon">
+    <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-16 md:pt-16 md:pb-24 lg:grid lg:grid-cols-[1.35fr_0.65fr] lg:items-start lg:gap-16 lg:px-10">
+      <div>
+        <p class="flex items-center gap-3 text-xs font-bold tracking-[0.2em] text-lp-muted">
+          <span class="h-2.5 w-2.5 flex-none bg-brand-orange" aria-hidden="true"></span>
           まいど、から始まる伴走
-        </span>
+        </p>
+        <h1 class="font-jp-display mt-5 text-[clamp(26px,8.2vw,32px)] leading-[1.3] font-black md:text-[56px] md:leading-[1.25] lg:text-[44px]">
+          <span class="block text-lp-muted">ひとりで抱えるリーダーから、</span>
+          <span class="block">チームで成果を出すリーダーへ。</span>
+        </h1>
+        <p class="mt-6 max-w-[34em] font-bold">{heroValueProp}</p>
+
+        <div class="mt-8 max-w-[440px] space-y-3">
+          <a
+            href="/shindan/"
+            data-track="home_shindan_cta"
+            data-loc="hero"
+            class="group flex items-center justify-between gap-3 rounded-full bg-brand-orange py-3 pr-3 pl-7 text-left font-bold text-lp-ink transition-colors duration-200 hover:bg-accent-600"
+          >
+            <span>
+              30秒診断で、伸びしろを見つける
+              <span class="mt-0.5 block text-xs font-bold text-lp-ink/80">無料・登録不要・約30秒・全6問</span>
+            </span>
+            <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lp-ink text-white" aria-hidden="true">
+              <svg class="transition-transform duration-200 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6"></path>
+              </svg>
+            </span>
+          </a>
+          <a
+            href="/services/"
+            class="group flex min-h-11 items-center justify-between gap-3 rounded-md border border-lp-carbon bg-white py-3 pr-5 pl-7 font-bold text-lp-carbon transition-colors duration-200 hover:bg-lp-chalk"
+          >
+            <span>
+              サービスを見る
+              <span class="mt-0.5 block text-xs font-bold text-lp-muted">個人向け・法人向け</span>
+            </span>
+            <span class="text-sm transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <p class="mt-4 max-w-[34em] text-sm text-lp-muted">
+          診断の結果は、その場で表示されます。じっくり話したい方は、
+          <a href="/contact/" class="font-bold text-lp-carbon underline underline-offset-4">個別相談({consultPriceLabel()})</a>
+          をご利用ください。
+        </p>
+      </div>
+
+      <div class="mt-12 border-t border-lp-carbon/20 pt-10 lg:mt-2 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+        <p class={groupLabel}>経営理念</p>
+        <p class="font-jp-display mt-4 text-2xl leading-[1.4] font-black md:text-[32px] lg:text-2xl">
+          人の成長が、<span class="inline-block">価値を倍増させる。</span>
+        </p>
+        <p class="mt-4 text-sm text-lp-muted">
+          同じ予算・設備・情報でも、成果は「人」で何倍にも変わる。だから、人の成長に投資します。
+        </p>
+        <a href="#home-author-heading" class="mt-8 flex min-h-11 items-center gap-4 border-t border-lp-carbon/20 pt-6">
+          <Image
+            src={tamaoka}
+            alt=""
+            width={144}
+            height={144}
+            class="h-[72px] w-[72px] flex-none rounded-md object-cover"
+            loading="eager"
+          />
+          <span class="block">
+            <span class="block text-xs text-lp-muted">伴走を担当する人</span>
+            <span class="mt-1 block font-bold underline underline-offset-4">代表 玉岡 諒太</span>
+          </span>
+        </a>
       </div>
     </div>
   </div>
 
-  <Section tone="subtle">
-    <SectionTitle no="01">こんな悩みは、ありませんか</SectionTitle>
-    <p class="mb-8 max-w-[42em]" data-reveal>
+  <LpSection tone="white" labelledby="home-worries-heading" no="01" label="悩み" wide>
+    <Fragment slot="title">こんな悩みは、ありませんか</Fragment>
+    <p class="mb-10 max-w-[42em]">
       その原因は、<strong>あなたの能力ではなく「構造」</strong>にあるのかもしれません。近いものを選んでいただくと、対応するサービスへご案内します。
-    </p>
-
-    <div class="grid gap-8 lg:grid-cols-2">
-      <div>
-        <h3 class="mb-4 text-sm font-bold tracking-wide text-muted">
-          個人の方(リーダー・マネージャー)
-        </h3>
-        <ul class="space-y-3" data-reveal="group">
-          {personalWorries.map((worry) => (
-            <li>
-              <a
-                href="/services/#personal"
-                class="group flex items-center justify-between gap-4 rounded-lg border border-edge bg-white p-5 transition-colors duration-200 hover:border-primary-500"
-              >
-                <span class="font-bold text-primary-700">{worry}</span>
-                <span class="flex-none text-sm font-bold text-primary-500 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <p class="mt-4 rounded-lg border border-primary-100 bg-primary-100/40 p-4 text-sm" data-reveal>
-          どれが根っこなのか分からないときは、まず
-          <a href="/shindan/" class="font-bold text-primary-700 underline underline-offset-4">30秒診断(無料・登録不要)</a>
-          へ。チームが伸び悩む「本当のボトルネック」を確かめられます。
-        </p>
-      </div>
-      <div>
-        <h3 class="mb-4 text-sm font-bold tracking-wide text-muted">法人の方(人事・経営者)</h3>
-        <ul class="space-y-3" data-reveal="group">
-          {corporateWorries.map((worry) => (
-            <li>
-              <a
-                href="/services/#corporate"
-                class="group flex items-center justify-between gap-4 rounded-lg border border-edge bg-white p-5 transition-colors duration-200 hover:border-primary-500"
-              >
-                <span class="font-bold text-primary-700">{worry}</span>
-                <span class="flex-none text-sm font-bold text-primary-500 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  </Section>
-
-  {/* 課題(01)のあとに、誰の人生がどう変わるのかを時間の物語で見せる */}
-  <Section>
-    <SectionTitle no="02">誰が、どう変わるのか</SectionTitle>
-    <p class="mb-12 max-w-[42em]" data-reveal>
-      お渡しするのは、その場をしのぐ答えではありません。<strong>業種や職種が変わっても持ち運べる</strong>ポータブルスキルと、そこから組み立てる「思考OS」です。だから、変化はあなた一人では終わりません。
     </p>
 
     <div class="grid gap-12 lg:grid-cols-2 lg:gap-16">
       <div>
-        <h3 class="mb-6 text-sm font-bold tracking-wide text-muted">
-          個人の方(リーダー・マネージャー)
-        </h3>
-        <ol class="space-y-8" data-reveal="group">
-          {reachPersonal.map((item, i) => (
-            <li>
-              <span
-                class:list={[
-                  'block h-1.5 rounded-full',
-                  BAR_WIDTHS[i],
-                  i === reachPersonal.length - 1 ? 'bg-brand-orange' : 'bg-brand-teal',
-                ]}
-                aria-hidden="true"
-              ></span>
-              <p class="mt-4 font-bold text-primary-700">{item.scope}</p>
-              <p class="mt-1 text-sm text-muted">{item.body}</p>
+        <h3 class={groupLabel}>個人の方(リーダー・マネージャー)</h3>
+        <ul class="mt-4 border-t border-lp-carbon/20">
+          {personalWorries.map((worry) => (
+            <li class="border-b border-lp-carbon/20">
+              <a href="/services/#personal" class="group flex min-h-11 items-center justify-between gap-4 py-4 font-bold">
+                <span>{worry}</span>
+                <span class="flex-none text-sm transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+              </a>
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
-
       <div>
-        <h3 class="mb-6 text-sm font-bold tracking-wide text-muted">法人の方(人事・経営者)</h3>
-        <ol class="space-y-8" data-reveal="group">
-          {reachCorporate.map((item, i) => (
-            <li>
-              <span
-                class:list={[
-                  'block h-1.5 rounded-full',
-                  BAR_WIDTHS[i],
-                  i === reachCorporate.length - 1 ? 'bg-brand-orange' : 'bg-brand-teal',
-                ]}
-                aria-hidden="true"
-              ></span>
-              <p class="mt-4 font-bold text-primary-700">{item.scope}</p>
-              <p class="mt-1 text-sm text-muted">{item.body}</p>
+        <h3 class={groupLabel}>法人の方(人事・経営者)</h3>
+        <ul class="mt-4 border-t border-lp-carbon/20">
+          {corporateWorries.map((worry) => (
+            <li class="border-b border-lp-carbon/20">
+              <a href="/services/#corporate" class="group flex min-h-11 items-center justify-between gap-4 py-4 font-bold">
+                <span>{worry}</span>
+                <span class="flex-none text-sm transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+              </a>
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
     </div>
+    <p class="mt-8 max-w-[42em] text-sm text-lp-muted">
+      どれが根っこなのか分からないときは、まず
+      <a href="/shindan/" data-track="home_shindan_cta" data-loc="worries" class="font-bold text-lp-carbon underline underline-offset-4">30秒診断(無料・登録不要)</a>
+      へ。チームが伸び悩む「本当のボトルネック」を確かめられます。
+    </p>
+  </LpSection>
 
-    <p class="mt-12 max-w-[42em] font-bold text-primary-700" data-reveal>
+  {/* 課題(01)のあとに、誰の人生がどう変わるのかを時間の物語で見せる */}
+  <LpSection tone="cream" labelledby="home-reach-heading" no="02" label="変化" wide>
+    <Fragment slot="title">誰が、どう変わるのか</Fragment>
+    <p class="mb-12 max-w-[42em]">
+      お渡しするのは、その場をしのぐ答えではありません。<strong>業種や職種が変わっても持ち運べる</strong>ポータブルスキルと、そこから組み立てる「思考OS」です。だから、変化はあなた一人では終わりません。
+    </p>
+
+    <div class="grid gap-12 lg:grid-cols-2 lg:gap-16">
+      {reachGroups.map((group) => (
+        <div>
+          <h3 class={groupLabel}>{group.heading}</h3>
+          <ol class="mt-6 space-y-8">
+            {group.items.map((item, i) => (
+              <li>
+                <span
+                  class:list={[
+                    'block h-1.5 rounded-full',
+                    BAR_WIDTHS[i],
+                    i === group.items.length - 1 ? 'bg-brand-orange' : 'bg-lp-carbon/25',
+                  ]}
+                  aria-hidden="true"
+                ></span>
+                <p class="mt-4 font-bold">{item.scope}</p>
+                <p class="mt-1 text-sm text-lp-muted">{item.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+
+    <p class="mt-12 max-w-[42em] font-bold">
       そして、変わったあなたを見て、隣の誰かが変わりはじめます。人の成長は、人から人へと響き合っていきます。
     </p>
-    <p class="mt-6 text-xs text-muted" data-reveal>
+    <p class="mt-6 text-xs text-lp-muted">
       ※いずれも、プログラムを通じて目指す状態です。到達までの期間や度合いは、状況によって異なります。
     </p>
-    <p class="mt-6" data-reveal>
-      <a
-        href="/portable-skills/"
-        class="inline-flex min-h-11 items-center text-sm font-bold text-primary-700 underline-offset-4 hover:underline"
-      >
-        なぜ「持ち運べる」のか、ポータブルスキルの解説を読む →
-      </a>
+    <p class="mt-4">
+      <a href="/portable-skills/" class={textLink}>なぜ「持ち運べる」のか、ポータブルスキルの解説を読む</a>
     </p>
-  </Section>
+  </LpSection>
 
-  <Section tone="subtle">
-    <SectionTitle no="03">サービス</SectionTitle>
-    <p class="mb-8 max-w-[42em]" data-reveal>
+  <LpSection tone="white" labelledby="home-services-heading" no="03" label="サービス" wide>
+    <Fragment slot="title">サービス</Fragment>
+    <p class="mb-10 max-w-[42em]">
       「あと一歩の壁」を超えるための伴走プログラムです。個人は<strong>ステップ式</strong>、法人は<strong>自走化を前提</strong>に設計しています。
     </p>
 
-    <h3 class="mb-4 text-sm font-bold tracking-wide text-muted">個人向け|ステップ式</h3>
-    <ol class="grid gap-4 md:grid-cols-3 md:gap-6" data-reveal="group">
+    <h3 class={groupLabel}>個人向け|ステップ式</h3>
+    <ol class="mt-4 border-t border-lp-carbon/20">
       {personalServices.map((service) => (
-        <li class="flex flex-col rounded-lg border border-edge bg-white p-6">
-          <p class="mb-2 text-xs font-bold tracking-widest text-primary-500">{service.step}</p>
-          <h4 class="mb-1 text-lg font-semibold text-primary-700">{service.title}</h4>
-          <p class="mb-3 text-xs font-bold text-muted">{service.meta}</p>
-          <p class="flex-1 text-sm text-muted">{service.body}</p>
+        <li class="grid gap-2 border-b border-lp-carbon/20 py-6 md:grid-cols-[96px_1fr_1.3fr] md:items-baseline md:gap-8">
+          <p class="font-display text-xl leading-none text-lp-carbon">{service.step}</p>
+          <div>
+            <h4 class="text-lg leading-[1.5] font-bold">{service.title}</h4>
+            <p class="mt-1 text-xs font-bold text-lp-muted">{service.meta}</p>
+          </div>
+          <p class="text-sm text-lp-muted">{service.body}</p>
         </li>
       ))}
     </ol>
 
-    <h3 class="mt-10 mb-4 text-sm font-bold tracking-wide text-muted">法人向け</h3>
-    <div class="grid gap-4 md:grid-cols-2 md:gap-6" data-reveal="group">
+    <h3 class:list={[groupLabel, 'mt-12']}>法人向け</h3>
+    <ul class="mt-4 border-t border-lp-carbon/20">
       {corporateServices.map((service) => (
-        <div class="flex flex-col rounded-lg border border-edge bg-white p-6">
-          <h4 class="mb-1 text-lg font-semibold text-primary-700">{service.title}</h4>
-          <p class="mb-3 text-xs font-bold text-muted">{service.meta}</p>
-          <p class="flex-1 text-sm text-muted">{service.body}</p>
-        </div>
+        <li class="grid gap-2 border-b border-lp-carbon/20 py-6 md:grid-cols-[1fr_1.3fr] md:items-baseline md:gap-8">
+          <div>
+            <h4 class="text-lg leading-[1.5] font-bold">{service.title}</h4>
+            <p class="mt-1 text-xs font-bold text-lp-muted">{service.meta}</p>
+          </div>
+          <p class="text-sm text-lp-muted">{service.body}</p>
+        </li>
       ))}
-    </div>
+    </ul>
 
-    <p class="mt-8 text-center" data-reveal>
+    <p class="mt-10">
       <Button href="/services/" variant="secondary">サービスの詳細を見る</Button>
     </p>
-    <p class="mt-4 text-center text-xs text-muted" data-reveal>
+    <p class="mt-4 text-xs text-lp-muted">
       プログラム料金は、内容・期間により異なるため個別にご案内しています。
     </p>
-  </Section>
+  </LpSection>
 
-  <Section>
-    <SectionTitle no="04">研修でも、コンサルでもなく</SectionTitle>
-    <div data-reveal>
-      <Positioning />
+  <!-- ここまでで、診断と相談はできる。ここから先は、詳しく知りたい方だけが読む -->
+  <section aria-labelledby="home-more-heading" class="bg-lp-deep py-12 text-lp-cream md:py-16">
+    <div class="mx-auto max-w-[800px] px-5 text-center lg:px-10">
+      <p class="text-xs font-bold tracking-[0.2em] text-lp-cream/70">ここから先は</p>
+      <h2 id="home-more-heading" class="mt-3 text-xl leading-[1.5] font-bold md:text-2xl">詳しく知りたい方だけ、お読みください</h2>
+      <p class="mt-3 text-sm text-lp-cream/80">
+        考え方と、実績と、担当する人の話です。読まなくても、診断と相談はできます。
+      </p>
+      <ul class="mt-6 flex flex-wrap justify-center gap-3">
+        {jumps.map((jump) => (
+          <li>
+            <a href={jump.href} class="inline-flex min-h-11 items-center rounded-full border border-lp-cream px-5 text-sm font-bold">
+              {jump.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="mx-auto mt-8 max-w-[440px]">
+        <a
+          href="/shindan/"
+          data-track="home_shindan_cta"
+          data-loc="more"
+          class="group flex items-center justify-between gap-3 rounded-full bg-brand-orange py-3 pr-3 pl-7 text-left font-bold text-lp-ink transition-colors duration-200 hover:bg-accent-600"
+        >
+          <span>
+            先に、30秒診断を受ける
+            <span class="mt-0.5 block text-xs font-bold text-lp-ink/80">無料・登録不要・全6問</span>
+          </span>
+          <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lp-ink text-white" aria-hidden="true">
+            <svg class="transition-transform duration-200 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6"></path>
+            </svg>
+          </span>
+        </a>
+      </div>
     </div>
-  </Section>
+  </section>
 
-  <Section tone="subtle">
-    <SectionTitle no="05">私たちのやり方</SectionTitle>
-    <p class="mb-8 max-w-[42em]" data-reveal>
+  <LpSection quiet tone="cream" labelledby="home-position-heading" no="04" label="立ち位置" wide>
+    <Fragment slot="title">研修でも、コンサルでもなく</Fragment>
+    <Positioning />
+  </LpSection>
+
+  <LpSection quiet tone="white" labelledby="home-method-heading" no="05" label="やり方" wide>
+    <Fragment slot="title">私たちのやり方</Fragment>
+    <p class="mb-8 max-w-[42em]">
       知識を教えて終わりにはしません。教育 × 実践 × リフレクションの循環で、<strong>「わかる」を「できる」に変えます。</strong>
     </p>
-    <div data-reveal>
-      <MethodSteps />
-    </div>
-  </Section>
+    <MethodSteps />
+  </LpSection>
 
-  <Section>
-    <SectionTitle no="06">実績と、声。</SectionTitle>
+  <LpSection quiet tone="cream" labelledby="home-voices-heading" no="06" label="実績" wide>
+    <Fragment slot="title">実績と、声。</Fragment>
     <VoicesStats>
       <div slot="after-stats">
-        <h3 class="mb-4 text-sm font-bold tracking-wide text-muted">支援実績</h3>
+        <h3 class:list={[groupLabel, 'mb-4']}>支援実績</h3>
         <CaseList />
       </div>
     </VoicesStats>
-  </Section>
+  </LpSection>
 
-  <Section tone="subtle">
-    <SectionTitle no="07">安心してご相談いただける理由</SectionTitle>
-    <div class="grid gap-8 lg:grid-cols-[auto_1fr] lg:gap-12">
-      <div class="flex items-start gap-6" data-reveal>
-        <Image
-          src={tamaoka}
-          alt="代表取締役 玉岡諒太の写真"
-          width={320}
-          height={320}
-          class="h-28 w-28 flex-none rounded-full object-cover md:h-36 md:w-36"
-        />
-        <div>
-          <p class="text-xs font-bold tracking-wide text-muted">代表取締役・創業者</p>
-          <p class="mt-1 text-lg font-bold text-primary-700">玉岡 諒太</p>
-          <p class="mt-3 max-w-[24em] text-sm text-muted">
-            大阪の商店街で育ち、富士通・ベイカレント・ベンチャー・NECを経て独立。「作る側」と「支える側」の両方を歩いてきました。
-          </p>
-          <p class="mt-4">
-            <a
-              href="/profile/"
-              class="inline-flex min-h-11 items-center text-sm font-bold text-primary-700 underline-offset-4 hover:underline"
-            >
-              プロフィールを見る →
-            </a>
-          </p>
-          <p>
-            <a
-              href="/story/"
-              class="inline-flex min-h-11 items-center text-sm font-bold text-primary-700 underline-offset-4 hover:underline"
-            >
-              私たちがこの仕事をする理由(ストーリー) →
-            </a>
-          </p>
+  <LpSection quiet tone="white" labelledby="home-author-heading" no="07" label="担当する人" wide>
+    <Fragment slot="title">安心してご相談いただける理由</Fragment>
+    <div class="grid gap-10 lg:grid-cols-[320px_1fr] lg:gap-16">
+      <div>
+        <div class="flex items-end gap-5">
+          <Image
+            src={tamaoka}
+            alt="代表取締役 玉岡諒太の写真"
+            width={320}
+            height={320}
+            class="h-28 w-28 flex-none rounded-md object-cover min-[360px]:h-32 min-[360px]:w-32"
+            loading="lazy"
+          />
+          <div class="pb-1">
+            <RepTitle />
+            <p class="mt-1.5 text-2xl leading-tight font-bold">玉岡 諒太</p>
+            <p class="mt-1.5 text-xs text-lp-muted">代表取締役・創業者</p>
+          </div>
         </div>
+        <p class="mt-6 text-sm text-lp-muted">
+          大阪の商店街で育ち、富士通・ベイカレント・ベンチャー・NECを経て独立。「作る側」と「支える側」の両方を歩いてきました。
+        </p>
+        <p class="mt-2">
+          <a href="/profile/" class={textLink}>プロフィールを見る</a>
+        </p>
+        <p>
+          <a href="/story/" class={textLink}>私たちがこの仕事をする理由(ストーリー)</a>
+        </p>
       </div>
 
-      <ul class="grid gap-4 sm:grid-cols-2" data-reveal="group">
-        <li class="rounded-lg border border-edge bg-white p-5">
-          <h3 class="mb-1 text-sm font-semibold text-primary-700">実務で磨いた支援スキル</h3>
-          <p class="text-sm text-muted">
-            大手SE・戦略コンサル・ベンチャー・カスタマーサクセスの現場経験にもとづく、実践的な伴走です。
-          </p>
-        </li>
-        <li class="rounded-lg border border-edge bg-white p-5">
-          <h3 class="mb-1 text-sm font-semibold text-primary-700">少人数・高密度の体制</h3>
-          <p class="text-sm text-muted">
-            マンツーマンまたは3名程度の少人数で、一人ひとりの現場に深く入り込みます。
-          </p>
-        </li>
-        <li class="rounded-lg border border-edge bg-white p-5">
-          <h3 class="mb-1 text-sm font-semibold text-primary-700">土台は「ポータブルスキル」</h3>
-          <p class="text-sm text-muted">
-            厚生労働省も定義・推進する、業種や職種が変わっても持ち運べる実践的能力を育てます。
-            <a href="/portable-skills/" class="font-bold text-primary-700 underline underline-offset-4">解説を読む →</a>
-          </p>
-        </li>
-        <li class="rounded-lg border border-edge bg-white p-5">
-          <h3 class="mb-1 text-sm font-semibold text-primary-700">自走できたら、卒業</h3>
-          <p class="text-sm text-muted">
-            業務の代行はしません。支援が終わったあとに残るのは、報告書ではなく、自分たちで進められる人と型です。
-          </p>
-        </li>
-      </ul>
+      <dl class="border-t border-lp-carbon/20">
+        {trust.map((item) => (
+          <div class="grid gap-1 border-b border-lp-carbon/20 py-5 md:grid-cols-[220px_1fr] md:gap-8">
+            <dt class="font-bold">{item.title}</dt>
+            <dd class="text-sm text-lp-muted">
+              {item.body}
+              {item.link && (
+                <a href={item.link.href} class="font-bold text-lp-carbon underline underline-offset-4">{item.link.label}</a>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
-    <p class="mt-8 text-center" data-reveal>
+    <p class="mt-10">
       <Button href="/about/" variant="secondary">会社案内を見る</Button>
     </p>
-  </Section>
+  </LpSection>
 
-  <Section>
-    <SectionTitle no="08">お知らせ・コラム</SectionTitle>
+  <LpSection quiet tone="cream" labelledby="home-news-heading" no="08" label="お知らせ" wide>
+    <Fragment slot="title">お知らせ・コラム</Fragment>
     {news.length === 0 ? (
-      <p class="text-muted">現在、お知らせはありません。</p>
+      <p class="text-lp-muted">現在、お知らせはありません。</p>
     ) : (
-      <ul class="divide-y divide-edge rounded-lg border border-edge bg-white" data-reveal>
+      <ul class="border-t border-lp-carbon/20">
         {news.map((item) => (
-          <li>
-            <a
-              href={`/news/${item.id}/`}
-              class="flex flex-col gap-1 px-6 py-4 transition-colors duration-200 hover:bg-paper-subtle sm:flex-row sm:items-center sm:gap-4"
-            >
-              <time datetime={item.data.date.toISOString().slice(0, 10)} class="text-sm text-muted">
+          <li class="border-b border-lp-carbon/20">
+            <a href={`/news/${item.id}/`} class="flex min-h-11 flex-col gap-1 py-4 sm:flex-row sm:items-center sm:gap-5">
+              <time datetime={item.data.date.toISOString().slice(0, 10)} class="flex-none text-sm text-lp-muted">
                 {formatDate(item.data.date)}
               </time>
-              <span class="rounded-sm bg-paper-subtle px-2 py-0.5 text-xs font-bold text-muted">
-                {item.data.category}
-              </span>
-              <span class="font-medium">{item.data.title}</span>
+              <span class="flex-none text-xs font-bold text-lp-muted">{item.data.category}</span>
+              <span class="font-bold">{item.data.title}</span>
             </a>
           </li>
         ))}
       </ul>
     )}
-    <p class="mt-6 text-right" data-reveal>
-      <a href="/news/" class="inline-flex min-h-11 items-center text-sm font-bold text-primary-700 underline-offset-4 hover:underline">
-        お知らせ・コラムの一覧を見る
-      </a>
+    <p class="mt-4">
+      <a href="/news/" class={textLink}>お知らせ・コラムの一覧を見る</a>
     </p>
-  </Section>
+  </LpSection>
 
   {/* 事業の指針を、一行だけ静かに置く。詳細は会社案内へ送る */}
-  <section class="bg-paper-subtle">
-    <div class="mx-auto max-w-[1120px] px-5 py-20 md:py-28 lg:px-10">
-      <div class="mx-auto max-w-[44em] text-center" data-reveal>
-        <span class="mx-auto block h-px w-10 bg-brand-teal" aria-hidden="true"></span>
-        <p class="mt-8 text-lg leading-loose font-bold text-balance md:text-2xl">
-          私たちが遺したいのは、お金でも事業でもなく、人です。
-        </p>
-        <ul class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-10">
-          {values.map((value) => (
-            <li>
-              <p class="font-bold text-primary-700">{value.title}</p>
-              <p class="mt-0.5 text-xs text-muted">{value.sub}</p>
-            </li>
-          ))}
-        </ul>
-        <p class="mt-10">
-          <a
-            href="/about/#legacy"
-            data-track="legacy_click"
-            data-loc="home"
-            class="inline-flex min-h-11 items-center text-sm font-bold text-primary-700 underline-offset-4 hover:underline"
-          >
-            「人を遺す」という指針と、私たちの理念を読む →
-          </a>
-        </p>
-      </div>
+  <section aria-labelledby="home-legacy-heading" class="bg-lp-chalk text-lp-carbon">
+    <div class="mx-auto max-w-[800px] px-5 py-16 text-center md:py-24 lg:px-10">
+      <span class="mx-auto block h-px w-10 bg-lp-carbon/25" aria-hidden="true"></span>
+      <h2 id="home-legacy-heading" class="font-jp-display mt-8 text-2xl leading-[1.5] font-black md:text-[32px]">
+        私たちが遺したいのは、<span class="inline-block">お金でも事業でもなく、</span><span class="inline-block">人です。</span>
+      </h2>
+      <ul class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-10">
+        {values.map((value) => (
+          <li>
+            <p class="font-bold">{value.title}</p>
+            <p class="mt-0.5 text-xs text-lp-muted">{value.sub}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-8">
+        <a href="/about/#legacy" data-track="legacy_click" data-loc="home" class={textLink}>
+          「人を遺す」という指針と、私たちの理念を読む
+        </a>
+      </p>
     </div>
   </section>
 
