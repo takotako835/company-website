@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "lint": "astro check"
+    "lint": "astro check",
+    "tidy:output": "node scripts/tidy-output.mjs"
   },
   "engines": {
     "node": ">=22"

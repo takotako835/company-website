@@ -16,3 +16,6 @@ Thumbs.db
 
 # logs
 npm-debug.log*
+
+# 広告動画の書き出しで取得する書体(node scripts/ad-video/build.mjs が作り直す)
+scripts/ad-video/.cache/

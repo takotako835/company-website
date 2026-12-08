@@ -1,0 +1,71 @@
+---
+// サービス説明の動画の章。この先の章(01〜07)を読まなくても、全体の流れがつかめるようにする。
+// 勝手には再生しない(通信量と、動きが苦手な方のため)。再生するまでは、止め絵だけを読み込む。
+// 絵と文は scripts/ad-video/lpExplain.ts。動画を見られない方・読み上げで使う方のために、同じ内容を文字でも置く
+import LpDiagCta from './LpDiagCta.astro';
+
+interface Props {
+  /** public/movie/ の中のファイル名(拡張子なし) */
+  file: string;
+  /** 動画の長さ(秒) */
+  seconds: number;
+  /** 動画の内容(文字版)。場面ごとに1つ */
+  script: string[];
+  loc: string;
+  total: number;
+  /** 診断のボタンの文言 */
+  label?: string;
+  /** 動画に音声(代表の語り)が入っているとき。「音は出ません」の表示を替える */
+  sound?: boolean;
+}
+
+const { file, seconds, script, loc, total, label, sound = false } = Astro.props;
+---
+
+<section aria-labelledby="lp-movie-heading" id="lp-movie" class="scroll-mt-4 bg-lp-cream py-12 text-lp-carbon md:py-20">
+  <div class="mx-auto max-w-[800px] px-5 lg:px-10">
+    <p class="flex items-center gap-2.5 text-xs font-bold tracking-[0.2em] text-lp-muted">
+      <span class="h-1.5 w-1.5 flex-none bg-brand-orange" aria-hidden="true"></span>
+      読む時間のない方へ
+    </p>
+    <h2 id="lp-movie-heading" class="mt-3 text-2xl leading-[1.45] font-bold md:text-[32px] md:leading-[1.4]">
+      {seconds}秒の動画で、<span class="whitespace-nowrap">全体が分かります</span>
+    </h2>
+    <p class="mt-4">この先に書いてあることを、{seconds}秒にまとめました。診断から個別相談までの流れが分かります。</p>
+    <div class="mt-6 md:grid md:grid-cols-[minmax(0,340px)_1fr] md:items-start md:gap-10">
+      <div class="mx-auto max-w-[420px] md:mx-0">
+        <video
+          id="lp-movie-video"
+          class="block aspect-[4/5] w-full rounded-md border border-lp-carbon/20 bg-lp-cream"
+          width="1080"
+          height="1350"
+          controls
+          playsinline
+          preload="none"
+          poster={`/movie/${file}.webp`}
+          aria-label={`サービス説明の動画(${seconds}秒・${sound ? '音声つき' : '音なし'})`}
+          aria-describedby="lp-movie-note"
+        >
+          <source src={`/movie/${file}.mp4`} type="video/mp4" />
+        </video>
+        <p id="lp-movie-note" class="mt-2 text-xs text-lp-muted">{sound ? '代表の声が出ます。' : '音は出ません。'}同じ内容を、下に文字でも置いています。</p>
+      </div>
+      <div class="mt-6 md:mt-0">
+        <!-- 見終わった人に、次の一歩を示す(再生が終わったときだけ出る。各ページのスクリプトが切り替える) -->
+        <p id="lp-movie-next" class="mb-3 font-bold text-lp-carbon" aria-live="polite" hidden>ここまでが、全体です。次は、2分で測ってみてください。</p>
+        <div class="max-w-[420px]">
+          <LpDiagCta loc={loc} total={total} label={label} />
+        </div>
+        <details class="group mt-6 border-t border-b border-lp-carbon/20 text-sm">
+          <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 font-bold text-lp-carbon [&::-webkit-details-marker]:hidden">
+            動画の内容を、文字で読む
+            <span class="font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
+          </summary>
+          <ol class="grid gap-2 pb-4">
+            {script.map((line) => <li>{line}</li>)}
+          </ol>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>

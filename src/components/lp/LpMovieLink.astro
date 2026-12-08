@@ -1,0 +1,50 @@
+---
+// サービス説明の動画への入口。押すと動画の章(#lp-movie)へ移り、再生が始まる(再生は各ページのスクリプト)。
+// card = 冒頭に置く、再生の印つきの入口(ひと目で動画だと分かるように、再生ボタンと長さを見せる)
+// text = 濃い帯の中に置く、文字の入口
+interface Props {
+  loc: string;
+  /** 動画の長さ(秒) */
+  seconds: number;
+  variant?: 'card' | 'text';
+  /** 動画に音声(代表の語り)が入っているとき。「音は出ません」の表示を替える */
+  sound?: boolean;
+}
+
+const { loc, seconds, variant = 'card', sound = false } = Astro.props;
+const time = `0:${String(seconds).padStart(2, '0')}`;
+---
+
+{
+  variant === 'card' ? (
+    <a
+      href="#lp-movie"
+      data-track="lp_movie_link"
+      data-loc={loc}
+      class="js-lp-movie-link flex items-center gap-3.5 rounded-md border border-lp-carbon bg-white p-2 pr-4 text-left text-lp-carbon transition-colors duration-200 hover:bg-lp-chalk"
+    >
+      <span class="flex h-16 w-16 flex-none flex-col items-center justify-center gap-1.5 rounded-sm bg-lp-ink text-white" aria-hidden="true">
+        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-lp-ink">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2.5 1.2v9.6L10.5 6z" /></svg>
+        </span>
+        <span class="font-display text-xs leading-none font-normal tracking-wide">{time}</span>
+      </span>
+      <span class="min-w-0">
+        <span class="block font-bold">{seconds}秒の動画で、全体を見る</span>
+        <span class="mt-0.5 block text-xs font-bold text-lp-muted">{sound ? '読む時間のない方へ・代表が話します(音が出ます)' : '読む時間のない方へ・音は出ません'}</span>
+      </span>
+    </a>
+  ) : (
+    <a
+      href="#lp-movie"
+      data-track="lp_movie_link"
+      data-loc={loc}
+      class="js-lp-movie-link inline-flex min-h-11 items-center gap-2.5 text-sm font-bold text-lp-carbon"
+    >
+      <span class="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-brand-orange text-lp-ink" aria-hidden="true">
+        <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><path d="M2.5 1.2v9.6L10.5 6z" /></svg>
+      </span>
+      <span class="underline underline-offset-4">読む代わりに、{seconds}秒の動画で見る</span>
+    </a>
+  )
+}

@@ -1,0 +1,271 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import LineButton from '../../../components/ui/LineButton.astro';
+import LpFooter from '../../../components/lp/LpFooter.astro';
+import LpSection from '../../../components/lp/LpSection.astro';
+import LpVoice from '../../../components/lp/LpVoice.astro';
+import { SITE, consultPriceLabel } from '../../../lib/site';
+import { VOICES, VOICES_NOTE } from '../../../lib/lp/yoyuuVoices';
+import logoFull from '../../../assets/logo_full.png';
+import tamaoka from '../../../assets/tamaoka.jpg';
+
+// LINE登録者に届ける特別コラム(限定ページ・noindex)。原稿: docs/content/lp-yoyuu.md
+// 読み終えた人を個別相談(LINEで「個別相談」と送る)へつなぐのが、このページの役割。
+// TODO: 代表の実体験を2〜3文で入れるか、ユーザー確認のうえ追記する(創作しない)
+
+const consultSteps = [
+  'いま引っかかっている場面を、1つ伺います。',
+  '論点・結論・詰まりの3つで、一緒に整理します。',
+  '詰まりどころを1つ特定し、明日からやることを1つ決めます。',
+];
+
+const applySteps = [
+  { title: 'LINEで「個別相談」と送る', body: '4文字だけ・約30秒' },
+  { title: '予約フォームが届く', body: '都合のよい枠を選びます' },
+  { title: 'お支払いのご案内', body: '予約の確認後にお送りします' },
+];
+
+const faqs = [
+  {
+    q: '何を話せばいいか、まとまっていません',
+    a: 'まとまっていなくて大丈夫です。こちらから質問しながら、一緒に整理します。うまく話す準備は要りません。',
+  },
+  {
+    q: '弱みを見せるのが、得意ではありません',
+    a: '1対1・オンラインです。ほかの参加者はいません。話したくないことは、話さなくて構いません。',
+  },
+  {
+    q: '相談のあと、勧誘されませんか',
+    a: '売り込みはしません。続けたい方にだけ、1対1のコース(3つ)をご案内します。内容と料金は、診断のページに載せています。相談のあと、こちらからお勧めの連絡をすることはありません。相談だけで終えていただいて構いません。',
+  },
+  {
+    q: 'なぜ、無料ではないのですか',
+    a: '売り込みのための面談にしたくないからです。60分は、あなたの場面の整理だけに使います。',
+  },
+  {
+    q: '向いていないのは、どんな人ですか',
+    a: '聞くだけで変わりたい方には、向いていません。明日ひとつ試してみる方に向いています。お話を伺って、いまは必要ないと感じたら、正直にそうお伝えします。',
+  },
+  {
+    q: '会社に知られずに申し込めますか',
+    a: '会社を通さず、個人のままお申し込みいただけます。',
+  },
+];
+---
+
+<Base
+  title="格上の相手と落ち着いて話せる人の、「余裕」の正体"
+  description="余裕がある人が頭の中でやっている3つのことと、明日の会議から使える1行の準備。LINE登録者向けの特別コラムです。"
+  noindex
+  bare
+>
+  <header class="bg-lp-cream">
+    <div class="mx-auto max-w-[800px] px-5 pt-4 lg:px-10">
+      <div class="flex items-center justify-between gap-3 border-b border-lp-carbon/20 pb-3">
+        <Image src={logoFull} alt={SITE.companyName} height={64} class="h-7 w-auto" loading="eager" />
+        <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">特別コラム</p>
+      </div>
+    </div>
+  </header>
+
+  <article class="bg-lp-cream text-lp-carbon">
+    <div class="mx-auto max-w-[800px] px-5 pt-10 pb-16 md:pt-16 md:pb-24 lg:px-10">
+      <p class="flex items-center gap-2.5 text-xs font-bold tracking-[0.2em] text-lp-muted">
+        <span class="h-1.5 w-1.5 flex-none bg-brand-orange" aria-hidden="true"></span>
+        読了 約3分
+      </p>
+      <h1 class="mt-5 text-[32px] leading-[1.4] font-bold md:text-[44px] md:leading-[1.35]">
+        格上の相手と落ち着いて話せる人の、「余裕」の正体
+      </h1>
+
+      <div class="news-body mt-10">
+        <p>外見への投資を、ここまで続けてきた方へ。</p>
+        <p>
+          筋トレも、スキンケアも、服も。やると決めて、続けて、結果を出してきた。それは簡単なことではありません。まず、そこに敬意をお伝えします。
+        </p>
+        <p>
+          そのうえで、ひとつ伺います。部長や役員、取引先の決裁者を前にしたとき、いつもどおりに話せていますか。
+        </p>
+        <p>
+          言葉が早くなる。説明が長くなる。「で、結論は?」と言われて、頭が白くなる。もし心当たりがあっても、<strong>それは度胸の問題ではありません。</strong>
+        </p>
+
+        <h2>余裕は、性格ではありません</h2>
+        <p>
+          落ち着いて見える人は、肝が据わっているわけではありません。<strong>話の構造が見えているだけです。</strong>
+        </p>
+        <p>
+          地図を持って歩く人は、道に迷っても慌てません。現在地と行き先が分かっているからです。会話も同じです。余裕がある人は、頭の中で次の3つをやっています。
+        </p>
+
+        <h3>1. 「いま、何の話か」をつかんでいる</h3>
+        <p>
+          格上の相手は、たいてい時間がありません。知りたいのは一点です。「この場で、何を決めればいいのか」。
+        </p>
+        <p>
+          余裕がある人は、話す前にこれを一言で言えます。「今日は、A案とB案のどちらで進めるかを決めたい場です」。論点が定まっていれば、話がそれても戻ってこられます。
+        </p>
+
+        <h3>2. 仮でもいいので、結論を先に置いている</h3>
+        <p>正解が出るまで黙っていると、相手には「考えがない人」に見えます。</p>
+        <p>
+          余裕がある人は、仮の結論を先に置きます。「現時点では、A案がよいと考えています。理由は2つです」。間違っていても構いません。仮の結論があれば、相手は「どこが違うか」を言えます。そこから対話が始まります。
+        </p>
+
+        <h3>3. 「どこが詰まっているか」を一つに絞っている</h3>
+        <p>
+          問題を10個並べる人より、「詰まっているのはここです」と一つ指せる人のほうが、信頼されます。
+        </p>
+        <p>
+          すべてを説明しようとすると、早口になります。一番効くところを一つだけ持っていく。それだけで話す量が減り、落ち着いて見えます。
+        </p>
+
+        <h2>小手先のトーク術が、逆効果になる理由</h2>
+        <p>相づちの打ち方、目線、声のトーン。こうした技術は、土台があってこそ効きます。</p>
+        <p>
+          構造が見えていないまま技術だけを足すと、「話し方はうまいのに、中身が入ってこない」という印象になります。順番が逆なのです。<strong>先に中身、あとから話し方です。</strong>
+        </p>
+
+        <h2>明日の会議から使える、1行の準備</h2>
+        <p>次の会議の前に、メモに1行だけ書いてみてください。</p>
+      </div>
+
+      <p class="border-y-2 border-lp-carbon py-6 text-xl leading-[1.7] font-bold text-lp-carbon">
+        今日、この場で決めたいことは、<span class="whitespace-nowrap">＿＿＿＿です。</span>
+      </p>
+
+      <div class="news-body mt-6">
+        <p>
+          書けたら、冒頭でそのまま口に出します。書けなかったら、それがいまの課題です。恥ずかしいことではありません。書けないまま会議に出ている人は、少なくありません。
+        </p>
+
+        <h2>外見の次は、中身の番です</h2>
+        <p>
+          外見を磨き切った方は、「決めて、続ける」力をすでに持っています。考え方の型も、同じように身につきます。業種や職種が変わっても持ち運べる力なので、私たちは「ポータブルスキル」と呼んでいます。
+        </p>
+      </div>
+
+      <div class="mt-12 flex items-center gap-4 border-t border-lp-carbon/20 pt-6">
+        <Image
+          src={tamaoka}
+          alt="代表取締役 玉岡諒太の写真"
+          width={128}
+          height={128}
+          class="h-16 w-16 flex-none rounded-md object-cover"
+          loading="lazy"
+        />
+        <div>
+          <p class="font-bold">玉岡 諒太</p>
+          <p class="text-xs text-lp-muted">{SITE.companyName} 代表取締役</p>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- 個別相談への橋渡し -->
+  <section aria-labelledby="col-consult-heading" class="lp-dark bg-lp-deep py-16 text-lp-carbon md:py-28">
+    <div class="mx-auto max-w-[800px] px-5 lg:px-10">
+      <p class="font-jp-display text-[clamp(30px,10.2vw,44px)] leading-[1.18] font-black md:text-[72px] md:leading-[1.12]">
+        <span class="block">仕事にも、</span>
+        <span class="block text-lp-accent">フォームがある。</span>
+      </p>
+      <!-- 料金と条件は、小さな札ではなく、読める大きさではっきり見せる -->
+      <div class="mt-10 mb-10 border-y border-lp-carbon/20 py-5">
+        <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">個別相談</p>
+        <p class="mt-2 text-xl font-bold md:text-2xl">{consultPriceLabel()}・オンライン・1対1</p>
+      </div>
+      <h2 id="col-consult-heading" class="text-2xl font-bold md:text-[32px]">
+        ご自身の場面で、整理してみませんか
+      </h2>
+      <p class="mt-6 opacity-95">
+        3つの型は、読むだけなら3分です。難しいのは、自分の場面に当てはめるところです。ジムでいう、フォームチェックだと思ってください。体づくりにトレーナーがつくように、中身づくりには、玉岡が隣につきます。個別相談では、あなたの実際の場面を取り上げ、<strong>「どこから手を付けるか」の見立てを、その場でお渡しします。</strong>
+      </p>
+
+      <h3 class="mt-10 text-lg font-bold">60分でやること</h3>
+      <ol class="mt-4 border-b border-lp-carbon/20">
+        {
+          consultSteps.map((step, index) => (
+            <li class="grid grid-cols-[2rem_1fr] items-baseline gap-3 border-t border-lp-carbon/20 py-4">
+              <span class="font-display text-2xl leading-none font-normal text-lp-accent" aria-hidden="true">
+                {index + 1}
+              </span>
+              <span>{step}</span>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="mt-10 max-w-[420px]">
+        <LineButton loc="lp_column_consult" />
+      </div>
+      <p class="mt-4 text-sm opacity-95">
+        売り込みはしません。合わないと感じたら、そこで終わりにして大丈夫です。
+      </p>
+    </div>
+  </section>
+
+  <!-- 受講者の声(インタビュー記事4本から。この診断・このLPから来た方の声ではない、と明記する) -->
+  <LpSection tone="chalk" labelledby="col-voices-heading" no="01" label="先に鍛えた人">
+    <Fragment slot="title">先に鍛えた人も、<span class="block">同じところで止まっていました</span></Fragment>
+    <ul data-reveal="group">
+      {VOICES.map((voice) => <LpVoice voice={voice} />)}
+    </ul>
+    <p class="mt-8 border-t border-lp-carbon/20 pt-4 text-xs text-lp-muted">{VOICES_NOTE}</p>
+  </LpSection>
+
+  <!-- 申し込みの流れ -->
+  <LpSection labelledby="col-apply-heading" no="02" label="申し込み">
+    <Fragment slot="title">お申し込みは、<span class="whitespace-nowrap">3ステップです</span></Fragment>
+    <ol data-reveal="group">
+      {
+        applySteps.map((step, index) => (
+          <li class="relative grid grid-cols-[2.75rem_1fr] gap-4 pb-8 last:pb-0">
+            {index < applySteps.length - 1 && (
+              <span class="absolute top-12 bottom-2 left-[0.8rem] w-px bg-lp-carbon/25" aria-hidden="true" />
+            )}
+            <span class="font-display text-[44px] leading-[0.9] font-normal text-lp-carbon" aria-hidden="true">
+              {index + 1}
+            </span>
+            <div>
+              <h3 class="text-lg leading-[1.5] font-bold md:text-xl">{step.title}</h3>
+              <p class="mt-2 text-sm text-lp-muted">{step.body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </LpSection>
+
+  <!-- 不安への先回り -->
+  <LpSection tone="chalk" labelledby="col-faq-heading" no="03" label="気になること">
+    <Fragment slot="title">申し込む前に、気になること</Fragment>
+    <dl class="border-b border-lp-carbon/20">
+      {
+        faqs.map((faq) => (
+          <div class="border-t border-lp-carbon/20 py-6">
+            <dt class="grid grid-cols-[1.75rem_1fr] items-baseline gap-2 text-lg leading-[1.6] font-bold text-lp-carbon">
+              <span class="font-display text-xl leading-none font-normal text-lp-carbon" aria-hidden="true">Q</span>
+              <span>{faq.q}</span>
+            </dt>
+            <dd class="mt-3 pl-[2.25rem]">{faq.a}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <div class="mx-auto mt-12 max-w-[420px]">
+      <LineButton loc="lp_column_faq" />
+    </div>
+    <p class="mt-4 text-center text-sm text-lp-muted">読むだけで終えていただいても、もちろん構いません。</p>
+    <p class="mt-6 text-center text-sm">
+      <a
+        href="/lp/yoyuu/#lp-diag"
+        class="inline-flex min-h-11 items-center font-bold text-lp-carbon underline underline-offset-4"
+      >
+        まだ測っていない方は、2分で「仕事の戦闘力」を測る
+      </a>
+    </p>
+  </LpSection>
+
+  <LpFooter />
+</Base>

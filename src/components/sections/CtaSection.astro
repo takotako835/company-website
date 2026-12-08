@@ -1,5 +1,6 @@
 ---
 import LineButton from '../ui/LineButton.astro';
+import { consultPriceLabel } from '../../lib/site';
 
 // 全ページ末尾の問い合わせ誘導。相談内容を具体化した2つの導線に分ける
 // (個人=LINEが最短 / 法人・料金=フォーム)。文言は既存3ページのCTAブロックを踏襲
@@ -34,7 +35,7 @@ const { heading = 'まず、話してみませんか' } = Astro.props;
     <div class="mx-auto mt-12 grid max-w-[880px] gap-4 md:grid-cols-2 md:gap-6" data-reveal="group">
       <div class="flex flex-col rounded-lg border border-white/20 bg-white/5 p-6 md:p-8">
         <p class="mb-3 inline-block self-start rounded-full bg-white/15 px-3 py-1 text-xs font-bold tracking-wide">
-          個人の方|60分・3,000円・オンライン
+          個人の方|{consultPriceLabel()}・オンライン
         </p>
         <h3 class="mb-2 text-lg font-bold">まずは、現状のモヤモヤを話してみる</h3>
         <p class="mb-6 flex-1 text-sm opacity-90">

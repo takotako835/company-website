@@ -1,9 +1,18 @@
 import { defineMiddleware } from 'astro:middleware';
+import { phraseHtml } from './lib/lp/phrase';
 
 // 静的サイトのときは render.yaml で付けていたヘッダを、SSR ではここで付与する
 // (docs/05_tech-spec.md §5)
 export const onRequest = defineMiddleware(async (context, next) => {
-  const response = await next();
+  let response = await next();
+
+  // 広告LP(/lp/)だけ、折り返してよい位置に <wbr> を入れる。iPhone では CSS の auto-phrase が
+  // 効かず、語の途中で折り返されるため(src/lib/lp/phrase.ts)
+  if (context.url.pathname.startsWith('/lp/') && (response.headers.get('content-type') ?? '').includes('text/html')) {
+    const headers = new Headers(response.headers);
+    headers.delete('content-length');
+    response = new Response(phraseHtml(await response.text()), { status: response.status, headers });
+  }
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set('X-Frame-Options', 'SAMEORIGIN');

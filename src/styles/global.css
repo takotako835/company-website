@@ -35,9 +35,85 @@
   --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans",
     "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
 
+  /*
+   * 広告LP /lp/yoyuu/ 専用(2026年11月30日 ユーザー承認: このLPに限り、色と書体を足してよい)。
+   * コーポレートサイトの各ページでは使わない。意図は docs/content/lp-yoyuu.md §23
+   *   2026年12月1日: 黒地をやめ、やわらかい明るい配色に変更(ユーザー指示)。
+   *   cream = 生成りの地 / band = 淡いアプリコットの帯 / carbon = あたたかい墨色(文字と小さな濃い部品)
+   *   chalk = 砂色の淡い面 / accent = 明るい地の上で読める、濃いめのオレンジ(文字用)
+   */
+  --color-lp-carbon: #2f2a26;
+  --color-lp-cream: #fdf9f3;
+  --color-lp-band: #fbead6;
+  --color-lp-accent: #c2571e;
+  /* 2026年12月1日(2回目): 引き締めのため、主張を置く帯だけを濃い色に。真っ黒ではなく、文字と同じあたたかい墨色 */
+  --color-lp-deep: #2f2a26;
+  /* 濃い面の中でも変わらない墨色(オレンジのボタンの上の文字など) */
+  --color-lp-ink: #2f2a26;
+  --color-lp-iron: #463f39;
+  --color-lp-chalk: #f6efe6;
+  --color-lp-muted: #6a625a;
+  /* 見出しとコピーに使う、いちばん太い日本語書体(Noto Sans JP Black・SIL Open Font License)。
+     使う文字だけを抜き出したファイルなので、入っていない文字は通常の書体で出る */
+  --font-jp-display: "LP Gothic Black", -apple-system, BlinkMacSystemFont, "Hiragino Sans",
+    "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+  /* 数字と英字だけに使う表示用書体(Anton・SIL Open Font License)。本文の日本語は従来の書体のまま */
+  --font-display: "Anton", "Arial Narrow", -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+  /* 手書きの添え書きだけに使う書体(Zen Kurenaido・SIL Open Font License)。使う文字だけを抜き出したファイル。
+     文字は src/lib/lp/yoyuuHand.ts に集めてある。広告LPだけで使う */
+  --font-hand: "LP Hand", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+
   /* 最小の文字サイズはキャプション規定の13px(02_design-system §3)。12pxは使わない */
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.6;
+}
+
+/* 広告LP専用の数字用書体。数字・英字の範囲だけを読み込む(約19KB)。使うページでしか取得されない */
+@font-face {
+  font-family: "Anton";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/anton-latin.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF;
+}
+
+/* 広告LP専用の、見出し・コピー用の日本語書体。見出しに使う文字だけを抜き出したもの(約58KB)。
+   文言を変えたら、抜き出し直す(docs/content/lp-yoyuu.md §33) */
+@font-face {
+  font-family: "LP Hand";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/zenkurenaido-subset.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "LP Gothic Black";
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  src: url("/fonts/notosansjp-black-subset.woff2") format("woff2");
+}
+
+/*
+ * あたたかい配色(2026年12月8日 ユーザー決定: HPも広告LPの世界観に統一する)。
+ * 共通の色の変数を、LPと同じ生成り・墨色・オレンジに置き換える。部品は書き換えなくても色が変わる。
+ * いまはトップページだけ(Base の warm)。ページごとに広げ、全ページがそろったら @theme の値を置き換える。
+ * 決まりは docs/02_design-system.md §2c
+ */
+.theme-warm {
+  --color-primary-900: #2f2a26;
+  --color-primary-700: #2f2a26;
+  --color-primary-500: #c2571e;
+  --color-primary-100: #f6efe6;
+  --color-ink: #2f2a26;
+  --color-muted: #6a625a;
+  --color-edge: #d9d3cc;
+  --color-paper: #fdf9f3;
+  --color-paper-subtle: #f6efe6;
+  /* ティールの細い線は、墨色の薄い線にする(LPに青系の色はない) */
+  --color-brand-teal: #c9c4be;
 }
 
 @layer base {
@@ -163,6 +239,180 @@
   [data-reveal='group'].is-visible > :nth-child(6) {
     transition-delay: 0.35s;
   }
+}
+
+/*
+ * 広告LP専用: 「未測定」の札の明滅(測っていないことを、動きで示す)。
+ * opacity だけを動かす。動きを減らす設定では動かさない
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .lp-blink {
+    animation: lp-blink 1.8s ease-in-out infinite;
+  }
+  @keyframes lp-blink {
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
+
+/*
+ * 広告LP専用: 濃い面(.lp-dark)の中では、文字・補足・差し色の色を、濃い地の上で読める色に入れ替える。
+ * 中の部品は同じクラス(text-lp-carbon など)のままでよい。濃い面の中に白いカードを置くときは .lp-light で戻す
+ */
+.lp-dark {
+  --color-lp-carbon: #fdf9f3;
+  --color-lp-muted: #d8cec2;
+  --color-lp-accent: #f39800;
+}
+.lp-light {
+  --color-lp-carbon: #2f2a26;
+  --color-lp-muted: #6a625a;
+  --color-lp-accent: #c2571e;
+}
+
+/*
+ * 広告LP専用の細部(docs/content/lp-yoyuu.md §36)
+ * .lp-ruler: 目盛り。「測る」というこのLPの主題を、区切りの線に使う(8pxごとの短い目盛りと、40pxごとの長い目盛り)
+ * .lp-grain: 濃い面にだけ重ねる、ごく薄い紙のざらつき。べた塗りの平板さを消す
+ */
+/* 折り返しは <wbr> を入れた位置(文節の切れ目)だけにする。iPhone でも同じ位置で折れる(src/lib/lp/phrase.ts)。
+   1文節が行より長いときだけ、途中で折る */
+body[data-lp-phrase] {
+  font-feature-settings: "chws" 1;
+  text-spacing-trim: trim-start;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+/* 本文も、行の長さをそろえる(文節で折ると右端が大きくでこぼこするため、各行を近い長さに整える) */
+body[data-lp-phrase] :is(p, li, dd):not(.whitespace-nowrap) {
+  text-wrap: balance;
+}
+/* 折り返さないと決めた語句の中では、<wbr> を効かせない */
+body[data-lp-phrase] .whitespace-nowrap wbr {
+  display: none;
+}
+/* ボタンや見出しは、最後の行に1語だけ残さない(行の長さをそろえる) */
+body[data-lp-phrase] :is(a, button, dt, figcaption) {
+  text-wrap: balance;
+}
+/* 方眼: 冒頭の地に、ごく薄い方眼紙の線。下へ行くほど消える(測定シートの見立て) */
+.lp-grid {
+  position: relative;
+  isolation: isolate;
+}
+.lp-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgb(47 42 38 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(47 42 38 / 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: 20px 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 92%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 92%);
+}
+/* 線だけの文字(帯の5つの力、最後の案内の数字) */
+.lp-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--color-lp-carbon);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* 冒頭の見出し: 1行ずつ、下から静かに現れる */
+  #lp-hero-heading > span {
+    animation: lp-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  #lp-hero-heading > span:nth-child(2) {
+    animation-delay: 0.1s;
+  }
+  #lp-hero-heading > span:nth-child(3) {
+    animation-delay: 0.2s;
+  }
+  @keyframes lp-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.35em);
+    }
+  }
+  /* 5つの力の帯: 同じ並びを2つ置いて、半分だけ流すと切れ目なく続く */
+  .lp-ticker {
+    animation: lp-ticker 36s linear infinite;
+  }
+  @keyframes lp-ticker {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+/* 手で書き込んだような印(広告LP)。蛍光ペンの下線と、紙を置いたような傾き */
+/* 押せるものの手応え(広告LP)。押した瞬間に、わずかに沈む。動きを減らす設定では何もしない */
+@media (prefers-reduced-motion: no-preference) {
+  body[data-lp-phrase] :is(a, button):is(.rounded-full, .rounded-md) {
+    transition-property: color, background-color, border-color, opacity, transform;
+    transition-duration: 0.2s;
+  }
+  body[data-lp-phrase] :is(a, button):is(.rounded-full, .rounded-md):active {
+    transform: scale(0.98);
+  }
+}
+/* 読み進み具合の線(広告LP)。画面のいちばん上に、細いオレンジの線が伸びる。対応していないブラウザでは出ない */
+.lp-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lp-progress {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 60;
+      height: 3px;
+      background: var(--color-brand-orange);
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      animation: lp-progress linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes lp-progress {
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+}
+/* 手書きの書体は、本文の字間(0.03em)を引き継がせない */
+.font-hand {
+  letter-spacing: -0.01em;
+  font-feature-settings: normal;
+}
+.lp-marker {
+  background-image: linear-gradient(transparent 62%, rgb(243 152 0 / 0.38) 62%, rgb(243 152 0 / 0.38) 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 0 0.15em;
+}
+.lp-paper {
+  transform: rotate(-0.8deg);
+  box-shadow: 0 1px 0 rgb(47 42 38 / 0.08), 0 10px 24px -18px rgb(47 42 38 / 0.45);
+}
+.lp-ruler {
+  height: 12px;
+  color: var(--color-lp-carbon);
+  opacity: 0.3;
+  background-image:
+    linear-gradient(90deg, currentColor 1px, transparent 1px),
+    linear-gradient(90deg, currentColor 1px, transparent 1px);
+  background-size:
+    40px 12px,
+    8px 5px;
+  background-repeat: repeat-x;
+  background-position: left bottom;
+}
+.lp-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 @layer components {

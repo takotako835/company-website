@@ -16,6 +16,17 @@ export const SITE = {
     'https://line.me/R/oaMessage/@798sqegp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87',
 } as const;
 
+/** LINE公式アカウントのID */
+export const LINE_ID = '@798sqegp';
+
+/**
+ * LINE公式アカウントに、指定の文言を入力済みの状態でトークを開くURL。
+ * LINE側のキーワード自動応答と文言を一致させること(コロンは全角)
+ */
+export function lineMessageUrl(text: string): string {
+  return `https://line.me/R/oaMessage/${LINE_ID}/?${encodeURIComponent(text)}`;
+}
+
 /** フッターに置く法的表記へのリンク */
 export const LEGAL_NAV = [
   { href: '/privacy/', label: 'プライバシーポリシー' },
@@ -30,6 +41,37 @@ export const NAV = [
   { href: '/profile/', label: '代表プロフィール' },
   { href: '/news/', label: 'お知らせ・コラム' },
 ] as const;
+
+/**
+ * 個別相談の料金(サイト全体で唯一掲載してよい金額。brief §6b / CLAUDE.md)。
+ * 2026年10月31日(土)までのお申し込みは500円(2026年10月15日 決定・再延長なし)。
+ * 期限を過ぎると、ページはリクエスト時の日付で自動的に通常価格だけの表記に戻る(SSR)。
+ * 11月1日以降、必要なら campaign 関連の3行を消すだけでよい。
+ */
+export const CONSULT = {
+  minutes: 60,
+  normal: '3,000円',
+  campaign: '500円',
+  campaignUntil: '2026-10-31',
+  campaignUntilLabel: '2026年10月31日(土)',
+} as const;
+
+/** 特別価格の期間中か(日本時間の当日23:59:59まで) */
+export function consultCampaignActive(now: Date = new Date()): boolean {
+  return now.getTime() <= new Date(`${CONSULT.campaignUntil}T23:59:59+09:00`).getTime();
+}
+
+/** 「60分・500円(通常3,000円・2026年10月31日(土)まで)」/ 期限後は「60分・3,000円」 */
+export function consultPriceLabel(): string {
+  if (!consultCampaignActive()) return `${CONSULT.minutes}分・${CONSULT.normal}`;
+  return `${CONSULT.minutes}分・${CONSULT.campaign}(通常${CONSULT.normal}・${CONSULT.campaignUntilLabel}まで)`;
+}
+
+/** 文中用: 「通常3,000円のところ、2026年10月31日(土)までのお申し込みは500円」/ 期限後は「3,000円」 */
+export function consultPriceNote(): string {
+  if (!consultCampaignActive()) return CONSULT.normal;
+  return `通常${CONSULT.normal}のところ、${CONSULT.campaignUntilLabel}までのお申し込みは${CONSULT.campaign}`;
+}
 
 /** 日付を「2026年8月27日」形式にする(04_copywriting-guide §4) */
 export function formatDate(date: Date): string {

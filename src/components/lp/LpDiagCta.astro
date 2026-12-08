@@ -1,0 +1,38 @@
+---
+// 診断へ進むボタン(オレンジ)。文字は左、右端に矢印の丸。LPの中で形をそろえるために部品にする
+interface Props {
+  loc: string;
+  total: number;
+  /** ボタンの文言(美容版では「仕事の素肌力を、測ってみる」) */
+  label?: string;
+}
+
+const { loc, total, label = '仕事の戦闘力を、測ってみる' } = Astro.props;
+---
+
+<a
+  href="#lp-diag"
+  data-track="lp_diag_cta"
+  data-loc={loc}
+  class="js-lp-diag-link group flex items-center justify-between gap-3 rounded-full bg-brand-orange py-3 pr-3 pl-7 text-left font-bold text-lp-ink transition-colors duration-200 hover:bg-accent-600"
+>
+  <span>
+    {label}
+    <span class="mt-0.5 block text-xs font-bold text-lp-ink/80">無料・登録不要・約2分・全{total}問</span>
+  </span>
+  <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lp-ink text-white" aria-hidden="true">
+    <svg
+      class="transition-transform duration-200 group-hover:translate-x-1"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M5 12h14M13 6l6 6-6 6"></path>
+    </svg>
+  </span>
+</a>

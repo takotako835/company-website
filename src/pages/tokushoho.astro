@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Breadcrumb from '../components/layout/Breadcrumb.astro';
 import Section from '../components/layout/Section.astro';
 import SectionTitle from '../components/ui/SectionTitle.astro';
-import { SITE } from '../lib/site';
+import { SITE, CONSULT, consultCampaignActive } from '../lib/site';
 
 // 原文: docs/content/tokushoho.html(既存サイトの内容をそのまま移植。文言は変更しない)
 // TODO: 原文のキャンセル欄にあった「お支払いページ(payment.html)」へのリンクは、
@@ -19,7 +19,7 @@ const rows: { label: string; body: string; note?: string }[] = [
   },
   {
     label: '販売価格',
-    body: '個別相談: 3,000円(税込)/ 60分',
+    body: `個別相談: ${CONSULT.normal}(税込)/ 60分${consultCampaignActive() ? `(${CONSULT.campaignUntilLabel}までのお申し込みは特別価格${CONSULT.campaign}(税込))` : ''}`,
     note: '勉強会・1on1コーチング: お申し込み前に、書面またはLINEで個別にご提示します',
   },
   {

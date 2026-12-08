@@ -1,0 +1,190 @@
+// 広告LPの折り返し位置を、文節の切れ目にそろえる(docs/content/lp-yoyuu.md §37)。
+//
+// サイト全体は CSS の word-break: auto-phrase に任せているが、これは iPhone(Safari と、
+// Instagram・LINE のアプリ内ブラウザ)では効かず、語の途中で折り返される。広告LPは読む人の
+// ほとんどが iPhone なので、ここだけは折り返してよい位置に <wbr> を入れ、CSS の
+// word-break: keep-all で、それ以外では折り返さないようにする(どのブラウザでも同じ位置で折れる)。
+//
+// 追加のライブラリは使わず、ブラウザと Node に標準の Intl.Segmenter(単語分割)の結果を、
+// 下の規則で文節にまとめる。規則は、このLPの文章で確かめたもの。文章を足したら、
+// 折り返しを実際の画面で確かめること。
+
+const HIRA = /[ぁ-ゖ]/;
+const KATA = /[ァ-ヺー]/;
+const KANJI = /[一-鿿々〆ヶ]/;
+const DIGIT = /[0-9]/;
+const LATIN = /[A-Za-z]/;
+const JA = /[ぁ-ゖァ-ヺー一-鿿々]/;
+
+/** このあとでは折り返してよい記号 */
+const BREAK_AFTER = new Set([...'、。?!?!」』))・…|/']);
+/** 行の頭に来てはいけない文字(この前では折り返さない) */
+const NO_LINE_START = new Set([...'、。?!?!」』))・…ー々〜:;,.']);
+/** 閉じかっこ */
+const CLOSING = new Set([...'」』))']);
+/** 開きかっこ(このあとでは折り返さない) */
+const OPENING = new Set([...'「『((']);
+/** 次の語とひと続きにする接頭の語 */
+const PREFIX = new Set(['お', 'ご', '約', '第', '全', '各', '毎', '計', '前回', '今回', 'いい', '同じ', 'この', 'その', 'どの']);
+/** ひらがなで始まるが、文節の頭になる語 */
+const INDEPENDENT = new Set([
+  'あなた', 'まだ', 'まず', 'すぐ', 'どこ', 'ここ', 'そこ', 'その', 'この', 'どの', 'ほか', 'いつも',
+  'おかげ', 'それ', 'これ', 'もう', 'なぜ', 'もちろん', 'ちょっと', 'ひとつ', 'たとえば', 'そのまま', 'いちばん',
+  'だから', 'なのに', 'わかる', 'やる', 'やり', 'よい', 'うまく', 'つまり', 'もし',
+  'いつ', 'どれ', 'ところ', 'こちら', 'そちら', 'まとまって', 'ありません', 'あります', 'しません', 'くり返し',
+]);
+
+/** 格助詞など。このあとには、新しい文節が来やすい */
+const CASE = new Set([
+  'を', 'に', 'が', 'は', 'も', 'で', 'と', 'へ', 'つ', 'でも', 'ても', 'かを', 'のかを', 'のかが', 'ところで', 'ことで', 'ことに',
+  'ことを', 'ことが', 'ことは', 'ものを', 'には', 'では', 'とは', 'にも',
+]);
+/** 「お届け」「ご案内」の「お」「ご」の前で折り返してよい、前の語 */
+const BEFORE_HONORIFIC = new Set([...CASE, 'の', 'から', 'だけ', 'まで', 'より', 'まま']);
+/** ひらがなで始まるが、前の語につく語(助詞・助動詞・補助動詞) */
+const NOT_HEAD = new Set([
+  'しか', 'だけ', 'まで', 'から', 'より', 'ほど', 'など', 'って', 'です', 'でし', 'ます', 'まし', 'ませ', 'ない', 'なく',
+  'なかっ', 'なら', 'いる', 'おり', 'くる', 'いく', 'ください', 'くだ', 'ござい', 'あり', 'ある', 'あっ', 'する', 'して', 'した',
+  'しま', 'され', 'させ', 'しよ', 'でも', 'では', 'には', 'とは', 'にも', 'ても', 'ので', 'のに', 'という', 'いう', 'いっ',
+  'しまう', 'しまっ', 'もらう', 'もらっ', 'いただ', 'いただい', 'くれ', 'すぎ', 'ながら', 'たり', 'られる', 'られ', 'れる',
+]);
+/** 連用形の語尾。『落ち着く』『渡り歩く』のように、次の漢字とひと続きの動詞になりやすい */
+const STEM_END = /^[一-鿿][いきぎしちびみりえけげせねべめれ]$/;
+
+/** 単語分割ではうまく拾えない、文節の頭(この語の前で区切る) */
+const FORCE_HEAD = ['もとづいて', 'もとづく', 'さかのぼ'];
+
+let segmenter: Intl.Segmenter | null | undefined;
+const words = (text: string): string[] | null => {
+  if (segmenter === undefined) {
+    segmenter = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter('ja', { granularity: 'word' }) : null;
+  }
+  return segmenter ? [...segmenter.segment(text)].map((s) => s.segment) : null;
+};
+
+/** prev の直後・seg の直前で折り返してよいか */
+function canBreak(prev: string, seg: string, next: string | undefined): boolean {
+  const before = prev[prev.length - 1] ?? '';
+  const first = seg[0] ?? '';
+  if (!before || !first) return false;
+  if (NO_LINE_START.has(first)) return false;
+  if (/\s/.test(first) || /\s/.test(before)) return false; // 空白は、ブラウザがふつうに折り返す
+  if (OPENING.has(before)) return false;
+  // 閉じかっこのあとの助詞(「…」の、「…」と)は、かっこにつける
+  if (CLOSING.has(before) && HIRA.test(first)) return false;
+  if (BREAK_AFTER.has(before)) return true;
+  if (OPENING.has(first)) return JA.test(before);
+  if (PREFIX.has(prev)) return false;
+  if (DIGIT.test(first)) return HIRA.test(before);
+  if (LATIN.test(first)) return JA.test(before);
+  if (KATA.test(first)) return HIRA.test(before);
+  if (KANJI.test(first)) {
+    if (!HIRA.test(before)) return false; // 漢字・カタカナ・数字のあとは、ひと続きの語
+    // 「の方」「その場」「言いたい」のような漢字1字は、前につなげる。
+    // ただし「次は」「力を」のように、あとに助詞が来て、それだけで文節になる長さがあれば切る
+    if (seg === '自身') return false;
+    if (STEM_END.test(prev)) return false;
+    if (seg.length === 1) return CASE.has(prev) && next !== undefined && HIRA.test(next[0] ?? '');
+    return true;
+  }
+  if (HIRA.test(first)) {
+    if (next === undefined || NOT_HEAD.has(seg)) return false;
+    if (seg === 'お' || seg === 'ご') return BEFORE_HONORIFIC.has(prev);
+    if (INDEPENDENT.has(seg)) return JA.test(before);
+    return seg.length >= 2 && CASE.has(prev);
+  }
+  return false;
+}
+
+/** 文を、折り返してよい位置で区切る */
+export function phrases(text: string): string[] {
+  const segs = words(text);
+  if (!segs || segs.length < 2) return [text];
+  const out: string[] = [segs[0]!];
+  for (let i = 1; i < segs.length; i++) {
+    const seg = segs[i]!;
+    const prev = segs[i - 1]!;
+    if (canBreak(prev, seg, segs[i + 1])) out.push(seg);
+    // 閉じかっこのあとの助詞は、ブラウザが勝手に折り返さないよう、つなぎの文字(U+2060)で留める
+    else out[out.length - 1] += (CLOSING.has(prev[prev.length - 1] ?? '') && HIRA.test(seg[0] ?? '') ? '⁠' : '') + seg;
+  }
+  for (const head of FORCE_HEAD) {
+    for (let i = 0; i < out.length; i++) {
+      const at = out[i]!.indexOf(head);
+      if (at > 0) out.splice(i, 1, out[i]!.slice(0, at), out[i]!.slice(at));
+    }
+  }
+  return out;
+}
+
+const INLINE = /^<\/?(strong|span|a|b|em|small|wbr)[\s>/]/i;
+const SKIP = /^<(script|style|svg|title|canvas|textarea|noscript)[\s>]/i;
+
+/** HTMLの文字の部分にだけ <wbr> を入れる(サーバー側。タグ・script・svg には触れない) */
+export function phraseHtml(html: string): string {
+  const start = html.indexOf('<body');
+  if (start < 0) return html;
+  const head = html.slice(0, start);
+  const tokens = html
+    .slice(start)
+    .split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>|<canvas[\s\S]*?<\/canvas>|<!--[\s\S]*?-->|<[^>]+>)/);
+  let tail = ''; // 直前の文字(インラインのタグをまたいで、続きの文かどうかを見るため)
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]!;
+    if (i % 2 === 1) {
+      if (!INLINE.test(token) && !token.startsWith('<!--')) tail = '';
+      if (SKIP.test(token)) tail = '';
+      continue;
+    }
+    if (!token.trim()) continue;
+    const parts = JA.test(token) ? phrases(token) : [token];
+    let lead = '';
+    if (tail && !/\s$/.test(tail) && !/^\s/.test(token)) {
+      // タグの前後で文が続いているとき: つなげて区切り、つなぎ目が切れ目なら <wbr> を置く
+      const last = (words(tail) ?? [tail]).pop() ?? '';
+      const joined = phrases(last + token);
+      if (joined.length > 1 && joined[0] === last) lead = '<wbr>';
+    }
+    tokens[i] = lead + parts.join('<wbr>');
+    tail = token;
+  }
+  return head + tokens.join('').replace('<body', '<body data-lp-phrase');
+}
+
+/** 画面の中で組み立てた部分(設問・結果)に <wbr> を入れる(ブラウザ側)。何度呼んでも同じ結果になる */
+export function applyPhrases(root: HTMLElement): void {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const targets: Text[] = [];
+  let node: Node | null;
+  while ((node = walker.nextNode())) {
+    const text = node as Text;
+    if (!text.data.trim() || text.parentElement?.closest('svg, script, style')) continue;
+    targets.push(text);
+  }
+  const BLOCK = 'p, li, div, dt, dd, h1, h2, h3, h4, button, td, th, figcaption';
+  let prev: Text | null = null;
+  for (const text of targets) {
+    // 太字などのタグをまたいで文が続いているとき: つなぎ目が切れ目なら <wbr> を置く
+    const before = prev;
+    prev = text;
+    if (
+      before &&
+      text.previousSibling?.nodeName !== 'WBR' &&
+      before.parentElement?.closest(BLOCK) === text.parentElement?.closest(BLOCK) &&
+      !/\s$/.test(before.data) &&
+      !/^\s/.test(text.data)
+    ) {
+      const last = (words(before.data) ?? [before.data]).pop() ?? '';
+      const joined = phrases(last + text.data);
+      if (joined.length > 1 && joined[0] === last) text.before(document.createElement('wbr'));
+    }
+    const parts = JA.test(text.data) ? phrases(text.data) : [text.data];
+    if (parts.length < 2) continue;
+    const fragment = document.createDocumentFragment();
+    parts.forEach((part, index) => {
+      if (index > 0) fragment.appendChild(document.createElement('wbr'));
+      fragment.appendChild(document.createTextNode(part));
+    });
+    text.replaceWith(fragment);
+  }
+}

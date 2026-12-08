@@ -1,0 +1,15 @@
+---
+// 広告LPの章番号。大きな数字+細い罫線+短い札。見出しの上に置く(飾りなので読み上げない)
+interface Props {
+  no: string;
+  label?: string;
+}
+
+const { no, label } = Astro.props;
+---
+
+<p class="flex items-end gap-4" aria-hidden="true">
+  <span class="font-display text-[44px] leading-[0.8] font-normal text-lp-carbon md:text-[56px]">{no}</span>
+  <span class="mb-0.5 h-px flex-1 bg-lp-carbon/25"></span>
+  {label && <span class="text-xs leading-none font-bold tracking-[0.2em] text-lp-muted">{label}</span>}
+</p>

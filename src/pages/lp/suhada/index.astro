@@ -1,0 +1,1754 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import LpColumnCta from '../../../components/lp/LpColumnCta.astro';
+import LpDiagCta from '../../../components/lp/LpDiagCta.astro';
+import LpFooter from '../../../components/lp/LpFooter.astro';
+import LpMovie from '../../../components/lp/LpMovie.astro';
+import LpMovieLink from '../../../components/lp/LpMovieLink.astro';
+import LpSection from '../../../components/lp/LpSection.astro';
+import LpSectionNo from '../../../components/lp/LpSectionNo.astro';
+import LpVoice from '../../../components/lp/LpVoice.astro';
+import { CONSULT, LINE_ID, SITE, consultPriceLabel, lineMessageUrl } from '../../../lib/site';
+import { QUESTIONS } from '../../../lib/lp/suhadaDiag';
+import { HAND } from '../../../lib/lp/suhadaHand';
+import { ALTERNATIVES, CASES, CASES_NOTE, PLANS, SESSIONS, formatYen, planTerms } from '../../../lib/lp/suhadaPlans';
+import { VOICES, VOICES_NOTE } from '../../../lib/lp/suhadaVoices';
+import symbolOrange from '../../../assets/maido_symbol_orange.png';
+import tamaoka from '../../../assets/tamaoka.jpg';
+
+// Segment3(外見投資完了層)向けの広告LP・美容版。筋トレ版(/lp/yoyuu/)と同じ組み立てで、たとえを「美容」に替えたもの。
+// 原稿: docs/content/lp-suhada.md。読者は男女どちらも(性別を感じさせる言葉は使わない)。
+// 着想: 美容液の成分は30秒で語れるのに、自分の成果は30秒で語れない。だから、メイクを落とした素の実力(素肌力)を測る。
+// 筋トレ版を直したときは、こちらにも同じ直しが要るかを確かめること(別のファイルになっている)
+// 流れ: 1タップの問い → 「仕事の素肌力」診断(10問) → 結果 → LINEで続きを受け取る。
+// 診断をしない人は、LINEで特別コラムだけを受け取れる。回遊させないためナビは置かない。
+// TODO: LINE側のキーワード応答を設定する(output/納品_20261130_Segment3LP/02_LINEに設定/)
+//       「余裕コラム」系3つと、診断結果「素肌力診断：◯◯力」5つ
+// 広告の経路タグ(?src= を LINE へのリンクに引き継ぐ)は、静的版の書き出し時に <head> の先頭へ入れる。
+//   中身は src/lib/lp/yoyuuAdTag.html(2026年12月6日・ユーザー支給)。このページのスクリプトからは withSrc() で呼ぶ
+const LINE_KEYWORD = '余裕コラム';
+const lineUrl = lineMessageUrl(LINE_KEYWORD);
+// コースについての質問・支払い方法の相談は、LINEで受ける(自動応答はなく、玉岡が返信する)
+const courseQuestionUrl = lineMessageUrl('コースについて質問');
+const totalQuestions = QUESTIONS.length + 1;
+
+// 広告ごとの見出し案(?h=キー で切り替え)。行の区切りは意味の切れ目。追加・変更は原稿 §20 と合わせる
+const headlines: Record<string, string[]> = {
+  b: ['肌の調子は、鏡で分かる。', '仕事の調子は、', 'まだ測っていない。'],
+  c: ['スキンケアは、毎日続いている。', '会議での発言は、', 'まだ整えていない。'],
+  d: ['外見は、丁寧に整えてきた。', '次に整えるのは、', '中身です。'],
+  e: ['11問で測る、仕事の素肌力。', '500点満点で、', 'いま何点でしょう。'],
+};
+
+// ファーストビューに置く「結果の見本」。測ると何が出るのかを、測る前に見せる。
+// 形は見本で、点数は「?」にしてある(実在の誰かの結果に見えないようにするため)
+const SAMPLE_CX = 180;
+const SAMPLE_CY = 128;
+const SAMPLE_R = 78;
+const sampleAt = (index: number, value: number): [number, number] => {
+  const angle = ((-90 + index * 72) * Math.PI) / 180;
+  return [SAMPLE_CX + SAMPLE_R * (value / 100) * Math.cos(angle), SAMPLE_CY + SAMPLE_R * (value / 100) * Math.sin(angle)];
+};
+const samplePoints = (values: number[]): string =>
+  values.map((value, index) => sampleAt(index, value).map((v) => v.toFixed(1)).join(',')).join(' ');
+const sampleAxes = ['コミュニケーション力', '目標設定力', '現状分析力', '戦略思考力', '問題解決力'].map((name, index) => {
+  const [vx, vy] = sampleAt(index, 100);
+  return {
+    name,
+    x2: vx.toFixed(1),
+    y2: vy.toFixed(1),
+    x: (vx + (index === 0 ? 0 : index <= 2 ? 10 : -10)).toFixed(1),
+    y: (index === 0 ? vy - 12 : index === 1 || index === 4 ? vy + 6 : vy + 26).toFixed(1),
+    anchor: index === 0 ? 'middle' : index <= 2 ? 'start' : 'end',
+  };
+});
+
+// 1タップの問い(診断の1問目として数える)。回答はLINEの送信メッセージにも載せる(コロンは全角)
+const answers = [
+  {
+    id: 'yes',
+    label: '話せる',
+    message: `${LINE_KEYWORD}：話せる`,
+    reply: '頼もしい。では、その自信を数字で裏づけてみましょう。',
+  },
+  {
+    id: 'no',
+    label: '正直、怪しい',
+    message: `${LINE_KEYWORD}：正直、怪しい`,
+    reply: '正直でよろしい。そう答えられる人は、伸びます。どこが伸びしろか、数字で確かめましょう。',
+  },
+];
+
+// LPでは、読む人と年代が近い2人の声だけを見せる(4人分はコラムページ)
+// 美容版は、見出し(成果を語れない)に近い「言葉にできない」の声を先に出す
+const lpVoices = ['m', 't'].flatMap((id) => VOICES.filter((voice) => voice.id === id));
+
+// サービス説明の動画(約43秒・音なし)。絵と文は scripts/ad-video/lpExplain.ts。
+// 動画を見られない方・読み上げで使う方のために、同じ内容を文字でも置く(動画の文を変えたら、ここも直す)
+const MOVIE_SECONDS = 43;
+const movieScript = [
+  '美容液の成分は、30秒で語れる。自分の成果は、30秒で語れない。',
+  '性格では、ありません。手入れで変わる、5つの力の問題です。人によって、弱いところが違います。',
+  '流れは、3つです。測る。受け取る。相談する。',
+  '1 測る。11問に、答えるだけ。約2分・無料。名前もメールも聞きません。500点満点の点数と、次に整える1か所が、その場で分かります。',
+  '2 受け取る。結果を、LINEに送る。次に整える力の「7日間メニュー」が届きます。1日5分・7日間。PDF・6ページ。LINEは、続きを読みたい方だけで構いません。',
+  `3 相談する。希望する方は、個別相談へ。代表と1対1・${CONSULT.minutes}分・${CONSULT.normal}。いま引っかかっている場面を、1つ伺う。どこで詰まっているかを、一緒に特定する。明日からやることを、1つ決める。コースの説明の時間では、ありません。`,
+  '続けたい方だけ、1対1のコースへ。コースは3つ。すべて1対1です。個別相談で足りた方は、進む必要はありません。',
+  '余裕は、育てられる。まずは、いまの状態を知るところから。',
+];
+
+const scenes = [
+  '「今期の成果は?」と聞かれて、やったことを全部並べてしまう。',
+  '評価面談の感想が、3年連続で「真面目だよね」。',
+  '「戦略を考えて」と言われて、頭が真っ白になり、手が止まる。',
+];
+
+
+// 報告の Before / After(考え方の型を当てはめた例。受講した方の結果ではない)
+const beforeAfter = [
+  {
+    label: 'Before',
+    caption: '整える前',
+    lines: ['「今期は、いろいろな案件に関わらせていただいて、調整なども多くて…」'],
+    reaction: '上司「で、成果は?」',
+    note: HAND.before,
+    after: false,
+  },
+  {
+    label: 'After',
+    caption: '整えたあと',
+    lines: ['「今期の成果は、1つです。', '担当が休んでも、対応が止まらなくなりました。', '引き継ぎの手順を1枚にまとめたからです」'],
+    reaction: '上司「それは助かった」',
+    note: HAND.after,
+    after: true,
+  },
+];
+
+---
+
+<Base
+  title="仕事の素肌力診断"
+  description="美容液の成分は30秒で語れる。自分の成果は、30秒で語れない。11問・約2分で、仕事の5つの力を点数にする診断です。"
+  noindex
+  bare
+>
+  <!-- 読み進み具合の線(飾り) -->
+  <div class="lp-progress" aria-hidden="true"></div>
+
+  <!-- ファーストビュー -->
+  <section aria-labelledby="lp-hero-heading" class="bg-lp-cream text-lp-carbon">
+    <div class="mx-auto max-w-[800px] px-5 pt-4 pb-0 md:pt-6 lg:max-w-[1120px] lg:px-10">
+      <!-- 題字: 左に社名、右に何のページか。下に細い罫線(雑誌の柱の組み方) -->
+      <div class="flex items-center justify-between gap-3 border-b border-lp-carbon/20 pb-3">
+        <div class="flex items-center gap-2.5">
+          <Image id="lp-logo" src={symbolOrange} alt="" width={64} class="h-7 w-auto" loading="eager" />
+          <p class="text-xs font-bold tracking-wide">{SITE.companyName}</p>
+        </div>
+        <p class="hidden text-xs font-bold tracking-[0.2em] text-lp-muted sm:block">仕事の素肌力診断</p>
+      </div>
+
+      <!-- 並び順(スマホ・タブレット): 見出し → 入口2つ(診断・動画)→ 絵(FIG.1)→ プレゼントと注記 → 結果の見本(FIG.2)。
+           つかみの絵を2画面目に落とさないため、左右の箱をほどいて(contents)順番を入れ替える。PCは左右2列のまま -->
+      <div class="max-lg:flex max-lg:flex-col lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-16">
+      <div class="max-lg:contents">
+      <p class="mt-8 flex items-center gap-2.5 text-xs font-bold tracking-[0.2em] text-lp-muted md:mt-14">
+        <span class="h-1.5 w-1.5 flex-none bg-brand-orange" aria-hidden="true"></span>
+        自分磨きの、最後のステップ。
+      </p>
+      <!-- 1行目は前置きとして一段弱く、あとの行を白で強く見せる(色を足さずに、文字の強弱だけでつける) -->
+      <h1 id="lp-hero-heading" class="font-jp-display mt-5 text-[clamp(26px,8.2vw,32px)] leading-[1.28] font-black md:text-[56px] md:leading-[1.25] lg:text-[44px]">
+        <span class="block text-lp-carbon/55">美容液の成分は、<span class="whitespace-nowrap"><span class="font-display font-normal tracking-wide">30</span>秒で語れる。</span></span>
+        <span class="block">自分の成果は、</span>
+        <span class="block"><span class="font-display font-normal tracking-wide">30</span>秒で語れない。</span>
+      </h1>
+      <!-- 広告の言葉とLPの見出しをそろえる。広告のリンクに ?h=b のように付けると、見出しがその案に替わる。
+           指定がなければ上の見出しのまま。案の一覧は docs/content/lp-yoyuu.md §20 -->
+      <script is:inline define:vars={{ headlines }}>
+        (function () {
+          var key = new URLSearchParams(location.search).get('h');
+          var lines = key && Object.prototype.hasOwnProperty.call(headlines, key) ? headlines[key] : null;
+          var h1 = document.getElementById('lp-hero-heading');
+          if (!lines || !h1) return;
+          h1.textContent = '';
+          lines.forEach(function (line, index) {
+            var span = document.createElement('span');
+            span.className = index === 0 ? 'block text-lp-carbon/55' : 'block';
+            line.split(/(\d+(?:kg)?)/).forEach(function (part) {
+              if (!part) return;
+              if (/^\d/.test(part)) {
+                var num = document.createElement('span');
+                num.className = 'font-display font-normal tracking-wide';
+                num.textContent = part;
+                span.appendChild(num);
+              } else {
+                span.appendChild(document.createTextNode(part));
+              }
+            });
+            h1.appendChild(span);
+          });
+          document.body.dataset.abLpHeadline = key;
+        })();
+      </script>
+      <p class="mt-6 max-w-[36em] text-base opacity-95">
+        成果を言葉にできないのは、性格ではありません。手入れで変わる5つの力のうち、どこが弱いかの問題です。<strong>11問・約2分で点数にして、次に整える1か所を、その場でお見せします。</strong>
+      </p>
+
+      <div class="mt-6 w-full max-w-[420px]">
+        <LpDiagCta loc="lp_suhada_hero" total={totalQuestions} label="仕事の素肌力を、測ってみる" />
+        <!-- 読むのが大変な方のための入口。診断のボタンのすぐ下に、再生の印つきで置く(ひと目で動画だと分かるように) -->
+        <div class="mt-3">
+          <LpMovieLink loc="lp_suhada_hero" seconds={MOVIE_SECONDS} />
+        </div>
+      </div>
+      <div class="w-full max-w-[420px] max-lg:order-2">
+        <!-- 測ると何が受け取れるのかを、冒頭で言い切る -->
+        <p class="mt-5 grid grid-cols-[auto_1fr] items-start gap-3 text-sm">
+          <span class="mt-0.5 rounded-sm bg-brand-orange px-2 text-xs leading-6 font-bold whitespace-nowrap text-lp-ink">プレゼント</span>
+          <span>
+            測った方に、LINEでお届けします。次に整える力を、1日5分・7日間で練習する<strong class="whitespace-nowrap">「7日間メニュー」</strong><span class="whitespace-nowrap">(PDF・6ページ)</span>
+          </span>
+        </p>
+        <p class="mt-4 text-sm text-lp-muted">名前もメールも聞きません。LINEは、続きを読みたい方だけで構いません。</p>
+        <!-- 診断をしない人のための入口。冒頭では、文字のリンクに一段下げる(ボタンは、診断カード・最後の案内・固定ボタンに残す) -->
+        <p class="mt-2"><LpColumnCta href={lineUrl} loc="lp_suhada_hero_column" text /></p>
+      </div>
+      </div>
+
+      <div class="max-w-[480px] max-lg:contents lg:mt-14">
+      <!-- 図: 美容液の成分は言えるのに、自分の成果の欄は空いたまま。見出しを、ラベルの形でそのまま見せる -->
+      <div class="grid w-full grid-cols-2 gap-3 max-lg:order-1 max-lg:mt-10 max-lg:max-w-[480px]" role="img" aria-label="美容液のラベルには成分が3つ並んでいる。自分のラベルの、今期の成果の欄は、3行とも空いたまま">
+        <div class="rounded-md border border-lp-carbon/20 bg-white p-4" aria-hidden="true">
+          <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">美容液</p>
+          <p class="mt-3 text-xs font-bold text-lp-muted">成分</p>
+          <ul class="mt-1 text-xs font-bold">
+            {
+              [
+                ['ビタミンC', '10%'],
+                ['セラミド', '2%'],
+                ['レチノール', '0.1%'],
+              ].map(([name, amount]) => (
+                <li class="flex items-baseline justify-between gap-2 border-b border-dashed border-lp-carbon/20 py-1.5 whitespace-nowrap">
+                  <span>{name}</span>
+                  <span class="font-display text-sm font-normal tracking-wide">{amount}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="font-hand mt-3 text-base leading-[1.5] whitespace-nowrap text-lp-carbon"><span class="lp-marker">{HAND.figSaid}</span></p>
+        </div>
+        <div class="lp-dark rounded-md bg-lp-deep p-4 text-lp-carbon" aria-hidden="true">
+          <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">自分</p>
+          <p class="mt-3 text-xs font-bold text-lp-muted">今期の成果</p>
+          <ul class="mt-1 text-xs font-bold">
+            {
+              [0, 1, 2].map((index) => (
+                <li class="flex items-baseline justify-between gap-2 border-b border-dashed border-lp-carbon/20 py-1.5">
+                  <span class="lp-blink text-lp-muted">{index === 0 ? '?' : ' '}</span>
+                  <span class="font-display text-sm font-normal tracking-wide text-lp-muted">—</span>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="font-hand mt-3 text-base leading-[1.5] whitespace-nowrap text-lp-carbon"><span class="lp-marker">{HAND.figUnsaid}</span></p>
+        </div>
+      </div>
+      <p class="mt-3 flex items-baseline gap-3 text-xs font-bold text-lp-muted max-lg:order-1" aria-hidden="true">
+        <span class="font-display text-sm font-normal tracking-wider text-lp-carbon">FIG.1</span>
+        言えるもの、まだ言えないもの
+      </p>
+
+      <!-- 結果の見本: 測ると何が出るのかを、先に見せる -->
+      <div class="mt-8 w-full border-t border-lp-carbon/20 pt-4 max-lg:order-3 max-lg:max-w-[480px]">
+        <p class="flex items-center justify-between gap-3">
+          <span class="flex items-baseline gap-3 text-xs font-bold text-lp-muted">
+            <span class="font-display text-sm font-normal tracking-wider text-lp-carbon" aria-hidden="true">FIG.2</span>
+            測ると、こう出ます
+          </span>
+          <span class="rounded-sm border border-lp-carbon/20 px-2 text-xs leading-6 font-bold text-lp-carbon">見本</span>
+        </p>
+        <svg
+          viewBox="0 0 360 250"
+          class="mx-auto mt-2 block w-full max-w-[360px]"
+          role="img"
+          aria-label="結果の見本。5つの力が五角形の図で表され、合計が500点満点で出ます"
+        >
+          <polygon points={samplePoints([100, 100, 100, 100, 100])} fill="none" stroke="#2f2a26" stroke-opacity="0.22" stroke-width="1" />
+          <polygon points={samplePoints([70, 70, 70, 70, 70])} fill="none" stroke="#2f2a26" stroke-opacity="0.16" stroke-width="1" />
+          <polygon points={samplePoints([40, 40, 40, 40, 40])} fill="none" stroke="#2f2a26" stroke-opacity="0.16" stroke-width="1" />
+          {
+            sampleAxes.map((axis) => (
+              <line x1={SAMPLE_CX} y1={SAMPLE_CY} x2={axis.x2} y2={axis.y2} stroke="#2f2a26" stroke-opacity="0.16" stroke-width="1" />
+            ))
+          }
+          <polygon
+            points={samplePoints([62, 88, 55, 78, 70])}
+            fill="#f39800"
+            fill-opacity="0.2"
+            stroke="#f39800"
+            stroke-width="2.5"
+            stroke-dasharray="7 6"
+            stroke-linejoin="round"
+          />
+          {
+            sampleAxes.map((axis) => (
+              <text x={axis.x} y={axis.y} text-anchor={axis.anchor} font-size="16.5" font-weight="700" fill="#2f2a26">
+                {axis.name}
+              </text>
+            ))
+          }
+          <text x={SAMPLE_CX} y={SAMPLE_CY + 14} text-anchor="middle" font-size="46" fill="#2f2a26" class="font-display">
+            ???
+          </text>
+        </svg>
+        <p class="font-hand -mt-1 text-center text-lg leading-[1.5] text-lp-carbon">↑ <span class="lp-marker">{HAND.sample}</span></p>
+      </div>
+      </div>
+      </div>
+      <!-- 目盛り: 「測る」を、区切りの線にする -->
+      <div class="lp-ruler mt-14 md:mt-20" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- 診断: 1タップの問い → 10問 → 結果 -->
+  <section aria-labelledby="lp-question-heading" class="bg-lp-chalk py-12 md:py-20">
+    <div class="mx-auto max-w-[800px] px-5 lg:px-10">
+    <div
+      id="lp-diag"
+      class="rounded-lg border border-lp-carbon/20 bg-white p-6 md:p-10"
+      data-line-id={LINE_ID}
+      data-consult={consultPriceLabel()}
+      data-company={SITE.companyName}
+    >
+      <!-- 1問目 -->
+      <div id="lp-diag-intro">
+        <!-- 途中まで答えた記録が端末に残っているときだけ出す -->
+        <div id="lp-diag-resume" class="mb-6 rounded-md bg-lp-chalk p-4" hidden>
+          <p class="text-sm font-bold text-lp-carbon" id="lp-diag-resume-text"></p>
+          <div class="mt-3 flex flex-wrap gap-3">
+            <button
+              type="button"
+              id="lp-diag-resume-go"
+              class="min-h-11 cursor-pointer rounded-full bg-brand-orange px-4 py-2 text-sm font-bold text-lp-ink transition-colors duration-200 hover:bg-accent-600"
+            >
+              続きから測る
+            </button>
+            <button
+              type="button"
+              id="lp-diag-resume-clear"
+              class="min-h-11 cursor-pointer rounded-md border border-lp-carbon bg-white px-4 py-2 text-sm font-bold text-lp-carbon transition-colors duration-200 hover:bg-lp-chalk"
+            >
+              最初から
+            </button>
+          </div>
+        </div>
+        <!-- 前に測った結果が端末に残っているときだけ出す -->
+        <div id="lp-diag-saved" class="mb-6 rounded-md bg-lp-chalk p-4" hidden>
+          <p class="text-sm font-bold text-lp-carbon" id="lp-diag-saved-text"></p>
+          <div class="mt-3 flex flex-wrap gap-3">
+            <button
+              type="button"
+              id="lp-diag-saved-open"
+              class="min-h-11 cursor-pointer rounded-md bg-lp-carbon px-4 py-2 text-sm font-bold text-white transition-opacity duration-200 hover:opacity-90"
+            >
+              前回の結果を見る
+            </button>
+            <button
+              type="button"
+              id="lp-diag-saved-clear"
+              class="min-h-11 cursor-pointer rounded-md border border-lp-carbon bg-white px-4 py-2 text-sm font-bold text-lp-carbon transition-colors duration-200 hover:bg-lp-chalk"
+            >
+              記録を消す
+            </button>
+          </div>
+        </div>
+        <p class="text-xs font-bold tracking-[0.08em] text-lp-muted">まずはウォームアップ|1タップで答える</p>
+        <h2 id="lp-question-heading" class="mt-3 text-2xl font-bold md:text-[32px]">
+          「今期の成果は?」と聞かれたら、30秒で話せますか。
+        </h2>
+        <div class="mt-6 grid gap-4 sm:grid-cols-2" role="group" aria-labelledby="lp-question-heading">
+          {
+            answers.map((answer) => (
+              <button
+                type="button"
+                class="js-lp-answer min-h-14 cursor-pointer rounded-md border border-lp-carbon bg-white px-6 py-4 font-bold text-lp-carbon transition-colors duration-200 hover:bg-lp-chalk aria-pressed:bg-lp-carbon aria-pressed:text-white"
+                aria-pressed="false"
+                data-answer={answer.id}
+                data-url={lineMessageUrl(answer.message)}
+                data-reply={answer.reply}
+              >
+                {answer.label}
+              </button>
+            ))
+          }
+        </div>
+        <p class="mt-4 text-sm text-lp-muted">
+          結果は、名前と結びつかない形で、集計にだけ使います。無料にしているのは、この診断をきっかけに、代表が1対1で行う個別相談(60分・3,000円)を知っていただきたいからです。診断だけで終えていただいて構いません。
+        </p>
+        <!-- 作った人・相談に出る人の顔を、ここで先に見せる。押すと「担当する人」の章へ -->
+        <a href="#lp-author-heading" class="mt-4 flex min-h-12 items-center gap-3 text-sm text-lp-carbon">
+          <Image src={tamaoka} alt="" width={96} height={96} class="h-12 w-12 flex-none rounded-md object-cover" loading="lazy" />
+          <span>
+            <span class="block text-xs font-bold text-lp-muted">この診断を作り、個別相談を担当する人</span>
+            <span class="font-bold underline underline-offset-4">代表 玉岡 諒太</span>
+          </span>
+        </a>
+        <div id="lp-answer-result" class="mt-6" aria-live="polite" hidden>
+          <p class="js-lp-reply font-bold text-lp-carbon"></p>
+          <button
+            type="button"
+            id="lp-diag-start"
+            class="mt-6 block w-full max-w-[420px] cursor-pointer rounded-full bg-brand-orange px-6 py-4 text-center font-bold text-lp-ink transition-colors duration-200 hover:bg-accent-600"
+          >
+            続けて、仕事の素肌力を測る
+            <span class="mt-0.5 block text-xs font-bold">あと{QUESTIONS.length}問・約2分・登録不要</span>
+          </button>
+          <p class="mt-4 text-sm text-lp-muted">
+            測るのは5つの力です(目標設定力・現状分析力・戦略思考力・問題解決力・コミュニケーション力)。当社の講座で扱っている内容にもとづいています。
+          </p>
+        </div>
+        <!-- 診断が面倒な人へ。1問目に答えなくても、いつでも見える -->
+        <div class="mt-8 border-t border-lp-carbon/20 pt-6">
+          <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">診断は面倒、という方へ</p>
+          <p class="mt-2 text-lg leading-[1.5] font-bold text-lp-carbon">特別コラムだけ、先に読めます</p>
+          <p class="mt-2 text-sm text-lp-muted">
+            「格上の相手と落ち着いて話せる人の、『余裕』の正体」。約3分で読めます。診断は、あとからでもできます。
+          </p>
+          <div class="mt-4 max-w-[420px]">
+            <LpColumnCta href={lineUrl} loc="lp_suhada_skip" compact />
+          </div>
+        </div>
+      </div>
+
+      <!-- 2問目以降 -->
+      <div id="lp-diag-quiz" hidden>
+        <div class="flex items-center justify-between gap-4 text-xs font-bold text-lp-muted">
+          <span id="lp-diag-count" class="font-display flex-none font-normal tracking-wide whitespace-nowrap text-lg leading-none text-lp-carbon tabular-nums"></span>
+          <span id="lp-diag-cheer"></span>
+        </div>
+        <div
+          id="lp-diag-progress"
+          class="mt-2 h-2 overflow-hidden rounded-sm bg-lp-chalk"
+          role="progressbar"
+          aria-label="診断の進み具合"
+          aria-valuemin="0"
+          aria-valuemax={totalQuestions}
+          aria-valuenow="1"
+        >
+          <div id="lp-diag-bar" class="h-full w-full origin-left bg-brand-orange transition-transform duration-300 ease-out"></div>
+        </div>
+        <h3 id="lp-diag-question" tabindex="-1" class="mt-6 text-lg font-bold md:text-xl"></h3>
+        <div id="lp-diag-options" class="mt-6 grid gap-3"></div>
+        <button
+          type="button"
+          id="lp-diag-back"
+          class="mt-4 inline-flex min-h-11 cursor-pointer items-center text-sm font-bold text-lp-muted underline underline-offset-4"
+        >
+          1つ前に戻る
+        </button>
+      </div>
+
+      <!-- 測定中(結果の前の、短い間) -->
+      <div id="lp-diag-measure" hidden>
+        <canvas
+          id="lp-measure-canvas"
+          class="block aspect-[19/12] w-full rounded-lg"
+          width="760"
+          height="480"
+          aria-hidden="true"
+        ></canvas>
+        <p class="mt-4 text-center text-sm font-bold text-lp-carbon" role="status">
+          測定中です。11問の回答を、5つの力に振り分けています。
+        </p>
+      </div>
+
+      <!-- 結果 -->
+      <div id="lp-diag-result" tabindex="-1" hidden></div>
+    </div>
+    </div>
+  </section>
+
+  <!-- サービス説明の動画(診断のすぐ下)。冒頭と、補足の帯の入口から、ここへ移って再生が始まる -->
+  <LpMovie file="suhada-explain" seconds={MOVIE_SECONDS} script={movieScript} loc="lp_suhada_movie" total={totalQuestions} label="仕事の素肌力を、測ってみる" />
+
+  <!-- 共感 -->
+  <LpSection labelledby="lp-scenes-heading" no="01" label="症状">
+    <Fragment slot="title">鏡の前では、仕上がっている。<span class="block">会議室では、こうなる。</span></Fragment>
+    <ul class="border-b border-lp-carbon/20" data-reveal="group">
+      {
+        scenes.map((scene, index) => (
+          <li class="grid grid-cols-[3.25rem_1fr] items-start gap-4 border-t border-lp-carbon/20 py-5">
+            <span aria-hidden="true">
+              <span class="block text-xs leading-none font-bold tracking-[0.2em] text-lp-muted">症例</span>
+              <span class="font-display mt-1.5 block text-[32px] leading-none font-normal text-lp-carbon/45">{`0${index + 1}`}</span>
+            </span>
+            <span class="text-lg leading-[1.7] font-bold">{scene}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <!-- 症例03は、会社が作った場面ではなく、実在の受講者の言葉(T氏のインタビュー)から -->
+    <p class="mt-3 text-xs text-lp-muted">※症例03は、受講した方の言葉から。</p>
+    <p class="mt-8">
+      帰り道になってから、「ああ言えばよかった」が出てくる。でも、うまく語れた日もあったはずです。性格が原因なら、毎回同じになります。
+    </p>
+    <p class="mt-4">
+      心当たりがあっても、安心してください。<strong>性格の問題でも、度胸の問題でもありません。</strong>手入れの仕方を教わる機会が、なかっただけです。
+    </p>
+  </LpSection>
+
+  <!-- リフレーム: このページでいちばん言いたい一文。1画面に1つの主張として、濃い帯に大きく置く -->
+  <section aria-labelledby="lp-reframe-heading" class="lp-dark bg-lp-deep py-16 text-lp-carbon md:py-28">
+    <div class="mx-auto max-w-[800px] px-5 lg:px-10">
+      <LpSectionNo no="02" label="余裕の正体" />
+      <!-- キャッチコピー。このページでいちばん大きく、いちばん太く。後半だけを差し色にして、目が止まる場所を1つにする -->
+      <h2
+        id="lp-reframe-heading"
+        class="font-jp-display mt-10 text-[44px] leading-[1.14] font-black md:mt-14 md:text-[88px] md:leading-[1.1]"
+        data-reveal
+      >
+        <span class="block">余裕は、</span>
+        <span class="block text-lp-accent">育てられる。</span>
+      </h2>
+      <p class="mt-10 text-xl leading-[1.6] font-bold md:text-2xl">
+        <span class="block text-lp-carbon/55">度胸でも、トーク術でもない。</span>
+        <span class="block">話の構造が、見えているだけ。</span>
+      </p>
+      <p class="mt-8 opacity-95">
+        落ち着いて見える人は、いま何の話をしているのか、結論は何か、どこが詰まっているのかが見えています。だから、相手が誰でも慌てません。
+      </p>
+      <p class="mt-4 font-bold">肌と同じです。生まれつきではなく、手入れの問題です。</p>
+      <p class="mt-4 opacity-95">
+        同じ「成果を語れない」でも、つまずく場所は人によって違います。成果が決まっていないのか、決まっているのに言葉になっていないのか。だから、この考え方の型(ベース)を、5つの力に分けて測ります。
+      </p>
+
+      <!-- 外見 + 考え方の型 = 余裕。箱を並べず、式として1本の表に組む -->
+      <ol class="mt-12 border-b border-lp-carbon/20 md:mt-16" data-reveal="group">
+        <li class="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-x-3 border-t border-lp-carbon/20 py-5">
+          <span aria-hidden="true"></span>
+          <p class="text-xl font-bold">外見</p>
+          <p class="text-xs font-bold whitespace-nowrap text-lp-muted">済んでいる</p>
+          <p class="col-start-2 col-span-2 mt-1 text-sm text-lp-muted">スキンケア・メイク・髪・服。決めて、続けてきたこと。</p>
+        </li>
+        <li class="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-x-3 border-t border-lp-carbon/20 py-5">
+          <span class="text-2xl leading-none font-bold text-lp-muted" aria-hidden="true">+</span>
+          <p class="text-xl font-bold whitespace-nowrap text-lp-accent min-[360px]:text-2xl">考え方の型</p>
+          <p class="rounded-sm bg-brand-orange px-2 text-xs leading-6 font-bold whitespace-nowrap text-lp-ink">次に整えるところ</p>
+          <p class="col-start-2 col-span-2 mt-1 text-sm text-lp-carbon">論点をつかむ。結論を先に置く。詰まりを一つに絞る。</p>
+        </li>
+        <li class="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-x-3 border-t border-lp-carbon/20 py-5">
+          <span class="text-2xl leading-none font-bold text-lp-muted" aria-hidden="true">=</span>
+          <p class="text-xl font-bold">余裕</p>
+          <p class="text-xs font-bold whitespace-nowrap text-lp-muted">その結果</p>
+          <p class="col-start-2 col-span-2 mt-1 text-sm text-lp-muted">相手が誰でも、いつもどおりに話せる状態。</p>
+        </li>
+      </ol>
+      <p class="mt-8 opacity-95">
+        外見をやり切ったあなたは、「決めて、続ける」力をすでに持っています。同じやり方で、中身も育てられます。
+      </p>
+    </div>
+  </section>
+
+  <!-- 先に整えた人の声(インタビュー記事から。年代の近い2人) -->
+  <!-- 報告の Before / After。体のように写真には写らないが、最初のひとことに出る、という見せ方。
+       受講した方の結果ではなく、考え方の型を当てはめた例であることを、その場で明記する -->
+  <LpSection labelledby="lp-ba-heading" no="03" label="変化">
+    <Fragment slot="title"><span class="block text-[clamp(21px,6.4vw,24px)] md:text-[32px]">中身にも、<span class="block whitespace-nowrap md:inline">Before / After があります</span></span></Fragment>
+    <p>肌のようには、写真に写りません。でも、<strong>最初のひとことに出ます。</strong></p>
+    <div class="mt-8 grid gap-3 md:grid-cols-2" data-reveal="group">
+      {
+        beforeAfter.map((item) => (
+          <div
+            class:list={[
+              'rounded-md p-6 md:p-8',
+              item.after ? 'lp-dark bg-lp-deep text-lp-carbon' : 'border border-lp-carbon/20 bg-white',
+            ]}
+          >
+            <p class="flex items-baseline gap-3">
+              <span
+                class:list={[
+                  'font-display text-[32px] leading-none font-normal tracking-wide',
+                  item.after ? 'text-lp-accent' : 'text-lp-muted',
+                ]}
+              >
+                {item.label}
+              </span>
+              <span class:list={['text-xs font-bold', item.after ? 'text-lp-muted' : 'text-lp-muted']}>
+                {item.caption}
+              </span>
+            </p>
+            <p class="mt-4 font-bold">{item.lines.map((line) => <span class="block">{line}</span>)}</p>
+            <p class:list={['mt-4 text-sm font-bold', item.after ? 'text-lp-carbon' : 'text-lp-muted']}>
+              {item.reaction}
+            </p>
+            <!-- 代表の添え書き(フォームチェックで、原稿に書き込むように) -->
+            <p class="font-hand mt-4 flex items-start gap-2 border-t border-dashed border-lp-carbon/20 pt-3 text-lg leading-[1.5] text-lp-carbon">
+              <svg class="mt-1.5 flex-none text-brand-orange" width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 3c5 8 10 9 17 7M14 5l5 5-6 3" />
+              </svg>
+              <span>{item.note}</span>
+            </p>
+          </div>
+        ))
+      }
+    </div>
+    <p class="mt-4 text-xs text-lp-muted">
+      ※考え方の型を当てはめた例です。受講した方の結果ではありません。
+    </p>
+    <p class="mt-8">
+      あなた自身の Before は、診断の数字で残せます。整えたあとに、もう一度測ってみてください。
+    </p>
+  </LpSection>
+
+  <LpSection tone="chalk" labelledby="lp-voices-heading" wide no="04" label="先に整えた人">
+    <Fragment slot="title">先に整えた人が、<span class="block">気づいたこと</span></Fragment>
+    <ul class="lg:grid lg:grid-cols-2 lg:gap-x-12" data-reveal="group">
+      {lpVoices.map((voice) => <LpVoice voice={voice} />)}
+    </ul>
+    <p class="mt-8 border-t border-lp-carbon/20 pt-4 text-xs text-lp-muted">{VOICES_NOTE}</p>
+  </LpSection>
+
+  <!-- ここまでが主の話。読んでほしいことは3つ(性格ではない/育てられる/まず測る)。ここで、もう一度だけ行動を置く -->
+  <section aria-labelledby="lp-mid-heading" class="bg-lp-cream pt-4 pb-16 text-center text-lp-carbon md:pb-24" id="lp-mid">
+    <div class="mx-auto max-w-[800px] px-5 lg:px-10">
+      <div class="lp-ruler mb-10" aria-hidden="true"></div>
+      <h2 id="lp-mid-heading" class="text-2xl leading-[1.45] font-bold md:text-[32px] md:leading-[1.4]">
+        お伝えしたいことは、<span class="whitespace-nowrap">ここまでです</span>
+      </h2>
+      <p class="mt-5 text-lg leading-[1.8] font-bold">
+        余裕は、性格ではありません。<span class="block">育てられます。</span><span class="block">だから、まず測ります。</span>
+      </p>
+      <div class="mx-auto mt-8 max-w-[420px]">
+        <LpDiagCta loc="lp_suhada_mid" total={totalQuestions} label="仕事の素肌力を、測ってみる" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ここから先は、補足。読まなくても診断はできる、と先に断る -->
+  <div class="lp-dark bg-lp-deep py-8 text-center text-lp-carbon" id="lp-more">
+    <div class="mx-auto max-w-[800px] px-5 lg:px-10">
+      <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">ここから先は</p>
+      <p class="mt-2 text-lg leading-[1.6] font-bold">続けたい方だけ、お読みください</p>
+      <p class="mt-2 text-sm text-lp-muted">診断のあとの、1対1の講座とコースの話です。読まなくても、診断はできます。</p>
+      <!-- 知りたい所へ、直接行ける入口(料金だけ見たい人が、長く下らなくて済むように) -->
+      <ul class="mt-5 flex flex-wrap justify-center gap-2 text-sm font-bold">
+        {
+          [
+            ['#lp-sessions-heading', '講座の中身'],
+            ['#lp-plans-heading', 'コースと料金'],
+            ['#lp-author-heading', '担当する人'],
+          ].map(([href, name]) => (
+            <li>
+              <a href={href} class="inline-flex min-h-11 items-center rounded-full border border-lp-carbon px-4 text-lp-carbon transition-colors duration-200 hover:bg-lp-carbon/10">
+                {name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <!-- 長い補足に入る前の、もう1つの入口 -->
+      <p class="mt-3"><LpMovieLink loc="lp_suhada_more" seconds={MOVIE_SECONDS} variant="text" /></p>
+    </div>
+  </div>
+
+  <!-- 講座 全4回の中身(補足)。見出しと1行だけ。実際の講座と同じ順番 -->
+  <LpSection quiet wide tone="white" labelledby="lp-sessions-heading" no="05" label="講座 全4回">
+    <Fragment slot="title">講座は全4回。<span class="block">題材は、あなたの実際の仕事です</span></Fragment>
+    <p>中身は、代表が「maido!勉強会」で教えてきた内容がもとです。第1回は、身近な作業を分けるところから始まります。たとえば、こういう問いです。</p>
+
+    <div class="lg:grid lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:gap-14">
+    <figure class="mt-8" id="lp-work">
+      <div class="lp-paper mx-auto max-w-[520px] border border-lp-carbon/20 bg-white p-5 md:p-7">
+        <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">WORK</p>
+        <p class="mt-2 font-bold">朝の支度を、3つのSTEPに(むりやり)分けてみてください。</p>
+        <ol class="mt-5 grid gap-2">
+          {
+            HAND.workSteps.map((step, index) => (
+              <li class="grid grid-cols-[3.75rem_1fr] items-center gap-3 border-t border-dashed border-lp-carbon/20 pt-2.5 pb-0.5">
+                <span class="font-display text-sm font-normal tracking-wider whitespace-nowrap text-lp-muted">STEP {index + 1}</span>
+                <span class="font-hand text-xl leading-[1.5]">
+                  {index === HAND.workCircle ? <span class="relative inline-block">{step}<svg class="pointer-events-none absolute -inset-x-3 -inset-y-1.5 h-[calc(100%+0.75rem)] w-[calc(100%+1.5rem)] text-brand-orange" viewBox="0 0 200 48" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 23C6 9 42 3 101 4c58 1 93 6 91 20-2 13-42 20-97 19C41 42 3 36 11 17" vector-effect="non-scaling-stroke" /></svg></span> : step}
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="font-hand mt-4 text-lg leading-[1.5] text-lp-carbon">丸をつけたところ = {HAND.workNote}</p>
+      </div>
+      <figcaption class="mt-5 flex items-baseline gap-3 text-xs font-bold text-lp-muted">
+        <span class="font-display text-sm font-normal tracking-wider text-lp-carbon" aria-hidden="true">FIG.3</span>
+        第1回のワークの例(記入例)
+      </figcaption>
+    </figure>
+
+    <ol class="mt-8 border-b border-lp-carbon/20 lg:mt-8">
+      {
+        SESSIONS.map((session, index) => (
+          <li class="grid grid-cols-[2.25rem_1fr] items-baseline gap-3 border-t border-lp-carbon/20 py-4">
+            <span class="font-display text-xl leading-none font-normal text-lp-carbon/45" aria-hidden="true">0{index + 1}</span>
+            <div>
+              <span class="sr-only">第{index + 1}回</span>
+              <h3 class="leading-[1.6] font-bold text-lp-carbon">{session.hook}</h3>
+              <p class="mt-1 text-sm text-lp-muted">{session.body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    </div>
+
+    <!-- 一般的なコーチングとの違い。この章でいちばん読んでほしい所なので、ここだけ強く置く -->
+    <div class="lp-dark mt-10 rounded-md bg-lp-deep p-6 text-lp-carbon md:p-10" id="lp-why">
+      <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">コーチングとの違い</p>
+      <h3 class="mt-3 text-2xl leading-[1.5] font-bold md:text-[32px]">
+        聞くだけでは、終わりません。<span class="block text-lp-accent">型を教えて、一緒に直します。</span>
+      </h3>
+      <dl class="mt-6 border-b border-lp-carbon/20 text-sm">
+        {
+          ALTERNATIVES.map((item) => (
+            <div class="grid grid-cols-[6.5em_1fr] gap-3 border-t border-lp-carbon/20 py-3.5">
+              <dt class:list={['text-xs leading-6 font-bold', item.own ? 'text-lp-accent' : 'text-lp-muted']}>
+                {item.own ? 'このコース' : item.name}
+              </dt>
+              <dd class:list={[item.own && 'font-bold']}>{item.feedback}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="mt-5 text-sm text-lp-muted">担当するのは、4社で実務をやってきた代表本人です。</p>
+    </div>
+
+    {
+      CASES.map((item) => (
+        <p class="mt-8 border-l-2 border-lp-carbon/20 pl-4 text-sm" id="lp-cases">
+          <span class="block text-xs font-bold text-lp-muted">受けた方の例|{item.person}</span>
+          <span class="mt-1 block font-bold text-lp-carbon">「{item.problem}」</span>
+          <span class="mt-1 block">{item.did}。{item.changes[0]}。</span>
+          <span class="mt-2 block text-xs text-lp-muted">{CASES_NOTE}</span>
+        </p>
+      ))
+    }
+  </LpSection>
+
+  <!-- コース(3つ)と料金(補足)。お勧めの1つだけを箱で強く、ほかの2つは罫線の行で静かに。申込ボタンは付けない -->
+  <LpSection quiet wide tone="chalk" labelledby="lp-plans-heading" no="06" label="コース">
+    <Fragment slot="title">整え方は、<span class="whitespace-nowrap">3つから選べます</span></Fragment>
+    <p>
+      順番は、診断 → 個別相談({consultPriceLabel()}・体験)→ 続けたい方だけ、コース。すべて1対1で、グループはありません。人前では出しにくい話を、そのまま材料にするためです。
+    </p>
+    <p class="mt-4 border-l-2 border-lp-carbon pl-4 text-sm">
+      個別相談は、コースの説明の時間ではありません。いま引っかかっている場面を1つ伺い、どこで詰まっているかを一緒に特定して、明日からやることを1つ決めます。場面は、まとまっていなくて構いません。それで足りた方は、コースに進む必要はありません。
+    </p>
+    <div id="lp-plans" data-shot class="mt-8">
+      <ul class="border-b border-lp-carbon/20 lg:grid lg:grid-cols-3 lg:items-stretch lg:gap-4 lg:border-b-0">
+        {
+          PLANS.map((plan) => (
+            <li
+              class:list={[
+                plan.recommended
+                  ? 'my-3 rounded-md border-2 border-lp-carbon bg-white p-5 md:p-8 lg:my-0'
+                  : 'border-t border-lp-carbon/20 py-5 lg:rounded-md lg:border lg:p-8',
+              ]}
+            >
+              <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span class="text-sm font-bold text-lp-carbon">{plan.name}</span>
+                {plan.recommended && (
+                  <span class="rounded-sm bg-brand-orange px-2 text-xs leading-6 font-bold whitespace-nowrap text-lp-ink">
+                    迷ったら、こちら
+                  </span>
+                )}
+              </p>
+              <p class="mt-2 flex items-baseline gap-1.5 whitespace-nowrap">
+                <span
+                  class:list={[
+                    'font-display leading-none font-normal tracking-wide text-lp-carbon',
+                    plan.recommended ? 'text-[44px]' : 'text-[32px]',
+                  ]}
+                >
+                  {formatYen(plan.price)}
+                </span>
+                <span class="text-sm font-bold">円</span>
+                <span class="text-xs text-lp-muted">(税込)</span>
+              </p>
+              <h3 class:list={['mt-2 leading-[1.6] font-bold text-lp-carbon', plan.recommended && 'text-lg']}>{plan.headline}</h3>
+              <p class="mt-1 text-sm">{plan.body}</p>
+              {plan.recommended && <p class="mt-3 border-t border-lp-carbon/20 pt-3 text-sm font-bold text-lp-carbon">{plan.gain}</p>}
+              <p class="mt-1 text-sm text-lp-muted">こういう方に: {plan.forWhom}</p>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="mt-6 text-sm">
+        どのコースも、講座は1回 最大90分、1on1は1回60分です。回と回のあいだに出てきた質問は、LINEで受け付けます。
+      </p>
+
+      <ol class="mt-8 grid gap-4 lg:mt-12 lg:grid-cols-3 lg:gap-8">
+        {
+          planTerms(CONSULT.normal).map((term, index) => (
+            <li class="grid grid-cols-[1.75rem_1fr] items-baseline gap-2">
+              <span class="font-display text-lg leading-none font-normal text-lp-carbon/45" aria-hidden="true">0{index + 1}</span>
+              <div>
+                <h3 class="font-bold text-lp-carbon">{term.title}</h3>
+                <p class="mt-1 text-sm text-lp-muted">{term.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <!-- 代表から(本人の言葉で、短く) -->
+      <div class="mt-10 border-l-2 border-brand-orange pl-5">
+        <p class="font-bold text-lp-carbon">向いていない方も、います。</p>
+        <p class="mt-3 text-sm">
+          聞くだけで変わりたい方。いまのやり方を、変えるつもりのない方。それから、基礎コースで足りる方に、上のコースはお勧めしません。個別相談で、そうお伝えします。
+        </p>
+        <p class="mt-3 text-sm">
+          お支払いの方法や日程、細かい質問は、LINEで聞いてください。その場で決める必要はありません。断っていただいても、こちらから重ねて連絡することはありません。
+        </p>
+      </div>
+      <a
+        href={courseQuestionUrl}
+        target="_blank"
+        rel="noopener"
+        data-track="cta_line_click"
+        data-loc="lp_suhada_course_question"
+        class="mt-6 inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4"
+      >
+        コースについて、LINEで質問する
+      </a>
+      <p class="text-xs text-lp-muted">代表の玉岡が、本人から返信します。</p>
+    </div>
+  </LpSection>
+
+  <!-- 書いている人。箱で囲まず、写真を大きく、名前を題字のように置く -->
+  <LpSection quiet tone="white" labelledby="lp-author-heading" no="07" label="担当する人">
+    <Fragment slot="title">全員が4番なら、<span class="whitespace-nowrap">試合になりません</span></Fragment>
+    <div class="md:grid md:grid-cols-[220px_1fr] md:items-start md:gap-10">
+      <div class="flex items-end gap-5 md:block">
+        <Image
+          id="lp-author-photo"
+          src={tamaoka}
+          alt="代表取締役 玉岡諒太の写真"
+          width={440}
+          height={440}
+          class="h-28 w-28 flex-none rounded-md object-cover min-[360px]:h-32 min-[360px]:w-32 md:h-[220px] md:w-[220px]"
+          loading="lazy"
+        />
+        <div class="pb-1 md:mt-4 md:pb-0">
+          <!-- 肩書。「中身」を題字に、「のほうの、」だけ手書きで添える(遊ぶのはここ1か所。lp-yoyuu.md §59) -->
+          <p class="leading-none text-lp-carbon">
+            <span class="font-jp-display text-2xl leading-none font-black">中身</span><span class="font-hand ml-1 text-lg leading-none">{HAND.title}</span>
+            <span class="mt-2 block text-xs leading-none font-bold tracking-[0.04em] text-lp-muted min-[360px]:tracking-[0.2em]">パーソナルトレーナー</span>
+          </p>
+          <p class="mt-1.5 text-2xl leading-tight font-bold">玉岡 諒太</p>
+          <p class="mt-1.5 text-xs text-lp-muted">代表取締役</p>
+        </div>
+      </div>
+
+      <div class="mt-8 md:mt-0">
+        <p>
+          玉岡です。富士通、ベイカレント、ベンチャー、NECと4社を渡り歩き、<strong>転職のたびに年収を上げてきました。</strong>いまは独立して、おかげさまで3期目です。
+        </p>
+        <p class="mt-4">
+          独立したい。でも、どうすればいいか分からない。そのときに使ったのが、この5つの力でした。いまも、会社を経営するうえで使い続けています。
+        </p>
+        <p class="mt-4">
+          会社や職種が変わっても通用したのは、専門知識ではなく<strong>考え方の型</strong>でした。生まれつきのものではありません。くり返し磨いたものです。だから、人に渡せます。
+        </p>
+        <p class="mt-4">講座の最後に、こういう話をしています。</p>
+        <blockquote class="mt-5 border-l-2 border-brand-orange pl-4">
+          <p class="text-2xl leading-[1.5] font-bold text-lp-carbon">全員が4番なら、<span class="block">試合になりません。</span></p>
+          <p class="font-hand mt-2 text-xl leading-[1.5] text-lp-carbon"><span class="lp-marker">{HAND.batting}</span></p>
+        </blockquote>
+        <p class="mt-4">
+          だから、先生の顔はしません。あなたが「どうしたいか」を聞いて、同じ側から一緒に考えます。当たり前の小さな一歩が、3か月後、半年後につながっていきます。
+        </p>
+        <p class="font-hand mt-6 text-right text-2xl leading-[1.5] text-lp-carbon">{HAND.closing}</p>
+        <!-- 使える数字は brief §6 のみ。時点の注記を必ず添える -->
+        <p class="mt-8 flex items-end gap-3 border-t border-lp-carbon/20 pt-5">
+          <span class="font-display text-[56px] leading-[0.85] font-normal text-lp-carbon">30</span>
+          <span class="text-sm leading-snug font-bold">
+            名以上<span class="block text-xs font-normal text-lp-muted">受講生(2026年7月時点)</span>
+          </span>
+        </p>
+        <a
+          href="/profile/"
+          class="mt-4 inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4"
+        >
+          代表プロフィールを見る
+        </a>
+      </div>
+    </div>
+  </LpSection>
+
+  <!-- 最終CTA -->
+  <section aria-labelledby="lp-final-heading" class="lp-dark relative overflow-hidden bg-lp-deep pt-16 pb-16 text-lp-carbon md:pt-28 md:pb-24" id="lp-final">
+    <div class="relative mx-auto max-w-[800px] px-5 text-center lg:px-10">
+      <div class="lp-ruler mb-10 md:mb-14" aria-hidden="true"></div>
+      <p class="font-jp-display text-xl font-black text-lp-accent md:text-2xl">余裕は、育てられる。</p>
+      <h2 id="lp-final-heading" class="font-jp-display mt-3 text-[32px] leading-[1.25] font-black md:text-[56px] md:leading-[1.2]">
+        外見の次は、<span class="block">中身の番です。</span>
+      </h2>
+      <p class="mt-6 opacity-95">肌診断と同じです。まずは、いまの状態を知るところから。</p>
+      <p class="mt-3 font-bold">下のボタンから、11問に答えるだけです。すでに整っているところと、次に整える1か所が、その場で分かります。</p>
+      <div class="mx-auto mt-8 max-w-[420px]">
+        <LpDiagCta loc="lp_suhada_final" total={totalQuestions} label="仕事の素肌力を、測ってみる" />
+      </div>
+      <div class="mx-auto mt-3 max-w-[420px]">
+        <LpColumnCta href={lineUrl} loc="lp_suhada_final" />
+      </div>
+      <!-- 追伸: 手紙の最後に、いちばん伝えたいことをもう一度(代表の言葉で) -->
+      <div class="mt-12 border-t border-lp-carbon/20 pt-6 text-left text-sm">
+        <p>
+          <strong class="mr-2 text-lp-accent">追伸</strong>
+          測る前に、ひとつだけ。誰の前で、いつもどおりに自分の成果を語れるようになりたいですか。いまの数字が、その Before になります。
+        </p>
+        <p class="mt-3 text-right text-xs text-lp-muted">{SITE.companyName} 代表取締役 玉岡 諒太</p>
+      </div>
+    </div>
+  </section>
+
+  <LpFooter stickySpace />
+
+  <!-- モバイルの固定CTA。診断カードやページ内の診断ボタンが見えていない間だけ表示する。
+       診断前は「測る」と「コラムだけ読む」、結果が出たあとは「伸ばし方の続きを、LINEで受け取る」に変わる -->
+  <div
+    id="lp-sticky"
+    hidden
+    class="fixed inset-x-0 bottom-0 z-40 border-t border-lp-carbon/20 bg-lp-cream/90 px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] backdrop-blur-lg md:hidden"
+  >
+    <div id="lp-sticky-diag" class="grid grid-cols-[1fr_auto] items-stretch gap-2">
+      <a
+        href="#lp-diag"
+        data-track="lp_diag_cta"
+        data-loc="lp_suhada_sticky"
+        class="flex items-center justify-center rounded-full bg-brand-orange px-3 py-3.5 text-center text-sm font-bold text-lp-ink"
+      >
+        仕事の素肌力を測る
+      </a>
+      <a
+        href={lineUrl}
+        target="_blank"
+        rel="noopener"
+        data-track="cta_line_click"
+        data-loc="lp_suhada_sticky_column"
+        class="js-lp-line flex items-center justify-center rounded-full border border-lp-carbon bg-white px-4 py-3.5 text-center text-sm font-bold whitespace-nowrap text-lp-carbon"
+      >
+        コラムだけ読む
+      </a>
+    </div>
+    <a
+      id="lp-sticky-line"
+      hidden
+      href={lineUrl}
+      target="_blank"
+      rel="noopener"
+      data-track="cta_line_click"
+      data-loc="lp_suhada_sticky"
+      class="block rounded-full bg-line-green py-3.5 text-center font-bold text-lp-ink"
+    >
+      伸ばし方の続きを、LINEで受け取る
+    </a>
+  </div>
+
+  <script>
+    import {
+      QUESTIONS,
+      SKILLS,
+      cheer,
+      diagLineMessage,
+      resultWords,
+      score,
+      verdict,
+      type DiagResult,
+    } from '../../../lib/lp/suhadaDiag';
+    import { buildResultPdf } from '../../../lib/lp/suhadaResultPdf';
+    import { applyPhrases } from '../../../lib/lp/phrase';
+    import {
+      ANIM_DURATION,
+      ANIM_STILL_AT,
+      MEASURE_DURATION,
+      drawBarbell,
+      drawMeasuring,
+    } from '../../../lib/lp/barbellAnim';
+
+    const track = (type: string, meta: Record<string, unknown> = {}): void => {
+      (window as unknown as { __track?: (type: string, meta: Record<string, unknown>) => void }).__track?.(type, meta);
+    };
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // サービス説明の動画。入口を押したら、その章へ移って再生を始める(動きを減らす設定の方は、ご自分で再生する)
+    const movie = document.getElementById('lp-movie-video') as HTMLVideoElement | null;
+    if (movie) {
+      let moviePlayed = false;
+      movie.addEventListener('play', () => {
+        if (moviePlayed) return;
+        moviePlayed = true;
+        track('lp_movie_play');
+      });
+      movie.addEventListener('ended', () => {
+        track('lp_movie_end');
+        // 見終わったら、次の一歩(診断のボタン)を示す。ボタンが画面の外なら、見える所まで動かす
+        const next = document.getElementById('lp-movie-next');
+        if (next) {
+          next.hidden = false;
+          (next.nextElementSibling ?? next).scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+        }
+      });
+      for (const link of document.querySelectorAll('.js-lp-movie-link')) {
+        link.addEventListener('click', () => {
+          if (!reduced) void movie.play().catch(() => {});
+        });
+      }
+    }
+    const escapes: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+    const esc = (text: string): string => text.replace(/[&<>"]/g, (c) => escapes[c] ?? c);
+
+    const card = document.getElementById('lp-diag')!;
+    // 設問・結果など、あとから組み立てる文にも、折り返してよい位置を入れる(何度かけても同じ結果になる)
+    const phraseWatch = new MutationObserver(() => {
+      phraseWatch.disconnect();
+      applyPhrases(card);
+      phraseWatch.observe(card, { childList: true, subtree: true, characterData: true });
+    // 広告ごとに差し替えた見出し(?h=)にも、折り返してよい位置を入れる
+    const heroHeading = document.getElementById('lp-hero-heading');
+    if (heroHeading && document.body.dataset.abLpHeadline) applyPhrases(heroHeading);
+    });
+    phraseWatch.observe(card, { childList: true, subtree: true, characterData: true });
+    // 広告ごとに差し替えた見出し(?h=)にも、折り返してよい位置を入れる
+    const heroHeading = document.getElementById('lp-hero-heading');
+    if (heroHeading && document.body.dataset.abLpHeadline) applyPhrases(heroHeading);
+    const intro = document.getElementById('lp-diag-intro')!;
+    const quiz = document.getElementById('lp-diag-quiz')!;
+    const resultBox = document.getElementById('lp-diag-result')!;
+    const total = QUESTIONS.length + 1; // 1タップの問いを1問目として数える
+
+    // 広告の経路タグ(静的版の <head> に入る withSource)。ない環境では、そのままのURLを返す
+    const withSrc = (url: string): string =>
+      (window as unknown as { withSource?: (u: string) => string }).withSource?.(url) ?? url;
+
+    // ===== 1問目(1タップの問い) =====
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.js-lp-answer');
+    const firstResult = document.getElementById('lp-answer-result');
+    const reply = firstResult?.querySelector('.js-lp-reply');
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+        if (reply) reply.textContent = button.dataset.reply ?? '';
+        if (firstResult) firstResult.hidden = false;
+        document.querySelectorAll<HTMLAnchorElement>('.js-lp-line').forEach((link) => {
+          if (button.dataset.url) link.href = withSrc(button.dataset.url);
+        });
+        track('lp_question', { answer: button.dataset.answer ?? '' });
+      });
+    });
+
+    // ===== 固定CTA(スマホの画面下)の出し分け =====
+    const sticky = document.getElementById('lp-sticky');
+    let stickyObserver: IntersectionObserver | null = null;
+    /** 渡した要素のどれかが画面に見えている間、固定CTAを隠す */
+    function watchSticky(elements: Element[]): void {
+      if (!sticky || !('IntersectionObserver' in window)) return;
+      stickyObserver?.disconnect();
+      const visible = new Set<Element>();
+      stickyObserver = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target);
+          else visible.delete(entry.target);
+        }
+        sticky.hidden = visible.size > 0;
+      });
+      elements.forEach((el) => stickyObserver!.observe(el));
+    }
+
+    // ===== 2問目以降 =====
+    const answers: number[] = [];
+    let current = 0;
+    const countEl = document.getElementById('lp-diag-count')!;
+    const cheerEl = document.getElementById('lp-diag-cheer')!;
+    const progress = document.getElementById('lp-diag-progress')!;
+    const bar = document.getElementById('lp-diag-bar')!;
+    const questionEl = document.getElementById('lp-diag-question')!;
+    const optionsEl = document.getElementById('lp-diag-options')!;
+    const backButton = document.getElementById('lp-diag-back')!;
+    let locked = false;
+    const optionClass =
+      'min-h-14 cursor-pointer rounded-md border border-lp-carbon bg-white px-4 py-3 text-left font-bold transition-colors duration-200 hover:border-lp-carbon hover:bg-lp-chalk aria-pressed:border-lp-carbon aria-pressed:bg-lp-carbon aria-pressed:text-white';
+    const secondaryClass =
+      'flex min-h-12 cursor-pointer items-center justify-center rounded-md border border-lp-carbon bg-white px-2 py-3 text-center text-sm font-bold whitespace-nowrap text-lp-carbon transition-colors duration-200 hover:bg-lp-chalk';
+
+    function showQuestion(focus: boolean): void {
+      const question = QUESTIONS[current]!;
+      const done = current + 1; // 1問目は回答済み
+      countEl.textContent = `${done + 1} / ${total}`;
+      cheerEl.textContent = cheer(done, total);
+      progress.setAttribute('aria-valuenow', String(done));
+      bar.style.transform = `scaleX(${done / total})`;
+      questionEl.textContent = question.text;
+      // 戻ってきたときは、前に選んだ答えに印をつけておく
+      optionsEl.innerHTML = question.options
+        .map(
+          ([label, point]) =>
+            `<button type="button" class="${optionClass}" data-point="${point}" aria-pressed="${answers[current] === point}">${esc(label)}</button>`,
+        )
+        .join('');
+      locked = false;
+      if (focus) questionEl.focus({ preventScroll: true });
+    }
+
+    // ===== 端末に残す記録(前回の結果を見る・伸びを比べる)。個人を特定する情報は入れない =====
+    // 途中までの回答(やめて戻ってきたときに、続きから測れるようにする)
+    const PROGRESS_KEY = 'suhada_diag_progress_v1';
+    function saveProgress(): void {
+      try {
+        localStorage.setItem(PROGRESS_KEY, JSON.stringify(answers.slice(0, current + 1)));
+      } catch {
+        // 保存できなくても、診断は続けられる
+      }
+    }
+    function clearProgress(): void {
+      try {
+        localStorage.removeItem(PROGRESS_KEY);
+      } catch {
+        // 何もしない
+      }
+    }
+    function loadProgress(): number[] | null {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? 'null') as unknown;
+        const valid =
+          Array.isArray(saved) &&
+          saved.length > 0 &&
+          saved.length < QUESTIONS.length &&
+          saved.every((value) => value === 1 || value === 2 || value === 3);
+        return valid ? (saved as number[]) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    const STORE_KEY = 'suhada_diag_v1';
+    interface Saved {
+      answers: number[];
+      total: number;
+      date: string;
+    }
+    function loadSaved(): Saved | null {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        const saved = raw ? (JSON.parse(raw) as Saved) : null;
+        return saved && Array.isArray(saved.answers) && saved.answers.length === QUESTIONS.length ? saved : null;
+      } catch {
+        return null;
+      }
+    }
+    function save(result: DiagResult): void {
+      try {
+        const saved: Saved = { answers: [...answers], total: result.total, date: new Date().toISOString() };
+        localStorage.setItem(STORE_KEY, JSON.stringify(saved));
+      } catch {
+        // 保存できない設定のブラウザでは、記録なしで続ける
+      }
+    }
+
+    // ブラウザの「戻る」(スワイプで戻る操作も同じ)で、ページから出てしまわないようにする。
+    // 診断を始めたときに履歴を1つ足しておき、「戻る」が押されたら、1つ前の設問に戻す
+    let backHeld = false;
+    function holdBack(): void {
+      if (backHeld) return;
+      try {
+        history.pushState({ lpDiag: true }, '');
+        backHeld = true;
+      } catch {
+        // 履歴を足せないブラウザでは、これまでどおり(画面の「1つ前に戻る」で戻れる)
+      }
+    }
+    window.addEventListener('popstate', () => {
+      if (!backHeld) return;
+      backHeld = false;
+      if (quiz.hidden) return; // 結果や最初の画面では、何もしない(ページはそのまま残る)
+      backButton.click();
+      if (!quiz.hidden) holdBack();
+    });
+
+    /** 診断を最初の設問から始める(やり直しのときも同じ) */
+    function startQuiz(): void {
+      holdBack();
+      clearProgress();
+      answers.length = 0;
+      current = 0;
+      intro.hidden = true;
+      resultBox.hidden = true;
+      measureBox.hidden = true;
+      quiz.hidden = false;
+      watchSticky([card, ...document.querySelectorAll('.js-lp-diag-link')]);
+      showQuestion(true);
+      card.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+    }
+
+    optionsEl.addEventListener('click', (event) => {
+      const button = (event.target as Element | null)?.closest<HTMLButtonElement>('button[data-point]');
+      if (!button || locked) return;
+      locked = true; // 連打で2問進まないようにする
+      answers[current] = Number(button.dataset.point);
+      saveProgress();
+      optionsEl.querySelectorAll('button').forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+      // 選んだ答えが見えてから、次へ進む
+      setTimeout(
+        () => {
+          if (current < QUESTIONS.length - 1) {
+            current++;
+            showQuestion(true);
+          } else {
+            measureThen(() => showResult(false));
+          }
+        },
+        reduced ? 0 : 180,
+      );
+    });
+
+    backButton.addEventListener('click', () => {
+      if (current === 0) {
+        quiz.hidden = true;
+        intro.hidden = false;
+      } else {
+        current--;
+        showQuestion(true);
+      }
+    });
+
+    document.getElementById('lp-diag-start')?.addEventListener('click', () => {
+      startQuiz();
+      track('lp_diag_start');
+    });
+
+    // ===== 測定中 =====
+    // 体組成計に乗って、数字が出るのを待つ数秒。集計は一瞬で終わっているので、これは演出。
+    // 動きを減らす設定の人には出さず、すぐに結果を見せる
+    const measureBox = document.getElementById('lp-diag-measure')!;
+    const measureCanvas = document.getElementById('lp-measure-canvas') as HTMLCanvasElement | null;
+    function measureThen(done: () => void): void {
+      const ctx = measureCanvas?.getContext('2d');
+      if (reduced || !measureCanvas || !ctx) {
+        done();
+        return;
+      }
+      quiz.hidden = true;
+      measureBox.hidden = false;
+      card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      measureCanvas.width = Math.round(measureCanvas.clientWidth * ratio) || 760;
+      measureCanvas.height = Math.round((measureCanvas.width * 12) / 19);
+      const labels = SKILLS.map((skill) => skill.name);
+      const startedAt = performance.now();
+      const frame = (now: number): void => {
+        const seconds = (now - startedAt) / 1000;
+        if (seconds >= MEASURE_DURATION) {
+          measureBox.hidden = true;
+          done();
+          return;
+        }
+        drawMeasuring(ctx, measureCanvas.width, measureCanvas.height, seconds, labels);
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }
+
+    // ===== 結果 =====
+    let lastResult: DiagResult | null = null;
+
+    /** restored = 端末に残っていた前回の結果を開いたとき(記録や計測をやり直さない) */
+    function showResult(restored: boolean): void {
+      const result = score(answers);
+      lastResult = result;
+      const { best, grow, powers } = result;
+      // 点数に合わせた言い方(満点の力を「弱点」と書かない、など)
+      const words = resultWords(result);
+      // 前回の点数と比べる(測り直したときだけ)
+      const previous = restored ? null : loadSaved();
+      const diff = previous ? result.total - previous.total : 0;
+      const compare = previous
+        ? `<p class="mt-2 text-xs text-lp-muted">前回 ${previous.total} → 今回 ${result.total}(${diff > 0 ? '+' : diff === 0 ? '±' : ''}${diff})</p>`
+        : '<p class="mt-2 text-xs text-lp-muted">この数字が、いまの Before です。整えたあとに、もう一度測れます。</p>';
+      if (!restored) save(result);
+      clearProgress();
+      const consultUrl = `https://line.me/R/oaMessage/${card.dataset.lineId}/?${encodeURIComponent('個別相談')}`;
+      // LINEの向こうにいるのが誰かを、ボタンのすぐ下で見せる(写真は「測定係」の欄のものを使う)
+      const photo = (document.getElementById('lp-author-photo') as HTMLImageElement | null)?.src ?? '';
+      const sender = photo
+        ? `<p class="mx-auto mt-3 flex max-w-[420px] items-center justify-center gap-3 text-xs text-lp-muted"><img src="${esc(photo)}" alt="" width="32" height="32" class="h-8 w-8 flex-none rounded-full object-cover" loading="lazy">お届けするのは、代表の玉岡です。ほかの利用者には見えない、1対1のトークです。いつでもブロックできます。</p>`
+        : '';
+      const lineUrl = withSrc(
+        `https://line.me/R/oaMessage/${card.dataset.lineId}/?${encodeURIComponent(diagLineMessage(grow))}`,
+      );
+      // LINEで届くプレゼント(伸びしろの力ごとの7日間メニュー。PDFは suhada/pdf/ に置く)
+      const giftTitle = `${grow.name}を整える 7日間メニュー`;
+      const gift = `<div class="mt-8 grid grid-cols-[auto_1fr] items-center gap-4 border-y border-lp-carbon/20 py-5">
+          <div class="lp-dark flex h-28 w-20 flex-none flex-col justify-between rounded-sm bg-lp-deep p-2.5 text-lp-carbon" aria-hidden="true">
+            <span class="h-1 w-5 bg-brand-orange"></span>
+            <span><span class="font-display block text-[32px] leading-none font-normal text-lp-accent">7</span><span class="font-display block text-xs leading-none font-normal tracking-widest">DAYS</span></span>
+            <span class="font-display text-xs leading-none font-normal tracking-wider text-lp-muted">PDF</span>
+          </div>
+          <div>
+            <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">LINEで届くプレゼント</p>
+            <p class="mt-1.5 leading-[1.5] font-bold text-lp-carbon">「${esc(giftTitle)}」</p>
+            <p class="mt-1.5 text-sm text-lp-muted">PDF・6ページ。セルフチェック、そのまま使える言い回し、1日5分のメニューが入っています。</p>
+          </div>
+        </div>`;
+      const consult = esc(card.dataset.consult ?? '');
+      const lineClass =
+        'block rounded-full bg-line-green px-6 py-4 text-center font-bold text-lp-ink shadow-[0_1px_10px_rgba(6,199,85,0.28)] transition-opacity duration-200 hover:opacity-90';
+
+      // ----- 五角形のレーダー図 -----
+      // 軸の並びは、いちばん長い名前(コミュニケーション力)が真上に来るようにする(左右に置くと、スマホ幅で切れるため)。
+      // 目盛りは0〜100。数字は図の中に直接書き、下の一覧でも同じ数字を読めるようにする
+      const order = ['comm', 'goal', 'analysis', 'strategy', 'solve'] as const;
+      const CX = 180;
+      const CY = 160;
+      const R = 84;
+      const at = (index: number, value: number): [number, number] => {
+        const angle = ((-90 + index * 72) * Math.PI) / 180;
+        return [CX + R * (value / 100) * Math.cos(angle), CY + R * (value / 100) * Math.sin(angle)];
+      };
+      const ring = (value: number): string => order.map((_, index) => at(index, value).map((v) => v.toFixed(1)).join(',')).join(' ');
+      const shape = order.map((skillId, index) => at(index, powers[skillId]).map((v) => v.toFixed(1)).join(',')).join(' ');
+      const axes = order
+        .map((_, index) => {
+          const [x, y] = at(index, 100);
+          return `<line x1="${CX}" y1="${CY}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#ddd3c6" stroke-width="1"/>`;
+        })
+        .join('');
+      const dots = order
+        .map((skillId, index) => {
+          const [x, y] = at(index, powers[skillId]);
+          // いちばんの強みは大きな塗り、伸びしろは白抜き。色だけに頼らず、形でも見分けられるようにする
+          if (skillId === best.id) return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#f39800" stroke="#ffffff" stroke-width="2"/>`;
+          if (skillId === grow.id) return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#ffffff" stroke="#2f2a26" stroke-width="2.5"/>`;
+          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#f39800" stroke="#ffffff" stroke-width="2"/>`;
+        })
+        .join('');
+      const labels = order
+        .map((skillId, index) => {
+          const skill = SKILLS.find((item) => item.id === skillId)!;
+          const [vx, vy] = at(index, 100);
+          const anchor = index === 0 ? 'middle' : index <= 2 ? 'start' : 'end';
+          const dx = index === 0 ? 0 : index <= 2 ? 12 : -12;
+          const nameY = index === 0 ? vy - 44 : index === 1 || index === 4 ? vy - 10 : vy + 28;
+          const x = (vx + dx).toFixed(1);
+          return `<text x="${x}" y="${nameY.toFixed(1)}" text-anchor="${anchor}" font-size="16.5" font-weight="700" fill="#2f2a26">${esc(skill.name)}</text><text x="${x}" y="${(nameY + 28).toFixed(1)}" text-anchor="${anchor}" font-size="23" fill="#2f2a26" class="font-display">${powers[skillId]}</text>`;
+        })
+        .join('');
+      const radarLabel = '5つの力の点数。' + order.map((skillId) => `${SKILLS.find((item) => item.id === skillId)!.name} ${powers[skillId]}`).join('、');
+      const radar = `<svg viewBox="0 0 360 300" class="mx-auto block w-full max-w-[360px]" role="img" aria-label="${esc(radarLabel)}">
+          <polygon points="${ring(100)}" fill="#f6efe6" stroke="#ddd3c6" stroke-width="1"/>
+          <polygon points="${ring(70)}" fill="none" stroke="#ddd3c6" stroke-width="1"/>
+          <polygon points="${ring(40)}" fill="none" stroke="#ddd3c6" stroke-width="1"/>
+          ${axes}
+          <g class="js-lp-radar transition-transform duration-300 ease-out" style="transform:scale(0);transform-box:view-box;transform-origin:${CX}px ${CY}px">
+            <polygon points="${shape}" fill="#f39800" fill-opacity="0.24" stroke="#f39800" stroke-width="2.5" stroke-linejoin="round"/>
+            ${dots}
+          </g>
+          ${labels}
+        </svg>`;
+
+      // 図の下には、武器と伸びしろの2行だけを出す(5つの数字は図の中にあり、読み上げ用の説明にも入っている)。
+      // 点の形(塗り・白抜き)を図とそろえて、凡例を兼ねる
+      const legendRow = (kind: 'best' | 'grow'): string => {
+        const skill = kind === 'best' ? best : grow;
+        const dot =
+          kind === 'best'
+            ? '<svg width="16" height="16" viewBox="0 0 16 16" class="flex-none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#f39800"/></svg>'
+            : '<svg width="16" height="16" viewBox="0 0 16 16" class="flex-none" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="#ffffff" stroke="#2f2a26" stroke-width="2.5"/></svg>';
+        return `<li class="flex items-center justify-between gap-3 rounded-md bg-lp-chalk px-4 py-3">
+          <span class="flex flex-wrap items-center gap-x-2 text-sm font-bold">${dot}<span class="whitespace-nowrap text-lp-muted">${kind === 'best' ? words.bestLabel : words.growLabel}</span><span class="whitespace-nowrap">${esc(skill.name)}</span></span>
+          <span class="font-display font-normal tracking-wide text-2xl leading-none tabular-nums text-lp-carbon">${powers[skill.id]}</span>
+        </li>`;
+      };
+      const legend = legendRow('best') + legendRow('grow');
+
+      // LINEで受け取るまでの手順(初めての人は、友だち追加と送信の2手が要る。押す前に見せておく)
+      const lineSteps = `<ol class="mx-auto mt-3 flex max-w-[420px] items-start justify-center gap-2 text-center text-xs text-lp-muted" aria-label="LINEで受け取る手順">
+          <li class="flex-1"><span class="font-display block text-lg leading-none font-normal text-lp-carbon">1</span><span class="mt-1 block tracking-normal whitespace-nowrap">LINEが<span class="block">開く</span></span></li>
+          <li class="pt-1 text-lp-carbon" aria-hidden="true">→</li>
+          <li class="flex-1"><span class="font-display block text-lg leading-none font-normal text-lp-carbon">2</span><span class="mt-1 block tracking-normal whitespace-nowrap">友だち追加<span class="block">(初回)</span></span></li>
+          <li class="pt-1 text-lp-carbon" aria-hidden="true">→</li>
+          <li class="flex-1"><span class="font-display block text-lg leading-none font-normal text-lp-carbon">3</span><span class="mt-1 block tracking-normal whitespace-nowrap">そのまま<span class="block">送信</span></span></li>
+        </ol>`;
+
+      // Instagram などのアプリ内ブラウザでは、LINEを開くリンクが動かないことがある(LINE公式の案内: 2026年5月)。
+      // 開かなかった方のために、ブラウザで開き直す案内と、送る言葉のコピー、LINEのIDを置く
+      const lineWord = esc(diagLineMessage(grow));
+      const lineHelp = `<details class="group mx-auto mt-4 max-w-[420px] rounded-md border border-lp-carbon/20 bg-white px-4 text-sm">
+          <summary class="flex min-h-11 cursor-pointer items-center font-bold text-lp-carbon">LINEが開かないときは<span class="ml-auto font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span></summary>
+          <ol class="grid gap-2 pb-1 text-lp-muted">
+            <li class="grid grid-cols-[1.25rem_1fr]"><span class="font-display font-normal text-lp-carbon">1</span><span>画面の右上のメニューから「ブラウザで開く」を選び、もう一度ボタンを押してください。</span></li>
+            <li class="grid grid-cols-[1.25rem_1fr]"><span class="font-display font-normal text-lp-carbon">2</span><span>それでも開かないときは、LINEで ID「${esc(card.dataset.lineId ?? '')}」を検索して友だち追加し、下の言葉を送ってください。</span></li>
+          </ol>
+          <p class="mt-3 flex flex-wrap items-center gap-2 pb-4">
+            <span class="rounded-sm bg-lp-chalk px-2 py-1.5 font-bold text-lp-carbon">${lineWord}</span>
+            <button type="button" id="lp-diag-copy" data-copy="${lineWord}" class="min-h-11 cursor-pointer rounded-md border border-lp-carbon bg-white px-4 text-sm font-bold text-lp-carbon">言葉をコピー</button>
+            <span id="lp-diag-copy-note" class="basis-full text-xs text-lp-muted" aria-live="polite"></span>
+          </p>
+        </details>`;
+
+      // 「いつ試すか」を1タップで決めてもらう(場面まで決めると、実行しやすくなる)
+      const whenChoices = grow.when;
+      const whenBox = `<div class="mt-5 border-t border-lp-carbon/20 pt-4">
+          <p class="text-xs font-bold text-lp-muted">いつ、試しますか</p>
+          <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="いつ試すか">${whenChoices
+            .map(
+              (when) =>
+                `<button type="button" class="js-lp-when min-h-11 cursor-pointer rounded-full border border-lp-carbon bg-white px-4 text-sm font-bold text-lp-carbon aria-pressed:border-lp-carbon aria-pressed:bg-lp-carbon aria-pressed:text-white" aria-pressed="false" data-when="${when}">${when}</button>`,
+            )
+            .join('')}</div>
+          <p id="lp-when-note" class="mt-2 text-sm font-bold text-lp-carbon" aria-live="polite"></p>
+          <p class="mt-4 text-xs font-bold text-lp-muted">誰の前で、自分の成果を語りたいですか</p>
+          <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="誰の前で">${['上司', '役員・経営層', 'お客様', '面接・評価面談']
+            .map(
+              (who) =>
+                `<button type="button" class="js-lp-who min-h-11 cursor-pointer rounded-full border border-lp-carbon bg-white px-4 text-sm font-bold text-lp-carbon aria-pressed:border-lp-carbon aria-pressed:bg-lp-carbon aria-pressed:text-white" aria-pressed="false" data-who="${who}">${who}</button>`,
+            )
+            .join('')}</div>
+          <p id="lp-who-note" class="mt-2 text-sm font-bold text-lp-carbon" aria-live="polite"></p>
+        </div>`;
+
+      /** 「こういうこと、ありませんか」の一覧 */
+      const sceneList = (items: string[]): string =>
+        `<p class="mt-5 text-xs font-bold text-lp-muted">こういうこと、ありませんか</p><ul class="mt-2 grid gap-2">${items
+          .map(
+            (item) =>
+              `<li class="flex gap-3"><span class="mt-3 h-px w-4 flex-none bg-brand-orange" aria-hidden="true"></span><span>${esc(item)}</span></li>`,
+          )
+          .join('')}</ul>`;
+
+      const faq = [
+        ['なぜ、続きはLINEなのですか', '伸びしろによって中身が違うので、あなたの分だけをお届けするためです。LINEに届くのは、送信する一言だけです。点数や回答は届きません。'],
+        [
+          'LINEでは、何が届きますか',
+          '送信するとすぐ、伸ばし方の2つ目・3つ目と、プレゼントの「7日間メニュー」(PDF・6ページ)、特別コラムが届きます。その後は2週間で5通ほど、以降は<span class="whitespace-nowrap">月に1〜2回</span>です。いつでもブロックできます。',
+        ],
+        [
+          '売り込まれませんか',
+          `個別相談(${consult})のご案内はします。美容でいう、カウンセリングです。申し込むかどうかは、ご自身で決めてください。相談のあとも、こちらからプログラムをお勧めする連絡はしません。`,
+        ],
+        [
+          'いますぐ、相談したいのですが',
+          `<a href="${consultUrl}" target="_blank" rel="noopener" data-nosrc data-track="cta_line_click" data-loc="lp_suhada_result_consult" class="inline-flex min-h-11 items-center font-bold text-lp-carbon underline underline-offset-4">この結果を、60分で一緒に読み解く(LINEで「個別相談」と送る)</a><span class="block">予約フォームが届きます。うまく話す準備は要りません。当日は、この結果と、最近うまく語れなかった場面を1つ、一緒に見ます。</span>`,
+        ],
+      ]
+        .map(
+          ([q, a], index) =>
+            `<details class="group border-b border-lp-carbon/20 last:border-b-0"${index === 0 ? ' open' : ''}><summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 font-bold text-lp-carbon [&::-webkit-details-marker]:hidden"><span>${q}</span><span class="flex-none font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span></summary><div class="pb-4 text-sm">${a}</div></details>`,
+        )
+        .join('');
+
+      resultBox.innerHTML = `
+        <p class="text-xs font-bold tracking-[0.24em] text-lp-muted">測定結果</p>
+        <h2 class="font-jp-display mt-3 text-2xl leading-[1.35] font-black md:text-[32px]">${esc(words.typeHeading)}</h2>
+        <p class="mt-2 font-bold text-lp-carbon">${esc(words.typeQuip)}</p>
+        <div class="mt-6 lp-dark rounded-md bg-lp-deep p-6 text-center text-lp-carbon">
+          <p class="text-xs font-bold tracking-[0.24em] text-lp-muted">仕事の素肌力</p>
+          <p class="mt-2 font-bold"><span id="lp-diag-total" class="font-display font-normal tracking-wide text-7xl leading-none text-lp-accent tabular-nums">${result.total}</span><span class="font-display font-normal tracking-wide ml-2 text-2xl opacity-80">/ 500</span></p>
+          <p class="mt-3 text-sm">${esc(verdict(result.total))}</p>
+          ${compare}
+        </div>
+        <div class="mt-8">${radar}</div>
+        <ul class="mt-4 grid gap-2">${legend}</ul>
+        ${words.tieNote ? `<p class="mt-2 text-xs text-lp-muted">${esc(words.tieNote)}</p>` : ''}
+
+        <div class="mx-auto mt-6 max-w-[420px]">
+          <a href="${lineUrl}" target="_blank" rel="noopener" data-track="cta_line_click" data-loc="lp_suhada_result_top" class="js-result-line ${lineClass}">
+            <span class="block whitespace-nowrap">伸ばし方を、LINEで受け取る</span>
+            <span class="mt-0.5 block text-xs font-bold whitespace-nowrap">無料・7日間メニューのPDFつき</span>
+          </a>
+        </div>
+        <p class="mx-auto mt-3 max-w-[420px] text-center text-sm text-lp-muted">よいところと伸ばすところは、この下に続きます。</p>
+        ${lineSteps}
+
+        <p class="mt-10 border-t border-lp-carbon/20 pt-6 text-sm text-lp-muted">ここまでは、ちょっとした遊びです。ここからが本題です。</p>
+
+        <div class="mt-6">
+          <p class="flex items-center gap-2 text-xs font-bold text-lp-muted"><span class="h-2 w-2 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span>よいところ</p>
+          <h3 class="mt-2 text-lg font-bold text-lp-carbon">${esc(words.bestHeading)}</h3>
+          <p class="mt-3">${esc(words.bestBody)}</p>
+          ${words.bestScenes.length ? sceneList(words.bestScenes) : ''}
+        </div>
+
+        <div class="mt-8 rounded-md border border-lp-carbon bg-white p-5">
+          <p class="text-xs font-bold text-lp-carbon">伸ばすところ</p>
+          <h3 class="mt-2 text-lg font-bold text-lp-carbon">${esc(words.growHeading)}</h3>
+          ${words.growQuip ? `<p class="mt-2 text-sm font-bold text-lp-muted">${esc(words.growQuip)}</p>` : ''}
+          <p class="mt-3">${esc(words.growBody)}</p>
+          ${words.growScenes.length ? sceneList(words.growScenes) : ''}
+          ${words.growReassure ? `<p class="mt-3"><strong>${esc(words.growReassure)}</strong></p>` : ''}
+          <p class="mt-6 text-xs font-bold text-lp-muted">整えると、こうなります</p>
+          <p class="mt-1">${esc(grow.after)}</p>
+          <p class="mt-6 text-xs font-bold text-lp-muted">伸ばし方 1 / 3|明日からの一歩</p>
+          <p class="mt-1 font-bold">${esc(grow.step1)}</p>
+          ${whenBox}
+          <ul class="mt-4 grid gap-2 border-t border-lp-carbon/20 pt-4 text-sm text-lp-muted">
+            <li class="flex gap-2"><span class="flex-none font-bold tabular-nums">2 / 3</span><span>${esc(grow.next[0])}</span></li>
+            <li class="flex gap-2"><span class="flex-none font-bold tabular-nums">3 / 3</span><span>${esc(grow.next[1])}</span></li>
+          </ul>
+          <p class="mt-4 text-sm"><strong>続きの2つは、LINEですぐにお届けします。</strong></p>
+        </div>
+
+        ${gift}
+
+        <div class="mx-auto mt-8 max-w-[420px]">
+          <a href="${lineUrl}" target="_blank" rel="noopener" data-track="cta_line_click" data-loc="lp_suhada_result" class="js-result-line ${lineClass}">
+            <span class="block whitespace-nowrap">続きとPDFを、LINEで受け取る</span>
+            <span class="mt-0.5 block text-xs font-bold whitespace-nowrap">無料・送信するだけ</span>
+          </a>
+        </div>
+        <p class="mx-auto mt-3 max-w-[420px] text-center text-sm text-lp-muted">LINEが開きます。「${esc(diagLineMessage(grow))}」と入力済みなので、送信するだけです。</p>
+        ${lineSteps}
+        ${lineHelp}
+        ${sender}
+
+        <div class="mx-auto mt-4 grid max-w-[420px] grid-cols-2 gap-3">
+          <button type="button" id="lp-diag-pdf" class="${secondaryClass}">PDFで保存</button>
+          <button type="button" id="lp-diag-retry" class="${secondaryClass}">測り直す</button>
+        </div>
+        <p id="lp-diag-pdf-note" class="mx-auto mt-2 max-w-[420px] text-xs text-lp-muted" aria-live="polite"></p>
+
+        <div class="mt-10 rounded-md bg-lp-chalk px-6 py-2"><p class="pt-4 text-xs font-bold tracking-[0.2em] text-lp-muted">よくある質問</p>${faq}</div>
+        <p class="mt-4 text-xs text-lp-muted">※あなたの回答だけにもとづく目安です。ほかの人との比較や、能力の判定ではありません。5つの力は、当社の講座で扱っている内容にもとづいています。</p>
+        <button type="button" id="lp-diag-share" class="mt-2 inline-flex min-h-11 cursor-pointer items-center text-sm font-bold text-lp-muted underline underline-offset-4" data-text="${esc(words.shareText)}">友だちにも、測ってもらう</button>
+      `;
+
+      quiz.hidden = true;
+      resultBox.hidden = false;
+      card.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+      resultBox.focus({ preventScroll: true });
+
+      // 数字とバーを、0から伸ばして見せる(動きを減らす設定のときは最初から表示)
+      const totalEl = document.getElementById('lp-diag-total');
+      const bars = resultBox.querySelectorAll<HTMLElement>('.js-lp-power');
+      const radarShape = resultBox.querySelector<SVGGElement>('.js-lp-radar');
+      const fill = (): void => {
+        bars.forEach((el) => (el.style.transform = `scaleX(${el.dataset.scale})`));
+        if (radarShape) radarShape.style.transform = 'scale(1)';
+      };
+      if (reduced) {
+        fill();
+      } else {
+        requestAnimationFrame(() => requestAnimationFrame(fill));
+        if (totalEl) {
+          const startAt = performance.now();
+          const tick = (now: number): void => {
+            const t = Math.min(1, (now - startAt) / 400);
+            totalEl.textContent = String(Math.round(result.total * t));
+            if (t < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+      }
+
+      // 以後、固定CTAは「伸ばし方の続きを、LINEで受け取る」にする
+      const stickyDiag = document.getElementById('lp-sticky-diag');
+      const stickyLine = document.getElementById('lp-sticky-line') as HTMLAnchorElement | null;
+      if (stickyDiag && stickyLine) {
+        stickyDiag.hidden = true;
+        stickyLine.hidden = false;
+        stickyLine.href = lineUrl;
+      }
+      watchSticky([...resultBox.querySelectorAll('.js-result-line')]);
+
+      if (!restored) track('lp_diag_result', { best: best.id, grow: grow.id, total: result.total });
+    }
+
+    // 途中までの回答が端末に残っていれば、続きから測れるようにする
+    const resumeBox = document.getElementById('lp-diag-resume');
+    const progressAtLoad = loadProgress();
+    if (resumeBox && progressAtLoad) {
+      const resumeText = document.getElementById('lp-diag-resume-text');
+      if (resumeText) {
+        resumeText.textContent = `途中まで進んでいます(${progressAtLoad.length + 1} / ${total} まで回答済み)`;
+      }
+      resumeBox.hidden = false;
+      document.getElementById('lp-diag-resume-go')?.addEventListener('click', () => {
+        answers.length = 0;
+        answers.push(...progressAtLoad);
+        current = progressAtLoad.length;
+        holdBack();
+        intro.hidden = true;
+        resultBox.hidden = true;
+        quiz.hidden = false;
+        showQuestion(true);
+        card.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+        track('lp_diag_resume', { from: current });
+      });
+      document.getElementById('lp-diag-resume-clear')?.addEventListener('click', () => {
+        clearProgress();
+        resumeBox.hidden = true;
+      });
+    }
+
+    // 前回の結果が端末に残っていれば、見られるようにする
+    const savedBox = document.getElementById('lp-diag-saved');
+    const savedAtLoad = loadSaved();
+    if (savedBox && savedAtLoad) {
+      const at = new Date(savedAtLoad.date);
+      const savedText = document.getElementById('lp-diag-saved-text');
+      if (savedText) {
+        savedText.textContent = `前回の測定結果があります(${at.getMonth() + 1}月${at.getDate()}日・仕事の素肌力 ${savedAtLoad.total})`;
+      }
+      savedBox.hidden = false;
+      document.getElementById('lp-diag-saved-open')?.addEventListener('click', () => {
+        answers.length = 0;
+        answers.push(...savedAtLoad.answers);
+        intro.hidden = true;
+        showResult(true);
+      });
+      document.getElementById('lp-diag-saved-clear')?.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(STORE_KEY);
+        } catch {
+          // 消せなくても表示だけは消す
+        }
+        savedBox.hidden = true;
+      });
+    }
+
+    // 結果画面のボタン(やり直し・PDF保存)。結果は描き直されるので、親でまとめて受ける
+    resultBox.addEventListener('click', async (event) => {
+      const target = (event.target as Element | null)?.closest<HTMLButtonElement>('button');
+      if (!target) return;
+      // いつ試すかを選んだ
+      if (target.classList.contains('js-lp-when')) {
+        resultBox.querySelectorAll('.js-lp-when').forEach((other) => other.setAttribute('aria-pressed', String(other === target)));
+        const note = document.getElementById('lp-when-note');
+        if (note) note.textContent = `決まりました。「${target.dataset.when ?? ''}」、1回だけ試してみてください。`;
+        track('lp_diag_when', { when: target.dataset.when ?? '' });
+      }
+      // 誰の前で、を選んだ
+      if (target.classList.contains('js-lp-who')) {
+        resultBox.querySelectorAll('.js-lp-who').forEach((other) => other.setAttribute('aria-pressed', String(other === target)));
+        const note = document.getElementById('lp-who-note');
+        if (note) note.textContent = `「${target.dataset.who ?? ''}」の場面ですね。上の一歩は、その場面で試してみてください。`;
+        track('lp_diag_who', { who: target.dataset.who ?? '' });
+      }
+      // LINEに送る言葉をコピーする(LINEが開かなかった方のため)
+      if (target.id === 'lp-diag-copy') {
+        const note = document.getElementById('lp-diag-copy-note');
+        const word = target.dataset.copy ?? '';
+        try {
+          await navigator.clipboard.writeText(word);
+          if (note) note.textContent = 'コピーしました。LINEのトークに貼り付けて、送信してください。';
+        } catch {
+          if (note) note.textContent = 'コピーできませんでした。上の言葉を、そのまま入力して送ってください。';
+        }
+        track('lp_diag_copy');
+      }
+      if (target.id === 'lp-diag-retry') {
+        startQuiz();
+        track('lp_diag_retry');
+      }
+      if (target.id === 'lp-diag-share') {
+        // 共有するのは、タイプ名と診断のURLだけ(点数や伸びしろは入れない)
+        const text = target.dataset.text ?? '';
+        const url = location.origin + location.pathname;
+        track('lp_diag_share');
+        if (navigator.share) {
+          navigator.share({ text, url }).catch(() => {
+            // 共有をやめたときは何もしない
+          });
+        } else {
+          window.open(`https://line.me/R/share?text=${encodeURIComponent(`${text} ${url}`)}`, '_blank', 'noopener');
+        }
+      }
+      if (target.id === 'lp-diag-pdf' && lastResult) {
+        const note = document.getElementById('lp-diag-pdf-note');
+        try {
+          const blob = await buildResultPdf(lastResult, {
+            company: card.dataset.company ?? '',
+            url: location.origin + location.pathname,
+            logo: document.getElementById('lp-logo') as HTMLImageElement | null,
+          });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'shigoto-suhadaryoku.pdf';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          if (note) {
+            note.textContent =
+              '保存を始めました。始まらないときは、右上のメニューからSafariやChromeで開き直して、もう一度お試しください。';
+          }
+          track('lp_diag_pdf');
+        } catch {
+          if (note) note.textContent = 'PDFを作れませんでした。お手数ですが、画面を保存してご利用ください。';
+        }
+      }
+    });
+
+    // ===== アニメーション「まだ挙がらない」 =====
+    // 画面に見えている間だけ動かす。動きを減らす設定では、止まった1枚を出す
+    const animCanvas = document.getElementById('lp-anim') as HTMLCanvasElement | null;
+    const animCtx = animCanvas?.getContext('2d');
+    if (animCanvas && animCtx) {
+      const fit = (): void => {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        const width = Math.round(animCanvas.clientWidth * ratio);
+        if (width > 0 && animCanvas.width !== width) {
+          animCanvas.width = width;
+          animCanvas.height = Math.round((width * 12) / 19);
+        }
+      };
+      const paint = (seconds: number): void => {
+        fit();
+        drawBarbell(animCtx, animCanvas.width, animCanvas.height, seconds, 'lp');
+      };
+      let running = false;
+      let startedAt = 0;
+      const loop = (now: number): void => {
+        if (!running) return;
+        paint(((now - startedAt) / 1000) % ANIM_DURATION);
+        requestAnimationFrame(loop);
+      };
+      const begin = (): void => {
+        if (reduced) {
+          paint(ANIM_STILL_AT);
+          return;
+        }
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver((entries) => {
+            const visible = entries.some((entry) => entry.isIntersecting);
+            if (visible && !running) {
+              running = true;
+              startedAt = performance.now();
+              requestAnimationFrame(loop);
+            } else if (!visible) {
+              running = false;
+            }
+          }).observe(animCanvas);
+        } else {
+          paint(ANIM_STILL_AT);
+        }
+      };
+      paint(ANIM_STILL_AT);
+      // 数字用の書体が届いてから動かす(届かなくても、通常の書体で動かす)
+      Promise.all([document.fonts.load('80px "Anton"'), document.fonts.load('900 40px "LP Gothic Black"', '余裕は育てられる')]).then(begin, begin);
+      addEventListener('resize', () => {
+        if (!running) paint(ANIM_STILL_AT);
+      });
+    }
+    // 広告用のGIFを書き出すときに、同じ絵を使えるようにしておく(scratchpad の書き出しツールから呼ぶ)
+    (window as unknown as { __lpAnim?: unknown }).__lpAnim = {
+      drawBarbell,
+      ANIM_DURATION,
+      drawMeasuring,
+      MEASURE_DURATION,
+      labels: SKILLS.map((skill) => skill.name),
+    };
+
+    // ===== 固定CTAの出し分け =====
+    // 診断の前: 診断カードか、ページ内の診断ボタンが見えている間は隠す(二重に出さない)
+    // 結果のあと: 結果の中のLINEボタンが見えている間だけ隠す(結果を読んでいる間も、LINEへ進めるようにする)
+    watchSticky([card, ...document.querySelectorAll('.js-lp-diag-link')]);
+  </script>
+</Base>

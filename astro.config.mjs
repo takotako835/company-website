@@ -51,6 +51,8 @@ export default defineConfig({
       customPages: newsUrls(),
       filter: (page) =>
         !page.includes('/contact/thanks') &&
+        // 広告LPとLINE登録者向けの限定コラムは noindex のため載せない
+        !page.includes('/lp/') &&
         !page.includes('/api/') &&
         !page.includes('/admin') &&
         !page.includes('/healthz'),

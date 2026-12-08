@@ -1,0 +1,38 @@
+---
+// 広告LPのセクション。地の色はLP専用のあたたかい色だけを使い、見出しの上に章番号を置く。
+// 箱(カード)で囲まず、罫線と余白で区切るのが、このLPの組み方(docs/content/lp-yoyuu.md §36)
+import LpSectionNo from './LpSectionNo.astro';
+
+interface Props {
+  tone?: 'cream' | 'white' | 'chalk';
+  labelledby: string;
+  no?: string;
+  label?: string;
+  /** 補足の章(読まなくてもよい所)。余白と見出しを一段小さくして、主の章と強弱をつける */
+  quiet?: boolean;
+  /** PC幅で、2〜3列に組む章。内側の幅を広げる(スマホでは変わらない) */
+  wide?: boolean;
+}
+
+const { tone = 'cream', labelledby, no, label, quiet = false, wide = false } = Astro.props;
+const surface = { cream: 'bg-lp-cream', white: 'bg-white', chalk: 'bg-lp-chalk' }[tone];
+---
+
+<section aria-labelledby={labelledby} class:list={[quiet ? 'py-12 text-lp-carbon md:py-20' : 'py-16 text-lp-carbon md:py-28', surface]}>
+  <div class:list={['mx-auto max-w-[800px] px-5 lg:px-10', wide && 'lg:max-w-[1120px]']}>
+    {no && <LpSectionNo no={no} label={label} />}
+    <h2
+      id={labelledby}
+      class:list={[
+        'scroll-mt-24',
+        quiet
+          ? 'mb-6 text-2xl leading-[1.5] font-bold md:mb-8 md:text-[32px] md:leading-[1.4]'
+          : 'mb-8 text-2xl leading-[1.45] font-bold md:mb-10 md:text-[32px] md:leading-[1.4]',
+        no && 'mt-6 md:mt-8',
+      ]}
+    >
+      <slot name="title" />
+    </h2>
+    <slot />
+  </div>
+</section>

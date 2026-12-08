@@ -1,0 +1,67 @@
+---
+// 診断をせずに、特別コラムだけをLINEで受け取る入口(2つ目の選択肢)。
+// 診断のボタン(LpDiagCta)と形をそろえ、塗りではなく枠にして主従をつける。右端の丸だけLINEの緑。
+// 明るい地でも、濃い地(.lp-dark)でも使える
+interface Props {
+  href: string;
+  loc: string;
+  /** 幅のせまい場所(診断カードの中)用。文を短くして、2行に収める */
+  compact?: boolean;
+  /** 文字のリンクにする(冒頭用。入口を診断と動画の2つに絞り、コラムは一段下げる) */
+  text?: boolean;
+}
+
+const { href, loc, compact = false, text = false } = Astro.props;
+---
+
+{
+  text && (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener"
+      data-track="cta_line_click"
+      data-loc={loc}
+      class="js-lp-line inline-flex min-h-11 flex-wrap items-center gap-x-2 text-sm font-bold text-lp-carbon"
+    >
+      <span class="h-2 w-2 flex-none rounded-full bg-line-green" aria-hidden="true" />
+      <span class="underline underline-offset-4">診断はせずに、コラムだけ読む</span>
+      <span class="text-xs text-lp-muted">LINE・約3分・無料</span>
+    </a>
+  )
+}
+{
+  !text && (
+<a
+  href={href}
+  target="_blank"
+  rel="noopener"
+  data-track="cta_line_click"
+  data-loc={loc}
+  class:list={[
+    'js-lp-line group flex items-center justify-between gap-3 rounded-full border border-lp-carbon py-2.5 pr-3 text-left font-bold text-lp-carbon transition-colors duration-200 hover:bg-lp-carbon/10',
+    compact ? 'pl-6' : 'pl-7',
+  ]}
+>
+  <span>
+    {compact ? 'LINEでコラムを読む' : '診断はせずに、コラムだけ読む'}
+    <span class="mt-0.5 block text-xs font-bold text-lp-muted">{compact ? '約3分・無料・送信するだけ' : 'LINEで届きます・約3分・無料'}</span>
+  </span>
+  <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-line-green text-lp-ink" aria-hidden="true">
+    <svg
+      class="transition-transform duration-200 group-hover:translate-x-1"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M5 12h14M13 6l6 6-6 6"></path>
+    </svg>
+  </span>
+</a>
+  )
+}

@@ -1,0 +1,28 @@
+---
+// 広告LP用のLINEボタン。文言と送信メッセージをページごとに変えられる。
+// 計測は既存の cta_line_click に載せ、設置場所は loc で見分ける
+interface Props {
+  href: string;
+  label: string;
+  note?: string;
+  loc: string;
+  class?: string;
+}
+
+const { href, label, note, loc, class: className } = Astro.props;
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel="noopener"
+  data-track="cta_line_click"
+  data-loc={loc}
+  class:list={[
+    'block rounded-full bg-line-green px-6 py-4 text-center font-bold text-lp-ink shadow-[0_1px_10px_rgba(6,199,85,0.28)] transition-opacity duration-200 hover:opacity-90',
+    className,
+  ]}
+>
+  {label}
+  {note && <span class="mt-0.5 block text-xs font-bold">{note}</span>}
+</a>

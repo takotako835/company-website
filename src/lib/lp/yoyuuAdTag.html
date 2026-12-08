@@ -1,0 +1,17 @@
+<script>
+/* 広告ごとの経路を記録する（お客様の見た目は変わりません） */
+const SOURCE_BASE = "https://line-funnel.onrender.com/s/";
+function withSource(lineUrl){
+  var src = new URLSearchParams(location.search).get("src");
+  if (!src) return lineUrl;
+  return SOURCE_BASE + encodeURIComponent(src) + "?to=" + encodeURIComponent(lineUrl);
+}
+document.addEventListener('DOMContentLoaded', function(){
+  var links = document.querySelectorAll(
+    'a[href^="https://line.me/"]:not([data-nosrc]), a[href^="https://liff.line.me/"]:not([data-nosrc])'
+  );
+  for (var i = 0; i < links.length; i++) {
+    links[i].href = withSource(links[i].href);
+  }
+});
+</script>

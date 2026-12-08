@@ -15,6 +15,23 @@ const EVENT_TYPES = new Set([
   'shindan_line_click',
   'shindan_interview_click',
   'legacy_click',
+  // トップページから30秒診断へ(冒頭・途中・固定ボタン)
+  'home_shindan_cta',
+  'lp_question',
+  'lp_diag_cta',
+  'lp_diag_start',
+  'lp_diag_result',
+  'lp_diag_retry',
+  'lp_diag_pdf',
+  'lp_diag_share',
+  'lp_diag_resume',
+  'lp_diag_when',
+  'lp_diag_who',
+  'lp_diag_copy',
+  // LPのサービス説明動画(冒頭のリンクを押した/再生した/最後まで見た)
+  'lp_movie_link',
+  'lp_movie_play',
+  'lp_movie_end',
   'scroll_depth',
   'vitals',
 ]);

@@ -1,0 +1,43 @@
+---
+import { LEGAL_NAV, SITE } from '../../lib/site';
+
+// 広告LP専用の最小フッター。回遊させないため、運営者情報と法的表記だけを置く
+interface Props {
+  /** 画面下の固定CTAと重ならないよう、モバイルで下に余白を足す */
+  stickySpace?: boolean;
+}
+
+const { stickySpace = false } = Astro.props;
+---
+
+<footer class:list={['lp-dark bg-lp-deep text-lp-carbon', stickySpace && 'pb-20 md:pb-0']}>
+  <div class="mx-auto max-w-[800px] px-5 py-10 text-center lg:px-10">
+    <p class="text-sm font-bold">{SITE.companyName}</p>
+    <address class="mt-2 text-xs not-italic text-lp-muted">
+      {SITE.address.split(" ").map((part) => <span class="inline-block whitespace-nowrap">{part}&nbsp;</span>)}
+    </address>
+    <ul class="mt-4 flex flex-wrap justify-center gap-x-6 text-xs">
+      <li>
+        <a
+          href="/about/"
+          class="inline-flex min-h-11 items-center text-lp-muted underline-offset-4 transition-colors duration-200 hover:text-lp-carbon hover:underline"
+        >
+          会社案内
+        </a>
+      </li>
+      {
+        LEGAL_NAV.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class="inline-flex min-h-11 items-center text-lp-muted underline-offset-4 transition-colors duration-200 hover:text-lp-carbon hover:underline"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-4 text-xs text-lp-muted">© {SITE.companyName}</p>
+  </div>
+</footer>
