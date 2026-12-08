@@ -14,6 +14,8 @@ const INTERNAL_LABELS = [
   ['/contact/', '個別相談・お問い合わせ'],
   ['/interview/', 'インタビューを読む'],
 ];
+// このサイトにも同じページがある外部URLは、サイト内へ向け直す(読む人をサイトの外に出さない)
+const SAME_PAGE = [['https://ywc-maido-okini.com/shindan/', '/shindan/', '30秒診断を受ける']];
 const force = process.argv.includes('--force');
 const UA = { 'User-Agent': 'Mozilla/5.0' };
 const NL = String.fromCharCode(10);
@@ -77,6 +79,8 @@ function link(node, ctx) {
   let href = (node.attrs.href || '').split('&amp;').join('&');
   let text = inline(node.children, ctx).trim();
   if (!href) return text;
+  const same = SAME_PAGE.find(([from]) => href === from);
+  if (same) return '[' + (plain(node).trim().startsWith('http') ? same[2] : text) + '](' + same[1] + ')';
   let host = '';
   try { host = new URL(href).hostname; } catch { /* 相対URLなど */ }
   if (host.endsWith('linkedin.com')) return text; // ハッシュタグの残り。文字だけ残す

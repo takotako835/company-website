@@ -149,7 +149,7 @@ noteUrl: "https://note.com/takoyakiman0106/n/n8fd74a5b253e"
 [個別相談・お問い合わせ](/contact/)
 
 ご自身のチームの詰まりがどこにあるかは、30秒の診断でも確かめられます。無料で、登録はいりません。\
-[https://ywc-maido-okini.com/shindan/](https://ywc-maido-okini.com/shindan/)
+[30秒診断を受ける](/shindan/)
 
 ---
 

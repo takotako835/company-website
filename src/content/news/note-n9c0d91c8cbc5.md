@@ -143,7 +143,7 @@ noteUrl: "https://note.com/takoyakiman0106/n/n9c0d91c8cbc5"
 ## 詰まりの場所を確かめたい方へ
 
 知識は増えたのに、同じところでつまずく。その詰まりがどこから来ているかは、30秒の診断で確かめられます。無料で、登録はいりません。\
-[https://ywc-maido-okini.com/shindan/](https://ywc-maido-okini.com/shindan/)
+[30秒診断を受ける](/shindan/)
 
 ---
 

@@ -115,7 +115,7 @@ noteUrl: "https://note.com/takoyakiman0106/n/n7cbab1b485e2"
 玉岡 諒太
 
 ご自身のチームの詰まりを30秒で確かめたい方は、こちらの診断をどうぞ。無料で、登録はいりません。\
-[https://ywc-maido-okini.com/shindan/](https://ywc-maido-okini.com/shindan/)
+[30秒診断を受ける](/shindan/)
 
 話してみたい方は、LINEで「個別相談」と送ってください。60分、オンラインです。売り込みはしません。相談だけで終えていただいて構いません。\
 [https://line.me/R/oaMessage/%40798sqegp/?個別相談](https://line.me/R/oaMessage/%40798sqegp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87)
