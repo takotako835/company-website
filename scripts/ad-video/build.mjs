@@ -4,6 +4,7 @@
 //   node scripts/ad-video/build.mjs            … SNS広告用(15秒・縦型 1080×1920)
 //   node scripts/ad-video/build.mjs explain         … LPに置くサービス説明・筋トレ版(約43秒・1080×1350)。public/movie/ にも置く
 //   node scripts/ad-video/build.mjs explain-suhada  … 同じく美容版
+//   node scripts/ad-video/build.mjs hp              … HPに置く、サービスと会社の説明(約50秒・1080×1350)。public/movie/ にも置く
 //   どれも、後ろに --no-video を付けると、プレビューHTMLと止め絵だけを書き出す
 //
 // 代表の語り(音声)を合わせるとき(explain / explain-suhada だけ):
@@ -75,6 +76,23 @@ const VIDEOS = {
     title: 'サービス説明の動画のプレビュー(美容版・約43秒)',
     stillNames: ['1_語れない', '2_5つの力', '3_流れは3つ', '4_測る', '5_受け取る', '6_相談する', '7_コース', '8_余裕は育てられる'],
     site: { video: 'public/movie/suhada-explain.mp4', poster: 'public/movie/suhada-explain.webp', posterStill: 2 },
+  },
+  hp: {
+    entry: 'entry-hp.ts',
+    sources: ['hpExplain.ts', 'yoyuuAd15.ts'],
+    width: 1080,
+    height: 1350,
+    duration: 50,
+    bitsPerSecond: 2_500_000,
+    stillPrefix: '止め絵_',
+    label: 'サービスと会社の説明の動画。内容は、HPの「動画の内容を、文字で読む」に書いてあります。',
+    outDir: 'output/HP_サービスと会社の動画',
+    name: 'サービスと会社の説明_1080x1350',
+    title: 'サービスと会社の説明の動画のプレビュー(約50秒)',
+    stillNames: ['1_次は中身', '2_何の場か', '3_5つの力', '4_メニューは3つ', '5_法人', '6_代表と会社', '7_約束', '8_余裕は鍛えられる'],
+    site: { video: 'public/movie/hp-explain.mp4', poster: 'public/movie/hp-explain.webp', posterStill: 3 },
+    // 動画の中で使う写真(名前 → リポジトリの中の場所)。絵の側は window.__images から読む
+    images: { tamaoka: 'src/assets/tamaoka.jpg' },
   },
 };
 const key = process.argv.slice(2).find((arg) => !arg.startsWith('--')) ?? 'ad15';
@@ -148,7 +166,7 @@ canvas { height: 100vh; height: 100dvh; max-width: 100vw; aspect-ratio: ${V.widt
 </head>
 <body>
 <canvas id="ad" width="${V.width}" height="${V.height}" role="img" aria-label="${V.label}"></canvas>
-<script>${cuts ? `window.__cuts = ${JSON.stringify(cuts)};` : ''}${script}</script>
+<script>${cuts ? `window.__cuts = ${JSON.stringify(cuts)};` : ''}${V.images ? `window.__images = ${JSON.stringify(Object.fromEntries(Object.entries(V.images).map(([name, file]) => [name, 'data:image/jpeg;base64,' + b64(path.join(repo, file))])))};` : ''}${script}</script>
 </body>
 </html>
 `;
@@ -205,6 +223,8 @@ try {
 
   await open(`http://127.0.0.1:${port}/`);
   await ev('window.__ad.ready.then(() => true)');
+  // 写真を使う動画は、写真を読み終えてから撮る
+  if (V.images) await ev('Promise.all([...document.images, ...(window.__imageList ?? [])].map((img) => img.decode())).then(() => true)');
   const fontsOk = await ev(`document.fonts.check('900 80px "LP Gothic Black"', ${JSON.stringify(chars)}) && document.fonts.check('400 80px "Anton"', '0123456789kg/?')`);
   if (!fontsOk) throw new Error('書体に足りない文字があります');
 

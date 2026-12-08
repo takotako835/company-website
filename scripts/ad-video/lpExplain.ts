@@ -89,7 +89,7 @@ const CX = 540;
 type Ctx = CanvasRenderingContext2D;
 
 /** 数字(3,000・100kg・10% も)だけ表示用の書体と差し色にして、1行で描く */
-function mixed(ctx: Ctx, value: string, x: number, y: number, size: number, color: string, alpha: number, align: 'left' | 'center' = 'center', digit: string = ACCENT): void {
+export function mixed(ctx: Ctx, value: string, x: number, y: number, size: number, color: string, alpha: number, align: 'left' | 'center' = 'center', digit: string = ACCENT): void {
   if (alpha <= 0) return;
   const parts = value.split(/(\d[\d,.]*(?:kg|%)?)/).filter(Boolean);
   const fontOf = (part: string): string => (/^\d/.test(part) ? `400 ${size * 1.06}px ${NUM}` : `900 ${size}px ${JP}`);
@@ -112,7 +112,7 @@ function mixed(ctx: Ctx, value: string, x: number, y: number, size: number, colo
 }
 
 /** 上の目盛り。左から、進んだ分だけオレンジになる */
-function timeline(ctx: Ctx, progress: number, base: string, baseAlpha: number): void {
+export function timeline(ctx: Ctx, progress: number, base: string, baseAlpha: number): void {
   for (let i = 0, x = 90; x <= 990; x += 18, i++) {
     const long = i % 5 === 0;
     const done = (x - 90) / 900 <= progress;
@@ -124,7 +124,7 @@ function timeline(ctx: Ctx, progress: number, base: string, baseAlpha: number): 
 }
 
 /** 場面を1つ描く。下から上がって入り、上へ抜ける */
-function scene(ctx: Ctx, t: number, from: number, to: number, draw: (s: number, alpha: number) => void, edge: 'first' | 'last' | '' = ''): void {
+export function scene(ctx: Ctx, t: number, from: number, to: number, draw: (s: number, alpha: number) => void, edge: 'first' | 'last' | '' = ''): void {
   if (t < from || t > to) return;
   const enter = edge === 'first' ? 1 : easeOut(span(t, from, from + 0.35));
   const exit = edge === 'last' ? 0 : easeInOut(span(t, to - 0.28, to));

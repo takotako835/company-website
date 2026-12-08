@@ -58,6 +58,7 @@ npm run tidy:output -- --dry-run # 何が移るかを見るだけ
 node scripts/fonts/subset-display.mjs  # 見出しの題字の書体を抜き出し直す(題字の文を変えたとき)
 node scripts/fonts/subset-hand.mjs     # 手書きの書体を抜き出し直す
 node scripts/note/import-note.mjs      # 代表の note の新しい記事を、コラムに取り込む(docs/content/news.md)
+node scripts/ad-video/build.mjs hp     # HPの説明動画(サービスと会社・約50秒)を書き出し直す(絵と文は scripts/ad-video/hpExplain.ts)
 ```
 
 ## カスタムスラッシュコマンド
