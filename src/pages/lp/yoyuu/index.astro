@@ -9,6 +9,7 @@ import LpMovieLink from '../../../components/lp/LpMovieLink.astro';
 import LpSection from '../../../components/lp/LpSection.astro';
 import LpSectionNo from '../../../components/lp/LpSectionNo.astro';
 import LpVoice from '../../../components/lp/LpVoice.astro';
+import PowerFlow from '../../../components/ui/PowerFlow.astro';
 import { CONSULT, LINE_ID, SITE, consultPriceLabel, lineMessageUrl } from '../../../lib/site';
 import { QUESTIONS } from '../../../lib/lp/yoyuuDiag';
 import { HAND } from '../../../lib/lp/yoyuuHand';
@@ -497,6 +498,13 @@ const beforeAfter = [
         同じ「で、結論は?」でも、詰まっている場所は人によって違います。結論が決まっていないのか、決まっているのに順番が逆なのか。だから、この考え方の型(フォーム)を、5つの力に分けて測ります。
       </p>
 
+      <!-- なぜ、この5つなのか。仕事が進む順番で見せる(原稿: docs/content/portable-skills.md §5) -->
+      <div class="mt-10" data-reveal>
+        <h3 class="text-xs font-bold tracking-[0.2em] text-lp-muted">なぜ、この5つなのか</h3>
+        <p class="mt-3 font-bold">仕事は、この順番で進みます。</p>
+        <div class="mt-4"><PowerFlow reason /></div>
+      </div>
+
       <!-- 外見 + 考え方の型 = 余裕。箱を並べず、式として1本の表に組む -->
       <ol class="mt-12 border-b border-lp-carbon/20 md:mt-16" data-reveal="group">
         <li class="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-x-3 border-t border-lp-carbon/20 py-5">
@@ -940,6 +948,7 @@ const beforeAfter = [
     } from '../../../lib/lp/yoyuuDiag';
     import { buildResultPdf } from '../../../lib/lp/resultPdf';
     import { applyPhrases } from '../../../lib/lp/phrase';
+    import { POWER_FLOW } from '../../../lib/fivePowers';
     import {
       ANIM_DURATION,
       ANIM_STILL_AT,
@@ -1353,6 +1362,9 @@ const beforeAfter = [
 
       // Instagram などのアプリ内ブラウザでは、LINEを開くリンクが動かないことがある(LINE公式の案内: 2026年5月)。
       // 開かなかった方のために、ブラウザで開き直す案内と、送る言葉のコピー、LINEのIDを置く
+      // 伸ばすところが、仕事の順番(5つ)のどこにあたるか
+      const flowIndex = POWER_FLOW.findIndex((step) => step.id === grow.id);
+      const flowNote = flowIndex < 0 ? '' : `<p class="mt-2 text-xs font-bold text-lp-muted">仕事が進む5つの順番の、${flowIndex + 1}番目です(${esc(POWER_FLOW[flowIndex].ask)})。</p>`;
       const lineWord = esc(diagLineMessage(grow));
       const lineHelp = `<details class="group mx-auto mt-4 max-w-[420px] rounded-md border border-lp-carbon/20 bg-white px-4 text-sm">
           <summary class="flex min-h-11 cursor-pointer items-center font-bold text-lp-carbon">LINEが開かないときは<span class="ml-auto font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span></summary>
@@ -1453,6 +1465,7 @@ const beforeAfter = [
         <div class="mt-8 rounded-md border border-lp-carbon bg-white p-5">
           <p class="text-xs font-bold text-lp-carbon">伸ばすところ</p>
           <h3 class="mt-2 text-lg font-bold text-lp-carbon">${esc(words.growHeading)}</h3>
+          ${flowNote}
           ${words.growQuip ? `<p class="mt-2 text-sm font-bold text-lp-muted">${esc(words.growQuip)}</p>` : ''}
           <p class="mt-3">${esc(words.growBody)}</p>
           ${words.growScenes.length ? sceneList(words.growScenes) : ''}

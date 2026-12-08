@@ -5,6 +5,11 @@ import Section from '../components/layout/Section.astro';
 import SectionTitle from '../components/ui/SectionTitle.astro';
 import Button from '../components/ui/Button.astro';
 import CtaSection from '../components/sections/CtaSection.astro';
+import PowerFlow from '../components/ui/PowerFlow.astro';
+import { SKILLS } from '../lib/lp/yoyuuDiag';
+
+// 「なぜ、この5つなのか」で見せる場面。診断の結果で使っているものと同じ(新しく作らない)
+const flowScenes = Object.fromEntries(SKILLS.map((skill) => [skill.id, skill.growScenes]));
 
 // 原稿: docs/content/ポータブルスキル説明資料.pptx を、レファレンスチェックのうえ再構成。
 // 検証結果と掲載可否の判断は docs/content/portable-skills.md に記録している。
@@ -121,7 +126,35 @@ const sources = [
   </Section>
 
   <Section tone="subtle" narrow>
-    <SectionTitle no="03">なぜ今、重要なのか</SectionTitle>
+    <div id="why-five" class="scroll-mt-24">
+      <SectionTitle no="03">なぜ、この5つなのか</SectionTitle>
+    </div>
+    <div class="space-y-4" data-reveal>
+      <p>
+        当社の診断と1対1のコースでは、上の4つにコミュニケーション力を加えた、5つの力を扱います。5つは、能力を思いつくままに並べたものではありません。<strong>仕事1件が進む順番</strong>です。
+      </p>
+      <p>
+        行き先を決め、いまの場所を確かめ、道を選び、詰まったら抜き、人に渡す。どんな業種の、どんな仕事でも、この順番は変わりません。
+      </p>
+    </div>
+    <div class="mt-8" data-reveal>
+      <PowerFlow reason scenes={flowScenes} />
+    </div>
+    <div class="mt-8 space-y-4" data-reveal>
+      <p>
+        同じ「うまくいかない」でも、抜けている場所は人によって違います。だから、5つに分けて測り、いちばん弱い1か所から鍛えます。
+      </p>
+      <p class="text-sm text-muted">
+        代表の玉岡自身が、会社員から独立するときに使い、いまも会社の経営で使い続けている力です。
+      </p>
+      <p class="text-xs text-muted">
+        ※「ここが弱いと、起きること」は、当社の診断で使っている想定の場面です。5つの分け方は当社の整理で、厚生労働省の分類そのものではありません。
+      </p>
+    </div>
+  </Section>
+
+  <Section narrow>
+    <SectionTitle no="04">なぜ今、重要なのか</SectionTitle>
 
     <div class="space-y-10">
       <div data-reveal>
@@ -161,8 +194,8 @@ const sources = [
     </div>
   </Section>
 
-  <Section narrow>
-    <SectionTitle no="04">私たちの考え</SectionTitle>
+  <Section tone="subtle" narrow>
+    <SectionTitle no="05">私たちの考え</SectionTitle>
     <div class="space-y-4" data-reveal>
       <p>
         成果を出せない真の原因は、多くの場合、専門知識ではなくポータブルスキルの欠如にあります。だからこそ私たちは、このスキルを「知識として知る」で終わらせず、<strong>教育×実践×リフレクション</strong>の循環で「現場で使える」状態まで伴走します。
@@ -177,7 +210,7 @@ const sources = [
     </div>
   </Section>
 
-  <Section tone="subtle" narrow>
+  <Section narrow>
     <h2 class="mb-4 text-sm font-bold tracking-wide text-muted">出典</h2>
     <ul class="space-y-2 text-xs text-muted">
       {sources.map((source) => (

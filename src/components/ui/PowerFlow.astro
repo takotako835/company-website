@@ -1,0 +1,62 @@
+---
+/**
+ * 「なぜ、この5つの力なのか」を、仕事が進む順番で見せる表。原稿: docs/content/portable-skills.md §5
+ * トップ・広告LP(筋トレ版・美容版)・/portable-skills/ で共用する。箱を並べず、罫線だけの1本の表に組む
+ */
+import { POWER_FLOW } from '../../lib/fivePowers';
+
+interface Props {
+  /** 美容版の言い方(「鍛えれば」→「手入れで」) */
+  care?: boolean;
+  /** 「だから、5つです」と「測らないもの」の文を出す */
+  reason?: boolean;
+  /** 力ごとの「ここが弱いと、起きること」(診断の結果で使っている場面)。渡したときだけ出す */
+  scenes?: Record<string, readonly string[]>;
+}
+
+const { care = false, reason = false, scenes } = Astro.props;
+const change = care ? '手入れで変わるもの' : '鍛えれば変わるもの';
+---
+
+<div>
+  <ol class="border-b border-lp-carbon/20">
+    {
+      POWER_FLOW.map((step, index) => (
+        <li class="grid grid-cols-[2rem_1fr] items-baseline gap-x-3 border-t border-lp-carbon/20 py-4 sm:grid-cols-[2rem_1fr_auto]">
+          <span class="text-sm font-bold text-lp-muted tabular-nums" aria-hidden="true">
+            0{index + 1}
+          </span>
+          <p class="text-lg leading-[1.5] font-bold text-lp-carbon">{step.ask}</p>
+          <p class="col-start-2 mt-1 text-sm font-bold text-lp-muted sm:col-start-3 sm:mt-0 sm:text-right">
+            {step.name}
+          </p>
+          {scenes?.[step.id] && (
+            <div class="col-start-2 mt-3 text-sm sm:col-span-2">
+              <p class="text-xs font-bold text-lp-muted">ここが弱いと、起きること</p>
+              <ul class="mt-1 grid gap-1">
+                {scenes[step.id].map((scene) => (
+                  <li class="flex gap-2">
+                    <span class="flex-none text-lp-muted" aria-hidden="true">
+                      ・
+                    </span>
+                    <span>{scene}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+  {
+    reason && (
+      <div class="mt-5 max-w-[42em]">
+        <p class="font-bold text-lp-carbon">1つ抜けると、次へ進めません。だから、5つです。</p>
+        <p class="mt-2 text-sm text-lp-muted">
+          性格・やる気・専門知識は、測りません。{change}、職場が変わっても使えるものだけに絞りました。
+        </p>
+      </div>
+    )
+  }
+</div>
