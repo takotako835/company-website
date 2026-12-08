@@ -80,4 +80,4 @@ noteUrl: "https://note.com/takoyakiman0106/n/ncd4ef216a0c6"
 [30秒診断を受ける](/shindan/)
 
 「例えば」と聞いても、何を引き出せばいいか分からない。そんなときは、LINEで「個別相談」と送ってください。あなたのコツを、一緒に言葉にするところから始めます。\
-[https://line.me/R/oaMessage/%40798sqegp/?個別相談](https://line.me/R/oaMessage/%40798sqegp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87)
+[LINEで個別相談する](https://line.me/R/oaMessage/%40798sqegp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87)

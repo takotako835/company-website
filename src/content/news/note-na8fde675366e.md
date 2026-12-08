@@ -82,4 +82,4 @@ noteUrl: "https://note.com/takoyakiman0106/n/na8fde675366e"
 [30秒診断を受ける](/shindan/)
 
 会議の最初の一言を変えたいけれど、どう切り出せばいいか分からない。そんな方は、LINEで「個別相談」と送ってください。まとまっていなくて大丈夫です。\
-[https://line.me/R/oaMessage/%40798sqegp/?個別相談](https://line.me/R/oaMessage/%40798sqegp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87)
+[LINEで個別相談する](https://line.me/R/oaMessage/%40798sqegp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87)

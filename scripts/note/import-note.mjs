@@ -16,6 +16,12 @@ const INTERNAL_LABELS = [
 ];
 // このサイトにも同じページがある外部URLは、サイト内へ向け直す(読む人をサイトの外に出さない)
 const SAME_PAGE = [['https://ywc-maido-okini.com/shindan/', '/shindan/', '30秒診断を受ける']];
+// 生のURLがそのままリンクの文字になっているものに、呼び名を付ける(行き先は変えない)
+const LINK_LABELS = [
+  ['https://line.me/', 'LINEで個別相談する'],
+  ['https://ywc-maido-okini.com/sim/life/', '10年後の私、シミュレーションを開く'],
+  ['https://ywc-maido-okini.com/sim/', 'リーダー1年目シミュレーションを開く'],
+];
 const force = process.argv.includes('--force');
 const UA = { 'User-Agent': 'Mozilla/5.0' };
 const NL = String.fromCharCode(10);
@@ -90,6 +96,8 @@ function link(node, ctx) {
     const label = INTERNAL_LABELS.find(([p]) => href.startsWith(p));
     if (label && plain(node).trim().startsWith('http')) text = label[1];
   }
+  const named = LINK_LABELS.find(([from]) => href.startsWith(from));
+  if (named && plain(node).trim().startsWith('http')) text = named[1];
   if (!text) return '';
   return '[' + text + '](' + href.split(' ').join('%20').split(')').join('%29') + ')';
 }

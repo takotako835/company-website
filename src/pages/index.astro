@@ -2,9 +2,7 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import HomeSection from '../components/home/HomeSection.astro';
-import Button from '../components/ui/Button.astro';
 import RepTitle from '../components/ui/RepTitle.astro';
-import CtaSection from '../components/sections/CtaSection.astro';
 import { CONSULT, consultPriceLabel, SITE } from '../lib/site';
 import { QUESTIONS, SKILLS } from '../lib/lp/yoyuuDiag';
 import { VOICES, VOICES_NOTE } from '../lib/lp/yoyuuVoices';
@@ -148,7 +146,7 @@ const diagButton =
         <span class="mt-1 block text-[56px] leading-[1.1] md:text-[88px]">次は、中身。</span>
       </h1>
       <p class="mt-6 max-w-[36em]">
-        筋トレや美容を続けてきた方のための、<strong>仕事の中身を鍛えるパーソナルジム</strong>です。結論から話す。考えを整理する。そういう力を、測って、1対1で鍛えます。
+        <strong>仕事の考え方と伝え方を、1対1で鍛える</strong>サービスです。運動の施設ではありません。筋トレや美容を続けてきた方が、次に鍛える場所として作りました。
       </p>
 
       <ul id="home-doors" class="mt-8 grid scroll-mt-24 gap-4 md:grid-cols-2 md:gap-6">
@@ -156,7 +154,7 @@ const diagButton =
           <li class="flex flex-col rounded-md border border-lp-carbon bg-white p-5 md:p-8">
             <p class={groupLabel}>{door.to}</p>
             {door.key === 'yoyuu' ? (
-              <svg class="mt-5 h-auto w-full max-w-[300px] max-md:order-2 max-md:mt-6" viewBox="0 0 300 96" fill="none" aria-hidden="true">
+              <svg class="order-2 mt-6 h-auto w-full max-w-[300px]" viewBox="0 0 300 96" fill="none" aria-hidden="true">
                 <rect x="6" y="45" width="288" height="6" rx="3" fill="#2f2a26" />
                 <rect x="0" y="40" width="12" height="16" rx="2" fill="#2f2a26" />
                 <rect x="288" y="40" width="12" height="16" rx="2" fill="#2f2a26" />
@@ -171,7 +169,7 @@ const diagButton =
                 <text x="150" y="33" text-anchor="middle" font-size="17" font-weight="900" fill="#ffffff" class="font-jp-display">「で、結論は?」</text>
               </svg>
             ) : (
-              <div class="mt-5 grid max-w-[300px] grid-cols-2 gap-3 max-md:order-2 max-md:mt-6" aria-hidden="true">
+              <div class="order-2 mt-6 grid max-w-[300px] grid-cols-2 gap-3" aria-hidden="true">
                 <div class="rounded-md border border-lp-carbon/20 p-3">
                   <p class="text-xs font-bold text-lp-muted">美容液</p>
                   <p class="mt-2 border-t border-lp-carbon/20 pt-2 text-xs text-lp-muted">成分</p>
@@ -184,12 +182,12 @@ const diagButton =
                 </div>
               </div>
             )}
-            <h2 class="font-jp-display mt-6 flex-1 text-xl leading-[1.45] font-black max-md:order-2 max-md:mt-5 md:text-2xl">
+            <h2 class="font-jp-display order-2 mt-5 flex-1 text-xl leading-[1.45] font-black md:text-2xl">
               {door.lines.map((line) => (
                 <span class="block">{line}</span>
               ))}
             </h2>
-            <a href={door.href} data-track="home_shindan_cta" data-loc={`door_${door.key}`} class:list={[diagButton, 'mt-6 max-md:order-1 max-md:mt-4']}>
+            <a href={door.href} data-track="home_shindan_cta" data-loc={`door_${door.key}`} class:list={[diagButton, 'order-1 mt-4']}>
               <span>
                 {door.cta}
                 <span class="mt-0.5 block text-xs font-bold text-lp-ink/80">無料・登録不要・約2分・全{totalQuestions}問</span>
@@ -204,9 +202,7 @@ const diagButton =
         ))}
       </ul>
       <p class="mt-5 text-sm text-lp-muted">
-        どちらの扉も、測るものは同じ5つの力です。先に話したい方は
-        <a href="/contact/" class="font-bold text-lp-carbon underline underline-offset-4">個別相談({consultPriceLabel()})</a>
-        へ。法人の方は
+        どちらの扉も、測るものは同じ5つの力です。法人の方は
         <a href="#home-team-heading" class="font-bold text-lp-carbon underline underline-offset-4">こちら</a>
         へ。
       </p>
@@ -239,9 +235,6 @@ const diagButton =
       <p class="mt-8 text-lg leading-[1.7] font-bold md:text-xl">
         度胸でも、トーク術でもない。<span class="block">話の構造が、見えているだけ。</span>
       </p>
-      <p class="mt-6 max-w-[42em] text-lp-cream/85">
-        落ち着いて見える人は、いま何の話をしているのか、結論は何か、どこが詰まっているのかが見えています。だから、相手が誰でも慌てません。筋肉と同じです。才能ではなく、鍛え方の問題です。
-      </p>
     </div>
   </section>
 
@@ -263,72 +256,21 @@ const diagButton =
     <p class="mt-8 max-w-[42em] text-sm text-lp-muted">
       診断だけ、相談だけで終えていただいて構いません。次へ進むかどうかは、毎回ご自身で決めてください。
     </p>
-    <p class="mt-6">
-      <Button href="/services/" variant="secondary">サービスの詳細を見る</Button>
-    </p>
-  </HomeSection>
-
-  <HomeSection tone="white" labelledby="home-skills-heading" no="04" label="種目" wide>
-    <Fragment slot="title">鍛える部位は、5つです</Fragment>
-    <p class="mb-8 max-w-[42em]">
-      同じ「で、結論は?」でも、詰まっている場所は人によって違います。だから、考え方の型を5つの力に分けて、いちばん弱い1か所から鍛えます。
-    </p>
-    <ol class="border-t border-lp-carbon">
-      {SKILLS.map((skill, index) => (
-        <li class="grid grid-cols-[40px_1fr] items-baseline gap-x-4 border-b border-lp-carbon/20 py-5 md:grid-cols-[48px_200px_1fr] md:gap-x-6">
-          <p class="font-display text-xl leading-none text-lp-muted" aria-hidden="true">{String(index + 1).padStart(2, '0')}</p>
-          <h3 class="leading-[1.5] font-bold">{skill.name}</h3>
-          <p class="col-start-2 mt-1 text-sm text-lp-muted md:col-start-3 md:mt-0">{skill.what}</p>
-        </li>
-      ))}
-    </ol>
-    <p class="mt-6">
-      <a href="/portable-skills/" class={textLink}>この5つが、職場が変わっても使える理由(ポータブルスキルの解説)</a>
-    </p>
-  </HomeSection>
-
-  <!-- ここまでで、測ることも、相談することもできる。ここから先は、詳しく知りたい方だけが読む -->
-  <section aria-labelledby="home-more-heading" class="bg-lp-chalk py-12 text-lp-carbon md:py-16">
-    <div class="mx-auto max-w-[800px] px-5 text-center lg:px-10">
-      <p class={groupLabel}>ここから先は</p>
-      <h2 id="home-more-heading" class="mt-3 text-xl leading-[1.5] font-bold md:text-2xl">詳しく知りたい方だけ、お読みください</h2>
-      <p class="mt-3 text-sm text-lp-muted">43秒の動画、先に鍛えた人の声、担当する人、よくある質問です。</p>
-      <ul class="mt-6 flex flex-wrap justify-center gap-3">
-        {[
-          { href: '#home-movie-heading', label: '43秒の動画' },
-          { href: '#home-voices-heading', label: '先に鍛えた人' },
-          { href: '#home-author-heading', label: '担当する人' },
-          { href: '#home-faq-heading', label: 'よくある質問' },
-        ].map((jump) => (
-          <li>
-            <a href={jump.href} class="inline-flex min-h-11 items-center rounded-full border border-lp-carbon bg-white px-5 text-sm font-bold">{jump.label}</a>
-          </li>
+    <div class="mt-8 border-t border-lp-carbon/20 pt-6">
+      <h3 class={groupLabel}>鍛える部位は、5つ</h3>
+      <ul class="mt-3 flex flex-wrap gap-2">
+        {SKILLS.map((skill) => (
+          <li class="rounded-full border border-lp-carbon/20 bg-white px-4 py-1.5 text-sm font-bold">{skill.name}</li>
         ))}
       </ul>
+      <p class="mt-3 max-w-[42em] text-sm text-lp-muted">診断で、いちばん弱い1か所が分かります。そこから鍛えます。</p>
     </div>
-  </section>
-
-  <HomeSection quiet tone="cream" labelledby="home-movie-heading" no="05" label="動画">
-    <Fragment slot="title">43秒の動画で、全体が分かります</Fragment>
-    <p class="mb-6 max-w-[42em]">読む時間のない方へ。測る、受け取る、相談する、の流れを、動画にまとめました。</p>
-    <div class="max-w-[440px]">
-      <video
-        controls
-        playsinline
-        preload="none"
-        poster="/movie/yoyuu-explain.webp"
-        width="1080"
-        height="1350"
-        class="aspect-[4/5] w-full rounded-md border border-lp-carbon/20 bg-lp-deep"
-        aria-label="サービスの流れを説明する、43秒の動画(音は出ません)"
-      >
-        <source src="/movie/yoyuu-explain.mp4" type="video/mp4" />
-      </video>
-      <p class="mt-3 text-xs text-lp-muted">音は出ません。同じ内容は、上の「メニュー」に文字で書いてあります。</p>
-    </div>
+    <p class="mt-8">
+      <a href="/services/" class={textLink}>サービスの詳細を見る</a>
+    </p>
   </HomeSection>
 
-  <HomeSection quiet tone="white" labelledby="home-voices-heading" no="06" label="先に鍛えた人" wide>
+  <HomeSection quiet tone="white" labelledby="home-voices-heading" no="04" label="先に鍛えた人" wide>
     <Fragment slot="title">先に鍛えた人が、<span class="block md:inline">気づいたこと</span></Fragment>
     <div class="grid gap-10 md:grid-cols-2 md:gap-12">
       {lpVoices.map((voice) => (
@@ -342,7 +284,7 @@ const diagButton =
     <p class="mt-8 text-xs text-lp-muted">{VOICES_NOTE}</p>
   </HomeSection>
 
-  <HomeSection quiet tone="cream" labelledby="home-author-heading" no="07" label="担当する人" wide>
+  <HomeSection quiet tone="cream" labelledby="home-author-heading" no="05" label="担当する人" wide>
     <Fragment slot="title">トレーナーは、ひとりです</Fragment>
     <div class="md:grid md:grid-cols-[200px_1fr] md:items-start md:gap-10">
       <div class="flex items-end gap-5 md:block">
@@ -372,17 +314,16 @@ const diagButton =
         </p>
         <p class="mt-4 flex flex-wrap gap-x-6">
           <a href="/profile/" class={textLink}>プロフィールを見る</a>
-          <a href="/story/" class={textLink}>この仕事をする理由を読む</a>
         </p>
       </div>
     </div>
   </HomeSection>
 
-  <HomeSection quiet tone="white" labelledby="home-faq-heading" no="08" label="質問">
+  <HomeSection quiet tone="white" labelledby="home-faq-heading" no="06" label="質問">
     <Fragment slot="title">よくある質問</Fragment>
     <div class="border-t border-lp-carbon">
-      {faqs.map((faq, index) => (
-        <details class="group border-b border-lp-carbon/20" open={index === 0}>
+      {faqs.map((faq) => (
+        <details class="group border-b border-lp-carbon/20">
           <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-4 font-bold [&::-webkit-details-marker]:hidden">
             <h3 class="font-bold">{faq.q}</h3>
             <span class="flex-none font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
@@ -394,28 +335,24 @@ const diagButton =
   </HomeSection>
 
   <!-- 法人・新任リーダーの方は、これまでのページへ送る -->
-  <HomeSection tone="chalk" labelledby="home-team-heading" no="09" label="法人の方へ">
+  <HomeSection tone="chalk" labelledby="home-team-heading" no="07" label="法人の方へ">
     <Fragment slot="title">チームで通いたい方へ</Fragment>
-    <ul class="border-t border-lp-carbon">
-      <li class="border-b border-lp-carbon/20">
-        <a href="/services/#corporate" class="group flex min-h-11 items-center justify-between gap-4 py-5">
-          <span>
-            <span class="block font-bold">法人向けのチーム研修・伴走支援</span>
-            <span class="mt-1 block text-sm text-lp-muted">3名程度の少人数で、現場の仕事を題材に進めます。</span>
-          </span>
-          <span class="flex-none text-sm transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
-        </a>
-      </li>
-      <li class="border-b border-lp-carbon/20">
-        <a href="/shindan/" class="group flex min-h-11 items-center justify-between gap-4 py-5">
-          <span>
-            <span class="block font-bold">新任リーダー・マネージャーの方の30秒診断</span>
-            <span class="mt-1 block text-sm text-lp-muted">チームが伸び悩む原因を、6つの質問で確かめます。</span>
-          </span>
-          <span class="flex-none text-sm transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
-        </a>
-      </li>
-    </ul>
+    <p class="max-w-[42em]">
+      3名程度の少人数で行うチーム研修と、プロジェクトの伴走支援があります。現場の仕事を題材に進めます。料金は、状況を伺ったうえで個別にご案内します。
+    </p>
+    <p class="mt-6">
+      <a
+        href="/contact/#form-heading"
+        data-track="cta_contact_click"
+        data-loc="home_team"
+        class="inline-flex min-h-12 items-center rounded-md border border-lp-carbon bg-white px-6 font-bold transition-colors duration-200 hover:bg-lp-chalk"
+      >
+        フォームで問い合わせる
+      </a>
+    </p>
+    <p class="mt-3">
+      <a href="/services/#corporate" class={textLink}>法人向けの内容を見る</a>
+    </p>
   </HomeSection>
 
   <section aria-labelledby="home-close-heading" class="bg-lp-cream py-16 text-lp-carbon md:py-24">
@@ -439,8 +376,11 @@ const diagButton =
           </li>
         ))}
       </ul>
+      <p class="mt-6 text-sm text-lp-muted">
+        法人の方は
+        <a href="/contact/#form-heading" class="font-bold text-lp-carbon underline underline-offset-4">お問い合わせフォーム</a>
+        へ。
+      </p>
     </div>
   </section>
-
-  <CtaSection />
 </Base>

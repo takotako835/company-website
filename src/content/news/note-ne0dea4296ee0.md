@@ -83,7 +83,7 @@ noteUrl: "https://note.com/takoyakiman0106/n/ne0dea4296ee0"
 玉岡 諒太
 
 金曜18時のあの場面から始まる、リーダー1年目の12か月を体験するシミュレーションをつくりました。選べない条件のまま、5つの節目を選びます。無料・登録なし・約12分です。\
-[https://ywc-maido-okini.com/sim/](https://ywc-maido-okini.com/sim/)
+[リーダー1年目シミュレーションを開く](https://ywc-maido-okini.com/sim/)
 
 「分けたいけれど、どこで分ければいいか分からない」。そんなときは、LINEで「個別相談」と送ってください。あなたの現場の仕事を、一緒に3つに分けるところから始めます。相談だけで終えていただいて構いません。\
-[https://line.me/R/oaMessage/%40798sqegp/?個別相談](https://line.me/R/oaMessage/%40798sqegp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87)
+[LINEで個別相談する](https://line.me/R/oaMessage/%40798sqegp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87)

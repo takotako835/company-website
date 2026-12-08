@@ -73,7 +73,7 @@ SEのとき、プロジェクトの成否もシステムの品質も、メンバ
 玉岡 諒太
 
 10年後の自分まで歩いてみるシミュレーションの到達点は、「自分のサイズで歩く人」という結末です。無料・登録なし・約12分。\
-[https://ywc-maido-okini.com/sim/life/](https://ywc-maido-okini.com/sim/life/)
+[10年後の私、シミュレーションを開く](https://ywc-maido-okini.com/sim/life/)
 
 自分の打ち方が分からないまま、「もっと成果を」と言われ続けている。そんな方は、LINEで「個別相談」と送ってください。あなたがすでに持っているものを、一緒に探すところから始めます。\
-[https://line.me/R/oaMessage/%40798sqegp/?個別相談](https://line.me/R/oaMessage/%40798sqegp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87)
+[LINEで個別相談する](https://line.me/R/oaMessage/%40798sqegp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87)

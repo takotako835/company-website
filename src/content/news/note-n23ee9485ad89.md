@@ -81,12 +81,12 @@ noteUrl: "https://note.com/takoyakiman0106/n/n23ee9485ad89"
 玉岡 諒太
 
 リーダー1年目の12か月を体験するシミュレーションは、こちらです。無料・登録なし・約12分。\
-[https://ywc-maido-okini.com/sim/](https://ywc-maido-okini.com/sim/)
+[リーダー1年目シミュレーションを開く](https://ywc-maido-okini.com/sim/)
 
 10年後の自分まで歩いてみる人生版は、こちら。\
-[https://ywc-maido-okini.com/sim/life/](https://ywc-maido-okini.com/sim/life/)
+[10年後の私、シミュレーションを開く](https://ywc-maido-okini.com/sim/life/)
 
 結末を見て、自分の現場だと何が違うかを話してみたい方は、LINEで「個別相談」と送ってください。売り込みはしません。相談だけで終えていただいて構いません。\
-[https://line.me/R/oaMessage/%40798sqegp/?個別相談](https://line.me/R/oaMessage/%40798sqegp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87)
+[LINEで個別相談する](https://line.me/R/oaMessage/%40798sqegp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87)
 
 ────────────────────────────────────────

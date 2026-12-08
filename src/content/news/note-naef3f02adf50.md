@@ -85,4 +85,4 @@ noteUrl: "https://note.com/takoyakiman0106/n/naef3f02adf50"
 [30秒診断を受ける](/shindan/)
 
 上と下の関心事を、どう聞きに行けばいいか分からない。そんなときは、LINEで「個別相談」と送ってください。板挟みは、ひとりで考えるほど堂々巡りになります。\
-[https://line.me/R/oaMessage/%40798sqegp/?個別相談](https://line.me/R/oaMessage/%40798sqegp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87)
+[LINEで個別相談する](https://line.me/R/oaMessage/%40798sqegp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87)

@@ -93,7 +93,7 @@ noteUrl: "https://note.com/takoyakiman0106/n/n3d5addd61791"
 玉岡 諒太
 
 10年後の自分まで歩いてみるシミュレーションをつくりました。昇進の打診、転職の誘い、家庭の変化、体のサイン、学び直し。5つの節目を選びます。無料・登録なし・約12分です。\
-[https://ywc-maido-okini.com/sim/life/](https://ywc-maido-okini.com/sim/life/)
+[10年後の私、シミュレーションを開く](https://ywc-maido-okini.com/sim/life/)
 
 手放すかどうか、ひとりで考えると堂々巡りになるものです。誰かに話してみたい方は、LINEで「個別相談」と送ってください。あの夜、私がそうしてもらったように、先に聞きます。\
-[https://line.me/R/oaMessage/%40798sqegp/?個別相談](https://line.me/R/oaMessage/%40798sqegp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87)
+[LINEで個別相談する](https://line.me/R/oaMessage/%40798sqegp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87)

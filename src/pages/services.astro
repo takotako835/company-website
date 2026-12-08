@@ -284,6 +284,24 @@ const supportPrinciples = [
       再現性の高い「思考OS」と、その土台となるポータブルスキルを、教育×実践×リフレクションの循環で<strong>身につける</strong>伴走プログラムです。
     </p>
 
+    {/* 長いページなので、冒頭で行き先を選べるようにする */}
+    <nav aria-label="このページの内容" class="mt-8">
+      <ul class="flex flex-wrap gap-3">
+        {[
+          { href: '#personal', label: '個人の方' },
+          { href: '#corporate', label: '法人の方' },
+          { href: '#pricing', label: '料金について' },
+          { href: '#faq', label: 'よくあるご質問' },
+        ].map((jump) => (
+          <li>
+            <a href={jump.href} class="inline-flex min-h-11 items-center rounded-full border border-ink bg-white px-5 text-sm font-bold">
+              {jump.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
     {/* トップページ 02「誰が、どう変わるのか」と同じ軸を、冒頭に短く置く */}
     <div class="mt-12 border-t border-edge pt-10" data-reveal>
       <p class="mb-6 text-xs font-bold tracking-wide text-muted">誰が、どう変わるのか</p>
@@ -831,7 +849,7 @@ const supportPrinciples = [
   </Section>
 
   <Section tone="subtle" narrow>
-    <SectionTitle>よくあるご質問</SectionTitle>
+    <SectionTitle id="faq">よくあるご質問</SectionTitle>
     <div class="divide-y divide-edge overflow-hidden rounded-lg border border-edge bg-white">
       {faqs.map((faq) => (
         <details class="group">
