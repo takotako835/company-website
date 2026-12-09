@@ -285,6 +285,34 @@ export function drawBarbell(
 export const MEASURE_DURATION = 2.4;
 
 /**
+ * サービスの印「中の芯」を描く(形は src/components/ui/BrandMark.astro と同じ。120の升目)。
+ * x・y は左上、size は一辺。frame は枠の色。core(0〜1)は、オレンジの芯が上から下へ伸びた割合、
+ * frameAlpha(0〜1)は、枠の濃さ(動画の最後で、芯が通ってから枠が出る動きに使う)
+ */
+export function brandMark(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  frame: string,
+  core = 1,
+  frameAlpha = 1,
+): void {
+  const k = size / 120;
+  const alpha = ctx.globalAlpha;
+  ctx.save();
+  ctx.globalAlpha = alpha * frameAlpha;
+  ctx.strokeStyle = frame;
+  ctx.lineWidth = 16 * k;
+  ctx.lineJoin = 'miter';
+  ctx.strokeRect(x + 20 * k, y + 36 * k, 80 * k, 48 * k);
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = ORANGE;
+  ctx.fillRect(x + 52 * k, y + 4 * k, 16 * k, 112 * k * Math.min(1, Math.max(0, core)));
+  ctx.restore();
+}
+
+/**
  * 「測定中」の絵。5つの力の目盛りが揺れ、数字が回り、測定の線が上から下へ走る。
  * 体組成計に乗って、数字が出るのを待つあの数秒のつもり。
  * 集計そのものは一瞬で終わっている。これは結果を見る前の間を作るための演出で、長くしない
@@ -307,7 +335,14 @@ export function drawMeasuring(
   ctx.font = `800 ${44 * u}px ${JP}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText('測定中' + '・'.repeat(1 + (Math.floor(time * 3) % 3)), left, 92 * u);
+  // 左上に、サービスの印を小さく置く。芯は、下の測定の線と同じ調子で、上から下へくり返し伸びる(芯を測っている、という絵)
+  const markSize = 52 * u;
+  const cycle = (time * 0.85) % 1;
+  ctx.fillStyle = FLOOR;
+  ctx.fillRect(left + (52 / 120) * markSize, 44 * u + (4 / 120) * markSize, (16 / 120) * markSize, (112 / 120) * markSize);
+  brandMark(ctx, left, 44 * u, markSize, INK, Math.min(1, cycle * 1.25));
+  ctx.fillStyle = INK;
+  ctx.fillText('測定中' + '・'.repeat(1 + (Math.floor(time * 3) % 3)), left + markSize + 14 * u, 92 * u);
 
   // 回る数字(時刻から決まる、でたらめな3桁)
   const spin = 100 + Math.floor(Math.abs(Math.sin(Math.floor(time * 14) * 12.9898)) * 400);

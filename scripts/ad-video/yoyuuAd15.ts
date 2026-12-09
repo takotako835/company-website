@@ -13,7 +13,7 @@
  * 絵(バーベル・吹き出し)と色・書体は、LPの冒頭の動き(src/lib/lp/barbellAnim.ts)と同じものを使う。
  * 書き出し: node scripts/ad-video/build.mjs
  */
-import { barbell, bubble, mixedLine, roundRect } from '../../src/lib/lp/barbellAnim';
+import { barbell, brandMark, bubble, mixedLine, roundRect } from '../../src/lib/lp/barbellAnim';
 
 export const AD15_DURATION = 15;
 /** 内容の確認用に止め絵を書き出す時刻(秒) */
@@ -263,6 +263,38 @@ function sceneMeasure(ctx: Ctx, t: number, alpha: number): void {
   }
 }
 
+/**
+ * サービスの印と名前(動画の最後の画面に出す。2026年12月9日 追加)。
+ * x は、align が left なら左端、center なら中心。y は印の上端。p(0〜1)で、芯が上から下へ通り、あとから枠と名前が出る
+ */
+export const SERVICE_NAME = '中身の、パーソナルジム。';
+export function brandLockup(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+  p: number,
+  align: 'left' | 'center' = 'center',
+): void {
+  if (p <= 0) return;
+  const fontSize = size * 0.5;
+  const gap = size * 0.24;
+  ctx.save();
+  ctx.font = `900 ${fontSize}px ${JP}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  const width = size + gap + ctx.measureText(SERVICE_NAME).width;
+  const left = align === 'center' ? x - width / 2 : x;
+  const rest = easeOut(span(p, 0.45, 1));
+  ctx.globalAlpha = 1;
+  brandMark(ctx, left, y, size, color, easeOut(span(p, 0, 0.6)), rest);
+  ctx.globalAlpha = rest;
+  ctx.fillStyle = color;
+  ctx.fillText(SERVICE_NAME, left + size + gap, y + size / 2 + fontSize * 0.04);
+  ctx.restore();
+}
+
 /** 場面5: 余裕は、鍛えられる。 */
 function sceneClose(ctx: Ctx, t: number): void {
   const fade = easeInOut(span(t, 12.3, 12.7));
@@ -298,6 +330,7 @@ function sceneClose(ctx: Ctx, t: number): void {
   ctx.globalAlpha = info;
   mixedLine(ctx, '11問・約2分・無料', 540, mid + 332, 46, CREAM, 'center', ORANGE);
   ctx.globalAlpha = 1;
+  brandLockup(ctx, 540, 1380, 84, CREAM, span(t, 13.3, 14.0));
   text(ctx, 'maido&crafts strategy株式会社', 540, 1530, 30, CREAM, 0.7 * info);
 }
 

@@ -24,7 +24,7 @@
  */
 import { roundRect } from '../../src/lib/lp/barbellAnim';
 import { mixed, powerRows, scene, timeline } from './lpExplain';
-import { ACCENT, BG, CREAM, DEEP, FLOOR, INK, ORANGE, JP, NUM, clamp, easeInOut, easeOut, span, text } from './yoyuuAd15';
+import { ACCENT, BG, CREAM, DEEP, FLOOR, INK, ORANGE, JP, NUM, brandLockup, clamp, easeInOut, easeOut, span, text } from './yoyuuAd15';
 
 /** 8つの場面が、それぞれ終わる時刻(秒)。最後の値が、動画の長さ */
 export const HP_CUTS = [5.0, 10.5, 16.0, 26.5, 32.0, 39.5, 45.5, 50];
@@ -235,7 +235,7 @@ function sceneClose(ctx: Ctx, s: number, progress: number): void {
   ctx.globalAlpha = fade;
   timeline(ctx, progress, CREAM, 0.35 * fade);
   ctx.restore();
-  nameTag(ctx, fade * easeOut(span(s, 0.2, 0.6)), CREAM);
+  // 名乗りの札は、この画面では出さない(下に、印と名前を出すため。2026年12月9日)
 
   const copy = fade * easeOut(span(s, 0.4, 0.8));
   text(ctx, '余裕は、', 90, 520, 120, CREAM, copy, 'left');
@@ -249,6 +249,7 @@ function sceneClose(ctx: Ctx, s: number, progress: number): void {
   const info = fade * easeOut(span(s, 1.2, 1.6));
   text(ctx, 'まずは、測るところから。', 90, 880, 56, CREAM, info, 'left');
   mixed(ctx, '無料の診断|11問・約2分・登録不要', 90, 970, 42, CREAM, info, 'left', ORANGE);
+  brandLockup(ctx, 90, 1090, 80, CREAM, fade * span(s, 1.4, 2.1), 'left');
   text(ctx, 'maido&crafts strategy株式会社', 90, 1250, 32, CREAM, 0.7 * info, 'left');
 }
 

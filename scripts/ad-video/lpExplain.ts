@@ -23,7 +23,7 @@
  * 書き出し: node scripts/ad-video/build.mjs explain / node scripts/ad-video/build.mjs explain-suhada
  */
 import { barbell, bubble, roundRect } from '../../src/lib/lp/barbellAnim';
-import { ACCENT, BG, CREAM, DEEP, FLOOR, INK, JP, NUM, ORANGE, POWERS, clamp, easeInOut, easeOut, span, text } from './yoyuuAd15';
+import { ACCENT, BG, CREAM, DEEP, FLOOR, INK, JP, NUM, ORANGE, POWERS, brandLockup, clamp, easeInOut, easeOut, span, text } from './yoyuuAd15';
 
 /**
  * 8つの場面が、それぞれ終わる時刻(秒)。最後の値が、動画の長さになる。
@@ -615,7 +615,8 @@ function sceneClose(ctx: Ctx, theme: ExplainTheme, s: number, progress: number):
   text(ctx, theme.closeLine, CX, 800, 50, CREAM, info);
   text(ctx, theme.diagName, CX, 990, 64, CREAM, info);
   mixed(ctx, '11問・約2分・無料', CX, 1072, 46, CREAM, info, 'center', ORANGE);
-  text(ctx, 'maido&crafts strategy株式会社', CX, 1250, 30, CREAM, 0.7 * info);
+  brandLockup(ctx, CX, 1138, 72, CREAM, fade * span(s, 1.5, 2.2));
+  text(ctx, 'maido&crafts strategy株式会社', CX, 1262, 30, CREAM, 0.7 * info);
 }
 
 /** その版の「時刻 t(秒)の絵を、1080×1350 の座標で描く」関数を作る */
