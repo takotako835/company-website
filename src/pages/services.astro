@@ -8,7 +8,8 @@ import Fold from '../components/ui/Fold.astro';
 import CtaSection from '../components/sections/CtaSection.astro';
 import CaseList from '../components/sections/CaseList.astro';
 import PricingPolicy from '../components/sections/PricingPolicy.astro';
-import { consultPriceLabel } from '../lib/site';
+import { CONSULT, consultPriceLabel } from '../lib/site';
+import { PLANS, formatYen, planTerms } from '../lib/lp/yoyuuPlans';
 import { QUESTIONS } from '../lib/lp/yoyuuDiag';
 
 // 2026年12月9日 作り直し(ユーザー決定): 主な相手を「自分磨きをしている人」に合わせ、長さを約3分の1にした。
@@ -51,11 +52,11 @@ const teamGoals = [
   '支援を段階的に減らしても、取り組みが止まらない',
 ];
 
-// 価格方針(brief §6b): プログラム料金は掲載しない。「料金はお問い合わせください」で統一
+// 価格方針(brief §6b・2026年12月9日 変更): 個人向けの3コースは料金を載せる(yoyuuPlans.ts)。法人向けは「お問い合わせください」
 const faqs = [
   {
     q: '料金はいくらですか。',
-    a: '内容・期間により異なるため、個別相談・お問い合わせにてご案内しています。',
+    a: `個別相談は${consultPriceLabel()}です。個人向けの1対1のコースは、${PLANS.map((plan) => `${plan.name} ${formatYen(plan.price)}円`).join('、')}(いずれも税込)です。法人向けは、内容・期間により異なるため、お問い合わせにてご案内しています。`,
   },
   {
     q: 'まだ悩みがまとまっていません。相談してもよいですか。',
@@ -301,7 +302,7 @@ const supportPrinciples = [
 
 <Base
   title="サービス"
-  description={`無料の診断(全${totalQuestions}問・約2分)、個別相談(フォームチェック)、1対1のコース(講座 全4回の社外参謀 1on1ブートキャンプと、隔週の1on1で進める伴走プログラム)。法人向けのチーム研修・プロジェクト伴走支援も行っています。`}
+  description={`無料の診断(全${totalQuestions}問・約2分)、個別相談(フォームチェック)、1対1のコース(基礎・実践・専属の3つ。講座 全4回と、隔週の1on1)。法人向けのチーム研修・プロジェクト伴走支援も行っています。`}
   jsonLd={[faqLd]}
 >
   <Breadcrumb items={[{ label: 'サービス' }]} />
@@ -371,14 +372,41 @@ const supportPrinciples = [
           <h3 class="mt-2 text-xl leading-[1.4] font-bold">1対1のコース</h3>
           <p class="mt-1 text-xs font-bold text-lp-muted">講座 全4回+隔週の1on1</p>
           <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
-            題材は、あなたの実際の仕事です。講座と、そのあとの1on1の、2つに分かれています。続けたい方だけが進みます。
+            題材は、あなたの実際の仕事です。講座で基本の型を学び、隔週の1on1で、実際の仕事に使います。続けたい方だけが、3つのコースから選びます。
           </p>
 
-          <div class="mt-6 border-t border-lp-carbon/20 pt-5">
-            <p class="text-xs font-bold text-lp-muted">講座 全4回(マンツーマン)</p>
-            <h4 class="mt-1 text-lg font-bold">社外参謀 1on1ブートキャンプ</h4>
+          {/* コースと料金。広告LPと同じ3つ(2026年12月9日 決定: 個人向けの3コースに限り、HPにも料金を載せる)。料金は yoyuuPlans.ts で一元管理 */}
+          <ul class="mt-6 border-t border-lp-carbon/20">
+            {PLANS.map((plan) => (
+              <li class="border-b border-lp-carbon/20 py-5">
+                <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span class="font-bold">{plan.name}</span>
+                  {plan.recommended && <span class="text-xs font-bold text-lp-muted">迷ったら、こちら</span>}
+                </p>
+                <p class="mt-1 flex items-baseline gap-1.5 whitespace-nowrap">
+                  <span class="font-display text-[32px] leading-none font-normal tracking-wide">{formatYen(plan.price)}</span>
+                  <span class="text-sm font-bold">円</span>
+                  <span class="text-xs text-lp-muted">(税込)</span>
+                </p>
+                <h4 class="mt-2 font-bold">{plan.headline}</h4>
+                <p class="mt-1 text-sm text-lp-muted">{plan.body}</p>
+                <p class="mt-1 text-sm text-lp-muted">こういう方に: {plan.forWhom}</p>
+              </li>
+            ))}
+          </ul>
+          <p class="mt-4 max-w-[42em] text-sm text-lp-muted">
+            どのコースも、講座は1回 最大90分、1on1は1回60分です。回と回のあいだに出てきた質問は、LINEで受け付けます。すべて1対1で、グループはありません。
+          </p>
+          <div class="mt-4 border-t border-lp-carbon/20">
+            {planTerms(CONSULT.normal).map((term) => (
+              <Fold title={term.title}>{term.body}</Fold>
+            ))}
+          </div>
+
+          <div class="mt-8 border-t border-lp-carbon/20 pt-5">
+            <h4 class="font-bold">講座と1on1の中身</h4>
             <p class="mt-2 max-w-[42em] text-sm text-lp-muted">
-              あなたの仕事とキャリアに"社外の専属参謀"が1人つく、全4回・マンツーマンの超実務プログラムです。4回で、90日のアクションプランを作り切ります。
+              講座 全4回は「社外参謀 1on1ブートキャンプ」、そのあとの隔週の1on1は「社外参謀 伴走プログラム」の内容です。4回の講座で、90日のアクションプランを作り切ります。
             </p>
             <div class="mt-3 border-t border-lp-carbon/20">
               <Fold title="プログラムの流れ(全4回)">
@@ -437,19 +465,8 @@ const supportPrinciples = [
                   ))}
                 </div>
               </Fold>
-            </div>
-          </div>
-
-          <div class="mt-6 border-t border-lp-carbon/20 pt-5">
-            <p class="text-xs font-bold text-lp-muted">隔週の1on1(月2回・60分程度/標準3か月・ロング6か月)</p>
-            <h4 class="mt-1 text-lg font-bold">社外参謀 伴走プログラム</h4>
-            <p class="mt-2 max-w-[42em] text-sm text-lp-muted">
-              ブートキャンプで構築した「思考OS」を現場実装し、目に見える成果を取りに行く長期プロジェクトです。講座を終えて、続けたい方だけが進みます。
-            </p>
-            <div class="mt-3 border-t border-lp-carbon/20">
-              <Fold title="期間中のサポートと、目指す状態">
+              <Fold title="1on1の期間中のサポートと、目指す状態">
                 <ul class="space-y-1.5">
-                  <li class="flex gap-2"><span class={dot} aria-hidden="true"></span>期間中は、チャットで相談できます(平日24〜48時間以内に返信)。</li>
                   <li class="flex gap-2"><span class={dot} aria-hidden="true"></span>重要会議・提案・評価面談・転職面接など「勝負どころ」の前後で、壁打ち・シミュレーションを行います。</li>
                 </ul>
                 <p class="mt-4 font-bold text-lp-carbon">期間終了時に目指す状態</p>
@@ -465,8 +482,7 @@ const supportPrinciples = [
             </div>
           </div>
 
-          <p class="mt-5 text-sm font-bold">料金: お問い合わせください</p>
-          <p><a href="/contact/" class={textLink}>料金を問い合わせる</a></p>
+          <p class="mt-4"><a href="/contact/" class={textLink}>コースについて、問い合わせる</a></p>
         </div>
       </li>
     </ol>

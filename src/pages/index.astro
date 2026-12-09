@@ -8,6 +8,7 @@ import SiteMovie from '../components/ui/SiteMovie.astro';
 import { CONSULT, consultPriceLabel, SITE } from '../lib/site';
 import { QUESTIONS, SKILLS } from '../lib/lp/yoyuuDiag';
 import { VOICES, VOICES_NOTE } from '../lib/lp/yoyuuVoices';
+import { PLANS, formatYen } from '../lib/lp/yoyuuPlans';
 import tamaoka from '../assets/tamaoka.jpg';
 
 // 2026年12月9日 作り直し(ユーザー決定): HPの主な相手を「筋トレ・美容など、自分磨きをしている人・興味がある人」にした。
@@ -64,7 +65,7 @@ const menu = [
     gym: 'パーソナルトレーニング',
     name: '1対1のコース',
     meta: '講座 全4回+隔週の1on1',
-    body: '題材は、あなたの実際の仕事です。続けたい方だけが進みます。料金は、内容と期間で変わるため、個別にご案内しています。',
+    body: '題材は、あなたの実際の仕事です。続けたい方だけが進みます。コースは3つで、料金はサービスのページに載せています。',
   },
 ];
 
@@ -91,7 +92,7 @@ const faqs = [
   },
   {
     q: '料金はいくらですか',
-    a: `個別相談は${consult}(オンライン)です。1対1のコースの料金は、内容と期間で変わるため、個別にご案内しています。`,
+    a: `個別相談は${consult}(オンライン)です。1対1のコースは、${PLANS.map((plan) => `${plan.name} ${formatYen(plan.price)}円`).join('、')}(いずれも税込)です。法人向けは、状況を伺ったうえで個別にご案内しています。`,
   },
   {
     q: '売り込まれませんか',

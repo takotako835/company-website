@@ -50,7 +50,7 @@ function validate(input: ContactInput): string | null {
       return '入力内容が長すぎます。';
     }
   }
-  if (!input.type || !input.company || !input.name || !input.email || !input.message) {
+  if (!input.type || !input.name || !input.email || !input.message) {
     return '必須項目が入力されていません。';
   }
   if (!EMAIL_PATTERN.test(input.email)) return 'メールアドレスの形式が正しくありません。';

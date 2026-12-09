@@ -10,6 +10,7 @@ import LpSection from '../../../components/lp/LpSection.astro';
 import LpSectionNo from '../../../components/lp/LpSectionNo.astro';
 import LpVoice from '../../../components/lp/LpVoice.astro';
 import PowerFlow from '../../../components/ui/PowerFlow.astro';
+import Fold from '../../../components/ui/Fold.astro';
 import { CONSULT, LINE_ID, SITE, consultPriceLabel, lineMessageUrl } from '../../../lib/site';
 import { QUESTIONS } from '../../../lib/lp/suhadaDiag';
 import { HAND } from '../../../lib/lp/suhadaHand';
@@ -526,8 +527,8 @@ const beforeAfter = [
       <!-- なぜ、この5つなのか。仕事が進む順番で見せる(原稿: docs/content/portable-skills.md §5) -->
       <div class="mt-10" data-reveal>
         <h3 class="text-xs font-bold tracking-[0.2em] text-lp-muted">なぜ、この5つなのか</h3>
-        <p class="mt-3 font-bold">仕事は、この順番で進みます。美容では、こういうことです。</p>
-        <div class="mt-4"><PowerFlow reason care like="beauty" /></div>
+        <p class="mt-3 font-bold">仕事は、この順番で進みます。</p>
+        <div class="mt-4"><PowerFlow reason care like="beauty" foldLike /></div>
       </div>
 
       <!-- 外見 + 考え方の型 = 余裕。箱を並べず、式として1本の表に組む -->
@@ -726,9 +727,11 @@ const beforeAfter = [
       <p class="mt-5 text-sm text-lp-muted">担当するのは、4社で実務をやってきた代表本人です。</p>
     </div>
 
+    <div class="mt-8 border-t border-lp-carbon/20">
+      <Fold title="受けた方の例を見る">
     {
       CASES.map((item) => (
-        <p class="mt-8 border-l-2 border-lp-carbon/20 pl-4 text-sm" id="lp-cases">
+        <p class="border-l-2 border-lp-carbon/20 pl-4 text-sm" id="lp-cases">
           <span class="block text-xs font-bold text-lp-muted">受けた方の例|{item.person}</span>
           <span class="mt-1 block font-bold text-lp-carbon">「{item.problem}」</span>
           <span class="mt-1 block">{item.did}。{item.changes[0]}。</span>
@@ -736,6 +739,8 @@ const beforeAfter = [
         </p>
       ))
     }
+      </Fold>
+    </div>
   </LpSection>
 
   <!-- コース(3つ)と料金(補足)。お勧めの1つだけを箱で強く、ほかの2つは罫線の行で静かに。申込ボタンは付けない -->
@@ -744,9 +749,11 @@ const beforeAfter = [
     <p>
       順番は、診断 → 個別相談({consultPriceLabel()}・体験)→ 続けたい方だけ、コース。すべて1対1で、グループはありません。人前では出しにくい話を、そのまま材料にするためです。
     </p>
-    <p class="mt-4 border-l-2 border-lp-carbon pl-4 text-sm">
-      個別相談は、コースの説明の時間ではありません。いま引っかかっている場面を1つ伺い、どこで詰まっているかを一緒に特定して、明日からやることを1つ決めます。場面は、まとまっていなくて構いません。それで足りた方は、コースに進む必要はありません。
-    </p>
+    <div class="mt-4 border-t border-lp-carbon/20">
+      <Fold title="個別相談では、何をするのか">
+        個別相談は、コースの説明の時間ではありません。いま引っかかっている場面を1つ伺い、どこで詰まっているかを一緒に特定して、明日からやることを1つ決めます。場面は、まとまっていなくて構いません。それで足りた方は、コースに進む必要はありません。
+      </Fold>
+    </div>
     <div id="lp-plans" data-shot class="mt-8">
       <ul class="border-b border-lp-carbon/20 lg:grid lg:grid-cols-3 lg:items-stretch lg:gap-4 lg:border-b-0">
         {
@@ -791,19 +798,11 @@ const beforeAfter = [
         どのコースも、講座は1回 最大90分、1on1は1回60分です。回と回のあいだに出てきた質問は、LINEで受け付けます。
       </p>
 
-      <ol class="mt-8 grid gap-4 lg:mt-12 lg:grid-cols-3 lg:gap-8">
-        {
-          planTerms(CONSULT.normal).map((term, index) => (
-            <li class="grid grid-cols-[1.75rem_1fr] items-baseline gap-2">
-              <span class="font-display text-lg leading-none font-normal text-lp-carbon/45" aria-hidden="true">0{index + 1}</span>
-              <div>
-                <h3 class="font-bold text-lp-carbon">{term.title}</h3>
-                <p class="mt-1 text-sm text-lp-muted">{term.body}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ol>
+      <div class="mt-6 border-t border-lp-carbon/20">
+        {planTerms(CONSULT.normal).map((term) => (
+          <Fold heading title={term.title}>{term.body}</Fold>
+        ))}
+      </div>
 
       <!-- 代表から(本人の言葉で、短く) -->
       <div class="mt-10 border-l-2 border-brand-orange pl-5">

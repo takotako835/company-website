@@ -51,13 +51,12 @@ const inquiryTypes = [
       <div>
         <label for="company" class="mb-2 block font-bold">
           会社名
-          <span class="ml-2 rounded-sm bg-primary-100 px-2 py-0.5 text-xs text-primary-700">必須</span>
+          <span class="ml-2 rounded-sm bg-paper-subtle px-2 py-0.5 text-xs text-muted">任意</span>
         </label>
         <input
           type="text"
           id="company"
           name="company"
-          required
           maxlength="100"
           autocomplete="organization"
           placeholder="株式会社◯◯"
@@ -65,7 +64,7 @@ const inquiryTypes = [
           class="w-full rounded-md border border-edge bg-white p-4 focus:border-primary-500"
         />
         <p id="company-hint" class="mt-2 text-xs text-muted">
-          個人でお申し込みの方は「個人」とご記入ください。
+          個人でお申し込みの方は、空欄のままで構いません。
         </p>
         <p id="company-error" class="mt-2 hidden items-center gap-1.5 text-sm text-error" role="alert" />
       </div>

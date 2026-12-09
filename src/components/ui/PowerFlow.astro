@@ -5,6 +5,7 @@
  */
 import { POWER_FLOW } from '../../lib/fivePowers';
 import PowerMap from './PowerMap.astro';
+import Fold from './Fold.astro';
 
 interface Props {
   /** 美容版の言い方(「鍛えれば」→「手入れで」) */
@@ -19,9 +20,11 @@ interface Props {
   noFigure?: boolean;
   /** 行を詰め、「測らないもの」の文を出さない(トップ用。全文は /portable-skills/#why-five にある) */
   compact?: boolean;
+  /** like の1行を、表の下の「開いて読む行」にまとめる(広告LP用。表を短くする) */
+  foldLike?: boolean;
 }
 
-const { care = false, reason = false, scenes, like, noFigure = false, compact = false } = Astro.props;
+const { care = false, reason = false, scenes, like, noFigure = false, compact = false, foldLike = false } = Astro.props;
 const likeLabel = like === 'beauty' ? '美容では' : '筋トレでは';
 const change = care ? '手入れで変わるもの' : '鍛えれば変わるもの';
 ---
@@ -35,15 +38,15 @@ const change = care ? '手入れで変わるもの' : '鍛えれば変わるも�
   <ol class="border-b border-lp-carbon/20">
     {
       POWER_FLOW.map((step, index) => (
-        <li class:list={['grid grid-cols-[2rem_1fr] items-baseline gap-x-3 border-t border-lp-carbon/20 sm:grid-cols-[2rem_1fr_auto]', compact ? 'py-2.5' : 'py-4']}>
+        <li class:list={['grid grid-cols-[2rem_1fr] items-baseline gap-x-3 border-t border-lp-carbon/20 sm:grid-cols-[2rem_1fr_auto]', compact || foldLike ? 'py-2.5' : 'py-4']}>
           <span class="text-sm font-bold text-lp-muted tabular-nums" aria-hidden="true">
             0{index + 1}
           </span>
           <p class="text-lg leading-[1.5] font-bold text-lp-carbon">{step.ask}</p>
-          <p class:list={['col-start-2 text-sm font-bold text-lp-muted sm:col-start-3 sm:mt-0 sm:text-right', compact ? 'mt-0' : 'mt-1']}>
+          <p class:list={['col-start-2 text-sm font-bold text-lp-muted sm:col-start-3 sm:mt-0 sm:text-right', compact || foldLike ? 'mt-0' : 'mt-1']}>
             {step.name}
           </p>
-          {like && (
+          {like && !foldLike && (
             <p class="col-start-2 mt-2 text-sm sm:col-end-4">
               <span class="mr-2 text-xs font-bold text-lp-muted">{likeLabel}</span>
               {step[like]}
@@ -68,6 +71,20 @@ const change = care ? '手入れで変わるもの' : '鍛えれば変わるも�
       ))
     }
   </ol>
+  {
+    like && foldLike && (
+      <Fold title={`${likeLabel.replace('では', '')}にあてはめると`}>
+        <ol class="grid gap-2">
+          {POWER_FLOW.map((step, index) => (
+            <li class="grid grid-cols-[2rem_1fr] gap-x-3">
+              <span class="font-bold tabular-nums" aria-hidden="true">0{index + 1}</span>
+              <span class="text-lp-carbon">{step[like]}</span>
+            </li>
+          ))}
+        </ol>
+      </Fold>
+    )
+  }
   {
     reason && (
       <div class="mt-5 max-w-[42em]">

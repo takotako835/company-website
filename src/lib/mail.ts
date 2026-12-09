@@ -96,7 +96,7 @@ export function contactMail(input: ContactInput): {
 } {
   const rows: [string, string][] = [
     ['ご相談の種別', input.type],
-    ['会社名', input.company],
+    ['会社名', input.company || '未記入(個人)'],
     ['お名前', input.name],
     ['メールアドレス', input.email],
     ['電話番号', input.phone || '未記入'],
