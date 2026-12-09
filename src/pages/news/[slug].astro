@@ -48,14 +48,14 @@ const description = entry.body
   />
 
   <article class="mx-auto max-w-[800px] px-5 py-12 md:py-16 lg:px-10">
-    <header class="mb-10 border-b border-edge pb-8">
+    <header class="mb-10 border-b border-ink pb-8">
       <div class="mb-3 flex items-center gap-3 text-sm">
         <time datetime={dateIso} class="text-muted">{formatDate(entry.data.date)}</time>
-        <span class="rounded-sm bg-paper-subtle px-2 py-0.5 text-xs font-bold text-muted">
+        <span class="text-xs font-bold tracking-[0.12em] text-muted">
           {entry.data.category}
         </span>
       </div>
-      <h1 class="text-[26px] font-bold md:text-3xl">{entry.data.title}</h1>
+      <h1 class="text-[26px] leading-[1.45] font-bold md:text-[32px]">{entry.data.title}</h1>
     </header>
 
     <div class="news-body">

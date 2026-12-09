@@ -1,12 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import Breadcrumb from '../components/layout/Breadcrumb.astro';
-import Section from '../components/layout/Section.astro';
-import SectionTitle from '../components/ui/SectionTitle.astro';
+import HomeSection from '../components/home/HomeSection.astro';
+import PageHead from '../components/layout/PageHead.astro';
 import CtaSection from '../components/sections/CtaSection.astro';
 
 // 共感ストーリー: ①提供する理由(01〜03) → ②受講生の変化(04) → ③実現したい未来(05)。
 // 素材はすべて承認済みの既存資産(商店街の原点/経歴/係数/活用例/受講者の声/人を遺す/見ている未来)。
+// 2026年12月9日: トップと同じ組み方(HomeSection)に作り直した。文は変えていない
 // 新しい実績・数値は書かない。変化の記述には「目指す状態」を含むため、04に注記を置く
 ---
 
@@ -16,26 +17,25 @@ import CtaSection from '../components/sections/CtaSection.astro';
 >
   <Breadcrumb items={[{ label: '私たちがこの仕事をする理由' }]} />
 
-  <div class="mx-auto max-w-[800px] px-5 pt-10 pb-16 md:pt-16 md:pb-24 lg:px-10">
-    <h1 class="text-[28px] font-bold md:text-4xl">私たちがこの仕事をする理由</h1>
-    <p class="mt-6 max-w-[42em]">
+  <PageHead label="物語" title="私たちがこの仕事をする理由">
+    <p class="mt-6 max-w-[38em]">
       ひとつの商店街の風景から始まり、あなたの現場へつながっていく物語です。5分だけ、お付き合いください。
     </p>
-  </div>
+  </PageHead>
 
-  <Section tone="subtle" narrow>
-    <SectionTitle no="01">原点 ── 「まいど!」の商店街</SectionTitle>
-    <div class="space-y-6" data-reveal>
+  <HomeSection tone="white" labelledby="story-01" no="01" label="原点">
+    <Fragment slot="title">「まいど!」の商店街</Fragment>
+    <div class="max-w-[42em] space-y-6 border-t border-lp-carbon pt-6" data-reveal>
       <p>
         代表の玉岡が育った大阪の商店街では、「まいど!」のあとに、こんな言葉が続きました。<strong>「最近、元気ないな?」</strong>。八百屋のおっちゃんは体調を気遣い、魚屋さんは「兄ちゃん、大きくなったなぁ」と成長を喜ぶ。そこにあったのは売買の関係ではなく、互いに認め合い、育ち合う、人のつながりでした。
       </p>
       <p>人が人を見守り、人が人を育てる。この風景が、私たちの原点です。</p>
     </div>
-  </Section>
+  </HomeSection>
 
-  <Section narrow>
-    <SectionTitle no="02">違和感 ── 「あと一歩」で止まる人たち</SectionTitle>
-    <div class="space-y-6" data-reveal>
+  <HomeSection tone="cream" labelledby="story-02" no="02" label="違和感">
+    <Fragment slot="title">「あと一歩」で止まる人たち</Fragment>
+    <div class="max-w-[42em] space-y-6 border-t border-lp-carbon pt-6" data-reveal>
       <p>
         社会に出た玉岡は、富士通、ベイカレント・コンサルティング、ベンチャー、NECと、「作る側」と「支える側」の両方を歩きました。どの現場にも、能力のある人がいました。それなのに多くの人が、<strong>「あと一歩の壁」</strong>の前で立ち止まっていました。
       </p>
@@ -47,11 +47,11 @@ import CtaSection from '../components/sections/CtaSection.astro';
       </p>
       <p>商店街には当たり前にあった「見守り、育てる文化」が、職場にはありませんでした。</p>
     </div>
-  </Section>
+  </HomeSection>
 
-  <Section tone="subtle" narrow>
-    <SectionTitle no="03">発見 ── 人は、係数</SectionTitle>
-    <div class="space-y-6" data-reveal>
+  <HomeSection tone="white" labelledby="story-03" no="03" label="発見">
+    <Fragment slot="title">人は、係数</Fragment>
+    <div class="max-w-[42em] space-y-6 border-t border-lp-carbon pt-6" data-reveal>
       <p>
         同じ予算、同じ設備、同じ情報でも、成果は「人」で何倍にも変わります。人は数字ではなく、あらゆる資源の価値を何倍にもする<strong>「係数」</strong>として働く。これが私たちの確信です。だとすれば、いちばん確かな投資は、人の成長です。
       </p>
@@ -62,11 +62,11 @@ import CtaSection from '../components/sections/CtaSection.astro';
         足りなかった土台(ポータブルスキル)と、足りなかった伴走者。<strong>その両方をお渡しするために、このサービスを作りました。</strong>
       </p>
     </div>
-  </Section>
+  </HomeSection>
 
-  <Section narrow>
-    <SectionTitle no="04">変化 ── 受講した人に、起こること</SectionTitle>
-    <div class="space-y-6" data-reveal>
+  <HomeSection tone="chalk" labelledby="story-04" no="04" label="変化">
+    <Fragment slot="title">受講した人に、起こること</Fragment>
+    <div class="max-w-[42em] space-y-6 border-t border-lp-carbon pt-6" data-reveal>
       <p>
         最初に変わるのは、あなたです。課題を整理し、自分でやることと任せることを迷いなく決められるようになり、「ひとりで抱え込むしかない」が消えていく。受講した方からは「毎回楽しく参加できた」「断片的だった知識が体系になり、日々の仕事に使えるようになった」という声をいただいています。社内での見られ方が<strong>「作業が早い人」から「経営の相談相手」</strong>へ変わっていった方もいます。
       </p>
@@ -82,34 +82,34 @@ import CtaSection from '../components/sections/CtaSection.astro';
       <p>
         <a
           href="/services/"
-          class="inline-flex min-h-11 items-center text-sm font-bold text-primary-700 underline-offset-4 hover:underline"
+          class="inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4"
         >
-          この変化を支えるプログラムを見る →
+          この変化を支えるプログラムを見る
         </a>
       </p>
     </div>
-  </Section>
+  </HomeSection>
 
-  <Section tone="subtle" narrow>
-    <SectionTitle no="05">実現したい未来 ── 人を、遺す</SectionTitle>
-    <div class="space-y-6" data-reveal>
+  <HomeSection tone="white" labelledby="story-05" no="05" label="実現したい未来">
+    <Fragment slot="title">人を、遺す</Fragment>
+    <div class="max-w-[42em] space-y-6 border-t border-lp-carbon pt-6" data-reveal>
       <p>
         私たちが実現したいのは、<strong>「人を遺す」こと</strong>です。お金でも、事業でもなく、人。自走できるようになった人が、今度は誰かの隣を走る。教えることが誇りになり、育つことが楽しみになる。
       </p>
       <p>
         「まいど!」が飛び交っていた商店街のように、互いの成長を喜び合う職場を、この国に増やしていく。
       </p>
-      <p class="font-bold text-primary-700">その物語の続きは、あなたの現場で書かれます。</p>
+      <p class="text-xl leading-[1.6] font-bold md:text-2xl">その物語の続きは、あなたの現場で書かれます。</p>
       <p>
         <a
           href="/about/#legacy"
-          class="inline-flex min-h-11 items-center text-sm font-bold text-primary-700 underline-offset-4 hover:underline"
+          class="inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4"
         >
-          「人を遺す」という指針を読む →
+          「人を遺す」という指針を読む
         </a>
       </p>
     </div>
-  </Section>
+  </HomeSection>
 
   <CtaSection heading="まず、聴かせてください" />
 </Base>

@@ -12,7 +12,7 @@ import { CONSULT, CONSULT_PROMISE, SITE, consultPriceLabel } from '../lib/site';
 import { COURSE_TIME, PER_MONTH_NOTE, PLANS, PRICE_BASIS, WHY_ONE_ON_ONE, formatYen } from '../lib/lp/yoyuuPlans';
 import PlanPromises from '../components/ui/PlanPromises.astro';
 import PlanCards from '../components/ui/PlanCards.astro';
-import { QUESTIONS } from '../lib/lp/yoyuuDiag';
+import { FORM_LENGTH } from '../lib/lp/diagItems';
 
 // 2026年12月9日 作り直し(ユーザー決定): 主な相手を「自分磨きをしている人」に合わせ、長さを約3分の1にした。
 //   順番は、個人(測定 → フォームチェック → パーソナルトレーニング)→ 進め方 → 法人 → 相性 → 料金 → 流れ → 質問
@@ -20,7 +20,7 @@ import { QUESTIONS } from '../lib/lp/yoyuuDiag';
 //   章の組み方はトップと同じ(HomeSection。左に見出し、右に中身。箱で囲まず、罫線で区切る)
 
 // 診断の問いの数(最初の1タップの問い+10問)。広告LP・トップと同じ数え方
-const totalQuestions = QUESTIONS.length + 1;
+const totalQuestions = FORM_LENGTH + 1;
 
 const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4';
 const groupLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';

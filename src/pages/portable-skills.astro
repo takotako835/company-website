@@ -1,14 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 import Breadcrumb from '../components/layout/Breadcrumb.astro';
-import Section from '../components/layout/Section.astro';
-import SectionTitle from '../components/ui/SectionTitle.astro';
+import HomeSection from '../components/home/HomeSection.astro';
+import PageHead from '../components/layout/PageHead.astro';
 import Button from '../components/ui/Button.astro';
 import DiagLink from '../components/ui/DiagLink.astro';
 import CtaSection from '../components/sections/CtaSection.astro';
 import PowerFlow from '../components/ui/PowerFlow.astro';
 import { SKILLS } from '../lib/lp/yoyuuDiag';
 
+// 2026年12月9日: トップと同じ組み方(HomeSection)に作り直した。文は変えていない
 // 「なぜ、この5つなのか」で見せる場面。診断の結果で使っているものと同じ(新しく作らない)
 const flowScenes = Object.fromEntries(SKILLS.map((skill) => [skill.id, skill.growScenes]));
 
@@ -72,20 +73,19 @@ const sources = [
 >
   <Breadcrumb items={[{ label: 'ポータブルスキルとは' }]} />
 
-  <div class="mx-auto max-w-[800px] px-5 pt-10 pb-12 md:pt-16 lg:px-10">
-    <h1 class="text-[28px] font-bold md:text-4xl">ポータブルスキルとは</h1>
-    <p class="mt-6 max-w-[42em] text-muted">
+  <PageHead label="解説" title="ポータブルスキルとは">
+    <p class="mt-6 max-w-[38em]">
       業種や職種が変わっても持ち運べる、仕事の土台となる実践的能力のことです。定義と代表的なスキル、そしていま注目されている背景を、出典とあわせてご紹介します。
     </p>
-  </div>
+  </PageHead>
 
-  <Section tone="subtle" narrow>
-    <SectionTitle no="01">定義</SectionTitle>
-    <blockquote class="rounded-r-lg border-l-4 border-primary-700 bg-primary-100 p-6 text-primary-900" data-reveal>
-      <p class="font-bold leading-loose">
+  <HomeSection tone="white" labelledby="ps-01" no="01" label="定義">
+    <Fragment slot="title">定義</Fragment>
+    <blockquote class="border-l-2 border-brand-orange pl-5" data-reveal>
+      <p class="max-w-[30em] text-xl leading-[1.6] font-bold md:text-2xl">
         職種の専門性以外に、業種や職種が変わっても持ち運びができる職務遂行上のスキル
       </p>
-      <footer class="mt-3 text-xs">
+      <footer class="mt-2 text-xs text-lp-muted">
         — 厚生労働省
         <a
           href="https://www.mhlw.go.jp/stf/newpage_23112.html"
@@ -97,7 +97,7 @@ const sources = [
         </a>
       </footer>
     </blockquote>
-    <div class="mt-8 space-y-4" data-reveal>
+    <div class="mt-8 max-w-[42em] space-y-4" data-reveal>
       <p>
         専門知識やテクニカルスキルは、特定の職種や業界に特化しています。一方でポータブルスキルは、環境が変わっても価値を発揮し続けます。
       </p>
@@ -105,32 +105,30 @@ const sources = [
         専門知識は仕事をすれば自然と身につきます。しかしポータブルスキルは、自ら機会をつくらない限り、いつまでも身につきません。私たちはこの「土台」を、専門知識の<strong>価値倍増装置</strong>として育てます。
       </p>
     </div>
-  </Section>
+  </HomeSection>
 
-  <Section narrow>
-    <SectionTitle no="02">代表的なポータブルスキル(一例)</SectionTitle>
-    <p class="mb-8 max-w-[42em] text-muted" data-reveal>
+  <HomeSection tone="cream" labelledby="ps-02" no="02" label="代表例">
+    <Fragment slot="title">代表的なポータブルスキル(一例)</Fragment>
+    <p class="max-w-[42em] border-t border-lp-carbon pt-6 text-lp-muted" data-reveal>
       私たちの勉強会・プログラムで特に重視している4つをご紹介します。ほかにも、コミュニケーション力・ファシリテーション力・変化対応力などが含まれます。
     </p>
-    <ul class="space-y-4" data-reveal="group">
+    <ul class="mt-6 border-t border-lp-carbon/20" data-reveal="group">
       {skills.map((skill) => (
-        <li class="rounded-lg border border-edge bg-white p-6">
-          <h3 class="font-semibold text-primary-700">{skill.name}</h3>
-          <p class="mt-2 text-sm">{skill.what}</p>
-          <p class="mt-2 flex gap-2 text-sm text-muted">
-            <span class="flex-none font-bold text-brand-teal" aria-hidden="true">→</span>
+        <li class="border-b border-lp-carbon/20 py-5">
+          <h3 class="text-lg font-bold">{skill.name}</h3>
+          <p class="mt-1 max-w-[42em] text-sm">{skill.what}</p>
+          <p class="mt-2 flex max-w-[42em] gap-2.5 text-sm text-lp-muted">
+            <span class="mt-[0.85em] h-px w-3 flex-none bg-brand-orange" aria-hidden="true"></span>
             {skill.effect}
           </p>
         </li>
       ))}
     </ul>
-  </Section>
+  </HomeSection>
 
-  <Section tone="subtle" narrow>
-    <div id="why-five" class="scroll-mt-24">
-      <SectionTitle no="03">なぜ、この5つなのか</SectionTitle>
-    </div>
-    <div class="space-y-4" data-reveal>
+  <HomeSection tone="white" labelledby="why-five" no="03" label="5つの理由">
+    <Fragment slot="title">なぜ、この5つなのか</Fragment>
+    <div class="max-w-[42em] space-y-4 border-t border-lp-carbon pt-6" data-reveal>
       <p>
         当社の診断と1対1のコースでは、上の4つにコミュニケーション力を加えた、5つの力を扱います。5つは、能力を思いつくままに並べたものではありません。<strong>仕事1件が進む順番</strong>です。
       </p>
@@ -152,35 +150,35 @@ const sources = [
         ※「ここが弱いと、起きること」は、当社の診断で使っている想定の場面です。5つの分け方は当社の整理で、厚生労働省の分類そのものではありません。
       </p>
     </div>
-  </Section>
+  </HomeSection>
 
-  <Section narrow>
-    <SectionTitle no="04">なぜ今、重要なのか</SectionTitle>
+  <HomeSection tone="chalk" labelledby="ps-04" no="04" label="背景">
+    <Fragment slot="title">なぜ今、重要なのか</Fragment>
 
-    <div class="space-y-10">
-      <div data-reveal>
-        <h3 class="mb-3 font-semibold text-primary-700">専門知識だけでは、変化に追いつけない時代へ</h3>
-        <p class="text-sm leading-loose">
+    <div class="border-t border-lp-carbon">
+      <div class="border-b border-lp-carbon/20 py-7" data-reveal>
+        <h3 class="mb-3 text-lg font-bold">専門知識だけでは、変化に追いつけない時代へ</h3>
+        <p class="max-w-[42em] text-sm leading-loose">
           技術や業界の移り変わりが速くなり、せっかく身につけた専門知識も、以前より早く古びるようになりました。だからこそ、環境が変わっても持ち運べる普遍的なスキルの重要性が高まっています。
         </p>
       </div>
 
-      <div data-reveal>
-        <h3 class="mb-3 font-semibold text-primary-700">国の試算でも、汎用的な能力の重要性が高まる</h3>
-        <p class="text-sm leading-loose">
+      <div class="border-b border-lp-carbon/20 py-7" data-reveal>
+        <h3 class="mb-3 text-lg font-bold">国の試算でも、汎用的な能力の重要性が高まる</h3>
+        <p class="max-w-[42em] text-sm leading-loose">
           経済産業省の「未来人材ビジョン」(2022年5月)では、2050年に向けて「問題発見力」「的確な予測」「革新性」といった能力の重要性が高まると試算されています。いずれも、業種や職種を問わず発揮される汎用的な能力です。
         </p>
       </div>
 
-      <div data-reveal>
-        <h3 class="mb-3 font-semibold text-primary-700">スキルを軸にした組織は、成果が出やすいという調査も</h3>
-        <p class="mb-4 text-sm leading-loose">
+      <div class="border-b border-lp-carbon/20 py-7" data-reveal>
+        <h3 class="mb-3 text-lg font-bold">スキルを軸にした組織は、成果が出やすいという調査も</h3>
+        <p class="mb-4 max-w-[42em] text-sm leading-loose">
           Deloitteの調査(2022年)では、仕事の割り当てや育成を「役職」ではなく「スキル」を軸に行う組織は、そうでない組織に比べて次の傾向があると報告されています。
         </p>
-        <ul class="grid gap-3 sm:grid-cols-2" data-reveal="group">
+        <ul class="grid gap-x-8 border-t border-lp-carbon/20 sm:grid-cols-2" data-reveal="group">
           {deloitteStats.map((stat) => (
-            <li class="flex items-center gap-4 rounded-lg border border-edge bg-white p-4">
-              <span class="flex-none text-2xl font-bold text-primary-700 tabular-nums">{stat.value}</span>
+            <li class="flex items-center gap-4 border-b border-lp-carbon/20 py-3">
+              <span class="font-display w-20 flex-none text-[32px] leading-none font-normal">{stat.value}</span>
               <span class="text-sm text-muted">{stat.label}</span>
             </li>
           ))}
@@ -193,11 +191,11 @@ const sources = [
         </p>
       </div>
     </div>
-  </Section>
+  </HomeSection>
 
-  <Section tone="subtle" narrow>
-    <SectionTitle no="05">私たちの考え</SectionTitle>
-    <div class="space-y-4" data-reveal>
+  <HomeSection tone="white" labelledby="ps-05" no="05" label="考え">
+    <Fragment slot="title">私たちの考え</Fragment>
+    <div class="max-w-[42em] space-y-4 border-t border-lp-carbon pt-6" data-reveal>
       <p>
         成果を出せない真の原因は、多くの場合、専門知識ではなくポータブルスキルの欠如にあります。だからこそ私たちは、このスキルを「知識として知る」で終わらせず、<strong>教育×実践×リフレクション</strong>の循環で「現場で使える」状態まで伴走します。
       </p>
@@ -209,11 +207,11 @@ const sources = [
       <DiagLink loc="portable_skills" class="w-full sm:w-auto" />
       <Button href="/services/" variant="secondary">サービスを見る</Button>
     </div>
-  </Section>
+  </HomeSection>
 
-  <Section narrow>
-    <h2 class="mb-4 text-sm font-bold tracking-wide text-muted">出典</h2>
-    <ul class="text-xs text-muted">
+  <HomeSection tone="white" labelledby="ps-sources" no="06" label="出典">
+    <Fragment slot="title">出典</Fragment>
+    <ul class="border-t border-lp-carbon pt-4 text-xs text-muted">
       {sources.map((source) => (
         <li>
           <a href={source.url} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-primary-700">
@@ -225,7 +223,7 @@ const sources = [
     <p class="mt-4 text-xs leading-relaxed text-muted">
       ※本ページの解説は、上記の公的資料・調査を参考にしつつ、当社の支援経験に基づいてまとめたものです。
     </p>
-  </Section>
+  </HomeSection>
 
   <CtaSection />
 </Base>

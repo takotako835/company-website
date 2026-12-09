@@ -50,7 +50,7 @@ const Heading = `h${level}` as 'h3' | 'h4';
             <span class="text-xs text-lp-muted">(税込)</span>
           </p>
           <p class="mt-1.5 text-xs text-lp-muted">
-            <span class="whitespace-nowrap">1回あたり {formatYen(plan.unit)}円 × {plan.sessions}回</span>
+            <span class="whitespace-nowrap">全{plan.sessions}回を受けた場合、1回あたり {formatYen(plan.unit)}円</span>
             <span class="whitespace-nowrap">(月あたり {formatYen(perMonth(plan))}円)</span>
           </p>
         </div>

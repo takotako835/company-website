@@ -4,7 +4,7 @@ import Breadcrumb from '../components/layout/Breadcrumb.astro';
 import Section from '../components/layout/Section.astro';
 import SectionTitle from '../components/ui/SectionTitle.astro';
 import { SITE, CONSULT, consultCampaignActive } from '../lib/site';
-import { PLANS, FIRST_SESSION_FEE, UPGRADE_FEE, formatYen, oneOnOneFee } from '../lib/lp/yoyuuPlans';
+import { COURSE_RULES, PLANS, QUIT_FEES, UPGRADE_FEE, formatYen } from '../lib/lp/yoyuuPlans';
 
 // 原文: docs/content/tokushoho.html(既存サイトの内容を移植)
 // 2026年12月9日(ユーザー決定): 1対1のコースの料金と、やめる場合の条件を足した(サービスのページ・広告LPの「申し込む前の約束」と同じ内容。
@@ -12,9 +12,6 @@ import { PLANS, FIRST_SESSION_FEE, UPGRADE_FEE, formatYen, oneOnOneFee } from '.
 // TODO: 原文のキャンセル欄にあった「お支払いページ(payment.html)」へのリンクは、
 // このサイトに該当ページがないため外している。移植が必要か要確認
 const coursePrices = PLANS.map((plan) => `${plan.name} ${formatYen(plan.price)}円(税込)`).join('/');
-const oneOnOneFees = PLANS.slice(1)
-  .map((plan) => `${plan.name} ${formatYen(oneOnOneFee(plan))}円`)
-  .join('・');
 const rows: { label: string; body: string; note?: string; more?: string[] }[] = [
   { label: '販売事業者', body: SITE.companyName },
   { label: '運営責任者', body: '玉岡 諒太(代表取締役)' },
@@ -28,7 +25,7 @@ const rows: { label: string; body: string; note?: string; more?: string[] }[] = 
     label: '販売価格',
     body: `個別相談: ${CONSULT.normal}(税込)/ 60分${consultCampaignActive() ? `(${CONSULT.campaignUntilLabel}までのお申し込みは特別価格${CONSULT.campaign}(税込))` : ''}`,
     more: [
-      `1対1のコース: ${coursePrices}。個別相談のあとにお申し込みの場合、相談料${CONSULT.normal}を受講料から差し引きます。基礎コースを終えたあと、差額${formatYen(UPGRADE_FEE)}円(税込)で実践コースに進めます`,
+      `1対1のコース: ${coursePrices}。個別相談のあとにお申し込みの場合、個別相談でお支払いいただいた料金(通常 ${CONSULT.normal})を受講料から差し引きます。基礎コースを終えたあと、差額${formatYen(UPGRADE_FEE)}円(税込)で実践コースに進めます`,
     ],
     note: '勉強会・そのほかのプログラム: お申し込み前に、書面またはLINEで個別にご提示します',
   },
@@ -38,24 +35,27 @@ const rows: { label: string; body: string; note?: string; more?: string[] }[] = 
   },
   {
     label: 'お支払い方法',
-    body: 'クレジットカード(オンライン決済)/ 請求書払い(銀行振込)',
+    body: '個別相談: クレジットカード(オンライン決済)/ 請求書払い(銀行振込)',
+    more: [`1対1のコース: ${COURSE_RULES.payMethod}`],
   },
   {
     label: 'お支払い時期',
-    body: 'クレジットカード: ご予約確定後、相談実施日の前日まで',
-    note: '請求書払い: 請求書記載の期日まで',
-    more: ['1対1のコース: お申し込みの際に、LINEでご案内します'],
+    body: '個別相談: クレジットカードは、ご予約確定後、相談実施日の前日まで。請求書払いは、請求書記載の期日まで',
+    more: [`1対1のコース: ${COURSE_RULES.payTiming}`],
   },
   {
     label: 'サービスの提供時期',
-    body: 'ご予約いただいた日時に、オンライン(Zoom等)で提供します',
+    body: '個別相談: ご予約いただいた日時に、オンライン(Zoom等)で提供します',
+    more: [`1対1のコース: ${COURSE_RULES.delivery}`],
   },
   {
     label: 'キャンセル・返金',
-    body: '個別相談: サービスの性質上、お支払い後の返金はいたしかねます。日程の変更は前日まで無料で承ります',
+    body: '個別相談: サービスの性質上、お支払い後の返金はいたしかねます。日程の変更は前日まで無料で承ります。当日のご連絡は、1回に限り日程を振り替えます。ご連絡のないキャンセルは、振り替えができません。当社の都合で中止した場合は、あらためて日程を振り替えます',
     more: [
-      '1対1のコース: 1回目の講座を受けて合わないと感じた場合は、2回目の前までにお知らせください。コースの料金はいただきません。お支払いのあとでも、全額をお返しします(個別相談の料金は対象外です)',
-      `2回目以降におやめになる場合、いただくのは、1回目からそれまでに受けた回の分だけです(講座は1回 ${formatYen(FIRST_SESSION_FEE)}円。1on1は1回、${oneOnOneFees}。いずれも税込)。残りはお返しします`,
+      '1対1のコース: 1回目の講座を受けて合わないと感じた場合は、2回目の前までにお知らせください。コースの料金はいただきません。お支払いいただいたコースの料金は、全額をお返しします(個別相談の料金は対象外です)',
+      `2回目以降におやめになる場合、いただくのは、1回目からそれまでに受けた回の分だけです(${QUIT_FEES})。お支払いいただいた金額から、その分を引いた残りをお返しします`,
+      `1対1のコースの日程: ${COURSE_RULES.reschedule}`,
+      `${COURSE_RULES.quit}。${COURSE_RULES.refund}`,
     ],
   },
   {
@@ -72,24 +72,24 @@ const rows: { label: string; body: string; note?: string; more?: string[] }[] = 
   <Breadcrumb items={[{ label: '特定商取引法に基づく表記' }]} />
 
   <div class="mx-auto max-w-[800px] px-5 pt-10 pb-12 md:pt-16 lg:px-10">
-    <h1 class="text-[28px] font-bold md:text-4xl">特定商取引法に基づく表記</h1>
+    <h1 class="text-[32px] leading-[1.3] font-bold md:text-[44px]">特定商取引法に基づく表記</h1>
     <p class="mt-6 max-w-[42em] text-muted">
       オンラインでの有料サービス提供にあたり、以下のとおり表記します。
     </p>
   </div>
 
   <Section narrow>
-    <table class="w-full overflow-hidden rounded-lg border border-edge bg-white text-sm">
+    <table class="w-full border-t border-ink text-sm">
       <tbody>
         {rows.map((row) => (
           <tr class="border-b border-edge last:border-b-0">
             <th
               scope="row"
-              class="w-[34%] bg-paper-subtle px-4 py-3 text-left align-top font-bold text-muted"
+              class="w-[34%] py-4 pr-4 text-left align-top font-bold text-muted"
             >
               {row.label}
             </th>
-            <td class="px-4 py-3">
+            <td class="py-4">
               {row.label === 'お問い合わせ' ? (
                 <a href={SITE.contactPath} class="text-primary-500 underline underline-offset-4">
                   {row.body}

@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Breadcrumb from '../layout/Breadcrumb.astro';
 import Section from '../layout/Section.astro';
+import PageHead from '../layout/PageHead.astro';
 import CtaSection from '../sections/CtaSection.astro';
 import { SITE, formatDate } from '../../lib/site';
 
@@ -32,43 +33,42 @@ const pagerLink =
 >
   <Breadcrumb items={[{ label: 'お知らせ・コラム' }]} />
 
-  <div class="mx-auto max-w-[800px] px-5 pt-10 pb-8 md:pt-16 lg:px-10">
-    <h1 class="text-[28px] font-bold md:text-4xl">お知らせ・コラム</h1>
-    <p class="mt-4 text-sm text-muted">
+  <PageHead label="読みもの" title="お知らせ・コラム">
+    <p class="mt-6 text-sm text-lp-muted">
       コラムは、代表の玉岡が
       <a
         href={SITE.noteUrl}
         target="_blank"
         rel="noopener"
-        class="font-bold text-ink underline underline-offset-4"
+        class="font-bold text-lp-carbon underline underline-offset-4"
         >note<span class="sr-only">(新しいタブで開きます)</span></a
       >
       に書いているものと同じ内容です。
     </p>
-  </div>
+  </PageHead>
 
-  <Section narrow>
+  <Section>
     {
       news.length === 0 ? (
         <p class="text-muted">現在、お知らせはありません。</p>
       ) : (
-        <ul class="divide-y divide-edge rounded-lg border border-edge bg-white">
+        <ul class="border-t border-lp-carbon">
           {news.map((item) => (
-            <li>
+            <li class="border-b border-lp-carbon/20">
               <a
                 href={`/news/${item.id}/`}
-                class="flex flex-col gap-1 px-6 py-4 transition-colors duration-200 hover:bg-paper-subtle sm:flex-row sm:items-center sm:gap-4"
+                class="group flex flex-col gap-1 py-5 sm:flex-row sm:items-baseline sm:gap-5"
               >
                 <time
                   datetime={item.data.date.toISOString().slice(0, 10)}
-                  class="flex-none text-sm text-muted"
+                  class="flex-none text-sm text-muted tabular-nums sm:w-28"
                 >
                   {formatDate(item.data.date)}
                 </time>
-                <span class="flex-none rounded-sm bg-paper-subtle px-2 py-0.5 text-xs font-bold text-muted">
+                <span class="flex-none text-xs font-bold tracking-[0.12em] text-lp-muted sm:w-20">
                   {item.data.category}
                 </span>
-                <span class="font-medium">{item.data.title}</span>
+                <span class="font-bold underline-offset-4 group-hover:underline">{item.data.title}</span>
               </a>
             </li>
           ))}

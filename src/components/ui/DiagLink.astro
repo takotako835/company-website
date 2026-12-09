@@ -3,7 +3,7 @@
  * 診断へ進むボタン(トップ以外のページ用)。押すと、トップの扉(筋トレ版・美容版の診断)へ進む。
  * 塗りのオレンジは「診断へ進むボタン」だけ(docs/02_design-system.md §2c)。文はトップの固定ボタンと同じ
  */
-import { QUESTIONS } from '../../lib/lp/yoyuuDiag';
+import { FORM_LENGTH } from '../../lib/lp/diagItems';
 
 interface Props {
   /** 計測用の設置場所ID */
@@ -13,7 +13,7 @@ interface Props {
 
 const { loc, class: className } = Astro.props;
 // 診断の問いの数(最初の1タップの問い+10問)。広告LP・トップと同じ数え方
-const totalQuestions = QUESTIONS.length + 1;
+const totalQuestions = FORM_LENGTH + 1;
 ---
 
 <a

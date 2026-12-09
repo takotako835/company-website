@@ -6,7 +6,9 @@
  * 点数は本人の回答だけから出す。他人との比較や順位は出さない(根拠となるデータがないため)。
  * 文面はユーモアを交えるが、読み手を見下す言い方はしない(笑う対象は「あるある」な行動で、人ではない)
  */
-export type SkillId = 'goal' | 'analysis' | 'strategy' | 'solve' | 'comm';
+import { powersOf, type SkillId } from './diagItems';
+// 設問は diagItems.ts(筋トレ版・美容版で共用。2026年12月9日に作り直した)
+export type { SkillId } from './diagItems';
 
 export interface Skill {
   id: SkillId;
@@ -133,111 +135,6 @@ export const SKILLS: Skill[] = [
   },
 ];
 
-export interface Question {
-  skill: SkillId;
-  text: string;
-  /** [選択肢, 点数(3・2・1)]。並び順は、最初がいつも高得点にならないようにばらしてある */
-  options: [string, number][];
-}
-
-export const QUESTIONS: Question[] = [
-  {
-    skill: 'comm',
-    text: '部長に「で、結論は?」と言われた。',
-    options: [
-      ['最初からもう一度、今度はゆっくり説明する', 1],
-      ['「結論はAです。理由は2つあります」と返す', 3],
-      ['「えーっと」で3秒かせぎ、要点をまとめ直す', 2],
-    ],
-  },
-  {
-    skill: 'goal',
-    text: '上司から「この件、いい感じに進めといて」と言われた。',
-    options: [
-      ['とりあえず作り、途中で見せて様子をうかがう', 2],
-      ['「いい感じ」を全力で想像し、渾身の超大作を仕上げる', 1],
-      ['「いつまでに、どうなっていれば合格ですか」と確かめる', 3],
-    ],
-  },
-  {
-    skill: 'analysis',
-    text: '先月より成果が落ちた。まず何をしますか。',
-    options: [
-      ['数字を分けて、どこが落ちたのかを確かめる', 3],
-      ['気合いが足りなかったと結論し、早起きを誓う', 1],
-      ['心当たりのある原因から、ひとまず手を打つ', 2],
-    ],
-  },
-  {
-    skill: 'strategy',
-    text: 'やることが10個ある。時間は半分しかない。',
-    options: [
-      ['プロテインを飲んで、気合いで全部やる', 1],
-      ['優先順位をつけて、上から順に片づける', 2],
-      ['効果の大きい2〜3個に絞り、残りは捨てる', 3],
-    ],
-  },
-  {
-    skill: 'solve',
-    text: '同じミスが3回続いた。',
-    options: [
-      ['チェックの回数を増やす', 2],
-      ['なぜ起きるのかをさかのぼり、仕組みを変える', 3],
-      ['「次こそ気をつける」と、3回目の決意をする', 1],
-    ],
-  },
-  {
-    skill: 'goal',
-    text: '筋トレでたとえると、いまの仕事の目標はどれに近いですか。',
-    options: [
-      ['「3か月でベンチプレス100kg」のように、期限と数字がある', 3],
-      ['「強くなりたい」という気持ちはある', 2],
-      ['今日もなんとなくジムに来た、という状態', 1],
-    ],
-  },
-  {
-    skill: 'analysis',
-    text: '会議で「現場はみんな困っています」と報告した。「みんなって誰?」と聞かれたら。',
-    options: [
-      ['「みんなは、みんなです」と押し切る', 1],
-      ['2〜3人の顔は浮かぶ', 2],
-      ['誰が、何件、いつ困ったかをすぐ言える', 3],
-    ],
-  },
-  {
-    skill: 'strategy',
-    text: '新しい仕事を任された。最初の30分で何をしますか。',
-    options: [
-      ['過去の似た資料を探して、型をまねる', 2],
-      ['ゴールから逆算して、進め方の案を2つ考える', 3],
-      ['資料の表紙のデザインに、こだわり始める', 1],
-    ],
-  },
-  {
-    skill: 'solve',
-    text: 'プロジェクトが遅れている。原因は5つありそうだ。',
-    options: [
-      ['いちばん効いている1つを見つけ、そこから手を打つ', 3],
-      ['まず残業する。考えるのは、そのあと', 1],
-      ['5つ全部に、少しずつ対策を打つ', 2],
-    ],
-  },
-  {
-    skill: 'comm',
-    text: '自分の案に、先輩が反対してきた。',
-    options: [
-      ['自分の案のよさを、もう一度、熱く語る', 2],
-      ['「たしかに」と引き下がり、帰り道で完璧な反論を思いつく', 1],
-      ['「どこが気になりますか」と聞き、懸念を先に確かめる', 3],
-    ],
-  },
-];
-
-/** 1つの力は2問・各3〜1点。合計2〜6点を、40〜100の「戦闘力」に直す(5つで500点満点) */
-export function toPower(raw: number): number {
-  return 40 + (Math.min(6, Math.max(2, raw)) - 2) * 15;
-}
-
 /** 合計点に添える所見。点が低くても、けなさない */
 export function verdict(total: number): string {
   if (total >= 440) return '中身も、かなり仕上がっています。残っているのは、仕上げの部位だけです。';
@@ -264,16 +161,8 @@ export interface DiagResult {
   grow: Skill;
 }
 
-/** answers[i] は QUESTIONS[i] で選んだ選択肢の点数 */
-export function score(answers: number[]): DiagResult {
-  const raw: Record<SkillId, number> = { goal: 0, analysis: 0, strategy: 0, solve: 0, comm: 0 };
-  QUESTIONS.forEach((question, index) => {
-    raw[question.skill] += answers[index] ?? 1;
-  });
-  const powers = Object.fromEntries(SKILLS.map((skill) => [skill.id, toPower(raw[skill.id])])) as Record<
-    SkillId,
-    number
-  >;
+/** 5つの力の点数から、結果(合計・いちばん高い力・伸びしろ)を出す */
+export function resultFromPowers(powers: Record<SkillId, number>): DiagResult {
   let best = SKILLS[0]!;
   let grow = SKILLS[SKILLS.length - 1]!;
   for (const skill of SKILLS) {
@@ -284,6 +173,11 @@ export function score(answers: number[]): DiagResult {
   }
   if (grow.id === best.id) grow = SKILLS.find((skill) => skill.id !== best.id)!;
   return { powers, total: SKILLS.reduce((sum, skill) => sum + powers[skill.id], 0), best, grow };
+}
+
+/** answers[i] は、出題の i 番目で選んだ選択肢の点数(力の順番は diagItems.ts の FORM_SKILLS) */
+export function score(answers: number[]): DiagResult {
+  return resultFromPowers(powersOf(answers));
 }
 
 /** 結果画面と結果シートで使う言葉。点数に合わせて言い方を変える */

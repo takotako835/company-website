@@ -6,7 +6,8 @@ import RepTitle from '../components/ui/RepTitle.astro';
 import PowerFlow from '../components/ui/PowerFlow.astro';
 import SiteMovie from '../components/ui/SiteMovie.astro';
 import { CONSULT, consultPriceLabel, SITE } from '../lib/site';
-import { QUESTIONS, SKILLS } from '../lib/lp/yoyuuDiag';
+import { SKILLS } from '../lib/lp/yoyuuDiag';
+import { FORM_LENGTH } from '../lib/lp/diagItems';
 import { VOICES, VOICES_NOTE } from '../lib/lp/yoyuuVoices';
 import { PLANS, formatYen } from '../lib/lp/yoyuuPlans';
 import tamaoka from '../assets/tamaoka.jpg';
@@ -19,7 +20,7 @@ import tamaoka from '../assets/tamaoka.jpg';
 //   検索とAIの回答のために: h1 は1つ/「何の会社か」を文で言い切る/よくある質問を FAQPage の構造化データでも出す
 
 // 診断の問いの数(最初の1タップの問い+10問)。広告LPと同じ数え方
-const totalQuestions = QUESTIONS.length + 1;
+const totalQuestions = FORM_LENGTH + 1;
 const consult = `${CONSULT.minutes}分・${CONSULT.normal}`;
 
 // 扉は2つ。見出しは、それぞれの広告LPの冒頭と同じ文

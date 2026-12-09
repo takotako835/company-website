@@ -1,0 +1,25 @@
+---
+// 下層ページの冒頭(生成りの地・小さな札・題・説明)。サービスのページの冒頭と同じ組み方(docs/02_design-system.md §2c)。
+// 2026年12月9日: トップ以外のページの冒頭をそろえるために作った
+interface Props {
+  /** 題の上の小さな札 */
+  label: string;
+  title: string;
+  /** 題のすぐ下の、太い一文(あれば) */
+  statement?: string;
+}
+
+const { label, title, statement } = Astro.props;
+---
+
+<div class="bg-lp-cream text-lp-carbon">
+  <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-16 md:pt-16 md:pb-24 lg:px-10">
+    <p class="flex items-center gap-3 text-xs font-bold tracking-[0.2em] text-lp-muted">
+      <span class="h-2.5 w-2.5 flex-none bg-brand-orange" aria-hidden="true"></span>
+      {label}
+    </p>
+    <h1 class="mt-5 text-[32px] leading-[1.3] font-bold md:text-[44px]">{title}</h1>
+    {statement && <p class="mt-6 text-xl leading-[1.5] font-bold md:text-2xl">{statement}</p>}
+    <slot />
+  </div>
+</div>
