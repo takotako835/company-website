@@ -1433,8 +1433,16 @@ const beforeAfter = [
 
       resultBox.innerHTML = `
         <p class="text-xs font-bold tracking-[0.24em] text-lp-muted">測定結果</p>
-        <h2 class="font-jp-display mt-3 text-2xl leading-[1.35] font-black md:text-[32px]">${esc(words.typeHeading)}</h2>
-        <p class="mt-2 font-bold text-lp-carbon">${esc(words.typeQuip)}</p>
+        <h2 class="mt-4 text-lp-carbon" aria-label="${esc(words.typeHeading)}">
+          <span class="block text-base font-bold text-lp-muted">${esc(words.typeLead)}</span>
+          <span class="font-jp-display mt-1 block text-[36px] leading-[1.2] font-black md:text-[52px]">${esc(words.typeLines[0])}</span>
+          <span class="font-jp-display block text-[36px] leading-[1.2] font-black md:text-[52px]">${esc(words.typeLines[1])}</span>
+        </h2>
+        <div class="mt-5 border-l-2 border-brand-orange pl-4">
+          ${words.likeLabel ? `<p class="text-xs font-bold tracking-[0.2em] text-lp-muted">${esc(words.likeLabel)}</p>` : ''}
+          <p class="mt-1 font-bold text-lp-carbon">${esc(words.typeQuip)}</p>
+        </div>
+        ${words.typeBasis ? `<p class="mt-4 text-sm text-lp-muted">${esc(words.typeBasis)}</p>` : ''}
         <div class="mt-6 lp-dark rounded-md bg-lp-deep p-6 text-center text-lp-carbon">
           <p class="text-xs font-bold tracking-[0.24em] text-lp-muted">仕事の戦闘力</p>
           <p class="mt-2 font-bold"><span id="lp-diag-total" class="font-display font-normal tracking-wide text-7xl leading-none text-lp-accent tabular-nums">${result.total}</span><span class="font-display font-normal tracking-wide ml-2 text-2xl opacity-80">/ 500</span></p>

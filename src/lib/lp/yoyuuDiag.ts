@@ -13,16 +13,18 @@ export interface Skill {
   /** 力の名前。LINEに引き渡すキーワード「戦闘力診断：◯◯力」にも使う(変えるときはLINE側の設定も変える) */
   name: string;
   /**
-   * その力がいちばん高かった人のタイプ名。外見磨きの5つの領域(ボディメイク・スキンケア・食事管理・
-   * ケア・着こなし)の言葉で表す。「外見でやってきたことを、中身でもやる」という見立て
+   * その力がいちばん高かった人のタイプ名。仕事の言葉で言う(診断の名前が「仕事の…」なので、答えも仕事の話にする)。
+   * 筋トレ版・美容版で同じ名前。2026年12月9日 変更(それまでは「引き算の食事管理型」のように、たとえだけの名前だった)
    */
   type: string;
+  /** タイプ名を2行に組むときの、1行目(残りが2行目)。type の先頭と一致させる */
+  typeHead: string;
+  /** タイプ名に添える、たとえの一言(「筋トレでいえば、」に続く文) */
+  typeLike: string;
   /** 武器のときに「こういうこと、ありませんか」と見せる場面(想定。断定ではなく問いかけとして出す) */
   strengthScenes: [string, string];
   /** 伸びしろのときに見せる場面(同上) */
   growScenes: [string, string];
-  /** タイプ名に添える一言 */
-  typeQuip: string;
   what: string;
   strength: string;
   /** 伸びしろだったときの一言 */
@@ -42,8 +44,9 @@ export const SKILLS: Skill[] = [
   {
     id: 'goal',
     name: '目標設定力',
-    type: '逆算ボディメイク型',
-    typeQuip: '大会の日が決まれば、あとは早い。',
+    type: 'ゴールから逆算するタイプ',
+    typeHead: 'ゴールから',
+    typeLike: '大会の日から逆算して仕上げる人。',
     what: 'どこへ向かうかを、先に決める力',
     strengthScenes: ['頼まれごとを受けると、「これ、いつまでですか」と先に聞いている。', '何を決める場なのか分からない会議だと、落ち着かない。'],
     growScenes: ['言われたとおりに作ったのに、「そうじゃないんだよな」と返される。', '一日中忙しかったのに、何が進んだのかを説明できない。'],
@@ -59,8 +62,9 @@ export const SKILLS: Skill[] = [
   {
     id: 'analysis',
     name: '現状分析力',
-    type: '体組成から入る型',
-    typeQuip: '自分の数字を測ってから、メニューを決める。',
+    type: 'まず数字で確かめるタイプ',
+    typeHead: 'まず数字で',
+    typeLike: '体組成を測ってからメニューを決める人。',
     what: '思い込みではなく、事実から始める力',
     strengthScenes: ['「たぶん」で話が進みそうになると、数字を確かめたくなる。', '報告のたびに、「ちなみに件数は」と足している。'],
     growScenes: ['「みんな言っています」と言って、「誰が?」と聞き返される。', '頑張ったのに、的が外れていたことがある。'],
@@ -76,8 +80,9 @@ export const SKILLS: Skill[] = [
   {
     id: 'strategy',
     name: '戦略思考力',
-    type: '引き算の食事管理型',
-    typeQuip: '全部は食べない。効くものだけを入れる。',
+    type: 'やらないことを決めるタイプ',
+    typeHead: 'やらないことを',
+    typeLike: '食事を引き算で決める人。',
     what: 'やることと、やらないことを決める力',
     strengthScenes: ['やることリストから、平気で項目を消せる。', '「それ、いまやる必要ありますか」と言える。'],
     growScenes: ['全部に手をつけて、どれも終わっていない。', '頼まれると、断れずに引き受けてしまう。'],
@@ -93,8 +98,9 @@ export const SKILLS: Skill[] = [
   {
     id: 'solve',
     name: '問題解決力',
-    type: 'フォームから直す型',
-    typeQuip: '重さを足す前に、フォームを直す。',
+    type: '原因から直すタイプ',
+    typeHead: '原因から',
+    typeLike: '重さを足す前にフォームを直す人。',
     what: 'いちばん効いている原因を見つけて、直す力',
     strengthScenes: ['同じミスを見ると、やり方そのものを直したくなる。', '「なぜ?」を重ねて、まわりに少し面倒がられる。'],
     growScenes: ['「次から気をつけます」を、今月もう言った。', '対策をいくつも打ったのに、状況が変わらない。'],
@@ -110,8 +116,9 @@ export const SKILLS: Skill[] = [
   {
     id: 'comm',
     name: 'コミュニケーション力',
-    type: 'ポージングで魅せる型',
-    typeQuip: '鍛えた体も、見せ方で伝わり方が変わる。',
+    type: '相手に合わせて伝えるタイプ',
+    typeHead: '相手に合わせて',
+    typeLike: 'ポージングで見せ方を変える人。',
     what: '相手が知りたい順番で、伝える力',
     strengthScenes: ['「結論から言うと」が、口ぐせになっている。', '反対されると、言い返す前に理由を聞きたくなる。'],
     growScenes: ['丁寧に説明したのに、「で、結論は?」と言われる。', '帰り道に、言うべきだった一言を思いつく。'],
@@ -281,11 +288,20 @@ export function score(answers: number[]): DiagResult {
 
 /** 結果画面と結果シートで使う言葉。点数に合わせて言い方を変える */
 export interface ResultWords {
-  /** 見出し(「あなたの中身は「◯◯型」です」など) */
+  /** 見出しを1文で言ったもの(「あなたは「◯◯タイプ」です」など) */
   typeHeading: string;
-  /** 結果シートに大きく出す題(かぎ括弧つきのタイプ名、またはその代わりの文) */
-  typeTitle: string;
+  /** タイプ名。決まっていないときは空 */
+  typeName: string;
+  /** 見出しの前置き(「あなたは、」「あなたの」) */
+  typeLead: string;
+  /** 見出しを2行に組むときの1行目・2行目 */
+  typeLines: [string, string];
+  /** たとえの札(「筋トレでいえば」)。出さないときは空 */
+  likeLabel: string;
+  /** たとえの一言。タイプが決まっていないときは、その説明 */
   typeQuip: string;
+  /** どの力から決めたタイプか(根拠の一文)。出さないときは空 */
+  typeBasis: string;
   /** 友だちに共有するときの文 */
   shareText: string;
   bestLabel: string;
@@ -305,7 +321,10 @@ export interface ResultWords {
 }
 
 /** 5つの力が同じ点数で、どれも高いときのタイプ名(並び順で先頭のタイプ名を出さない) */
-export const BALANCED_TYPE = { type: '全身バランス型', typeQuip: '偏りなく、全身をまんべんなく鍛えてある。' };
+export const BALANCED_TYPE = { type: '5つを偏りなく使えるタイプ', typeHead: '5つを偏りなく', typeLike: '全身をまんべんなく鍛えてある人。' };
+
+/** たとえの札(タイプ名の下に「筋トレでいえば、◯◯な人。」と添える) */
+export const LIKE_LABEL = '筋トレでいえば';
 
 /**
  * 点数と文面が食い違わないようにする。
@@ -323,17 +342,22 @@ export function resultWords(result: DiagResult): ResultWords {
   const tie = values.filter((value) => value === top).length > 1 || values.filter((value) => value === bottom).length > 1;
   const bestStrong = powers[best.id] >= 70;
   const growHigh = powers[grow.id] >= 85;
-  const typeName = !bestStrong ? '' : allEqual ? BALANCED_TYPE.type : best.type;
+  const picked = !bestStrong ? null : allEqual ? BALANCED_TYPE : best;
+  const typeName = picked ? picked.type : '';
   return {
-    typeHeading: typeName ? `あなたの中身は「${typeName}」です` : 'あなたの型は、まだ決まっていません',
-    typeTitle: typeName ? `「${typeName}」` : '型は、まだ決まっていません',
-    typeQuip: !bestStrong
-      ? '飛び抜けた力が、まだ出ていない状態です。ここから決まっていきます。'
+    typeHeading: typeName ? `あなたは「${typeName}」です` : 'あなたのタイプは、まだ決まっていません',
+    typeName,
+    typeLead: picked ? 'あなたは、' : 'あなたの',
+    typeLines: picked ? [picked.typeHead, picked.type.slice(picked.typeHead.length)] : ['タイプは、まだ', '決まっていません'],
+    likeLabel: picked ? LIKE_LABEL : '',
+    typeQuip: picked ? picked.typeLike : '飛び抜けた力が、まだ出ていない状態です。ここから決まっていきます。',
+    typeBasis: !picked
+      ? ''
       : allEqual
-        ? BALANCED_TYPE.typeQuip
-        : best.typeQuip,
+        ? '5つの力が同じ点数の人の、タイプです。'
+        : `5つの力のうち、${best.name}がいちばん高い人のタイプです。`,
     shareText: typeName
-      ? `仕事の戦闘力を測ったら、中身は「${typeName}」でした。11問・約2分で測れます。`
+      ? `仕事の戦闘力を測ったら、「${typeName}」でした。11問・約2分で測れます。`
       : '仕事の戦闘力を測りました。11問・約2分で測れます。',
     bestLabel: allEqual ? '同じ点数' : bestStrong ? 'いちばんの武器' : 'いちばん高い力',
     bestHeading: allEqual

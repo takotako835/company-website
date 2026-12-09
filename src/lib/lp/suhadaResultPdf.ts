@@ -130,14 +130,17 @@ export function drawSheet(result: DiagResult, options: SheetOptions): HTMLCanvas
     align: 'right',
   });
 
-  text(ctx, '仕事の素肌力 測定結果|あなたの中身は', M, 140, inner, { size: 22, weight: 700, color: ON_BAND_SOFT });
-  let y = text(ctx, words.typeTitle, M, 184, inner - 330, {
-    size: 52,
-    weight: 700,
-    color: ON_BAND,
-    lineHeight: 1.35,
-  });
-  text(ctx, words.typeQuip, M, y + 10, inner - 330, { size: 24, color: ON_BAND_SOFT });
+  text(ctx, `仕事の素肌力 測定結果|${words.typeLead}`, M, 140, inner, { size: 22, weight: 700, color: ON_BAND_SOFT });
+  // タイプ名は、決めた位置で2行に組む(1文字ずつの折り返しに任せると、「タ/イプ」で切れる)
+  let y = 184;
+  for (const line of words.typeLines) {
+    y = text(ctx, line, M, y, inner - 330, { size: 56, weight: 700, color: ON_BAND, lineHeight: 1.3 });
+  }
+  // たとえの一言。左にオレンジの線を引いて、タイプ名の添え書きだと分かるようにする
+  const quip = words.likeLabel ? `${words.likeLabel}、${words.typeQuip}` : words.typeQuip;
+  ctx.fillStyle = ORANGE;
+  ctx.fillRect(M, y + 12, 4, 30);
+  text(ctx, quip, M + 18, y + 10, inner - 18, { size: 22, color: ON_BAND_SOFT, lineHeight: 1.5 });
 
   // 合計点(右側)
   ctx.font = `400 190px ${DISPLAY}`;
