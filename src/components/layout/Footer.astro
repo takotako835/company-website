@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { LEGAL_NAV, NAV, SITE } from '../../lib/site';
 import symbolWhite from '../../assets/maido_symbol_white.png';
+import BrandMark from '../ui/BrandMark.astro';
 
 // 電話番号は特商法表記のとおり「請求があれば遅滞なく開示」の運用のため、サイトには掲載しない
 ---
@@ -17,7 +18,7 @@ import symbolWhite from '../../assets/maido_symbol_white.png';
             <p class="text-xs tracking-widest text-primary-100/80">{SITE.companyNameEn}</p>
           </div>
         </div>
-        <p class="mt-6 max-w-md text-sm font-bold">{SITE.serviceName}</p>
+        <p class="mt-6 flex max-w-md items-center gap-2.5 text-sm font-bold"><BrandMark class="h-7 w-7 flex-none" />{SITE.serviceName}</p>
         <p class="mt-1 max-w-md text-sm text-primary-100/90">{SITE.serviceLine}</p>
         <p class="mt-4 max-w-md text-sm text-primary-100/90">{SITE.tagline}</p>
         <address class="mt-6 max-w-md text-sm not-italic text-primary-100/90">

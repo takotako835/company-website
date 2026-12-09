@@ -1,10 +1,9 @@
 ---
-import { Image } from 'astro:assets';
 import { NAV, SITE } from '../../lib/site';
-import symbolOrange from '../../assets/maido_symbol_orange.png';
+import BrandMark from '../ui/BrandMark.astro';
 
-// フルロゴ(logo_full.png)は縦積み構成でヘッダーの高さ32〜40pxでは判読不能なため、
-// 白背景の第一選択であるシンボル + 社名テキストの構成を採用(02_design-system §2b)
+// 2026年12月9日 変更: 左上は、サービスの印(中の芯)と名前にした。会社の名前は、その下に小さく添える。
+// 会社の印(maido のシンボル)は、フッターで会社を示す所に残す(02_design-system §2c「印」)
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => path === href || path.startsWith(href);
 ---
@@ -12,16 +11,10 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
 <header class="sticky top-0 z-50 border-b border-edge bg-white/90 backdrop-blur">
   <div class="mx-auto flex h-14 max-w-[1120px] items-center justify-between px-5 md:h-16 lg:px-10">
     <a href="/" class="flex min-h-11 items-center gap-2">
-      <Image
-        src={symbolOrange}
-        alt=""
-        width={72}
-        height={73}
-        class="h-8 w-auto md:h-9"
-        loading="eager"
-      />
-      <span class="text-sm font-bold tracking-wide text-primary-700 md:text-base">
-        {SITE.companyNameEn}
+      <BrandMark class="h-8 w-8 flex-none text-primary-700 md:h-9 md:w-9" />
+      <span class="leading-tight">
+        <span class="block text-sm font-bold whitespace-nowrap text-primary-700 md:text-base">{SITE.serviceName}</span>
+        <span class="block text-xs tracking-wide whitespace-nowrap text-muted">{SITE.companyNameEn}</span>
       </span>
     </a>
 

@@ -1,0 +1,29 @@
+---
+// サービス「中身の、パーソナルジム。」の印(2026年12月9日 決定。docs/02_design-system.md §2c「印」)。
+//   mark: 四角い枠(外見)を、オレンジの芯(中身)が貫く。「中」の字として読める。枠の色は、まわりの文字の色に合わせる(currentColor)
+//   icon: オレンジの四角から「中」を抜いた形。アプリやタブのアイコン用(public/favicon.png・apple-touch-icon.png と同じ形)
+// 会社の印(maido のシンボル)とは別のもの。会社を示す所(フッターの社名・特商法など)では、これまでどおり会社の印を使う
+interface Props {
+  variant?: 'mark' | 'icon';
+  class?: string;
+}
+
+const { variant = 'mark', class: className } = Astro.props;
+---
+
+<svg viewBox="0 0 120 120" class={className} aria-hidden="true" focusable="false">
+  {
+    variant === 'icon' ? (
+      <>
+        <rect width="120" height="120" fill="#f39800" />
+        <rect x="30" y="44" width="60" height="32" fill="none" stroke="#fdf9f3" stroke-width="12" />
+        <rect x="54" y="22" width="12" height="76" fill="#fdf9f3" />
+      </>
+    ) : (
+      <>
+        <rect x="20" y="36" width="80" height="48" fill="none" stroke="currentColor" stroke-width="16" />
+        <rect x="52" y="4" width="16" height="112" fill="#f39800" />
+      </>
+    )
+  }
+</svg>

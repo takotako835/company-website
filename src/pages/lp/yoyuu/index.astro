@@ -17,6 +17,7 @@ import { FORM_LENGTH } from '../../../lib/lp/diagItems';
 import { HAND } from '../../../lib/lp/yoyuuHand';
 import { ALTERNATIVES, CASES, CASES_NOTE, PLANS, SESSIONS, formatYen, COURSE_TIME, PER_MONTH_NOTE, PRICE_BASIS, WHY_ONE_ON_ONE } from '../../../lib/lp/yoyuuPlans';
 import PlanPromises from '../../../components/ui/PlanPromises.astro';
+import BrandMark from '../../../components/ui/BrandMark.astro';
 import PlanCards from '../../../components/ui/PlanCards.astro';
 import { VOICES, VOICES_NOTE } from '../../../lib/lp/yoyuuVoices';
 import symbolOrange from '../../../assets/maido_symbol_orange.png';
@@ -149,8 +150,13 @@ const beforeAfter = [
       <!-- 題字: 左に社名、右に何のページか。下に細い罫線(雑誌の柱の組み方) -->
       <div class="flex items-center justify-between gap-3 border-b border-lp-carbon/20 pb-3">
         <div class="flex items-center gap-2.5">
-          <Image id="lp-logo" src={symbolOrange} alt="" width={64} class="h-7 w-auto" loading="eager" />
-          <p class="text-xs font-bold tracking-wide">{SITE.companyName}</p>
+          <BrandMark class="h-8 w-8 flex-none" />
+          <p class="leading-tight">
+            <span class="block text-sm font-bold whitespace-nowrap">{SITE.serviceName}</span>
+            <span class="block text-xs whitespace-nowrap text-lp-muted">{SITE.companyName}</span>
+          </p>
+          {/* 会社の印。画面には出さず、結果シート(PDF)に載せるために読み込んでおく */}
+          <Image id="lp-logo" src={symbolOrange} alt="" width={64} class="hidden" loading="eager" />
         </div>
         <p class="hidden text-xs font-bold tracking-[0.2em] text-lp-muted sm:block">仕事の戦闘力診断</p>
       </div>
