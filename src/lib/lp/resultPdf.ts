@@ -6,6 +6,7 @@
  * 色はデザイントークン(src/styles/global.css)の値と同じものを使う
  */
 import { SKILLS, resultWords, verdict, type DiagResult } from './yoyuuDiag';
+import { drawSheetBrand } from './sheetBrand';
 
 const W = 1240; // A4 縦・150dpi 相当
 const H = 1754;
@@ -89,8 +90,6 @@ export interface SheetOptions {
   company: string;
   /** 診断ページのURL(シートの下に載せる) */
   url: string;
-  /** 左上に置くロゴ(読み込み済みの img 要素)。なければ省く */
-  logo?: HTMLImageElement | null;
   date?: Date;
 }
 
@@ -112,18 +111,7 @@ export function drawSheet(result: DiagResult, options: SheetOptions): HTMLCanvas
   const BAND = 470;
   ctx.fillStyle = NAVY;
   ctx.fillRect(0, 0, W, BAND);
-  let logoWidth = 0;
-  if (options.logo && options.logo.complete && options.logo.naturalWidth > 0) {
-    const logoHeight = 44;
-    logoWidth = (options.logo.naturalWidth / options.logo.naturalHeight) * logoHeight;
-    try {
-      ctx.drawImage(options.logo, M, 52, logoWidth, logoHeight);
-      logoWidth += 16;
-    } catch {
-      logoWidth = 0;
-    }
-  }
-  text(ctx, options.company, M + logoWidth, 62, inner, { size: 22, weight: 700, color: ON_BAND });
+  drawSheetBrand(ctx, M, 36, options.company, FONT, ON_BAND, ON_BAND_SOFT);
   text(ctx, `測定日 ${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`, W - M, 64, inner, {
     size: 20,
     color: ON_BAND_SOFT,

@@ -19,9 +19,9 @@ export interface PowerStep {
 }
 
 export const POWER_FLOW: PowerStep[] = [
-  { id: 'goal', name: '目標設定力', ask: 'どこへ行くのか', mark: '行き先', gym: '大会の日を決めて、逆算する。', beauty: '予定の日を決めて、逆算する。' },
+  { id: 'goal', name: '目標設定力', ask: 'どこへ、行くのか', mark: '行き先', gym: '大会の日を決めて、逆算する。', beauty: '予定の日を決めて、逆算する。' },
   { id: 'analysis', name: '現状分析力', ask: 'いま、どこにいるのか', mark: 'いま', gym: '体組成を測ってから、メニューを決める。', beauty: '肌を知ってから、塗るものを決める。' },
-  { id: 'strategy', name: '戦略思考力', ask: 'どの道で行くのか', mark: '道', gym: '全部は食べない。効くものだけを入れる。', beauty: '全部は塗らない。効くものだけを残す。' },
+  { id: 'strategy', name: '戦略思考力', ask: 'どの道で、行くのか', mark: '道', gym: '全部は食べない。効くものだけを入れる。', beauty: '全部は塗らない。効くものだけを残す。' },
   { id: 'solve', name: '問題解決力', ask: '詰まったら、どう抜くか', mark: '詰まり', gym: '重さを足す前に、フォームを直す。', beauty: '隠すより、生活を直す。' },
   { id: 'comm', name: 'コミュニケーション力', ask: 'それを、人にどう渡すか', mark: '渡す', gym: '鍛えた体も、見せ方で伝わり方が変わる。', beauty: '着たい服より、その場に合う服を選ぶ。' },
 ];

@@ -21,7 +21,6 @@ import BrandMark from '../../../components/ui/BrandMark.astro';
 import ServiceName from '../../../components/ui/ServiceName.astro';
 import PlanCards from '../../../components/ui/PlanCards.astro';
 import { VOICES, VOICES_NOTE } from '../../../lib/lp/suhadaVoices';
-import symbolOrange from '../../../assets/maido_symbol_orange.png';
 import tamaoka from '../../../assets/tamaoka.jpg';
 
 // Segment3(外見投資完了層)向けの広告LP・美容版。筋トレ版(/lp/yoyuu/)と同じ組み立てで、たとえを「美容」に替えたもの。
@@ -96,7 +95,7 @@ const lpVoices = ['m', 't'].flatMap((id) => VOICES.filter((voice) => voice.id ==
 const MOVIE_SECONDS = 45;
 const movieScript = [
   '美容液の成分は、30秒で語れる。自分の成果は、30秒で語れない。',
-  '性格では、ありません。手入れで変わる、5つの力の問題です。どこへ行くのか(目標設定力)。いま、どこにいるのか(現状分析力)。どの道で行くのか(戦略思考力)。詰まったら、どう抜くか(問題解決力)。それを、人にどう渡すか(コミュニケーション力)。1つ抜けると、次へ進めません。人によって、弱いところが違います。',
+  '性格では、ありません。手入れで変わる、5つの力の問題です。どこへ、行くのか(目標設定力)。いま、どこにいるのか(現状分析力)。どの道で、行くのか(戦略思考力)。詰まったら、どう抜くか(問題解決力)。それを、人にどう渡すか(コミュニケーション力)。1つ抜けると、次へ進めません。人によって、弱いところが違います。',
   '流れは、3つです。測る。受け取る。相談する。',
   '1 測る。11問に、答えるだけ。約2分・無料。名前もメールも聞きません。500点満点の点数と、次に整える1か所が、その場で分かります。',
   '2 受け取る。結果を、LINEに送る。次に整える力の「7日間メニュー」が届きます。1日5分・7日間。PDF・6ページ。LINEは、続きを読みたい方だけで構いません。',
@@ -155,8 +154,6 @@ const beforeAfter = [
             <span class="block text-sm font-bold whitespace-nowrap"><ServiceName /></span>
             <span class="block text-xs whitespace-nowrap text-lp-muted">{SITE.companyName}</span>
           </p>
-          {/* 会社の印。画面には出さず、結果シート(PDF)に載せるために読み込んでおく */}
-          <Image id="lp-logo" src={symbolOrange} alt="" width={64} class="hidden" loading="eager" />
         </div>
         <p class="hidden text-xs font-bold tracking-[0.2em] text-lp-muted sm:block">仕事の素肌力診断</p>
       </div>
@@ -1481,7 +1478,7 @@ const beforeAfter = [
       const courseNote = sessionNo
         ? `<p class="mt-4 border-t border-lp-carbon/20 pt-4 text-sm text-lp-muted">じっくり整えたい方へ。${esc(grow.name)}は、1対1のコースの講座 第${sessionNo}回(全4回)で扱います。<a href="#lp-plans" data-track="result_course_link" data-loc="lp_suhada_result" class="inline-flex min-h-11 items-center font-bold text-lp-carbon underline underline-offset-4">コースを見る</a></p>`
         : '';
-      const flowNote = flowIndex < 0 ? '' : `<p class="mt-2 text-xs font-bold text-lp-muted">仕事が進む5つの順番の、${flowIndex + 1}番目です(${esc(POWER_FLOW[flowIndex].ask)})。</p>`;
+      const flowNote = flowIndex < 0 ? '' : `<p class="mt-2 text-xs font-bold text-lp-muted">仕事が進む5つの順番の、${flowIndex + 1}番目です(${esc(POWER_FLOW[flowIndex].ask).replace('、', '<span class="text-brand-orange">、</span>')})。</p>`;
       const lineWord = esc(diagLineMessage(grow));
       const lineHelp = `<details class="group mx-auto mt-4 max-w-[420px] rounded-md border border-lp-carbon/20 bg-white px-4 text-sm">
           <summary class="flex min-h-11 cursor-pointer items-center font-bold text-lp-carbon">LINEが開かないときは<span class="ml-auto font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span></summary>
@@ -1784,7 +1781,6 @@ const beforeAfter = [
           const blob = await buildResultPdf(lastResult, {
             company: card.dataset.company ?? '',
             url: location.origin + location.pathname,
-            logo: document.getElementById('lp-logo') as HTMLImageElement | null,
           });
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a');

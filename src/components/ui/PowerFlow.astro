@@ -42,7 +42,8 @@ const change = care ? '手入れで変わるもの' : '鍛えれば変わるも�
           <span class="text-sm font-bold text-lp-muted tabular-nums" aria-hidden="true">
             0{index + 1}
           </span>
-          <p class="text-lg leading-[1.5] font-bold text-lp-carbon">{step.ask}</p>
+          {/* 問いの読点は、名前「中身の、パーソナルジム」の読点と同じオレンジにする(色だけ。形は字のまま。docs/02_design-system.md §2c) */}
+          <p class="text-lg leading-[1.5] font-bold text-lp-carbon">{step.ask.split('、')[0]}<span class="text-brand-orange">、</span>{step.ask.split('、')[1]}</p>
           <p class:list={['col-start-2 text-sm font-bold text-lp-muted sm:col-start-3 sm:mt-0 sm:text-right', compact || foldLike ? 'mt-0' : 'mt-1']}>
             {step.name}
           </p>

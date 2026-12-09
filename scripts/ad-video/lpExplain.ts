@@ -277,7 +277,7 @@ function hookLabels(ctx: Ctx, theme: ExplainTheme, s: number, alpha: number): vo
 }
 
 /** 5つの力が答える問い。仕事が進む順番(src/lib/fivePowers.ts と同じ並び・同じ文) */
-export const POWER_ASKS = ['どこへ行くのか', 'いま、どこにいるのか', 'どの道で行くのか', '詰まったら、どう抜くか', 'それを、人にどう渡すか'];
+export const POWER_ASKS = ['どこへ、行くのか', 'いま、どこにいるのか', 'どの道で、行くのか', '詰まったら、どう抜くか', 'それを、人にどう渡すか'];
 
 /** 5つの力を、順番・問い・名前の3つで1行ずつ出す */
 export function powerRows(ctx: Ctx, s: number, alpha: number, top: number, pitch: number, start: number, step: number): void {
@@ -287,7 +287,13 @@ export function powerRows(ctx: Ctx, s: number, alpha: number, top: number, pitch
     if (show <= 0) return;
     const y = top + index * pitch;
     mixed(ctx, `0${index + 1}`, 96, y, 40, INK, show * 0.55, 'left', INK);
-    text(ctx, POWER_ASKS[index]!, 180, y, 46, INK, show, 'left');
+    // 読点だけ、名前の読点と同じオレンジで描く。重ねると縁に墨色が残るので、前・読点・後ろの3つに分けて描く
+    const [head, tail] = POWER_ASKS[index]!.split('、') as [string, string];
+    text(ctx, head, 180, y, 46, INK, show, 'left');
+    const headWidth = ctx.measureText(head).width;
+    const commaWidth = ctx.measureText('、').width;
+    text(ctx, '、', 180 + headWidth, y, 46, ORANGE, show, 'left');
+    text(ctx, tail, 180 + headWidth + commaWidth, y, 46, INK, show, 'left');
     text(ctx, name, 180, y + 40, 26, INK, show * 0.62, 'left');
   });
 }
