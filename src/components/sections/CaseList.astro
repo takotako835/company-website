@@ -35,19 +35,17 @@ const cases = [
 ];
 ---
 
-<ul class="grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3" data-reveal="group">
+<ul class="border-t border-lp-carbon">
   {cases.map((item) => (
-    <li class="flex flex-col rounded-lg border border-edge bg-white p-6">
-      <p class="mb-3">
-        <span class="rounded-sm bg-paper-subtle px-2 py-0.5 text-xs font-bold text-muted">
-          {item.target}
-        </span>
-      </p>
-      <h3 class="mb-2 font-semibold text-primary-700">{item.theme}</h3>
-      <p class="text-sm text-muted">{item.body}</p>
+    <li class="grid gap-x-6 border-b border-lp-carbon/20 py-4 md:grid-cols-[1fr_1.2fr]">
+      <div>
+        <p class="text-xs font-bold text-lp-muted">{item.target}</p>
+        <h4 class="mt-0.5 font-bold text-lp-carbon">{item.theme}</h4>
+      </div>
+      <p class="mt-1 text-sm text-lp-muted md:mt-0 md:self-end">{item.body}</p>
     </li>
   ))}
 </ul>
-<p class="mt-6 text-xs text-muted">
+<p class="mt-4 text-xs text-lp-muted">
   ※支援実績の一部をご紹介しています。企業名・詳細は、個別相談・お問い合わせの際にお尋ねください。
 </p>

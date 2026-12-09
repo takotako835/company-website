@@ -68,13 +68,16 @@
   --text-xs--line-height: 1.6;
 }
 
+/* 書体のファイルは public/fonts/ に置いたまま、ここから相対パスで読む。こうすると、ビルドで名前に
+   ハッシュが付いて /_astro/ に入り、長く保存される(中身を変えると名前が変わるので、古い書体が残らない)。
+   public/fonts/ のファイルは、動画の書き出しと、レンタルサーバー用の書き出しが使う */
 /* 広告LP専用の数字用書体。数字・英字の範囲だけを読み込む(約19KB)。使うページでしか取得されない */
 @font-face {
   font-family: "Anton";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("/fonts/anton-latin.woff2") format("woff2");
+  src: url("../../public/fonts/anton-latin.woff2") format("woff2");
   unicode-range: U+0020-007E, U+00A0-00FF;
 }
 
@@ -85,7 +88,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("/fonts/zenkurenaido-subset.woff2") format("woff2");
+  src: url("../../public/fonts/zenkurenaido-subset.woff2") format("woff2");
 }
 
 @font-face {
@@ -93,7 +96,7 @@
   font-style: normal;
   font-weight: 700 900;
   font-display: swap;
-  src: url("/fonts/notosansjp-black-subset.woff2") format("woff2");
+  src: url("../../public/fonts/notosansjp-black-subset.woff2") format("woff2");
 }
 
 /*

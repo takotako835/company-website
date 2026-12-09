@@ -1,15 +1,55 @@
-﻿---
+---
 import Base from '../layouts/Base.astro';
 import Breadcrumb from '../components/layout/Breadcrumb.astro';
-import Section from '../components/layout/Section.astro';
-import SectionTitle from '../components/ui/SectionTitle.astro';
+import HomeSection from '../components/home/HomeSection.astro';
 import LineButton from '../components/ui/LineButton.astro';
+import DiagLink from '../components/ui/DiagLink.astro';
+import Fold from '../components/ui/Fold.astro';
 import CtaSection from '../components/sections/CtaSection.astro';
-import Positioning from '../components/sections/Positioning.astro';
 import CaseList from '../components/sections/CaseList.astro';
 import PricingPolicy from '../components/sections/PricingPolicy.astro';
-import SiteMovie from '../components/ui/SiteMovie.astro';
 import { consultPriceLabel } from '../lib/site';
+import { QUESTIONS } from '../lib/lp/yoyuuDiag';
+
+// 2026年12月9日 作り直し(ユーザー決定): 主な相手を「自分磨きをしている人」に合わせ、長さを約3分の1にした。
+//   順番は、個人(測定 → フォームチェック → パーソナルトレーニング)→ 進め方 → 法人 → 相性 → 料金 → 流れ → 質問
+//   詳しい中身は消さずに、開いて読む行(Fold)に入れた。外したものは docs/content/services.md §0b に一覧がある
+//   章の組み方はトップと同じ(HomeSection。左に見出し、右に中身。箱で囲まず、罫線で区切る)
+
+// 診断の問いの数(最初の1タップの問い+10問)。広告LP・トップと同じ数え方
+const totalQuestions = QUESTIONS.length + 1;
+
+const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4';
+const groupLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
+const dot = 'mt-2 h-1.5 w-1.5 flex-none rounded-full bg-lp-carbon/40';
+
+// なぜ、学びは現場で止まるのか
+const stalls = [
+  '研修を受けても、現場で行動が変わらない',
+  '日々の忙しさで、振り返りが続かない',
+  '上司も忙しく、フォローしきれない',
+];
+
+// 終了時に目指す状態(業務の言葉で)
+const bootcampGoals = [
+  'チームのボトルネックを、印象ではなく構造で説明できる',
+  'AS-IS/TO-BEと90日のアクションプランを、自分の言葉で語れる',
+  '問いで相手の考えを引き出し、会議やヒアリングを前に進められる',
+  '打ち手を決めて実行し、振り返るサイクルを自分で回せる',
+];
+
+// チーム研修の進め方
+const teamSteps = [
+  ['00 キックオフ(必須)', '参加者同士の自己紹介などを通じて心理的安全性を確保し、ポータブルスキルと取り組みの狙いを説明します。あわせて「自走力を高めること」が支援の目的であることを明確にします'],
+  ['01 ポータブルスキルワークショップ', '1〜2週間ごと・全4回(1回 最大2時間ほど※)。現状分析、目標設定、戦略思考、問題解決、コミュニケーション、ファシリテーションなど'],
+  ['02 プロジェクト計画書の作成支援', '学びを行動計画書(プロジェクト計画書)に落とし込みます(5時間程度)'],
+  ['03 フォローアップ / プロジェクト遂行支援', '週1回または隔週で、実行を徹底的に支援します。小さな成功体験に注目し、成長の実感を促します'],
+];
+
+const teamGoals = [
+  'メンバーが自分たちで現状を分析し、プロジェクト計画書を作って実行できる',
+  '支援を段階的に減らしても、取り組みが止まらない',
+];
 
 // 価格方針(brief §6b): プログラム料金は掲載しない。「料金はお問い合わせください」で統一
 const faqs = [
@@ -53,16 +93,6 @@ const flow = [
     body: '内容を伺ったうえで、プログラムと金額を個別にご案内します。',
   },
   { title: 'ご契約・開始', body: '内容にご納得いただけたら、伴走を開始します。' },
-];
-
-// 誰が、どう変わるのか(トップページ 02 と同じ軸の短縮版)。
-// 到達点は「目指す状態」として示す(成果実績としては書かない)
-const BAR_WIDTHS = ['w-1/3', 'w-2/3', 'w-full'];
-
-const reach = [
-  { scope: 'まず、あなたが変わる', body: '課題を整理し、自分でやることと任せることを決められるようになります。' },
-  { scope: '次に、まわりが変わる', body: '任せられる範囲が広がり、部下が育ちはじめます。' },
-  { scope: 'やがて、人生が変わる', body: '次の一手を、自分の言葉で選べるようになります。' },
 ];
 
 const bootcampGains = [
@@ -271,602 +301,357 @@ const supportPrinciples = [
 
 <Base
   title="サービス"
-  description="個別相談(フォームチェック)と、1対1のコース(講座 全4回の社外参謀 1on1ブートキャンプ、隔週の1on1で進める伴走プログラム)。法人向けのチーム研修・プロジェクト伴走支援も。教育×実践×リフレクションの循環で「思考OS」を構築します。"
+  description={`無料の診断(全${totalQuestions}問・約2分)、個別相談(フォームチェック)、1対1のコース(講座 全4回の社外参謀 1on1ブートキャンプと、隔週の1on1で進める伴走プログラム)。法人向けのチーム研修・プロジェクト伴走支援も行っています。`}
   jsonLd={[faqLd]}
 >
   <Breadcrumb items={[{ label: 'サービス' }]} />
 
-  <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-16 md:pt-16 md:pb-24 lg:px-10">
-    <h1 class="text-[28px] font-bold md:text-4xl">サービス</h1>
-    <p class="mt-6 max-w-[34em] text-lg font-bold text-balance text-primary-700">
-      新任リーダー・プレイングマネージャーが、ひとりで抱え込むプレイヤーから、チームで成果を出す推進者へ。
-    </p>
-    <p class="mt-4 max-w-[38em]">
-      再現性の高い「思考OS」と、その土台となるポータブルスキルを、教育×実践×リフレクションの循環で<strong>身につける</strong>伴走プログラムです。
-    </p>
-
-    {/* 長いページなので、冒頭で行き先を選べるようにする */}
-    <nav aria-label="このページの内容" class="mt-8">
-      <ul class="flex flex-wrap gap-3">
-        {[
-          { href: '#personal', label: '個人の方' },
-          { href: '#corporate', label: '法人の方' },
-          { href: '#pricing', label: '料金について' },
-          { href: '#faq', label: 'よくあるご質問' },
-        ].map((jump) => (
-          <li>
-            <a href={jump.href} class="inline-flex min-h-11 items-center rounded-full border border-ink bg-white px-5 text-sm font-bold">
-              {jump.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-
-    {/* トップページ 02「誰が、どう変わるのか」と同じ軸を、冒頭に短く置く */}
-    <div class="mt-12 border-t border-edge pt-10" data-reveal>
-      <p class="mb-6 text-xs font-bold tracking-wide text-muted">誰が、どう変わるのか</p>
-      <ol class="grid gap-6 sm:grid-cols-3 sm:gap-8">
-        {reach.map((item, i) => (
-          <li>
-            <span
-              class:list={[
-                'block h-1.5 rounded-full',
-                BAR_WIDTHS[i],
-                i === reach.length - 1 ? 'bg-brand-orange' : 'bg-brand-teal',
-              ]}
-              aria-hidden="true"
-            ></span>
-            <p class="mt-3 font-bold text-primary-700">{item.scope}</p>
-            <p class="mt-1 text-sm text-muted">{item.body}</p>
-          </li>
-        ))}
-      </ol>
-      <p class="mt-6 max-w-[42em] text-sm text-muted">
-        法人のご支援では、この変化がチームへ広がり、自分たちで進められる人と型が会社に残ることを目指します。
+  <div class="bg-lp-cream text-lp-carbon">
+    <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-16 md:pt-16 md:pb-24 lg:px-10">
+      <h1 class="text-[32px] leading-[1.3] font-bold md:text-[44px]">サービス</h1>
+      <p class="mt-6 text-xl leading-[1.5] font-bold md:text-2xl">測って、直して、鍛える。ジムと同じ順番です。</p>
+      <p class="mt-4 max-w-[38em]">
+        <strong>仕事の考え方と伝え方を、1対1で鍛える</strong>サービスです。診断だけ、相談だけで終えていただいて構いません。次へ進むかどうかは、毎回ご自身で決めてください。
       </p>
-      <p class="mt-2 text-xs text-muted">
-        ※いずれも、プログラムを通じて目指す状態です。到達までの期間や度合いは、状況によって異なります。
-      </p>
+      <DiagLink loc="services_top" class="mt-8" />
+
+      {/* 行き先を選べるようにする。丸い形は、主のボタンと行き先のチップだけ */}
+      <nav aria-label="このページの内容" class="mt-8">
+        <ul class="flex flex-wrap gap-3">
+          {[
+            { href: '#personal', label: '個人の方' },
+            { href: '#corporate', label: '法人の方' },
+            { href: '#pricing', label: '料金について' },
+            { href: '#faq', label: 'よくあるご質問' },
+          ].map((jump) => (
+            <li>
+              <a href={jump.href} class="inline-flex min-h-11 items-center rounded-full border border-lp-carbon bg-white px-5 text-sm font-bold">
+                {jump.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   </div>
 
-  <SiteMovie />
+  <HomeSection tone="white" labelledby="personal" no="01" label="個人の方">
+    <Fragment slot="title">測定、フォームチェック、<span class="block">パーソナルトレーニング</span></Fragment>
+    <ol class="border-t border-lp-carbon">
+      <li class="grid grid-cols-[40px_1fr] gap-x-4 border-b border-lp-carbon/20 py-7">
+        <p class="font-display text-[32px] leading-none" aria-hidden="true">1</p>
+        <div>
+          <p class={groupLabel}>測定</p>
+          <h3 class="mt-2 text-xl leading-[1.4] font-bold">診断</h3>
+          <p class="mt-1 text-xs font-bold text-lp-muted">全{totalQuestions}問・約2分・無料・登録不要</p>
+          <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
+            500点満点の点数と、次に鍛える1か所が、その場で分かります。名前もメールアドレスも聞きません。
+          </p>
+          <p class="mt-2"><a href="/#home-doors" class={textLink}>診断を受ける(筋トレ版・美容版)</a></p>
+        </div>
+      </li>
 
-  <Section tone="subtle">
-    <SectionTitle>なぜ、学びは現場で止まるのか</SectionTitle>
-    <div class="grid gap-4 md:grid-cols-3 md:gap-6" data-reveal="group">
-      {[
-        '研修を受けても、現場で行動が変わらない',
-        '日々の忙しさで、振り返りが続かない',
-        '上司も忙しく、フォローしきれない',
-      ].map((stall) => (
-        <p class="rounded-lg border border-edge bg-white p-5 font-bold text-balance text-primary-700">
-          {stall}
-        </p>
+      <li class="grid grid-cols-[40px_1fr] gap-x-4 border-b border-lp-carbon/20 py-7">
+        <p class="font-display text-[32px] leading-none" aria-hidden="true">2</p>
+        <div>
+          <p class={groupLabel}>フォームチェック</p>
+          <h3 class="mt-2 text-xl leading-[1.4] font-bold">個別相談</h3>
+          <p class="mt-1 text-xs font-bold text-lp-muted">代表と1対1・{consultPriceLabel()}・オンライン</p>
+          <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
+            いま引っかかっている場面を1つ伺い、「どこから手を付けるか」の見立てを、その場でお渡しします。相談だけで終えていただいて構いません。
+          </p>
+          <LineButton class="mt-5 max-w-md" loc="services_step0" />
+        </div>
+      </li>
+
+      <li class="grid grid-cols-[40px_1fr] gap-x-4 border-b border-lp-carbon/20 py-7">
+        <p class="font-display text-[32px] leading-none" aria-hidden="true">3</p>
+        <div>
+          <p class={groupLabel}>パーソナルトレーニング</p>
+          <h3 class="mt-2 text-xl leading-[1.4] font-bold">1対1のコース</h3>
+          <p class="mt-1 text-xs font-bold text-lp-muted">講座 全4回+隔週の1on1</p>
+          <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
+            題材は、あなたの実際の仕事です。講座と、そのあとの1on1の、2つに分かれています。続けたい方だけが進みます。
+          </p>
+
+          <div class="mt-6 border-t border-lp-carbon/20 pt-5">
+            <p class="text-xs font-bold text-lp-muted">講座 全4回(マンツーマン)</p>
+            <h4 class="mt-1 text-lg font-bold">社外参謀 1on1ブートキャンプ</h4>
+            <p class="mt-2 max-w-[42em] text-sm text-lp-muted">
+              あなたの仕事とキャリアに"社外の専属参謀"が1人つく、全4回・マンツーマンの超実務プログラムです。4回で、90日のアクションプランを作り切ります。
+            </p>
+            <div class="mt-3 border-t border-lp-carbon/20">
+              <Fold title="プログラムの流れ(全4回)">
+                <ol class="space-y-2.5">
+                  {bootcampSteps.map(([title, body], i) => (
+                    <li class="flex gap-3">
+                      <span class="flex-none font-bold tabular-nums" aria-hidden="true">{i + 1}</span>
+                      <p><span class="font-bold text-lp-carbon">{title}</span> ── {body}</p>
+                    </li>
+                  ))}
+                </ol>
+              </Fold>
+              <Fold title="終了時に目指す状態">
+                <ul class="space-y-1.5">
+                  {bootcampGoals.map((goal) => (
+                    <li class="flex gap-2"><span class={dot} aria-hidden="true"></span>{goal}</li>
+                  ))}
+                </ul>
+                <p class="mt-4 font-bold text-lp-carbon">獲得できるもの</p>
+                <p class="mt-1">スキル: {bootcampGains.join(' / ')}</p>
+                <p class="mt-1">マインドセット: {bootcampMindsets.join(' / ')}</p>
+              </Fold>
+              <Fold title="このプログラムの特徴(4つ)">
+                <ul class="space-y-3">
+                  {bootcampFeatures.map((feature) => (
+                    <li>
+                      <p class="font-bold text-lp-carbon">{feature.title}</p>
+                      <p class="mt-0.5">{feature.body}</p>
+                    </li>
+                  ))}
+                </ul>
+              </Fold>
+              <Fold title="活用例(2件)">
+                <div class="grid gap-6 lg:grid-cols-2">
+                  {bootcampCases.map((c) => (
+                    <div>
+                      <p class="text-xs font-bold">{c.person}</p>
+                      <p class="mt-1 font-bold text-lp-carbon">「{c.problem}」</p>
+                      <dl class="mt-3 space-y-2">
+                        {c.rows.map(([label, value]) => (
+                          <div class="flex gap-3">
+                            <dt class="w-16 flex-none font-bold">{label}</dt>
+                            <dd>{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      <ul class="mt-3 space-y-1.5 border-t border-lp-carbon/20 pt-3">
+                        {c.changes.map((change) => (
+                          <li class="flex gap-2 font-bold text-lp-carbon">
+                            <span class="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span>
+                            {change}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </Fold>
+            </div>
+          </div>
+
+          <div class="mt-6 border-t border-lp-carbon/20 pt-5">
+            <p class="text-xs font-bold text-lp-muted">隔週の1on1(月2回・60分程度/標準3か月・ロング6か月)</p>
+            <h4 class="mt-1 text-lg font-bold">社外参謀 伴走プログラム</h4>
+            <p class="mt-2 max-w-[42em] text-sm text-lp-muted">
+              ブートキャンプで構築した「思考OS」を現場実装し、目に見える成果を取りに行く長期プロジェクトです。講座を終えて、続けたい方だけが進みます。
+            </p>
+            <div class="mt-3 border-t border-lp-carbon/20">
+              <Fold title="期間中のサポートと、目指す状態">
+                <ul class="space-y-1.5">
+                  <li class="flex gap-2"><span class={dot} aria-hidden="true"></span>期間中は、チャットで相談できます(平日24〜48時間以内に返信)。</li>
+                  <li class="flex gap-2"><span class={dot} aria-hidden="true"></span>重要会議・提案・評価面談・転職面接など「勝負どころ」の前後で、壁打ち・シミュレーションを行います。</li>
+                </ul>
+                <p class="mt-4 font-bold text-lp-carbon">期間終了時に目指す状態</p>
+                <dl class="mt-2 space-y-2">
+                  {partnerGoals.map((goal) => (
+                    <div class="flex gap-3">
+                      <dt class="w-16 flex-none font-bold text-lp-carbon">{goal.wall}</dt>
+                      <dd>{goal.body}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Fold>
+            </div>
+          </div>
+
+          <p class="mt-5 text-sm font-bold">料金: お問い合わせください</p>
+          <p><a href="/contact/" class={textLink}>料金を問い合わせる</a></p>
+        </div>
+      </li>
+    </ol>
+  </HomeSection>
+
+  <HomeSection tone="cream" labelledby="method" no="02" label="進め方">
+    <Fragment slot="title">なぜ、学びは<span class="block">現場で止まるのか</span></Fragment>
+    <ul class="border-t border-lp-carbon">
+      {stalls.map((stall) => (
+        <li class="border-b border-lp-carbon/20 py-4 text-lg leading-[1.6] font-bold">{stall}</li>
       ))}
-    </div>
-    <p class="mt-6 max-w-[42em]" data-reveal>
+    </ul>
+    <p class="mt-8 max-w-[42em]">
       だから私たちは、講義で終わらせません。<strong>「どこから手を付けるか」の見立て</strong>と、<strong>実行が続く仕組み(定期セッション・チャットでの壁打ち・振り返り)</strong>をセットにして、成果が出るまで隣を走ります。
     </p>
-  </Section>
-
-  <Section>
-    <SectionTitle>支援の流れ</SectionTitle>
-    <p class="mb-8 max-w-[42em]" data-reveal>
-      どのプログラムも、この流れで進みます。入口は<strong>無料の30秒診断</strong>からで大丈夫です。
-    </p>
-    <ol class="grid gap-3 md:grid-cols-3 lg:grid-cols-6" data-reveal="group">
-      {[
-        ['現状を知る', '30秒診断(無料)と個別相談で、ボトルネックを見立てる'],
-        ['目標を決める', 'テーマを設定し、目指す状態を言語化する'],
-        ['学ぶ', '思考の型とポータブルスキルを身につける'],
-        ['現場で実践', '自分の現場で行動し、変化を起こす'],
-        ['振り返る', '定期セッションとチャットで実践結果を言語化する'],
-        ['自走する', 'やり方が手元に残り、伴走は卒業',],
-      ].map(([title, body], i, arr) => (
-        <li class="relative rounded-lg border border-edge bg-white p-4">
-          <span class="flex h-8 w-8 items-center justify-center rounded-md bg-primary-700 text-sm font-bold text-white" aria-hidden="true">{i + 1}</span>
-          <h3 class="mt-3 text-sm font-semibold text-primary-700">{title}</h3>
-          <p class="mt-1 text-xs leading-relaxed text-muted">{body}</p>
-          {i < arr.length - 1 && (
-            <span class="absolute top-1/2 -right-[15px] hidden -translate-y-1/2 text-sm font-bold text-brand-teal lg:block" aria-hidden="true">→</span>
-          )}
-        </li>
-      ))}
-    </ol>
-    <p class="mt-6 text-sm" data-reveal>
-      <a href="/shindan/" class="font-bold text-primary-700 underline underline-offset-4">
-        まずは30秒診断で、現状を確かめる(無料・登録不要) →
-      </a>
-    </p>
-  </Section>
-
-  <Section tone="subtle">
-    <SectionTitle>共通の考え方</SectionTitle>
-    <div class="grid gap-4 md:grid-cols-3 md:gap-6">
-      <div class="rounded-lg border border-edge bg-white p-6">
-        <h3 class="mb-2 font-semibold text-primary-700">課題のとらえ方</h3>
-        <p class="text-sm text-muted">
-          「あと一歩の壁」(仕事・キャリア・人生)を越えられない真の原因は、多くの場合、専門知識ではなく<a href="/portable-skills/" class="font-bold text-primary-700 underline underline-offset-4">ポータブルスキル</a>の欠如にあります。
-        </p>
-      </div>
-      <div class="rounded-lg border border-edge bg-white p-6">
-        <h3 class="mb-2 font-semibold text-primary-700">解決のアプローチ</h3>
-        <p class="text-sm text-muted">
-          ボトルネックを特定し、発言や行動のベースとなる考え方・価値観、つまり再現性の高い「思考OS」をインストールします。
-        </p>
-      </div>
-      <div class="rounded-lg border border-edge bg-white p-6">
-        <h3 class="mb-2 font-semibold text-primary-700">進め方</h3>
-        <p class="text-sm text-muted">
-          教育×実践×リフレクションの循環。先生の顔をしない対話型で、行動を重視し、自走できる状態をゴールにします。
-        </p>
-      </div>
-    </div>
-
-    <div class="mt-8 rounded-lg border border-edge bg-white p-6 md:p-8" data-reveal>
-      <h3 class="mb-4 font-semibold text-primary-700">「思考OS」が変えるもの</h3>
-      <div class="grid gap-6 md:grid-cols-[1fr_auto_1fr] md:items-center">
-        <div>
-          <p class="mb-2 text-xs font-bold tracking-wide text-muted">インストール前</p>
-          <ul class="space-y-1.5 text-sm text-muted">
-            {osBefore.map((item) => (
-              <li class="flex gap-2">
-                <span class="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-edge" aria-hidden="true"></span>
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p class="rotate-90 text-center text-xl font-bold text-brand-teal md:rotate-0" aria-hidden="true">→</p>
-        <div>
-          <p class="mb-2 text-xs font-bold tracking-wide text-primary-500">インストール後</p>
-          <ul class="space-y-1.5 text-sm">
-            {osAfter.map((item) => (
-              <li class="flex gap-2 font-bold text-primary-700">
-                <span class="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span>
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <div class="mt-10 overflow-hidden rounded-lg border border-edge bg-white" data-reveal>
-      <details class="group">
-        <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 font-bold text-primary-700 transition-colors duration-200 hover:bg-paper-subtle [&::-webkit-details-marker]:hidden">
-          支援の3原則
-          <svg class="h-4 w-4 flex-none transition-transform duration-200 group-open:rotate-180" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </summary>
-        <ol class="space-y-4 px-6 pt-1 pb-6">
+    <div class="mt-8 border-t border-lp-carbon/20">
+      <Fold title="支援の3原則">
+        <ol class="space-y-3">
           {supportPrinciples.map((principle, i) => (
-            <li class="flex gap-4">
-              <span
-                class="flex h-9 w-9 flex-none items-center justify-center rounded-md bg-primary-700 text-sm font-bold text-white"
-                aria-hidden="true"
-              >
-                {i + 1}
-              </span>
+            <li class="flex gap-3">
+              <span class="flex-none font-bold tabular-nums" aria-hidden="true">{i + 1}</span>
               <div>
-                <h4 class="font-semibold text-primary-700">{principle.title}</h4>
-                <p class="mt-1 text-sm text-muted">{principle.body}</p>
+                <p class="font-bold text-lp-carbon">{principle.title}</p>
+                <p class="mt-0.5">{principle.body}</p>
               </div>
             </li>
           ))}
         </ol>
-      </details>
-    </div>
-  </Section>
-
-  <Section>
-    <SectionTitle id="personal">個人向けプログラム</SectionTitle>
-    {/* トップページの言い方(測定・フォームチェック・パーソナルトレーニング/1対1のコース)と、正式な名前をつなぐ */}
-    <p class="mb-8 max-w-[42em]" data-reveal>
-      トップページでご案内している<strong>「1対1のコース」</strong>は、下の STEP 1 と STEP 2 を組み合わせたものです。講座 全4回が「社外参謀 1on1ブートキャンプ」、そのあとの隔週の1on1が「社外参謀 伴走プログラム」にあたります。まだ測っていない方は、先に
-      <a href="/#home-doors" class="font-bold text-primary-700 underline underline-offset-4">2分の診断(無料)</a>
-      からどうぞ。
-    </p>
-
-    <div class="space-y-6">
-      <article class="rounded-lg border border-edge bg-white p-6 md:p-8">
-        <p class="mb-2 text-xs font-bold text-primary-500">STEP 0|フォームチェック(入口)</p>
-        <h3 class="mb-3 text-xl font-semibold text-primary-700">個別相談</h3>
-        <p class="mb-4 max-w-[42em] text-sm text-muted">
-          {consultPriceLabel()}・オンライン。「どこから手を付けるか」の見立てを、その場でお渡しします。LINEで「個別相談」と送るだけで始められます。
-        </p>
-        <LineButton class="max-w-md" loc="services_step0" />
-      </article>
-
-      <article class="rounded-lg border border-edge bg-white p-6 md:p-8">
-        <p class="mb-2 text-xs font-bold text-primary-500">STEP 1|パーソナルトレーニング・講座 全4回(マンツーマン)</p>
-        <h3 class="mb-3 text-xl font-semibold text-primary-700">社外参謀 1on1ブートキャンプ</h3>
-        <p class="mb-4 max-w-[42em] text-sm text-muted">
-          あなたの仕事とキャリアに"社外の専属参謀"が1人つく、全4回・マンツーマンの超実務プログラムです。実績豊富で利害関係のない社外の参謀と、案件ベースで思考を鍛えます。
-        </p>
-        <dl class="mb-4 grid grid-cols-2 gap-x-4 gap-y-2 rounded-md bg-paper-subtle p-4 text-sm md:grid-cols-3">
-          <div><dt class="text-xs font-bold text-muted">回数</dt><dd class="font-bold">全4回</dd></div>
-          <div><dt class="text-xs font-bold text-muted">形式</dt><dd class="font-bold">マンツーマン</dd></div>
-          <div class="col-span-2 md:col-span-1"><dt class="text-xs font-bold text-muted">成果物</dt><dd class="font-bold">90日アクションプラン</dd></div>
-        </dl>
-        <div class="mb-4 rounded-md border border-primary-100 bg-primary-100/40 p-4">
-          <p class="mb-2 text-sm font-bold">終了時に目指す状態(業務の言葉で)</p>
-          <ul class="space-y-1.5 text-sm text-muted">
-            {[
-              'チームのボトルネックを、印象ではなく構造で説明できる',
-              'AS-IS/TO-BEと90日のアクションプランを、自分の言葉で語れる',
-              '問いで相手の考えを引き出し、会議やヒアリングを前に進められる',
-              '打ち手を決めて実行し、振り返るサイクルを自分で回せる',
-            ].map((goal) => (
-              <li class="flex gap-2">
-                <span class="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span>
-                {goal}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div class="mb-4">
-          <p class="mb-2 text-sm font-bold">獲得できるもの</p>
-          <p class="mb-1.5 text-xs font-bold text-muted">スキル</p>
-          <ul class="flex flex-wrap gap-2">
-            {bootcampGains.map((gain) => (
-              <li class="rounded-sm bg-primary-100 px-3 py-1 text-xs font-bold text-primary-700">
-                {gain}
-              </li>
-            ))}
-          </ul>
-          <p class="mt-3 mb-1.5 text-xs font-bold text-muted">マインドセット</p>
-          <ul class="flex flex-wrap gap-2">
-            {bootcampMindsets.map((mindset) => (
-              <li class="rounded-sm bg-primary-100 px-3 py-1 text-xs font-bold text-primary-700">
-                {mindset}
-              </li>
-            ))}
-          </ul>
-        </div>
-        {/* 詳細は畳んで、初期視界を静かに保つ(内容は削らず、開けば全文)。details/summary はJS不要でa11y対応 */}
-        <div class="mb-4 divide-y divide-edge overflow-hidden rounded-md border border-edge">
-          <details class="group">
-            <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-bold text-primary-700 transition-colors duration-200 hover:bg-paper-subtle [&::-webkit-details-marker]:hidden">
-              プログラムの流れ(全4回)
-              <svg class="h-4 w-4 flex-none transition-transform duration-200 group-open:rotate-180" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </summary>
-            <ol class="space-y-2.5 px-4 pt-1 pb-5 text-sm">
-              {bootcampSteps.map(([title, body], i) => (
-                <li class="flex gap-3">
-                  <span class="mt-0.5 flex-none text-xs font-bold text-primary-500">#{i + 1}</span>
-                  <p><span class="font-bold text-primary-700">{title}</span><span class="text-muted"> ── {body}</span></p>
-                </li>
+      </Fold>
+      <Fold title="ほかの研修・コーチングと違う、4つの理由">
+        <ul class="space-y-3">
+          {differences.map((diff) => (
+            <li>
+              <p class="font-bold text-lp-carbon">{diff.title}</p>
+              <p class="mt-0.5">{diff.body}</p>
+            </li>
+          ))}
+        </ul>
+      </Fold>
+      <Fold title="「思考OS」が変えるもの">
+        <div class="grid gap-5 md:grid-cols-2">
+          <div>
+            <p class="text-xs font-bold">インストール前</p>
+            <ul class="mt-2 space-y-1.5">
+              {osBefore.map((item) => (
+                <li class="flex gap-2"><span class={dot} aria-hidden="true"></span>{item}</li>
               ))}
-            </ol>
-          </details>
-          <details class="group">
-            <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-bold text-primary-700 transition-colors duration-200 hover:bg-paper-subtle [&::-webkit-details-marker]:hidden">
-              このプログラムの特徴(4つ)
-              <svg class="h-4 w-4 flex-none transition-transform duration-200 group-open:rotate-180" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </summary>
-            <ul class="space-y-3 px-4 pt-1 pb-5 text-sm">
-              {bootcampFeatures.map((feature) => (
-                <li>
-                  <h4 class="font-semibold text-primary-700">{feature.title}</h4>
-                  <p class="mt-0.5 text-xs leading-relaxed text-muted">{feature.body}</p>
+            </ul>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-lp-carbon">インストール後</p>
+            <ul class="mt-2 space-y-1.5">
+              {osAfter.map((item) => (
+                <li class="flex gap-2 font-bold text-lp-carbon">
+                  <span class="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span>
+                  {item}
                 </li>
               ))}
             </ul>
-          </details>
-          <details class="group">
-            <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-bold text-primary-700 transition-colors duration-200 hover:bg-paper-subtle [&::-webkit-details-marker]:hidden">
-              活用例(2件)
-              <svg class="h-4 w-4 flex-none transition-transform duration-200 group-open:rotate-180" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </summary>
-            <div class="grid gap-3 px-4 pt-1 pb-5 lg:grid-cols-2">
-              {bootcampCases.map((c) => (
-                <div class="rounded-md bg-paper-subtle p-4">
-                  <p class="text-xs font-bold text-muted">{c.person}</p>
-                  <p class="mt-1 text-sm font-bold text-primary-700">「{c.problem}」</p>
-                  <dl class="mt-3 space-y-2 text-xs">
-                    {c.rows.map(([label, value]) => (
-                      <div class="flex gap-3">
-                        <dt class="w-14 flex-none font-bold text-muted">{label}</dt>
-                        <dd class="text-muted">{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <ul class="mt-3 space-y-1.5 border-t border-edge pt-3 text-xs">
-                    {c.changes.map((change) => (
-                      <li class="flex gap-2 font-bold text-primary-700">
-                        <span class="mt-1.5 h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span>
-                        {change}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </details>
+          </div>
         </div>
-        <p class="mb-1 text-sm text-muted">
-          対象: 経営企画・事業推進・DX推進・人事企画など、問題解決を仕事にしている方。コンサルティング業界を志望する方。
-        </p>
-        <p class="mt-4 border-t border-edge pt-4 text-sm font-bold">
-          料金: お問い合わせください
-          <a href="/contact/" class="ml-3 font-bold text-primary-500 underline underline-offset-4">
-            料金を問い合わせる
-          </a>
-        </p>
-      </article>
-
-      <article class="rounded-lg border border-edge bg-white p-6 md:p-8">
-        <p class="mb-2 text-xs font-bold text-primary-500">STEP 2|パーソナルトレーニング・1on1(月2回・3〜6か月)</p>
-        <h3 class="mb-3 text-xl font-semibold text-primary-700">社外参謀 伴走プログラム</h3>
-        <p class="mb-4 max-w-[42em] text-sm text-muted">
-          ブートキャンプで構築した「思考OS」を現場実装し、目に見える成果を取りに行く長期プロジェクトです。
-        </p>
-        <dl class="mb-4 grid grid-cols-2 gap-x-4 gap-y-2 rounded-md bg-paper-subtle p-4 text-sm md:grid-cols-3">
-          <div><dt class="text-xs font-bold text-muted">セッション</dt><dd class="font-bold">月2回・60分程度</dd></div>
-          <div><dt class="text-xs font-bold text-muted">期間</dt><dd class="font-bold">標準3か月/ロング6か月</dd></div>
-          <div class="col-span-2 md:col-span-1"><dt class="text-xs font-bold text-muted">期間中サポート</dt><dd class="font-bold">チャット相談(平日24〜48時間以内に返信)</dd></div>
-        </dl>
-        <ul class="mb-4 space-y-2 text-sm text-muted">
-          {/* 機能の説明であって成果ではないため、マーカーは補助色(teal)。オレンジは成果専用 */}
-          <li class="flex gap-2">
-            <span class="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-brand-teal" aria-hidden="true"></span>
-            重要会議・提案・評価面談・転職面接など「勝負どころ」の前後で、壁打ち・シミュレーションを行います。
-          </li>
+      </Fold>
+      <Fold title="何が、返ってくるのか(5つ)">
+        <p>投じていただくのは、お金と時間です。だから、何が返ってくるのかも先に示しておきます。</p>
+        <ul class="mt-3 space-y-3">
+          {rewards.map((reward) => (
+            <li>
+              <p class="font-bold text-lp-carbon">{reward.title}<span class="ml-2 text-xs font-bold text-lp-muted">{reward.kind}</span></p>
+              <p class="mt-0.5">{reward.body}</p>
+            </li>
+          ))}
         </ul>
-        <div class="mb-4 rounded-md border border-primary-100 bg-primary-100/40 p-4">
-          <p class="mb-2 text-sm font-bold">期間終了時に目指す状態</p>
-          <ul class="space-y-2 text-sm text-muted">
-            {partnerGoals.map((goal) => (
-              <li class="flex gap-3">
-                <span class="mt-0.5 flex-none rounded-sm bg-primary-700 px-2 py-0.5 text-xs font-bold text-white">{goal.wall}</span>
-                <p>{goal.body}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p class="mb-1 text-sm text-muted">
-          対象: ブートキャンプを終え、「この社外参謀と半年〜1年、本気で走ってみたい」と感じた方。
-        </p>
-        <p class="mt-4 border-t border-edge pt-4 text-sm font-bold">
-          料金: お問い合わせください
-          <a href="/contact/" class="ml-3 font-bold text-primary-500 underline underline-offset-4">
-            料金を問い合わせる
-          </a>
-        </p>
-      </article>
+        <p class="mt-3 text-xs">※いずれも、プログラムを通じて目指す状態です。到達までの期間や度合いは、状況によって異なります。</p>
+      </Fold>
     </div>
-  </Section>
+    <p class="mt-4"><a href="/portable-skills/" class={textLink}>鍛える5つの力(ポータブルスキル)について読む</a></p>
+  </HomeSection>
 
-  <Section tone="subtle">
-    <SectionTitle id="corporate">法人向けプログラム</SectionTitle>
-
-    <div class="space-y-6">
-      <article class="rounded-lg border border-edge bg-white p-6 md:p-8">
-        <h3 class="mb-3 text-xl font-semibold text-primary-700">チーム研修(基本パッケージ)</h3>
-        <p class="mb-4 max-w-[42em] text-sm text-muted">
-          教育×実践×リフレクションによる、再現可能で持続的な成長のための包括支援です。貴社の状況に合わせてカスタマイズできます。
+  <HomeSection tone="white" labelledby="corporate" no="03" label="法人の方">
+    <Fragment slot="title">チームで通いたい方へ</Fragment>
+    <p class="max-w-[42em]">
+      3名程度の少人数で行うチーム研修と、プロジェクトの伴走支援があります。現場の仕事を題材に進めます。料金は、状況を伺ったうえで個別にご案内します。
+    </p>
+    <div class="mt-8 border-t border-lp-carbon">
+      <div class="border-b border-lp-carbon/20 py-7">
+        <h3 class="text-xl leading-[1.4] font-bold">チーム研修(基本パッケージ)</h3>
+        <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
+          教育×実践×リフレクションによる、再現可能で持続的な成長のための包括支援です。3名程度の少人数・高密度で、自走化を前提に、段階的に支援を減らしていきます。貴社の状況に合わせてカスタマイズできます。
         </p>
-        <p class="mb-4 text-sm text-muted">
-          特徴: 3名程度の少人数・高密度。自走化を前提に、段階的に支援を減らすフェーズアウト設計です。支援の終わりには「卒業式」として成果発表会を行い、学びの定着と自信につなげます。
-        </p>
-        <div class="mb-4 overflow-hidden rounded-md border border-edge">
-          <details class="group">
-            <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-bold text-primary-700 transition-colors duration-200 hover:bg-paper-subtle [&::-webkit-details-marker]:hidden">
-              進め方(00 キックオフ 〜 03 フォローアップ)
-              <svg class="h-4 w-4 flex-none transition-transform duration-200 group-open:rotate-180" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </summary>
-            <ol class="space-y-3 px-4 pt-1 pb-4">
-              {[
-                ['00 キックオフ(必須)', '参加者同士の自己紹介などを通じて心理的安全性を確保し、ポータブルスキルと取り組みの狙いを説明します。あわせて「自走力を高めること」が支援の目的であることを明確にします'],
-                ['01 ポータブルスキルワークショップ', '1〜2週間ごと・全4回(1回 最大2時間ほど※)。現状分析、目標設定、戦略思考、問題解決、コミュニケーション、ファシリテーションなど'],
-                ['02 プロジェクト計画書の作成支援', '学びを行動計画書(プロジェクト計画書)に落とし込みます(5時間程度)'],
-                ['03 フォローアップ / プロジェクト遂行支援', '週1回または隔週で、実行を徹底的に支援します。小さな成功体験に注目し、成長の実感を促します'],
-              ].map(([title, body]) => (
-                <li class="rounded-md bg-paper-subtle p-4 text-sm">
-                  <p class="font-bold text-primary-700">{title}</p>
-                  <p class="mt-1 text-muted">{body}</p>
+        <div class="mt-4 border-t border-lp-carbon/20">
+          <Fold title="進め方(00 キックオフ 〜 03 フォローアップ)">
+            <ol class="space-y-3">
+              {teamSteps.map(([title, body]) => (
+                <li>
+                  <p class="font-bold text-lp-carbon">{title}</p>
+                  <p class="mt-0.5">{body}</p>
                 </li>
               ))}
             </ol>
-            <p class="px-4 pb-4 text-xs text-muted">
-              ※時間は3名で実施した場合の平均の目安です。状況に応じて、回数・時間は柔軟に調整します。
-            </p>
-          </details>
+            <p class="mt-3">支援の終わりには「卒業式」として成果発表会を行い、学びの定着と自信につなげます。</p>
+            <p class="mt-3 text-xs">※時間は3名で実施した場合の平均の目安です。状況に応じて、回数・時間は柔軟に調整します。</p>
+          </Fold>
+          <Fold title="目指す変化">
+            <ul class="space-y-1.5">
+              {teamGoals.map((goal) => (
+                <li class="flex gap-2"><span class={dot} aria-hidden="true"></span>{goal}</li>
+              ))}
+            </ul>
+          </Fold>
         </div>
-        <div class="mb-1 rounded-md border border-primary-100 bg-primary-100/40 p-4">
-          <p class="mb-2 text-sm font-bold">目指す変化(業務の言葉で)</p>
-          <ul class="space-y-1.5 text-sm text-muted">
-            {[
-              'メンバーが自分たちで現状を分析し、プロジェクト計画書を作って実行できる',
-              '支援を段階的に減らしても、取り組みが止まらない',
-            ].map((goal) => (
-              <li class="flex gap-2">
-                <span class="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span>
-                {goal}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p class="mt-4 border-t border-edge pt-4 text-sm font-bold">
-          料金: お問い合わせください
-          <a href="/contact/" class="ml-3 font-bold text-primary-500 underline underline-offset-4">
-            料金を問い合わせる
-          </a>
-        </p>
-      </article>
-
-      <article class="rounded-lg border border-edge bg-white p-6 md:p-8">
-        <h3 class="mb-3 text-xl font-semibold text-primary-700">プロジェクト伴走支援・コンサルティング</h3>
-        <p class="mb-4 max-w-[42em] text-sm text-muted">
+      </div>
+      <div class="border-b border-lp-carbon/20 py-7">
+        <h3 class="text-xl leading-[1.4] font-bold">プロジェクト伴走支援・コンサルティング</h3>
+        <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
           「はい、わかりました」とは言いません。代行ではなく共創で、ノウハウが社内に残り、自走できる状態をゴールにします。
         </p>
-        <p class="mb-2 text-sm font-bold text-primary-700">
-          足りない形を見つけ、その形になり、共に完成させる。
-        </p>
-        <p class="text-sm">
-          <a
-            href="/news/2026-project-approach/"
-            class="font-bold text-primary-700 underline underline-offset-4"
-          >
-            コラム「私たちのプロジェクト支援アプローチ」を読む →
-          </a>
-        </p>
-        <p class="mt-4 border-t border-edge pt-4 text-sm font-bold">
-          料金: お問い合わせください
-          <a href="/contact/" class="ml-3 font-bold text-primary-500 underline underline-offset-4">
-            料金を問い合わせる
-          </a>
-        </p>
-      </article>
-    </div>
-
-    <div class="mt-12">
-      <h3 class="mb-4 text-sm font-bold tracking-wide text-muted">支援実績</h3>
-      <CaseList />
-    </div>
-  </Section>
-
-  <Section>
-    <SectionTitle>研修でも、コンサルでもなく</SectionTitle>
-    <Positioning />
-
-    <h3 class="mt-12 mb-4 text-sm font-bold tracking-wide text-muted">
-      ほかの研修・コーチングと違う、4つの理由
-    </h3>
-    <div class="grid gap-4 md:grid-cols-2 md:gap-6" data-reveal="group">
-      {differences.map((diff) => (
-        <div class="rounded-lg border border-edge bg-white p-6">
-          <h4 class="font-semibold text-primary-700">{diff.title}</h4>
-          <p class="mt-2 text-sm text-muted">{diff.body}</p>
-        </div>
-      ))}
-    </div>
-  </Section>
-
-  <Section tone="subtle">
-    <SectionTitle id="fit">こんな方と、ご一緒しています</SectionTitle>
-    <p class="mb-10 max-w-[42em]" data-reveal>
-      <strong>どなたにでも合う支援ではありません。</strong>だから、合わないかもしれない点も先にお伝えします。
-    </p>
-
-    <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
-      <div>
-        <h3 class="mb-6 text-sm font-bold tracking-wide text-muted">ご一緒したい方</h3>
-        <ul class="space-y-4" data-reveal="group">
-          {goodFit.map((item) => (
-            <li class="rounded-lg border border-edge bg-white p-6">
-              <h4 class="flex items-start gap-3 font-semibold text-primary-700">
-                <span
-                  class="mt-2 h-2 w-2 flex-none rounded-full bg-brand-teal"
-                  aria-hidden="true"
-                ></span>
-                {item.title}
-              </h4>
-              <p class="mt-2 text-sm text-muted">{item.body}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div>
-        <h3 class="mb-6 text-sm font-bold tracking-wide text-muted">
-          反対に、お力になれないこと
-        </h3>
-        <ul class="divide-y divide-edge rounded-lg border border-edge bg-white" data-reveal>
-          {notFit.map((item) => (
-            <li class="p-6">
-              <h4 class="font-semibold text-muted">{item.title}</h4>
-              <p class="mt-2 text-sm text-muted">{item.body}</p>
-            </li>
-          ))}
-        </ul>
-        <p class="mt-6 text-sm text-muted">無理にお勧めすることはありません。</p>
+        <p class="mt-2 text-sm font-bold">足りない形を見つけ、その形になり、共に完成させる。</p>
+        <p class="mt-1"><a href="/news/2026-project-approach/" class={textLink}>コラム「私たちのプロジェクト支援アプローチ」を読む</a></p>
       </div>
     </div>
 
-    <p class="mt-10" data-reveal>
+    <h3 class:list={[groupLabel, 'mt-10']}>支援実績</h3>
+    <div class="mt-4"><CaseList /></div>
+
+    <p class="mt-8">
       <a
-        href="/about/"
-        class="inline-flex min-h-11 items-center text-sm font-bold text-primary-700 underline-offset-4 hover:underline"
+        href="/contact/#form-heading"
+        data-track="cta_contact_click"
+        data-loc="services_corporate"
+        class="inline-flex min-h-12 items-center rounded-md border border-lp-carbon bg-white px-6 font-bold transition-colors duration-200 hover:bg-lp-chalk"
       >
-        私たちの理念とビジョンを読む →
+        フォームで問い合わせる
       </a>
     </p>
-  </Section>
+  </HomeSection>
 
-  {/* 相性(#fit)→報酬→料金(#pricing)の順で、意思決定に必要な情報を並べる */}
-  <Section>
-    <SectionTitle>何が、返ってくるのか</SectionTitle>
-    <p class="mb-10 max-w-[42em]" data-reveal>
-      投じていただくのは、お金と時間です。だから、<strong>何が返ってくるのか</strong>も先に示しておきます。
+  <HomeSection tone="chalk" labelledby="fit" no="04" label="相性">
+    <Fragment slot="title">こんな方と、<span class="block">ご一緒しています</span></Fragment>
+    <p class="max-w-[42em]">
+      <strong>どなたにでも合う支援ではありません。</strong>だから、合わないかもしれない点も先にお伝えします。
     </p>
-    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 md:gap-6" data-reveal="group">
-      {rewards.map((reward) => (
-        <div class="rounded-lg border border-edge bg-white p-6">
-          <p class="text-xs font-bold tracking-wide text-muted">{reward.kind}</p>
-          <h3 class="mt-2 font-semibold text-primary-700">{reward.title}</h3>
-          <p class="mt-2 text-sm text-muted">{reward.body}</p>
-        </div>
+    <h3 class:list={[groupLabel, 'mt-8']}>ご一緒したい方</h3>
+    <div class="mt-3 border-t border-lp-carbon">
+      {goodFit.map((item) => (
+        <Fold title={item.title}>{item.body}</Fold>
       ))}
     </div>
-    <p class="mt-6 text-xs text-muted" data-reveal>
-      ※いずれも、プログラムを通じて目指す状態です。到達までの期間や度合いは、状況によって異なります。
-    </p>
-  </Section>
+    <h3 class:list={[groupLabel, 'mt-8']}>反対に、お力になれないこと</h3>
+    <div class="mt-3 border-t border-lp-carbon">
+      {notFit.map((item) => (
+        <Fold title={item.title}>{item.body}</Fold>
+      ))}
+    </div>
+    <p class="mt-6 text-sm text-lp-muted">無理にお勧めすることはありません。</p>
+    <p class="mt-2"><a href="/about/" class={textLink}>私たちの理念とビジョンを読む</a></p>
+  </HomeSection>
 
-  <Section tone="subtle">
-    <SectionTitle id="pricing">料金について</SectionTitle>
+  <HomeSection tone="white" labelledby="pricing" no="05" label="料金">
+    <Fragment slot="title">料金について</Fragment>
     <PricingPolicy />
-  </Section>
+  </HomeSection>
 
-  <Section narrow>
-    <SectionTitle>ご相談の流れ</SectionTitle>
-    <ol class="space-y-4">
+  <HomeSection tone="cream" labelledby="flow" no="06" label="流れ">
+    <Fragment slot="title">ご相談の流れ</Fragment>
+    <ol class="border-t border-lp-carbon">
       {flow.map((step, i) => (
-        <li class="flex gap-4 rounded-lg border border-edge bg-white p-5">
-          <span
-            class="flex h-9 w-9 flex-none items-center justify-center rounded-md bg-primary-700 text-sm font-bold text-white"
-            aria-hidden="true"
-          >
-            {i + 1}
-          </span>
+        <li class="grid grid-cols-[40px_1fr] gap-x-4 border-b border-lp-carbon/20 py-5">
+          <p class="font-display text-2xl leading-none" aria-hidden="true">{i + 1}</p>
           <div>
-            <h3 class="font-semibold text-primary-700">{step.title}</h3>
-            <p class="mt-1 text-sm text-muted">{step.body}</p>
+            <h3 class="font-bold">{step.title}</h3>
+            <p class="mt-1 text-sm text-lp-muted">{step.body}</p>
           </div>
         </li>
       ))}
     </ol>
-  </Section>
+  </HomeSection>
 
-  <Section tone="subtle" narrow>
-    <SectionTitle id="faq">よくあるご質問</SectionTitle>
-    <div class="divide-y divide-edge overflow-hidden rounded-lg border border-edge bg-white">
+  <HomeSection tone="white" labelledby="faq" no="07" label="質問">
+    <Fragment slot="title">よくあるご質問</Fragment>
+    <div class="border-t border-lp-carbon">
       {faqs.map((faq) => (
-        <details class="group">
-          <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 font-bold text-primary-700 transition-colors duration-200 hover:bg-paper-subtle [&::-webkit-details-marker]:hidden">
-            {faq.q}
-            <svg class="h-4 w-4 flex-none transition-transform duration-200 group-open:rotate-180" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </summary>
-          <p class="px-6 pt-1 pb-5 text-sm text-muted">{faq.a}</p>
-        </details>
+        <Fold heading title={faq.q}>{faq.a}</Fold>
       ))}
     </div>
-  </Section>
+  </HomeSection>
 
   <CtaSection />
 </Base>

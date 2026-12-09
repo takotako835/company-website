@@ -4,6 +4,7 @@ import Breadcrumb from '../components/layout/Breadcrumb.astro';
 import Section from '../components/layout/Section.astro';
 import SectionTitle from '../components/ui/SectionTitle.astro';
 import Button from '../components/ui/Button.astro';
+import DiagLink from '../components/ui/DiagLink.astro';
 import CtaSection from '../components/sections/CtaSection.astro';
 import PowerFlow from '../components/ui/PowerFlow.astro';
 import { SKILLS } from '../lib/lp/yoyuuDiag';
@@ -90,7 +91,7 @@ const sources = [
           href="https://www.mhlw.go.jp/stf/newpage_23112.html"
           target="_blank"
           rel="noopener"
-          class="ml-1 underline underline-offset-4"
+          class="ml-1 inline-block py-3 underline underline-offset-4"
         >
           「ポータブルスキル見える化ツール」
         </a>
@@ -201,21 +202,21 @@ const sources = [
         成果を出せない真の原因は、多くの場合、専門知識ではなくポータブルスキルの欠如にあります。だからこそ私たちは、このスキルを「知識として知る」で終わらせず、<strong>教育×実践×リフレクション</strong>の循環で「現場で使える」状態まで伴走します。
       </p>
       <p class="text-sm text-muted">
-        ご自身のボトルネックが気になったら、まずは無料の30秒診断でお確かめください。プログラムの内容は、サービスページでご紹介しています。
+        ご自身のボトルネックが気になったら、まずは無料の診断(約2分)でお確かめください。プログラムの内容は、サービスページでご紹介しています。
       </p>
     </div>
     <div class="mt-8 flex flex-col gap-4 sm:flex-row" data-reveal>
-      <Button href="/shindan/">30秒診断で現状を確かめる(無料)</Button>
+      <DiagLink loc="portable_skills" class="w-full sm:w-auto" />
       <Button href="/services/" variant="secondary">サービスを見る</Button>
     </div>
   </Section>
 
   <Section narrow>
     <h2 class="mb-4 text-sm font-bold tracking-wide text-muted">出典</h2>
-    <ul class="space-y-2 text-xs text-muted">
+    <ul class="text-xs text-muted">
       {sources.map((source) => (
         <li>
-          <a href={source.url} target="_blank" rel="noopener" class="underline underline-offset-4 hover:text-primary-700">
+          <a href={source.url} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-primary-700">
             {source.name}
           </a>
         </li>

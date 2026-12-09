@@ -1,0 +1,23 @@
+---
+/**
+ * 開いて読む行(罫線の1行。押すと中身が出る)。詳しく知りたい人だけが開く内容を入れる。
+ * details/summary なので、JS は要らず、検索エンジンは中身も本文として読む
+ */
+interface Props {
+  title: string;
+  /** 行の見出しを h3 にする(よくある質問など、行そのものが見出しのとき) */
+  heading?: boolean;
+}
+
+const { title, heading = false } = Astro.props;
+---
+
+<details class="group border-b border-lp-carbon/20">
+  <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 font-bold text-lp-carbon [&::-webkit-details-marker]:hidden">
+    {heading ? <h3 class="font-bold">{title}</h3> : <span>{title}</span>}
+    <span class="flex-none font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
+  </summary>
+  <div class="pb-5 text-sm text-lp-muted">
+    <slot />
+  </div>
+</details>
