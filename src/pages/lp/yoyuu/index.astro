@@ -1430,7 +1430,7 @@ const beforeAfter = [
             : '<svg width="16" height="16" viewBox="0 0 16 16" class="flex-none" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="#ffffff" stroke="#2f2a26" stroke-width="2.5"/></svg>';
         return `<li class="flex items-center justify-between gap-3 rounded-md bg-lp-chalk px-4 py-3">
           <span class="flex flex-wrap items-center gap-x-2 text-sm font-bold">${dot}<span class="whitespace-nowrap text-lp-muted">${kind === 'best' ? words.bestLabel : words.growLabel}</span><span class="whitespace-nowrap">${esc(skill.name)}</span></span>
-          <span class="font-display font-normal tracking-wide text-2xl leading-none tabular-nums text-lp-carbon">${powers[skill.id]}</span>
+          <span class="flex-none whitespace-nowrap font-display font-normal tracking-wide text-2xl leading-none tabular-nums text-lp-carbon">${powers[skill.id]}</span>
         </li>`;
       };
       const legend = legendRow('best') + legendRow('grow');
