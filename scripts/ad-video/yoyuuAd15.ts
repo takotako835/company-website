@@ -284,14 +284,32 @@ export function brandLockup(
   ctx.font = `900 ${fontSize}px ${JP}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  const width = size + gap + ctx.measureText(SERVICE_NAME).width;
+  // 読点は「芯のかけら」(オレンジの斜めの短い線)で描く。形は src/components/ui/ServiceName.astro と同じ
+  const [head, tail] = SERVICE_NAME.split('、');
+  const headWidth = ctx.measureText(head).width;
+  const shard = fontSize * 0.62;
+  const width = size + gap + headWidth + shard + ctx.measureText(tail).width;
   const left = align === 'center' ? x - width / 2 : x;
   const rest = easeOut(span(p, 0.45, 1));
   ctx.globalAlpha = 1;
   brandMark(ctx, left, y, size, color, easeOut(span(p, 0, 0.6)), rest);
   ctx.globalAlpha = rest;
   ctx.fillStyle = color;
-  ctx.fillText(SERVICE_NAME, left + size + gap, y + size / 2 + fontSize * 0.04);
+  const textX = left + size + gap;
+  const textY = y + size / 2 + fontSize * 0.04;
+  ctx.fillText(head, textX, textY);
+  ctx.fillText(tail, textX + headWidth + shard, textY);
+  const u = fontSize / 100;
+  const sx = textX + headWidth;
+  const sy = textY - fontSize / 2;
+  ctx.fillStyle = '#f39800';
+  ctx.beginPath();
+  ctx.moveTo(sx + 5 * u, sy + 52 * u);
+  ctx.lineTo(sx + 25 * u, sy + 52 * u);
+  ctx.lineTo(sx + 42 * u, sy + 78 * u);
+  ctx.lineTo(sx + 22 * u, sy + 78 * u);
+  ctx.closePath();
+  ctx.fill();
   ctx.restore();
 }
 

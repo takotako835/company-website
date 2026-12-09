@@ -1,0 +1,12 @@
+---
+// サービスの名前「中身の、パーソナルジム」を、印と並べて見せるときの書き方(2026年12月9日 決定。docs/02_design-system.md §2c「印」)。
+// 読点を「芯のかけら」(印の芯と同じオレンジの、斜めの短い線)に置きかえる。
+// 読み上げと、文字の写し取りには、ふつうの「、」が渡る(見えない字として入れてある)。
+// ページのタイトルや本文の中の名前は、この部品を使わず、SITE.serviceName をそのまま書く。
+// 同じ形を、名刺(scripts/meishi/build.mjs)と動画(scripts/ad-video/yoyuuAd15.ts の brandLockup)でも描いている。形を変えたら、そちらも直す
+import { SITE } from '../../lib/site';
+
+const [head, tail] = SITE.serviceName.split('、');
+---
+
+<span>{head}<span class="sr-only">、</span><svg aria-hidden="true" viewBox="0 0 62 100" class="inline-block h-[1em] w-[0.62em] align-[-0.12em]"><polygon points="5,52 25,52 42,78 22,78" fill="var(--color-brand-orange)"></polygon></svg>{tail}</span>

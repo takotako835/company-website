@@ -1,6 +1,7 @@
 ---
 import { NAV, SITE } from '../../lib/site';
 import BrandMark from '../ui/BrandMark.astro';
+import ServiceName from '../ui/ServiceName.astro';
 
 // 2026年12月9日 変更: 左上は、サービスの印(中の芯)と名前にした。会社の名前は、その下に小さく添える。
 // 会社の印(maido のシンボル)は、フッターで会社を示す所に残す(02_design-system §2c「印」)
@@ -13,7 +14,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     <a href="/" class="flex min-h-11 items-center gap-2">
       <BrandMark class="h-8 w-8 flex-none text-primary-700 md:h-9 md:w-9" />
       <span class="leading-tight">
-        <span class="block text-sm font-bold whitespace-nowrap text-primary-700 md:text-base">{SITE.serviceName}</span>
+        <span class="block text-sm font-bold whitespace-nowrap text-primary-700 md:text-base"><ServiceName /></span>
         <span class="block text-xs tracking-wide whitespace-nowrap text-muted">{SITE.companyNameEn}</span>
       </span>
     </a>

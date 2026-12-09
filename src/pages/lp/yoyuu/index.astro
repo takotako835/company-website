@@ -18,6 +18,7 @@ import { HAND } from '../../../lib/lp/yoyuuHand';
 import { ALTERNATIVES, CASES, CASES_NOTE, PLANS, SESSIONS, formatYen, COURSE_TIME, PER_MONTH_NOTE, PRICE_BASIS, WHY_ONE_ON_ONE } from '../../../lib/lp/yoyuuPlans';
 import PlanPromises from '../../../components/ui/PlanPromises.astro';
 import BrandMark from '../../../components/ui/BrandMark.astro';
+import ServiceName from '../../../components/ui/ServiceName.astro';
 import PlanCards from '../../../components/ui/PlanCards.astro';
 import { VOICES, VOICES_NOTE } from '../../../lib/lp/yoyuuVoices';
 import symbolOrange from '../../../assets/maido_symbol_orange.png';
@@ -152,7 +153,7 @@ const beforeAfter = [
         <div class="flex items-center gap-2.5">
           <BrandMark class="h-8 w-8 flex-none" />
           <p class="leading-tight">
-            <span class="block text-sm font-bold whitespace-nowrap">{SITE.serviceName}</span>
+            <span class="block text-sm font-bold whitespace-nowrap"><ServiceName /></span>
             <span class="block text-xs whitespace-nowrap text-lp-muted">{SITE.companyName}</span>
           </p>
           {/* 会社の印。画面には出さず、結果シート(PDF)に載せるために読み込んでおく */}
