@@ -21,31 +21,67 @@ const columns = [
     us: true,
   },
 ];
+
+// plain: 箱ではなく罫線の行で出す(HomeSection の右の列のように、幅が狭い場所で使う。2026年12月9日 追加)
+interface Props {
+  plain?: boolean;
+}
+const { plain = false } = Astro.props;
 ---
 
-<div class="grid gap-4 md:grid-cols-3 md:gap-6">
-  {columns.map((col) => (
-    <div
-      class:list={[
-        'relative rounded-lg bg-white p-6',
-        col.us ? 'border-2 border-primary-700' : 'border border-edge',
-      ]}
-    >
-      {col.us && (
-        <span class="absolute -top-3 right-4 rounded-full bg-primary-700 px-3 py-0.5 text-xs font-bold text-white">
-          私たち
-        </span>
-      )}
-      <p class:list={['mb-1 text-xs font-bold', col.us ? 'text-primary-500' : 'text-muted']}>
-        {col.label}
-      </p>
-      <h3 class:list={['mb-2 font-bold', col.us ? 'text-primary-700' : 'text-ink']}>
-        {col.type}
-      </h3>
-      <p class="text-sm text-muted">{col.body}</p>
+{
+  plain && (
+    <div>
+      <ul class="border-t border-lp-carbon">
+        {columns.map((col) => (
+          <li
+            class:list={[
+              'grid gap-x-6 gap-y-1 border-b border-lp-carbon/20 py-5 md:grid-cols-[200px_1fr]',
+              col.us && 'border-l-2 border-l-brand-orange bg-white pl-4',
+            ]}
+          >
+            <div>
+              <p class="text-xs font-bold text-lp-muted">{col.label}</p>
+              <h3 class:list={['mt-1 font-bold', col.us && 'text-lg']}>{col.type}</h3>
+            </div>
+            <p class:list={['text-sm', col.us ? 'text-lp-carbon' : 'text-lp-muted']}>{col.body}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-8 text-xl leading-[1.6] font-bold md:text-2xl">「釣った魚」ではなく「釣り方」をお渡しする支援です。</p>
     </div>
-  ))}
-</div>
-<p class="mt-8 text-center font-bold text-primary-700 md:text-lg">
-  「釣った魚」ではなく「釣り方」をお渡しする支援です。
-</p>
+  )
+}
+{
+  !plain && (
+    <Fragment>
+      
+      <div class="grid gap-4 md:grid-cols-3 md:gap-6">
+        {columns.map((col) => (
+          <div
+            class:list={[
+              'relative rounded-lg bg-white p-6',
+              col.us ? 'border-2 border-primary-700' : 'border border-edge',
+            ]}
+          >
+            {col.us && (
+              <span class="absolute -top-3 right-4 rounded-full bg-primary-700 px-3 py-0.5 text-xs font-bold text-white">
+                私たち
+              </span>
+            )}
+            <p class:list={['mb-1 text-xs font-bold', col.us ? 'text-primary-500' : 'text-muted']}>
+              {col.label}
+            </p>
+            <h3 class:list={['mb-2 font-bold', col.us ? 'text-primary-700' : 'text-ink']}>
+              {col.type}
+            </h3>
+            <p class="text-sm text-muted">{col.body}</p>
+          </div>
+        ))}
+      </div>
+      <p class="mt-8 text-center font-bold text-primary-700 md:text-lg">
+        「釣った魚」ではなく「釣り方」をお渡しする支援です。
+      </p>
+    </Fragment>
+  )
+}

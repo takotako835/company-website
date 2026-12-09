@@ -23,32 +23,68 @@ const voices = [
     who: '企業研修 受講者',
   },
 ];
+
+// plain: 箱ではなく罫線で出す(HomeSection の右の列のように、幅が狭い場所で使う。2026年12月9日 追加)
+interface Props {
+  plain?: boolean;
+}
+const { plain = false } = Astro.props;
 ---
 
-<div class="mb-8 grid grid-cols-3 gap-2 md:gap-6" data-reveal="group">
-  {stats.map((stat) => (
-    <div class="rounded-lg border border-edge bg-white px-2 py-5 text-center md:py-8">
-      <p class="text-xl font-bold text-primary-700 md:text-3xl">
-        {stat.value}<span class="text-xs md:text-base">{stat.unit}</span>
-      </p>
-      <p class="mt-1 text-xs font-bold text-muted">{stat.label}</p>
+{
+  plain ? (
+    <dl class="grid grid-cols-3 gap-x-4 border-t border-lp-carbon pt-6" data-reveal="group">
+      {stats.map((stat) => (
+        <div class="flex flex-col-reverse justify-end">
+          <dt class="mt-2 text-xs font-bold text-lp-muted">{stat.label}</dt>
+          <dd class="text-xl leading-tight font-bold md:text-[32px]">
+            {stat.value}<span class="text-xs md:text-base">{stat.unit}</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  ) : (
+    <div class="mb-8 grid grid-cols-3 gap-2 md:gap-6" data-reveal="group">
+      {stats.map((stat) => (
+        <div class="rounded-lg border border-edge bg-white px-2 py-5 text-center md:py-8">
+          <p class="text-xl font-bold text-primary-700 md:text-3xl">
+            {stat.value}<span class="text-xs md:text-base">{stat.unit}</span>
+          </p>
+          <p class="mt-1 text-xs font-bold text-muted">{stat.label}</p>
+        </div>
+      ))}
     </div>
-  ))}
-</div>
+  )
+}
 
 {/* 数字と声の間に、支援実績などを差し込めるようにしておく */}
 <slot name="after-stats" />
 
-<ul class="mt-8 grid gap-4 md:grid-cols-3 md:gap-6" data-reveal="group">
-  {voices.map((voice) => (
-    <li class="rounded-lg border border-edge bg-white p-6">
-      <blockquote class="text-sm text-muted">
-        <p>「{voice.quote}」</p>
-        <footer class="mt-3 text-xs text-muted">— {voice.who}</footer>
-      </blockquote>
-    </li>
-  ))}
-</ul>
+{
+  plain ? (
+    <ul class="mt-10 border-t border-lp-carbon/20" data-reveal="group">
+      {voices.map((voice) => (
+        <li class="border-b border-lp-carbon/20 py-5">
+          <blockquote>
+            <p class="max-w-[42em] text-sm">「{voice.quote}」</p>
+            <footer class="mt-2 text-xs font-bold text-lp-muted">{voice.who}</footer>
+          </blockquote>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <ul class="mt-8 grid gap-4 md:grid-cols-3 md:gap-6" data-reveal="group">
+      {voices.map((voice) => (
+        <li class="rounded-lg border border-edge bg-white p-6">
+          <blockquote class="text-sm text-muted">
+            <p>「{voice.quote}」</p>
+            <footer class="mt-3 text-xs text-muted">— {voice.who}</footer>
+          </blockquote>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 <ul class="mt-6 space-y-1 text-xs leading-relaxed text-muted">
   <li>※満足度は受講者アンケートで「価値があった」以上と回答した割合。感想は一部要約・和訳しています。</li>

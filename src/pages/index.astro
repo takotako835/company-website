@@ -153,6 +153,14 @@ const diagButton =
       <p class="mt-6 max-w-[36em]">
         <strong>仕事の考え方と伝え方を、1対1で鍛える</strong>サービスです。運動の施設ではありません。筋トレや美容を続けてきた方が、次に鍛える場所として作りました。
       </p>
+      {/* 担当する人の顔を、最初の画面で見せる(1対1のサービスは、人で選ばれるため)。入口は増やさず、下の章へ送るだけ */}
+      <a href="#home-author-heading" class="mt-6 inline-flex min-h-12 items-center gap-3">
+        <Image src={tamaoka} alt="" width={112} height={112} class="h-14 w-14 flex-none rounded-md object-cover" loading="eager" />
+        <span>
+          <span class="block text-xs font-bold text-lp-muted">診断も、相談も、コースも、担当はひとりです</span>
+          <span class="mt-0.5 block text-sm font-bold underline underline-offset-4">代表 玉岡 諒太</span>
+        </span>
+      </a>
 
       <ul id="home-doors" class="mt-8 grid scroll-mt-24 gap-4 md:grid-cols-2 md:gap-6">
         {doors.map((door) => (

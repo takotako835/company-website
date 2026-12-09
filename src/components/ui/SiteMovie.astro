@@ -39,6 +39,7 @@ const script = [
     <p class="mt-4">サービスの内容と、どんな会社かを、{SECONDS}秒にまとめました。</p>
     <div class="mt-6 md:grid md:grid-cols-[minmax(0,340px)_1fr] md:items-start md:gap-10">
       <div class="mx-auto max-w-[420px] md:mx-0">
+        <div class="relative" data-movie>
         <video
           id={`${id}-video`}
           class="block aspect-[4/5] w-full rounded-md border border-edge bg-paper"
@@ -53,6 +54,20 @@ const script = [
         >
           <source src="/movie/hp-explain.mp4" type="video/mp4" />
         </video>
+        <!-- 止まっているあいだは、標準の操作の帯を出さず、再生ボタンを1つだけ重ねる(帯が絵の字に重なって読めなかったため)。
+             スクリプトが動かないときは、標準の操作のまま使える -->
+        <button
+          type="button"
+          hidden
+          data-movie-play
+          class="group absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-md bg-lp-cream/90 text-lp-ink"
+        >
+          <span class="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-brand-orange transition-transform duration-200 group-hover:scale-105 group-active:scale-95" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>
+          </span>
+          <span class="text-sm font-bold">再生する({SECONDS}秒・音なし)</span>
+        </button>
+        </div>
         <p id={`${id}-note`} class="mt-2 text-xs text-muted">音は出ません。同じ内容を、文字でも置いています。</p>
       </div>
       <div class="mt-6 md:mt-0">
@@ -88,3 +103,21 @@ const script = [
     </script>
   )
 }
+
+<script is:inline>
+  // 動画: 止まっているあいだは再生ボタンだけを見せ、押したら標準の操作に戻す
+  document.querySelectorAll('[data-movie]').forEach((wrap) => {
+    const video = wrap.querySelector('video');
+    const button = wrap.querySelector('[data-movie-play]');
+    if (!video || !button || button.dataset.ready) return;
+    button.dataset.ready = '1';
+    video.removeAttribute('controls');
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      button.hidden = true;
+      video.setAttribute('controls', '');
+      video.play();
+      video.focus();
+    });
+  });
+</script>

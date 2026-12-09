@@ -1,12 +1,10 @@
 ﻿---
 import Base from '../layouts/Base.astro';
 import Breadcrumb from '../components/layout/Breadcrumb.astro';
-import Section from '../components/layout/Section.astro';
-import SectionTitle from '../components/ui/SectionTitle.astro';
+import HomeSection from '../components/home/HomeSection.astro';
 import Button from '../components/ui/Button.astro';
 import DiagLink from '../components/ui/DiagLink.astro';
 import CtaSection from '../components/sections/CtaSection.astro';
-import MethodSteps from '../components/sections/MethodSteps.astro';
 import Positioning from '../components/sections/Positioning.astro';
 import VoicesStats from '../components/sections/VoicesStats.astro';
 import SiteMovie from '../components/ui/SiteMovie.astro';
@@ -67,6 +65,18 @@ const overview = [
   ],
   ['ミッション', SITE.mission],
 ];
+
+// 教育 × 実践 × リフレクション の3ステップ(MethodSteps.astro と同じ文。このページでは、箱ではなく罫線の行で出す)
+const methodSteps = [
+  { title: '教育', body: '独自のメソドロジーで、現状分析・戦略・問題解決・対話などのポータブルスキルを身につける' },
+  { title: '実践', body: '学んだことを自分の現場で行動・体現し、手触りのある「変化」を起こす' },
+  { title: 'リフレクション', body: '1on1やグループで実践結果を振り返り、何を学んだかを言葉にして、次の行動を再設計する' },
+];
+
+// 2026年12月9日: トップページと同じ組み方に作り直した(docs/02_design-system.md §2c)。
+//   章は HomeSection(左に見出し、右に中身)。箱で囲まず、罫線と余白で区切る。文は変えていない
+const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4';
+const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
 ---
 
 <Base
@@ -75,28 +85,32 @@ const overview = [
 >
   <Breadcrumb items={[{ label: '会社案内' }]} />
 
-  <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-16 md:pt-16 md:pb-24 lg:px-10">
-    <h1 class="text-[28px] font-bold md:text-4xl">会社案内</h1>
-    <p class="mt-6 text-xl font-bold text-primary-700 md:text-2xl">
-      人の成長が、価値を倍増させる。
-    </p>
-    <p class="mt-4 max-w-[42em]">
-      はじめまして。このページには、私たちがどんな会社で、なぜこの仕事をしているのかをまとめました。5分ほどで読めます。読み終えたとき、<strong>「一度、話してみようかな」</strong>と思っていただけたら、うれしいです。
-    </p>
-    <p class="mt-8 text-sm text-muted">先に、ご自身の現在地を測ることもできます。</p>
-    <DiagLink loc="about_top" class="mt-3" />
+  <div class="bg-lp-cream text-lp-carbon">
+    <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-16 md:pt-16 md:pb-24 lg:px-10">
+      <p class="flex items-center gap-3 text-xs font-bold tracking-[0.2em] text-lp-muted">
+        <span class="h-2.5 w-2.5 flex-none bg-brand-orange" aria-hidden="true"></span>
+        {SITE.companyName}
+      </p>
+      <h1 class="mt-5 text-[32px] leading-[1.3] font-bold md:text-[44px]">会社案内</h1>
+      <p class="mt-6 text-xl leading-[1.5] font-bold md:text-2xl">人の成長が、価値を倍増させる。</p>
+      <p class="mt-4 max-w-[38em]">
+        はじめまして。このページには、私たちがどんな会社で、なぜこの仕事をしているのかをまとめました。5分ほどで読めます。読み終えたとき、<strong>「一度、話してみようかな」</strong>と思っていただけたら、うれしいです。
+      </p>
+      <p class="mt-8 text-sm text-lp-muted">先に、ご自身の現在地を測ることもできます。</p>
+      <DiagLink loc="about_top" class="mt-3" />
+    </div>
   </div>
 
   <SiteMovie />
 
-  <Section tone="subtle" narrow>
-    <SectionTitle>「まいど！」に込めた想い</SectionTitle>
-    <div class="rounded-lg border border-edge bg-white p-6 md:p-8">
-      <p class="mb-4 text-lg font-bold text-primary-700">「まいど！最近、元気ないな？」</p>
-      <p class="mb-4">
+  <HomeSection tone="white" labelledby="about-origin" no="01" label="原点">
+    <Fragment slot="title">「まいど！」に<span class="block">込めた想い</span></Fragment>
+    <p class="border-t border-lp-carbon pt-6 text-xl leading-[1.6] font-bold md:text-2xl">「まいど！最近、元気ないな？」</p>
+    <div class="mt-6 max-w-[42em] space-y-4">
+      <p>
         代表の玉岡が育った大阪の商店街では、こんな声が毎日飛び交っていました。八百屋さんは体調を気遣い、魚屋さんは「兄ちゃん、大きくなったなぁ」と成長を喜んでくれる。そこにあったのは、売買を超えて<strong>互いの成長を喜び合う文化</strong>でした。
       </p>
-      <p class="mb-4">
+      <p>
         いま、あなたの職場に、こんな声はあるでしょうか。頑張っているのに、誰にも見守られていない。私たちは仕事の中で、そんなリーダーにたくさん出会ってきました。
       </p>
       <p>
@@ -104,17 +118,12 @@ const overview = [
       </p>
     </div>
     <p class="mt-6">
-      <a
-        href="/story/"
-        class="inline-flex min-h-11 items-center text-sm font-bold text-primary-700 underline-offset-4 hover:underline"
-      >
-        この原点から続く物語「私たちがこの仕事をする理由」を読む →
-      </a>
+      <a href="/story/" class={textLink}>この原点から続く物語「私たちがこの仕事をする理由」を読む</a>
     </p>
-  </Section>
+  </HomeSection>
 
-  {/* 縦書きの遺訓: 明治の言葉に合わせた、サイトで一度きりのネイビー全幅セクション */}
-  <section id="legacy" class="bg-primary-900">
+  {/* 縦書きの遺訓: 明治の言葉に合わせた、このページで一度きりの濃い帯 */}
+  <section id="legacy" class="lp-dark bg-lp-deep">
     <div class="mx-auto max-w-[1120px] px-5 py-20 md:py-28 lg:px-10">
       <p class="text-center text-xs font-bold tracking-[0.24em] text-white/70">
         代表が事業に込める思い
@@ -144,112 +153,88 @@ const overview = [
     </div>
   </section>
 
-  <Section tone="subtle">
-    <SectionTitle>「人を遺す」という指針</SectionTitle>
-    <p class="mb-4 max-w-[42em]">
-      後藤新平は、明治から昭和初期にかけて活躍した政治家・医師です。東京市長、初代満鉄総裁、内務大臣などを歴任しました。事業や資産そのものよりも、次代を担う人を育て、遺すことにこそ最も大きな価値がある──この言葉には、そんな思いが込められています。
-    </p>
-    <p class="mb-8 max-w-[42em] text-muted">経営の言葉に置き換えると、こうなります。</p>
-    <div class="grid gap-4 md:grid-cols-3 md:gap-6" data-reveal="group">
+  <HomeSection tone="cream" labelledby="about-legacy" no="02" label="指針">
+    <Fragment slot="title">「人を遺す」<span class="block">という指針</span></Fragment>
+    <div class="border-t border-lp-carbon pt-6">
+      <p class="max-w-[42em]">
+        後藤新平は、明治から昭和初期にかけて活躍した政治家・医師です。東京市長、初代満鉄総裁、内務大臣などを歴任しました。事業や資産そのものよりも、次代を担う人を育て、遺すことにこそ最も大きな価値がある──この言葉には、そんな思いが込められています。
+      </p>
+      <p class="mt-6 text-sm text-lp-muted">経営の言葉に置き換えると、こうなります。</p>
+    </div>
+    <ol class="mt-3 border-t border-lp-carbon/20" data-reveal="group">
       {legacyLadder.map((step) => (
-        <div
+        <li
           class:list={[
-            'rounded-lg border p-6',
-            step.top ? 'border-primary-700 bg-primary-700 text-white' : 'border-edge bg-white',
-            step.rank === '中' && 'md:mt-8',
-            step.rank === '下' && 'md:mt-16',
+            'grid grid-cols-[40px_1fr] items-baseline gap-x-4 border-b border-lp-carbon/20 py-5 md:grid-cols-[40px_160px_1fr]',
+            step.top && 'border-l-2 border-l-brand-orange bg-white pl-4',
           ]}
         >
-          <p class="flex items-center gap-3">
-            <span
-              class:list={[
-                'flex h-9 w-9 flex-none items-center justify-center rounded-full text-sm font-bold',
-                step.top ? 'bg-brand-orange text-white' : 'bg-paper-subtle text-muted',
-              ]}
-            >
-              {step.rank}
-            </span>
-            <span class="text-lg font-bold">{step.label}</span>
-          </p>
-          <p class:list={['mt-3 text-sm', step.top ? 'text-white/90' : 'text-muted']}>
-            {step.body}
-          </p>
-        </div>
+          <span class:list={['text-lg font-bold', step.top ? 'text-lp-carbon' : 'text-lp-muted']}>{step.rank}</span>
+          <span class:list={['font-bold', step.top ? 'text-xl' : 'text-lg']}>{step.label}</span>
+          <span class="col-start-2 mt-1 text-sm text-lp-muted md:col-start-3 md:mt-0">{step.body}</span>
+        </li>
       ))}
-    </div>
+    </ol>
 
-    <div class="mt-12 rounded-lg border border-edge bg-white p-8 text-center md:p-10" data-reveal>
-      <p class="mx-auto max-w-[26em] text-lg font-bold text-balance text-primary-700 md:text-xl">
+    <div class="mt-12 border-l-2 border-brand-orange pl-5" data-reveal>
+      <p class="max-w-[26em] text-xl leading-[1.6] font-bold md:text-2xl">
         自分が抜けても、自ら判断し、顧客価値を生み、さらに人を育てられる人を遺せるか。
       </p>
-      <p class="mt-4 text-sm text-muted">
-        私たちは、この問いを事業として突き詰めていきます。
-      </p>
+      <p class="mt-3 text-sm text-lp-muted">私たちは、この問いを事業として突き詰めていきます。</p>
     </div>
 
-    <p class="mx-auto mt-10 max-w-[42em]" data-reveal>
+    <p class="mt-10 max-w-[42em]" data-reveal>
       だから、私たちのプログラムは、代行ではなく伴走を。答えではなく、ご自身で再現できる考え方と行動の型をお渡しします。「人を遺す」こと。それが、すべての支援に共通するゴールです。
     </p>
-    <p class="mx-auto mt-4 max-w-[42em]" data-reveal>
+    <p class="mt-4 max-w-[42em]" data-reveal>
       企業のご支援でも同じです。私たちが去ったあとに残るのは、報告書ではなく、自分たちで考えて進められる人と、そのやり方です。
     </p>
 
     {/* 感情が動いた直後の受け皿(中間CTA)。控えめに一つだけ置く */}
-    <div class="mx-auto mt-12 max-w-[42em] rounded-lg border border-edge bg-white p-6 text-center" data-reveal>
+    <div class="mt-10 border-t border-lp-carbon/20 pt-5" data-reveal>
       <p class="text-sm">ここまで読んで、少し話してみたくなった方へ。<strong>売り込みはしません。</strong></p>
-      <p class="mt-2">
-        <a
-          href="/contact/"
-          data-track="cta_contact_click"
-          data-loc="about_mid"
-          class="inline-flex min-h-11 items-center text-sm font-bold text-primary-700 underline underline-offset-4"
-        >
-          個別相談・お問い合わせ →
-        </a>
+      <p>
+        <a href="/contact/" data-track="cta_contact_click" data-loc="about_mid" class={textLink}>個別相談・お問い合わせ</a>
       </p>
     </div>
-  </Section>
+  </HomeSection>
 
-  <Section narrow>
-    <SectionTitle>ミッション・ビジョン・行動指針</SectionTitle>
-    <div class="space-y-6">
-      <div class="rounded-lg border border-edge bg-white p-6" data-reveal>
-        <p class="mb-2 text-xs font-bold tracking-widest text-primary-500">ミッション(使命)</p>
-        <p class="leading-loose">
+  <HomeSection tone="white" labelledby="about-mission" no="03" label="理念">
+    <Fragment slot="title">ミッション・ビジョン・<span class="block">行動指針</span></Fragment>
+    <div class="border-t border-lp-carbon">
+      <div class="border-b border-lp-carbon/20 py-7" data-reveal>
+        <p class={smallLabel}>ミッション(使命)</p>
+        <p class="mt-3 max-w-[42em]">
           成長の土台となるポータブルスキルを構築し、個人と組織の持続的な発展を促進することで、社会に貢献できる人材を輩出します。
         </p>
-        <p class="mt-4 border-t border-edge pt-4 text-sm font-bold leading-loose text-primary-700">
+        <p class="mt-4 max-w-[42em] border-l-2 border-brand-orange pl-4 text-sm font-bold">
           つまり ── どこの会社でも通用する仕事の土台をあなたと一緒につくり、あなたが誰かを育てる側になるまで伴走する、ということです。
         </p>
       </div>
-      <div class="rounded-lg border border-edge bg-white p-6" data-reveal>
-        <p class="mb-2 text-xs font-bold tracking-widest text-primary-500">ビジョン(目指す姿)</p>
-        <p class="leading-loose">
+      <div class="border-b border-lp-carbon/20 py-7" data-reveal>
+        <p class={smallLabel}>ビジョン(目指す姿)</p>
+        <p class="mt-3 max-w-[42em]">
           すべての人が自らの成長を実感し、その喜びを仕事に見出せる社会を創造します。「教育と実践の融合」というアプローチで、人と組織の可能性を最大限に引き出す最高のパートナーとなります。
         </p>
-        <p class="mt-4 border-t border-edge pt-4 text-sm font-bold leading-loose text-primary-700">
+        <p class="mt-4 max-w-[42em] border-l-2 border-brand-orange pl-4 text-sm font-bold">
           目指しているのは、「成長がうれしい」と言える人と職場を、この国に増やすことです。
         </p>
       </div>
-      <div data-reveal>
-        <p class="mb-2 text-xs font-bold tracking-widest text-primary-500">行動指針</p>
-        <p class="mb-4 text-sm text-muted">
+      <div class="pt-7" data-reveal>
+        <p class={smallLabel}>行動指針</p>
+        <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
           行動指針は、お客様への約束でもあると考えています。それぞれの指針が、あなたにとって何を意味するのかを添えました。
         </p>
-        <ol class="space-y-3">
+        <ol class="mt-4 border-t border-lp-carbon/20">
           {principles.map((principle, i) => (
-            <li class="flex gap-4 rounded-lg border border-edge bg-white p-5">
-              <span
-                class="flex h-8 w-8 flex-none items-center justify-center rounded-md bg-primary-700 text-sm font-bold text-white"
-                aria-hidden="true"
-              >
-                {i + 1}
-              </span>
+            <li class="grid grid-cols-[32px_1fr] gap-x-4 border-b border-lp-carbon/20 py-5">
+              <span class="font-display pt-0.5 text-2xl leading-none font-normal" aria-hidden="true">{i + 1}</span>
               <div>
-                <h3 class="font-semibold text-primary-700">{principle.title}</h3>
-                <p class="mt-1 text-sm text-muted">{principle.body}</p>
-                <p class="mt-2 text-sm font-bold text-primary-700">
-                  <span class="text-brand-teal" aria-hidden="true">→ </span>{principle.vow}
+                <h3 class="font-bold">{principle.title}</h3>
+                <p class="mt-1 max-w-[42em] text-sm text-lp-muted">{principle.body}</p>
+                <p class="mt-2 flex gap-2.5 text-sm font-bold">
+                  <span class="mt-[0.85em] h-px w-3 flex-none bg-brand-orange" aria-hidden="true"></span>
+                  <span>{principle.vow}</span>
                 </p>
               </div>
             </li>
@@ -257,54 +242,59 @@ const overview = [
         </ol>
       </div>
     </div>
-  </Section>
+  </HomeSection>
 
-  <Section tone="subtle" narrow>
-    <SectionTitle>なぜ「ポータブルスキル」なのか</SectionTitle>
-    <p class="mb-4">
-      成果を出せない真の原因は、多くの場合、専門知識ではなく<strong>ポータブルスキルの欠如</strong>にあります。現状分析力、問題解決力、目標設定力、コミュニケーション力。業種や職種が変わっても持ち運べる、価値を生み出す実践的能力です。
+  <HomeSection tone="chalk" labelledby="about-portable" no="04" label="土台">
+    <Fragment slot="title">なぜ「ポータブルスキル」<span class="block">なのか</span></Fragment>
+    <div class="max-w-[42em] space-y-4 border-t border-lp-carbon pt-6">
+      <p>
+        成果を出せない真の原因は、多くの場合、専門知識ではなく<strong>ポータブルスキルの欠如</strong>にあります。現状分析力、問題解決力、目標設定力、コミュニケーション力。業種や職種が変わっても持ち運べる、価値を生み出す実践的能力です。
+      </p>
+      <p>
+        専門知識は仕事をすれば自然と身につきます。しかしポータブルスキルは、自ら機会をつくらない限り、いつまでも身につきません。私たちはこの「土台」を、専門知識の<strong>価値倍増装置</strong>として育てます。
+      </p>
+      <p class="text-xs text-lp-muted">
+        ※「ポータブルスキル」は厚生労働省も定義・推進する概念です(業種や職種が変わっても持ち運びができる職務遂行上のスキル)。
+      </p>
+    </div>
+    <p class="mt-4">
+      <a href="/portable-skills/" class={textLink}>ポータブルスキルの解説を読む(定義・代表例・重要性)</a>
     </p>
-    <p class="mb-4">
-      専門知識は仕事をすれば自然と身につきます。しかしポータブルスキルは、自ら機会をつくらない限り、いつまでも身につきません。私たちはこの「土台」を、専門知識の<strong>価値倍増装置</strong>として育てます。
-    </p>
-    <p class="text-xs text-muted">
-      ※「ポータブルスキル」は厚生労働省も定義・推進する概念です(業種や職種が変わっても持ち運びができる職務遂行上のスキル)。
-    </p>
-    <p class="mt-6">
-      <a
-        href="/portable-skills/"
-        class="inline-flex min-h-11 items-center text-sm font-bold text-primary-700 underline-offset-4 hover:underline"
-      >
-        ポータブルスキルの解説を読む(定義・代表例・重要性) →
-      </a>
-    </p>
-  </Section>
+  </HomeSection>
 
-  <Section>
-    <SectionTitle>私たちのやり方</SectionTitle>
-    <p class="mb-8 max-w-[42em]">
+  <HomeSection tone="white" labelledby="about-method" no="05" label="やり方">
+    <Fragment slot="title">私たちのやり方</Fragment>
+    <p class="max-w-[42em] border-t border-lp-carbon pt-6">
       知識を教えて終わりにはしません。教育 × 実践 × リフレクションの循環で、<strong>「わかる」を「できる」に変えます。</strong>
     </p>
-    <MethodSteps />
-    <p class="mt-6 text-sm text-muted">
+    <ol class="mt-6 border-t border-lp-carbon/20">
+      {methodSteps.map((step, i) => (
+        <li class="grid grid-cols-[32px_1fr] items-baseline gap-x-4 border-b border-lp-carbon/20 py-5 md:grid-cols-[32px_160px_1fr]">
+          <span class="font-display text-2xl leading-none font-normal" aria-hidden="true">{i + 1}</span>
+          <h3 class="text-lg font-bold">{step.title}</h3>
+          <p class="col-start-2 mt-1 text-sm text-lp-muted md:col-start-3 md:mt-0">{step.body}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="mt-6 max-w-[42em] text-sm text-lp-muted">
       受講アンケートには「毎回楽しく参加できた」という声が並びます。学びは、しかめっ面でやるものではないと思っています。
     </p>
-  </Section>
+  </HomeSection>
 
-  <Section tone="subtle">
-    <SectionTitle>研修でも、コンサルでもなく</SectionTitle>
-    <Positioning />
-  </Section>
+  <HomeSection tone="cream" labelledby="about-position" no="06" label="立ち位置">
+    <Fragment slot="title">研修でも、<span class="block">コンサルでもなく</span></Fragment>
+    <Positioning plain />
+  </HomeSection>
 
-  <Section>
-    <SectionTitle>数字と、声。</SectionTitle>
-    <VoicesStats />
-  </Section>
+  <HomeSection tone="white" labelledby="about-voices" no="07" label="実績">
+    <Fragment slot="title">数字と、声。</Fragment>
+    <VoicesStats plain />
+  </HomeSection>
 
   {/* 未来を語る、感情のクライマックス。事実の主張はせず、目指す情景と信念だけを書く */}
-  <Section tone="subtle" narrow>
-    <SectionTitle>私たちが見ている未来</SectionTitle>
-    <div class="space-y-6" data-reveal>
+  <HomeSection tone="chalk" labelledby="about-future" no="08" label="未来">
+    <Fragment slot="title">私たちが<span class="block">見ている未来</span></Fragment>
+    <div class="max-w-[42em] space-y-6 border-t border-lp-carbon pt-6" data-reveal>
       <p>私たちが見ているのは、そう遠くない未来です。</p>
       <p>
         月曜の朝の会議で、若手が自分の言葉で論点を語りはじめる。任せた仕事が、思っていたより良い形になって返ってくる。「あの人がいないと回らない」ではなく、<strong>「あの人のおかげで、みんなができるようになった」</strong>と言われる人が、組織の真ん中で笑っている。
@@ -318,53 +308,35 @@ const overview = [
       <p>
         だから今日も、目の前のひとりに全力で伴走します。10年後のあなたが「あのとき、一歩を踏み出してよかった」と笑っていられるように。
       </p>
-      <p class="pt-2 font-bold text-primary-700">あなたの現場から、始めませんか。</p>
+      <p class="text-xl leading-[1.6] font-bold md:text-2xl">あなたの現場から、始めませんか。</p>
     </div>
-    <div class="mt-12 flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-5" data-reveal>
-      <svg
-        class="w-full max-w-[520px] text-brand-teal"
-        viewBox="0 0 520 26"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path d="M1 25h518" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-        <path d="M452 25a15 15 0 0 1 30 0Z" fill="var(--color-brand-orange)" />
-      </svg>
-      <span class="flex-none text-xs font-bold tracking-[0.24em] text-muted sm:pb-0.5">
-        まいど、から始まる未来
-      </span>
+    <div class="mt-10 flex items-end gap-4" data-reveal aria-hidden="true">
+      <span class="h-px flex-1 bg-lp-carbon/25"></span>
+      <span class="h-2.5 w-2.5 flex-none bg-brand-orange"></span>
+      <span class="flex-none text-xs font-bold tracking-[0.24em] text-lp-muted">まいど、から始まる未来</span>
     </div>
-  </Section>
+  </HomeSection>
 
-  <Section narrow>
-    <SectionTitle>会社概要</SectionTitle>
-    <table class="w-full overflow-hidden rounded-lg border border-edge bg-white text-sm">
-      <tbody>
-        {overview.map(([label, value]) => (
-          <tr class="border-b border-edge last:border-b-0">
-            <th
-              scope="row"
-              class="w-[30%] bg-paper-subtle px-4 py-3 text-left align-top font-bold text-muted"
-            >
-              {label}
-            </th>
-            <td class="px-4 py-3">{value}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+  <HomeSection tone="white" labelledby="about-overview" no="09" label="概要">
+    <Fragment slot="title">会社概要</Fragment>
+    <dl class="border-t border-lp-carbon text-sm">
+      {overview.map(([label, value]) => (
+        <div class="grid gap-1 border-b border-lp-carbon/20 py-4 md:grid-cols-[140px_1fr] md:gap-6">
+          <dt class="font-bold text-lp-muted">{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
 
-    <div class="mt-16 text-center">
-      <p class="leading-loose text-muted">
-        想いから始まる、すべて。<br />
-        理性を超えた情熱が行動を生み、人から人へと響き合う。<br />
-        私たちが、その架け橋になります。
-      </p>
-      <p class="mt-10">
-        <Button href="/profile/" variant="secondary">代表プロフィールを見る</Button>
-      </p>
-    </div>
-  </Section>
+    <p class="mt-12 max-w-[42em] leading-loose text-lp-muted">
+      想いから始まる、すべて。<br />
+      理性を超えた情熱が行動を生み、人から人へと響き合う。<br />
+      私たちが、その架け橋になります。
+    </p>
+    <p class="mt-8">
+      <Button href="/profile/" variant="secondary">代表プロフィールを見る</Button>
+    </p>
+  </HomeSection>
 
   <CtaSection />
 </Base>
