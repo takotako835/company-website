@@ -14,6 +14,8 @@ export interface Plan {
   headline: string;
   /** 税込・円 */
   price: number;
+  /** 期間の目安(か月)。月あたりの金額を出すのに使う */
+  months: number;
   /** こういう方に */
   forWhom: string;
   /** 選ぶと、どうなるか */
@@ -30,6 +32,7 @@ export const PLANS: Plan[] = [
     name: '基礎コース',
     headline: '基本のフォームを、身につける',
     price: 49800,
+    months: 2,
     forWhom: 'まず型を知りたい。あとは自分で回していける。',
     gain: '「何から手をつければいいか分からない」が、手順に変わります。',
     body: '1対1の講座 全4回(隔週・約2か月)',
@@ -39,6 +42,7 @@ export const PLANS: Plan[] = [
     name: '実践コース',
     headline: 'フォームを、仕事の結果につなげる',
     price: 148000,
+    months: 4,
     forWhom: '分かったつもりで終わらせたくない。ひとりだと、元に戻ってしまう。',
     gain: '型は、知っただけでは元に戻ります。2週間ごとに実際の仕事で使い、その結果を持ち寄って直します。',
     body: '1対1の講座 全4回+隔週の1on1 全4回(約4か月・計8回)',
@@ -49,6 +53,7 @@ export const PLANS: Plan[] = [
     name: '専属コース',
     headline: 'あなたの課題に、長く伴走する',
     price: 298000,
+    months: 6,
     forWhom: '異動・昇進・転職など、期限のある課題がある。',
     gain: '1on1の回数が実践コースの倍。本番の前には、資料や話す内容を事前に見ます。',
     body: '1対1の講座 全4回+隔週の1on1 全8回(約6か月・計12回)。面接や面談、プレゼンなどの本番の前には、資料や話す内容を事前に見て、お返しします。代表ひとりが担当するため、各期 数名までです。',
@@ -123,6 +128,19 @@ export const CASES_NOTE =
   '※当社の1対1の講座を受けた方の例です(当社のサービス紹介資料より)。個人の例であり、同じ結果を約束するものではありません。';
 
 export const formatYen = (value: number): string => value.toLocaleString('ja-JP');
+
+/**
+ * 月あたりの金額(総額 ÷ 期間。100円単位に丸める)。ジムの月会費と比べられるようにするための目安で、
+ * 分割払いの金額ではない。出すときは「総額を期間で割った目安」と必ず添える(2026年12月9日 追加)
+ */
+export const perMonth = (plan: Plan): number => Math.round(plan.price / plan.months / 100) * 100;
+export const PER_MONTH_NOTE = '月あたりの金額は、総額を期間で割った目安です。';
+
+/**
+ * 5つの力を、講座のどの回で扱うか(SESSIONS の並び。1〜4)。
+ * 診断の結果画面で「あなたの伸びしろは、講座の第◯回で扱います」と出すのに使う(2026年12月9日 追加)
+ */
+export const SESSION_OF_SKILL: Record<string, number> = { analysis: 1, goal: 2, strategy: 2, solve: 3, comm: 4 };
 
 // 始めやすくするための3つの決まり(2026年12月6日・ユーザー決定「すべて推奨で」)。
 // 金額は上の料金から計算する。料金を変えたら、ここも自動で変わる。

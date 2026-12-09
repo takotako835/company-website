@@ -1,0 +1,27 @@
+---
+import { CONSULT } from '../../lib/site';
+import { planTerms } from '../../lib/lp/yoyuuPlans';
+
+// 申し込む前の、3つの約束(相談料を充てる/途中でやめられる/基礎から実践へ進める)。
+// 2026年12月9日: 開いて読む行から、料金のすぐ下に常に見える形へ出した(料金だけが見えて、安心できる条件が隠れていたため)。
+// 文と金額は yoyuuPlans.ts の planTerms から読む。HPのサービスのページと、広告LP 2本で共用
+---
+
+<div>
+  <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">申し込む前の、3つの約束</p>
+  <ol class="mt-3 border-t border-lp-carbon/20">
+    {
+      planTerms(CONSULT.normal).map((term, index) => (
+        <li class="grid grid-cols-[28px_1fr] gap-x-3 border-b border-lp-carbon/20 py-4">
+          <span class="font-display pt-0.5 text-2xl leading-none font-normal text-lp-carbon" aria-hidden="true">
+            {index + 1}
+          </span>
+          <div>
+            <p class="font-bold text-lp-carbon">{term.title}</p>
+            <p class="mt-1 max-w-[42em] text-sm text-lp-muted">{term.body}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</div>

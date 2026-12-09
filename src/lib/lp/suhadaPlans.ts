@@ -2,7 +2,7 @@
 // 変えているのは、筋トレのたとえを使っていた言い回しだけ。料金を変えるときは yoyuuPlans.ts を直す
 import { PLANS as BASE_PLANS, SESSIONS as BASE_SESSIONS, type Plan } from './yoyuuPlans';
 
-export { ALTERNATIVES, CASES, CASES_NOTE, formatYen, planTerms } from './yoyuuPlans';
+export { ALTERNATIVES, CASES, CASES_NOTE, PER_MONTH_NOTE, SESSION_OF_SKILL, formatYen, perMonth, planTerms } from './yoyuuPlans';
 
 const headlines: Record<Plan['id'], string> = {
   basic: '基本のベースを、整える',

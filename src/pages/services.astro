@@ -9,7 +9,8 @@ import CtaSection from '../components/sections/CtaSection.astro';
 import CaseList from '../components/sections/CaseList.astro';
 import PricingPolicy from '../components/sections/PricingPolicy.astro';
 import { CONSULT, SITE, consultPriceLabel } from '../lib/site';
-import { PLANS, formatYen, planTerms } from '../lib/lp/yoyuuPlans';
+import { PER_MONTH_NOTE, PLANS, formatYen, perMonth } from '../lib/lp/yoyuuPlans';
+import PlanPromises from '../components/ui/PlanPromises.astro';
 import { QUESTIONS } from '../lib/lp/yoyuuDiag';
 
 // 2026年12月9日 作り直し(ユーザー決定): 主な相手を「自分磨きをしている人」に合わせ、長さを約3分の1にした。
@@ -392,6 +393,7 @@ const supportPrinciples = [
                   <span class="text-sm font-bold">円</span>
                   <span class="text-xs text-lp-muted">(税込)</span>
                 </p>
+                <p class="mt-1.5 text-xs text-lp-muted">月あたり 約{formatYen(perMonth(plan))}円(約{plan.months}か月)</p>
                 <h4 class="mt-2 font-bold">{plan.headline}</h4>
                 <p class="mt-1 text-sm text-lp-muted">{plan.body}</p>
                 <p class="mt-1 text-sm text-lp-muted">こういう方に: {plan.forWhom}</p>
@@ -399,12 +401,10 @@ const supportPrinciples = [
             ))}
           </ul>
           <p class="mt-4 max-w-[42em] text-sm text-lp-muted">
-            どのコースも、講座は1回 最大90分、1on1は1回60分です。回と回のあいだに出てきた質問は、LINEで受け付けます。すべて1対1で、グループはありません。
+            どのコースも、講座は1回 最大90分、1on1は1回60分です。回と回のあいだに出てきた質問は、LINEで受け付けます。すべて1対1で、グループはありません。{PER_MONTH_NOTE}
           </p>
-          <div class="mt-4 border-t border-lp-carbon/20">
-            {planTerms(CONSULT.normal).map((term) => (
-              <Fold title={term.title}>{term.body}</Fold>
-            ))}
+          <div class="mt-8 max-w-[42em]">
+            <PlanPromises />
           </div>
 
           <div class="mt-8 border-t border-lp-carbon/20 pt-5">

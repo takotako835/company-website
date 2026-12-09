@@ -15,7 +15,8 @@ import Fold from '../../../components/ui/Fold.astro';
 import { CONSULT, LINE_ID, SITE, consultPriceLabel, lineMessageUrl } from '../../../lib/site';
 import { QUESTIONS } from '../../../lib/lp/suhadaDiag';
 import { HAND } from '../../../lib/lp/suhadaHand';
-import { ALTERNATIVES, CASES, CASES_NOTE, PLANS, SESSIONS, formatYen, planTerms } from '../../../lib/lp/suhadaPlans';
+import { ALTERNATIVES, CASES, CASES_NOTE, PLANS, SESSIONS, formatYen, PER_MONTH_NOTE, perMonth } from '../../../lib/lp/suhadaPlans';
+import PlanPromises from '../../../components/ui/PlanPromises.astro';
 import { VOICES, VOICES_NOTE } from '../../../lib/lp/suhadaVoices';
 import symbolOrange from '../../../assets/maido_symbol_orange.png';
 import tamaoka from '../../../assets/tamaoka.jpg';
@@ -787,6 +788,7 @@ const beforeAfter = [
                 <span class="text-sm font-bold">円</span>
                 <span class="text-xs text-lp-muted">(税込)</span>
               </p>
+              <p class="mt-1.5 text-xs text-lp-muted">月あたり 約{formatYen(perMonth(plan))}円(約{plan.months}か月)</p>
               <h3 class:list={['mt-2 leading-[1.6] font-bold text-lp-carbon', plan.recommended && 'text-lg']}>{plan.headline}</h3>
               <p class="mt-1 text-sm">{plan.body}</p>
               {plan.recommended && <p class="mt-3 border-t border-lp-carbon/20 pt-3 text-sm font-bold text-lp-carbon">{plan.gain}</p>}
@@ -797,13 +799,11 @@ const beforeAfter = [
       </ul>
 
       <p class="mt-6 text-sm">
-        どのコースも、講座は1回 最大90分、1on1は1回60分です。回と回のあいだに出てきた質問は、LINEで受け付けます。
+        どのコースも、講座は1回 最大90分、1on1は1回60分です。回と回のあいだに出てきた質問は、LINEで受け付けます。{PER_MONTH_NOTE}
       </p>
 
-      <div class="mt-6 border-t border-lp-carbon/20">
-        {planTerms(CONSULT.normal).map((term) => (
-          <Fold heading title={term.title}>{term.body}</Fold>
-        ))}
+      <div class="mt-8">
+        <PlanPromises />
       </div>
 
       <!-- 代表から(本人の言葉で、短く) -->
@@ -975,6 +975,7 @@ const beforeAfter = [
     import { buildResultPdf } from '../../../lib/lp/suhadaResultPdf';
     import { applyPhrases } from '../../../lib/lp/phrase';
     import { POWER_FLOW } from '../../../lib/fivePowers';
+    import { SESSION_OF_SKILL } from '../../../lib/lp/suhadaPlans';
     import {
       ANIM_DURATION,
       ANIM_STILL_AT,
@@ -1390,6 +1391,11 @@ const beforeAfter = [
       // 開かなかった方のために、ブラウザで開き直す案内と、送る言葉のコピー、LINEのIDを置く
       // 伸ばすところが、仕事の順番(5つ)のどこにあたるか
       const flowIndex = POWER_FLOW.findIndex((step) => step.id === grow.id);
+      // 伸びしろの力を、講座のどの回で扱うか(結果に合わせた案内。LINEの案内より目立たせない)
+      const sessionNo = SESSION_OF_SKILL[grow.id];
+      const courseNote = sessionNo
+        ? `<p class="mt-4 border-t border-lp-carbon/20 pt-4 text-sm text-lp-muted">じっくり整えたい方へ。${esc(grow.name)}は、1対1のコースの講座 第${sessionNo}回(全4回)で扱います。<a href="#lp-plans" data-track="result_course_link" data-loc="lp_suhada_result" class="inline-flex min-h-11 items-center font-bold text-lp-carbon underline underline-offset-4">コースを見る</a></p>`
+        : '';
       const flowNote = flowIndex < 0 ? '' : `<p class="mt-2 text-xs font-bold text-lp-muted">仕事が進む5つの順番の、${flowIndex + 1}番目です(${esc(POWER_FLOW[flowIndex].ask)})。</p>`;
       const lineWord = esc(diagLineMessage(grow));
       const lineHelp = `<details class="group mx-auto mt-4 max-w-[420px] rounded-md border border-lp-carbon/20 bg-white px-4 text-sm">
@@ -1514,6 +1520,7 @@ const beforeAfter = [
             <li class="flex gap-2"><span class="flex-none font-bold tabular-nums">3 / 3</span><span>${esc(grow.next[1])}</span></li>
           </ul>
           <p class="mt-4 text-sm"><strong>続きの2つは、LINEですぐにお届けします。</strong></p>
+          ${courseNote}
         </div>
 
         ${gift}
