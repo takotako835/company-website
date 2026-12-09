@@ -2,7 +2,7 @@
 // 変えているのは、筋トレのたとえを使っていた言い回しだけ。料金を変えるときは yoyuuPlans.ts を直す
 import { PLANS as BASE_PLANS, SESSIONS as BASE_SESSIONS, type Plan } from './yoyuuPlans';
 
-export { ALTERNATIVES, CASES, CASES_NOTE, PER_MONTH_NOTE, PRICE_BASIS, SESSION_OF_SKILL, formatYen, perMonth, planTerms } from './yoyuuPlans';
+export { ALTERNATIVES, CASES, CASES_NOTE, COURSE_TIME, PER_MONTH_NOTE, PRICE_BASIS, WHY_ONE_ON_ONE, SESSION_OF_SKILL, formatYen, perMonth, planTerms } from './yoyuuPlans';
 
 // 筋トレのたとえを使っている行だけ、美容の言葉に言い換える(見出し・一言・「こういう方に」の1行目)
 const words: Record<Plan['id'], { headline: string; lead: string; firstFor?: string }> = {

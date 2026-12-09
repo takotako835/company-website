@@ -8,8 +8,8 @@ import Fold from '../components/ui/Fold.astro';
 import CtaSection from '../components/sections/CtaSection.astro';
 import CaseList from '../components/sections/CaseList.astro';
 import PricingPolicy from '../components/sections/PricingPolicy.astro';
-import { CONSULT, SITE, consultPriceLabel } from '../lib/site';
-import { PER_MONTH_NOTE, PLANS, PRICE_BASIS, formatYen, perMonth } from '../lib/lp/yoyuuPlans';
+import { CONSULT, CONSULT_PROMISE, SITE, consultPriceLabel } from '../lib/site';
+import { COURSE_TIME, PER_MONTH_NOTE, PLANS, PRICE_BASIS, WHY_ONE_ON_ONE, formatYen, perMonth } from '../lib/lp/yoyuuPlans';
 import PlanPromises from '../components/ui/PlanPromises.astro';
 import { QUESTIONS } from '../lib/lp/yoyuuDiag';
 
@@ -366,6 +366,7 @@ const supportPrinciples = [
           <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
             いま引っかかっている場面を1つ伺い、「どこから手を付けるか」の見立てを、その場でお渡しします。相談だけで終えていただいて構いません。
           </p>
+          <p class="mt-3 max-w-[42em] border-l-2 border-brand-orange pl-4 text-sm font-bold">{CONSULT_PROMISE}</p>
           <LineButton class="mt-5 max-w-md" loc="services_step0" />
         </div>
       </li>
@@ -380,7 +381,8 @@ const supportPrinciples = [
             題材は、あなたの実際の仕事です。講座で基本の型を学び、隔週の1on1で、実際の仕事に使います。続けたい方だけが、3つのコースから選びます。
           </p>
 
-          <p class="mt-4 max-w-[42em] text-sm font-bold">{PRICE_BASIS}</p>
+          <p class="mt-4 max-w-[42em] text-sm">{WHY_ONE_ON_ONE}</p>
+          <p class="mt-3 max-w-[42em] text-sm font-bold">{PRICE_BASIS}</p>
 
           {/* コースと料金。広告LPと同じ3つ(2026年12月9日 決定: 個人向けの3コースに限り、HPにも料金を載せる)。料金は yoyuuPlans.ts で一元管理 */}
           <ul class="mt-6 border-t border-lp-carbon/20">
@@ -399,7 +401,9 @@ const supportPrinciples = [
                 <p class="mt-1.5 text-xs text-lp-muted">1回あたり {formatYen(plan.unit)}円 × {plan.sessions}回(月あたり {formatYen(perMonth(plan))}円)</p>
                 <h4 class="mt-2 font-bold">{plan.headline}</h4>
                 <p class="mt-1 text-sm">{plan.lead}</p>
-                <p class="mt-2 text-sm text-lp-muted">{plan.body}</p>
+                <p class="mt-3 text-xs font-bold text-lp-muted">めざす状態</p>
+                <p class="mt-1 text-sm font-bold">{plan.goal}</p>
+                <p class="mt-3 text-sm text-lp-muted">{plan.body}</p>
                 <p class="mt-4 text-xs font-bold text-lp-muted">こういう方に</p>
                 <ul class="mt-1.5 grid gap-1.5 text-sm">
                   {plan.forWhom.map((line) => (
@@ -413,7 +417,7 @@ const supportPrinciples = [
             ))}
           </ul>
           <p class="mt-4 max-w-[42em] text-sm text-lp-muted">
-            どのコースも、講座と1on1は1回60分です。回と回のあいだに出てきた質問は、LINEで受け付けます。すべて1対1で、グループはありません。{PER_MONTH_NOTE}
+            {COURSE_TIME}すべて1対1で、グループはありません。{PER_MONTH_NOTE}
           </p>
           <div class="mt-8 max-w-[42em]">
             <PlanPromises />

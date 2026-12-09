@@ -4,11 +4,18 @@ import Breadcrumb from '../components/layout/Breadcrumb.astro';
 import Section from '../components/layout/Section.astro';
 import SectionTitle from '../components/ui/SectionTitle.astro';
 import { SITE, CONSULT, consultCampaignActive } from '../lib/site';
+import { PLANS, FIRST_SESSION_FEE, UPGRADE_FEE, formatYen, oneOnOneFee } from '../lib/lp/yoyuuPlans';
 
-// 原文: docs/content/tokushoho.html(既存サイトの内容をそのまま移植。文言は変更しない)
+// 原文: docs/content/tokushoho.html(既存サイトの内容を移植)
+// 2026年12月9日(ユーザー決定): 1対1のコースの料金と、やめる場合の条件を足した(サービスのページ・広告LPの「申し込む前の約束」と同じ内容。
+//   金額は yoyuuPlans.ts から読む)。個別相談の条件は、これまでどおり
 // TODO: 原文のキャンセル欄にあった「お支払いページ(payment.html)」へのリンクは、
 // このサイトに該当ページがないため外している。移植が必要か要確認
-const rows: { label: string; body: string; note?: string }[] = [
+const coursePrices = PLANS.map((plan) => `${plan.name} ${formatYen(plan.price)}円(税込)`).join('/');
+const oneOnOneFees = PLANS.slice(1)
+  .map((plan) => `${plan.name} ${formatYen(oneOnOneFee(plan))}円`)
+  .join('・');
+const rows: { label: string; body: string; note?: string; more?: string[] }[] = [
   { label: '販売事業者', body: SITE.companyName },
   { label: '運営責任者', body: '玉岡 諒太(代表取締役)' },
   { label: '所在地', body: SITE.address },
@@ -20,7 +27,10 @@ const rows: { label: string; body: string; note?: string }[] = [
   {
     label: '販売価格',
     body: `個別相談: ${CONSULT.normal}(税込)/ 60分${consultCampaignActive() ? `(${CONSULT.campaignUntilLabel}までのお申し込みは特別価格${CONSULT.campaign}(税込))` : ''}`,
-    note: '勉強会・1on1コーチング: お申し込み前に、書面またはLINEで個別にご提示します',
+    more: [
+      `1対1のコース: ${coursePrices}。個別相談のあとにお申し込みの場合、相談料${CONSULT.normal}を受講料から差し引きます。基礎コースを終えたあと、差額${formatYen(UPGRADE_FEE)}円(税込)で実践コースに進めます`,
+    ],
+    note: '勉強会・そのほかのプログラム: お申し込み前に、書面またはLINEで個別にご提示します',
   },
   {
     label: '販売価格以外の必要料金',
@@ -34,6 +44,7 @@ const rows: { label: string; body: string; note?: string }[] = [
     label: 'お支払い時期',
     body: 'クレジットカード: ご予約確定後、相談実施日の前日まで',
     note: '請求書払い: 請求書記載の期日まで',
+    more: ['1対1のコース: お申し込みの際に、LINEでご案内します'],
   },
   {
     label: 'サービスの提供時期',
@@ -41,7 +52,11 @@ const rows: { label: string; body: string; note?: string }[] = [
   },
   {
     label: 'キャンセル・返金',
-    body: 'サービスの性質上、お支払い後の返金はいたしかねます。日程の変更は前日まで無料で承ります',
+    body: '個別相談: サービスの性質上、お支払い後の返金はいたしかねます。日程の変更は前日まで無料で承ります',
+    more: [
+      '1対1のコース: 1回目の講座を受けて合わないと感じた場合は、2回目の前までにお知らせください。コースの料金はいただきません。お支払いのあとでも、全額をお返しします(個別相談の料金は対象外です)',
+      `2回目以降におやめになる場合、いただくのは、1回目からそれまでに受けた回の分だけです(講座は1回 ${formatYen(FIRST_SESSION_FEE)}円。1on1は1回、${oneOnOneFees}。いずれも税込)。残りはお返しします`,
+    ],
   },
   {
     label: '動作環境',
@@ -82,6 +97,7 @@ const rows: { label: string; body: string; note?: string }[] = [
               ) : (
                 row.body
               )}
+              {row.more?.map((line) => <span class="mt-2 block">{line}</span>)}
               {row.note && <span class="mt-1 block text-muted">{row.note}</span>}
             </td>
           </tr>
