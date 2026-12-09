@@ -9,7 +9,7 @@ import CtaSection from '../components/sections/CtaSection.astro';
 import CaseList from '../components/sections/CaseList.astro';
 import PricingPolicy from '../components/sections/PricingPolicy.astro';
 import { CONSULT, SITE, consultPriceLabel } from '../lib/site';
-import { PER_MONTH_NOTE, PLANS, formatYen, perMonth } from '../lib/lp/yoyuuPlans';
+import { PER_MONTH_NOTE, PLANS, PRICE_BASIS, formatYen, perMonth } from '../lib/lp/yoyuuPlans';
 import PlanPromises from '../components/ui/PlanPromises.astro';
 import { QUESTIONS } from '../lib/lp/yoyuuDiag';
 
@@ -303,7 +303,7 @@ const supportPrinciples = [
 
 <Base
   title={`サービス｜${SITE.serviceName}`}
-  description={`無料の診断(全${totalQuestions}問・約2分)、個別相談(フォームチェック)、1対1のコース(基礎・実践・専属の3つ。講座 全4回と、隔週の1on1)。法人向けのチーム研修・プロジェクト伴走支援も行っています。`}
+  description={`無料の診断(全${totalQuestions}問・約2分)、個別相談(フォームチェック)、1対1のコース(基礎・実践・仕上げの3つ。講座 全4回と、隔週の1on1)。法人向けのチーム研修・プロジェクト伴走支援も行っています。`}
   jsonLd={[faqLd]}
 >
   <Breadcrumb items={[{ label: 'サービス' }]} />
@@ -380,12 +380,15 @@ const supportPrinciples = [
             題材は、あなたの実際の仕事です。講座で基本の型を学び、隔週の1on1で、実際の仕事に使います。続けたい方だけが、3つのコースから選びます。
           </p>
 
+          <p class="mt-4 max-w-[42em] text-sm font-bold">{PRICE_BASIS}</p>
+
           {/* コースと料金。広告LPと同じ3つ(2026年12月9日 決定: 個人向けの3コースに限り、HPにも料金を載せる)。料金は yoyuuPlans.ts で一元管理 */}
           <ul class="mt-6 border-t border-lp-carbon/20">
             {PLANS.map((plan) => (
               <li class="border-b border-lp-carbon/20 py-5">
                 <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span class="font-bold">{plan.name}</span>
+                  <span class="text-xs text-lp-muted">{plan.stage}</span>
                   {plan.recommended && <span class="text-xs font-bold text-lp-muted">迷ったら、こちら</span>}
                 </p>
                 <p class="mt-1 flex items-baseline gap-1.5 whitespace-nowrap">
@@ -393,15 +396,24 @@ const supportPrinciples = [
                   <span class="text-sm font-bold">円</span>
                   <span class="text-xs text-lp-muted">(税込)</span>
                 </p>
-                <p class="mt-1.5 text-xs text-lp-muted">月あたり 約{formatYen(perMonth(plan))}円(約{plan.months}か月)</p>
+                <p class="mt-1.5 text-xs text-lp-muted">1回あたり {formatYen(plan.unit)}円 × {plan.sessions}回(月あたり {formatYen(perMonth(plan))}円)</p>
                 <h4 class="mt-2 font-bold">{plan.headline}</h4>
-                <p class="mt-1 text-sm text-lp-muted">{plan.body}</p>
-                <p class="mt-1 text-sm text-lp-muted">こういう方に: {plan.forWhom}</p>
+                <p class="mt-1 text-sm">{plan.lead}</p>
+                <p class="mt-2 text-sm text-lp-muted">{plan.body}</p>
+                <p class="mt-4 text-xs font-bold text-lp-muted">こういう方に</p>
+                <ul class="mt-1.5 grid gap-1.5 text-sm">
+                  {plan.forWhom.map((line) => (
+                    <li class="flex gap-2.5">
+                      <span class="mt-[0.75em] h-px w-3 flex-none bg-brand-orange" aria-hidden="true" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
               </li>
             ))}
           </ul>
           <p class="mt-4 max-w-[42em] text-sm text-lp-muted">
-            どのコースも、講座は1回 最大90分、1on1は1回60分です。回と回のあいだに出てきた質問は、LINEで受け付けます。すべて1対1で、グループはありません。{PER_MONTH_NOTE}
+            どのコースも、講座と1on1は1回60分です。回と回のあいだに出てきた質問は、LINEで受け付けます。すべて1対1で、グループはありません。{PER_MONTH_NOTE}
           </p>
           <div class="mt-8 max-w-[42em]">
             <PlanPromises />

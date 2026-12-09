@@ -15,7 +15,7 @@ import Fold from '../../../components/ui/Fold.astro';
 import { CONSULT, LINE_ID, SITE, consultPriceLabel, lineMessageUrl } from '../../../lib/site';
 import { QUESTIONS } from '../../../lib/lp/suhadaDiag';
 import { HAND } from '../../../lib/lp/suhadaHand';
-import { ALTERNATIVES, CASES, CASES_NOTE, PLANS, SESSIONS, formatYen, PER_MONTH_NOTE, perMonth } from '../../../lib/lp/suhadaPlans';
+import { ALTERNATIVES, CASES, CASES_NOTE, PLANS, SESSIONS, formatYen, PER_MONTH_NOTE, PRICE_BASIS, perMonth } from '../../../lib/lp/suhadaPlans';
 import PlanPromises from '../../../components/ui/PlanPromises.astro';
 import { VOICES, VOICES_NOTE } from '../../../lib/lp/suhadaVoices';
 import symbolOrange from '../../../assets/maido_symbol_orange.png';
@@ -758,6 +758,7 @@ const beforeAfter = [
       </Fold>
     </div>
     <div id="lp-plans" data-shot class="mt-8">
+      <p class="mb-5 font-bold text-lp-carbon">{PRICE_BASIS}</p>
       <ul class="border-b border-lp-carbon/20 lg:grid lg:grid-cols-3 lg:items-stretch lg:gap-4 lg:border-b-0">
         {
           PLANS.map((plan) => (
@@ -770,6 +771,7 @@ const beforeAfter = [
             >
               <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span class="text-sm font-bold text-lp-carbon">{plan.name}</span>
+                <span class="text-xs text-lp-muted">{plan.stage}</span>
                 {plan.recommended && (
                   <span class="rounded-sm bg-brand-orange px-2 text-xs leading-6 font-bold whitespace-nowrap text-lp-ink">
                     迷ったら、こちら
@@ -788,18 +790,27 @@ const beforeAfter = [
                 <span class="text-sm font-bold">円</span>
                 <span class="text-xs text-lp-muted">(税込)</span>
               </p>
-              <p class="mt-1.5 text-xs text-lp-muted">月あたり 約{formatYen(perMonth(plan))}円(約{plan.months}か月)</p>
+              <p class="mt-1.5 text-xs text-lp-muted">1回あたり {formatYen(plan.unit)}円 × {plan.sessions}回(月あたり {formatYen(perMonth(plan))}円)</p>
               <h3 class:list={['mt-2 leading-[1.6] font-bold text-lp-carbon', plan.recommended && 'text-lg']}>{plan.headline}</h3>
-              <p class="mt-1 text-sm">{plan.body}</p>
+              <p class="mt-1 text-sm">{plan.lead}</p>
+              <p class="mt-2 text-sm text-lp-muted">{plan.body}</p>
               {plan.recommended && <p class="mt-3 border-t border-lp-carbon/20 pt-3 text-sm font-bold text-lp-carbon">{plan.gain}</p>}
-              <p class="mt-1 text-sm text-lp-muted">こういう方に: {plan.forWhom}</p>
+              <p class="mt-4 text-xs font-bold text-lp-muted">こういう方に</p>
+              <ul class="mt-1.5 grid gap-1.5 text-sm">
+                {plan.forWhom.map((line) => (
+                  <li class="flex gap-2.5">
+                    <span class="mt-[0.75em] h-px w-3 flex-none bg-brand-orange" aria-hidden="true" />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
             </li>
           ))
         }
       </ul>
 
       <p class="mt-6 text-sm">
-        どのコースも、講座は1回 最大90分、1on1は1回60分です。回と回のあいだに出てきた質問は、LINEで受け付けます。{PER_MONTH_NOTE}
+        どのコースも、講座と1on1は1回60分です。回と回のあいだに出てきた質問は、LINEで受け付けます。{PER_MONTH_NOTE}
       </p>
 
       <div class="mt-8">
