@@ -304,6 +304,7 @@ const beforeAfter = [
       data-line-id={LINE_ID}
       data-consult={consultPriceLabel()}
       data-company={SITE.companyName}
+      data-service={SITE.serviceName}
     >
       <!-- 1問目 -->
       <div id="lp-diag-intro">
@@ -1519,6 +1520,26 @@ const beforeAfter = [
         )
         .join('');
 
+      // 結果のあとに置く、サービスの短い紹介(2026年12月10日・ユーザー決定)。
+      // 開いた瞬間のポップアップにはしない。自分の数字を見た直後の「で、これは何をしてくれるのか」に答える場所。
+      // 流れは、ピッチ資料と同じ(解決策 → 特徴3つ → このあとの流れ)。行動の入口は、すぐ下のLINEのボタン
+      const about = `<section class="mt-10 border-t border-lp-carbon pt-6" aria-labelledby="lp-about-heading">
+          <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">この診断の、続きの話</p>
+          <h3 id="lp-about-heading" class="mt-3 text-[26px] leading-[1.35] font-black text-lp-carbon"><span class="block">続け方は、もう</span><span class="block">体が知っている。</span></h3>
+          <p class="mt-4"><span class="block">測る。プロに見てもらう。続ける。</span>同じやり方で、仕事の中身を鍛えるのが、「${esc(card.dataset.service ?? '')}」です。</p>
+          <ol class="mt-5 border-t border-lp-carbon/20">
+            <li class="grid grid-cols-[2.5rem_1fr] gap-3 border-b border-lp-carbon/20 py-4"><span class="font-display text-2xl leading-none font-normal text-brand-orange" aria-hidden="true">01</span><span><strong class="block text-lp-carbon">数字から、始める。</strong><span class="mt-1 block text-sm">いま出た${result.total}点が、あなたの Before です。</span></span></li>
+            <li class="grid grid-cols-[2.5rem_1fr] gap-3 border-b border-lp-carbon/20 py-4"><span class="font-display text-2xl leading-none font-normal text-brand-orange" aria-hidden="true">02</span><span><strong class="block text-lp-carbon">鍛える場所に、迷わない。</strong><span class="mt-1 block text-sm"><span class="whitespace-nowrap">次に鍛える1か所は、</span><span class="whitespace-nowrap">「${esc(grow.name)}」です。</span></span></span></li>
+            <li class="grid grid-cols-[2.5rem_1fr] gap-3 border-b border-lp-carbon/20 py-4"><span class="font-display text-2xl leading-none font-normal text-brand-orange" aria-hidden="true">03</span><span><strong class="block text-lp-carbon">教材は、あなたの明日の仕事。</strong><span class="mt-1 block text-sm">型を教え、資料や話し方を、その場で一緒に直します。</span></span></li>
+          </ol>
+          <p class="mt-5 text-xs font-bold text-lp-muted">このあとの流れ</p>
+          <ol class="mt-2 grid gap-1.5 text-sm">
+            <li class="grid grid-cols-[1.25rem_4.5rem_1fr] gap-2"><span class="font-bold tabular-nums text-lp-muted">1</span><strong class="text-lp-carbon">測る</strong><span class="font-bold text-lp-carbon">いま、終わりました</span></li>
+            <li class="grid grid-cols-[1.25rem_4.5rem_1fr] gap-2"><span class="font-bold tabular-nums text-lp-muted">2</span><strong class="text-lp-carbon">受け取る</strong><span class="text-lp-muted">LINEで、伸ばし方の続きと7日間メニュー</span></li>
+            <li class="grid grid-cols-[1.25rem_4.5rem_1fr] gap-2"><span class="font-bold tabular-nums text-lp-muted">3</span><strong class="text-lp-carbon">相談する</strong><span class="text-lp-muted">希望する方だけ。代表と1対1(${consult})</span></li>
+          </ol>
+        </section>`;
+
       resultBox.innerHTML = `
         <p class="text-xs font-bold tracking-[0.24em] text-lp-muted">測定結果</p>
         <h2 class="mt-4 text-lp-carbon" aria-label="${esc(words.typeHeading)}">
@@ -1580,6 +1601,8 @@ const beforeAfter = [
           <p class="mt-4 text-sm"><strong>続きの2つは、LINEですぐにお届けします。</strong></p>
           ${courseNote}
         </div>
+
+        ${about}
 
         ${gift}
 
