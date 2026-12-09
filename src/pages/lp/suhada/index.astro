@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../../../layouts/Base.astro';
+import LpMetaPixel from '../../../components/lp/LpMetaPixel.astro';
 import LpColumnCta from '../../../components/lp/LpColumnCta.astro';
 import LpDiagCta from '../../../components/lp/LpDiagCta.astro';
 import LpFooter from '../../../components/lp/LpFooter.astro';
@@ -135,6 +136,7 @@ const beforeAfter = [
   noindex
   bare
 >
+  <LpMetaPixel slot="head" />
   <!-- 読み進み具合の線(飾り) -->
   <div class="lp-progress" aria-hidden="true"></div>
 

@@ -12,7 +12,10 @@ const { stickySpace = false } = Astro.props;
 
 <footer class:list={['lp-dark bg-lp-deep text-lp-carbon', stickySpace && 'pb-20 md:pb-0']}>
   <div class="mx-auto max-w-[800px] px-5 py-10 text-center lg:px-10">
-    <p class="text-sm font-bold">{SITE.companyName}</p>
+    {/* サービスの名前と、説明の句。その下に、運営している会社 */}
+    <p class="text-sm font-bold">{SITE.serviceName}</p>
+    <p class="mt-1 text-xs text-lp-muted">{SITE.serviceLine}</p>
+    <p class="mt-4 text-xs font-bold">運営 {SITE.companyName}</p>
     <address class="mt-2 text-xs not-italic text-lp-muted">
       {SITE.address.split(" ").map((part) => <span class="inline-block whitespace-nowrap">{part}&nbsp;</span>)}
     </address>

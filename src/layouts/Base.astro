@@ -70,6 +70,8 @@ const organizationLd = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- ページごとに <head> の上のほうへ入れるもの(広告LPの計測など) -->
+    <slot name="head" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, follow" />}

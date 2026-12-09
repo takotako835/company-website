@@ -1,0 +1,51 @@
+---
+// 広告の計測(Meta ピクセル)。広告LP 2本(/lp/yoyuu/・/lp/suhada/)の <head> にだけ入れる。
+// 2026年12月9日 追加(ユーザー支給のコード)。中身は支給のまま。引用符だけ、まっすぐな ' と " に直してある
+//   (支給文は ‘ ’ “ ” になっていて、そのままではスクリプトが動かないため)。
+// 送るもの: ページを開いた(PageView)/ LINEへのリンクを押した(Lead。「コースについて質問」は Schedule)/
+//   診断の結果が出た(CompleteRegistration・同じ端末で1回だけ)。LINEの「共有」のリンクは数えない。
+// 目印にしているもの: a[href*="line.me"]、#lp-diag-result の hidden、LINEの文「コースについて質問」。
+//   これらを変えるときは、ここも合わせる。
+---
+
+<script is:inline>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1973178873374279');
+fbq('track', 'PageView');
+
+document.addEventListener('click', function(e){
+  var a = e.target.closest ? e.target.closest('a[href*="line.me"]') : null;
+  if (!a) return;
+  var s = String(a.href);
+  for (var i = 0; i < 3; i++) {
+    try { var d = decodeURIComponent(s); if (d === s) break; s = d; }
+    catch (err) { break; }
+  }
+  if (s.indexOf('line.me/R/share') !== -1) return;
+  fbq('track', s.indexOf('コースについて質問') !== -1 ? 'Schedule' : 'Lead');
+});
+
+(function(){
+  function watch(){
+    var r = document.getElementById('lp-diag-result');
+    if (!r) return;
+    new MutationObserver(function(){
+      if (r.hidden) return;
+      try { if (localStorage.getItem('fb_diag')) return; localStorage.setItem('fb_diag','1'); } catch (err) {}
+      fbq('track', 'CompleteRegistration');
+    }).observe(r, { attributes: true, attributeFilter: ['hidden'] });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+  else watch();
+})();
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1973178873374279&ev=PageView&noscript=1"
+/></noscript>
