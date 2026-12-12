@@ -8,15 +8,45 @@ import { readMailConfig } from '../../lib/mail';
 // import.meta.env はビルド時に値が焼き込まれてしまうため、実行時の process.env を読む
 const endpoint = readMailConfig(process.env) ? '/api/contact' : '';
 
+// ご相談の種別(2026年12月10日 見直し)。
+//   料金を載せているもの(個別相談・1対1のコース・法人会員)と、都度お見積りのもの(チーム研修・伴走支援)を、名前で分けた。
+//   それまでの「料金・お見積りについて」は、どれの料金かが分からないので、やめた。
+//   key は、URL の ?type= で種別を選んだ状態にするためのもの(法人会員のLPは ?type=houjin で来る)。
+//   メールの件名と本文には label がそのまま入る(src/lib/mail.ts)
 const inquiryTypes = [
-  '個別相談について',
+  { key: 'consult', label: '個別相談について' },
   // コースの名前は、サービスのページ・広告LPと同じ言い方にそろえる(2026年12月9日)
-  '1対1のコース(基礎・実践・仕上げ)について',
-  '法人向け チーム研修について',
-  'プロジェクト伴走支援・コンサルティングについて',
-  '料金・お見積りについて',
-  'その他',
+  { key: 'course', label: '1対1のコース(基礎・実践・仕上げ)について' },
+  { key: 'houjin', label: '法人会員(1対1のコースを、会社名義で)について' },
+  { key: 'team', label: 'チーム研修について(お見積り)' },
+  { key: 'project', label: 'プロジェクト伴走支援・コンサルティングについて(お見積り)' },
+  { key: 'other', label: 'その他' },
 ];
+
+// 種別を選ぶと、その下に出す一言(料金が決まっているのか、お見積りなのかを、送る前に分かるようにする)
+const estimateHint = 'お見積りは、内容を伺ったうえで個別にご案内します。人数と時期が分かれば、ご相談内容にお書きください。';
+// 種別ごとの、ご相談内容の書き方の例と一言(何を書けばよいかで手が止まらないようにする)。ないものは、下の既定の文になる
+const messageGuides: Record<string, { placeholder: string; hint: string }> = {
+  houjin: {
+    placeholder: '例: 通うのは、営業部の課長1名です。報告が長く、結論が分かりにくいのが気になっています。来月から始めたいです。',
+    hint: '通う方(社長ご自身か、社員の方か)、人数、気になっている場面を、分かる範囲でお書きください。まとまっていなくて構いません。',
+  },
+  team: {
+    placeholder: '例: 新しい部署の3名で、来期の計画づくりを題材に受けたいです。4月ごろから考えています。',
+    hint: '人数、時期、題材にしたい仕事を、分かる範囲でお書きください。まとまっていなくて構いません。',
+  },
+  project: {
+    placeholder: '例: 新しいサービスの立ち上げを進めています。進め方の整理から、相談したいです。',
+    hint: 'いま進めていることと、詰まっているところを、分かる範囲でお書きください。まとまっていなくて構いません。',
+  },
+};
+const typeHints: Record<string, string> = {
+  consult: '個別相談は、LINEで「個別相談」と送っていただくのが最短です。フォームからも承ります。',
+  course: 'コースの料金は、サービスのページに載せています。',
+  houjin: '料金は、法人向けのページに載せています。会社名義でのお申し込みと、請求書でのお支払いに対応します。会社名をご記入ください。',
+  team: estimateHint,
+  project: estimateHint,
+};
 ---
 
 {
@@ -37,14 +67,15 @@ const inquiryTypes = [
           id="type"
           name="type"
           required
-          aria-describedby="type-error"
+          aria-describedby="type-hint type-error"
           class="w-full rounded-md border border-edge bg-white p-4 focus:border-primary-500"
         >
           <option value="">選択してください</option>
           {inquiryTypes.map((type) => (
-            <option value={type}>{type}</option>
+            <option value={type.label} data-key={type.key}>{type.label}</option>
           ))}
         </select>
+        <p id="type-hint" class="mt-2 text-xs text-muted" aria-live="polite" data-hints={JSON.stringify(typeHints)} />
         <p id="type-error" class="mt-2 hidden items-center gap-1.5 text-sm text-error" role="alert" />
       </div>
 
@@ -138,6 +169,7 @@ const inquiryTypes = [
           maxlength="2000"
           placeholder="現在のお困りごとや、ご相談されたい内容をご記入ください。"
           aria-describedby="message-hint message-error"
+          data-guides={JSON.stringify(messageGuides)}
           class="w-full rounded-md border border-edge bg-white p-4 focus:border-primary-500"
         />
         <p id="message-hint" class="mt-2 text-xs text-muted">
@@ -165,7 +197,7 @@ const inquiryTypes = [
       <button
         type="submit"
         id="contact-submit"
-        class="flex min-h-11 w-full items-center justify-center rounded-md bg-primary-700 px-8 py-4 font-bold text-white transition-colors duration-200 hover:bg-primary-900 disabled:cursor-not-allowed disabled:opacity-60"
+        class="flex min-h-12 w-full items-center justify-center rounded-full bg-brand-orange px-8 py-4 font-bold text-lp-ink transition-colors duration-200 hover:bg-accent-600 disabled:cursor-not-allowed disabled:opacity-60"
       >
         <span id="submit-label">この内容で問い合わせる</span>
       </button>
@@ -174,7 +206,7 @@ const inquiryTypes = [
     <div class="rounded-lg border border-edge bg-white p-6 md:p-8">
       <p class="mb-4 font-bold text-primary-700">お問い合わせフォームは準備中です</p>
       <p class="mb-6 text-sm text-muted">
-        お手数ですが、LINEからご連絡ください。メッセージで「法人研修について」「料金について」などご用件をお知らせいただければ、担当より折り返しご案内します。
+        お手数ですが、LINEからご連絡ください。メッセージで「法人会員について」「チーム研修について」などご用件をお知らせいただければ、担当より折り返しご案内します。
       </p>
       <LineButton class="mx-auto max-w-md" />
     </div>
@@ -293,6 +325,51 @@ const inquiryTypes = [
     }
 
     restoreDraft();
+
+    // 種別: URL の ?type= で来たら、その種別を選んだ状態にする(法人会員のLPなどから。書きかけより優先する)。
+    // 選んだ種別に合わせて、料金が決まっているのか、お見積りなのかを、すぐ下に出す
+    const typeField = form.querySelector<HTMLSelectElement>('select[name="type"]');
+    const typeHint = document.getElementById('type-hint');
+    if (typeField) {
+      let hints: Record<string, string> = {};
+      try {
+        hints = JSON.parse(typeHint?.dataset.hints ?? '{}') as Record<string, string>;
+      } catch {
+        // 読めなくても、フォームは使えるようにする
+      }
+      // ご相談内容の欄: 種別に合わせて、書き方の例と一言を替える(既定の文は、最初に出ていたものを覚えておく)
+      const messageField = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+      const messageHint = document.getElementById('message-hint');
+      const defaultGuide = { placeholder: messageField?.placeholder ?? '', hint: messageHint?.textContent?.trim() ?? '' };
+      let guides: Record<string, { placeholder: string; hint: string }> = {};
+      try {
+        guides = JSON.parse(messageField?.dataset.guides ?? '{}') as typeof guides;
+      } catch {
+        // 読めなくても、フォームは使えるようにする
+      }
+      // 法人会員の案内(お問い合わせのページにだけある)。法人会員を選んでいるあいだだけ出し、ふつうの案内を隠す
+      const houjinBlock = document.getElementById('contact-houjin');
+      const generalBlock = document.getElementById('contact-general');
+
+      const updateTypeHint = (): void => {
+        const key = typeField.selectedOptions[0]?.dataset.key ?? '';
+        if (typeHint) typeHint.textContent = hints[key] ?? '';
+        const guide = guides[key] ?? defaultGuide;
+        if (messageField) messageField.placeholder = guide.placeholder;
+        if (messageHint) messageHint.textContent = guide.hint;
+        if (houjinBlock && generalBlock) {
+          houjinBlock.hidden = key !== 'houjin';
+          generalBlock.hidden = key === 'houjin';
+        }
+      };
+      const wanted = new URLSearchParams(window.location.search).get('type');
+      if (wanted) {
+        const option = Array.from(typeField.options).find((item) => item.dataset.key === wanted);
+        if (option) typeField.value = option.value;
+      }
+      typeField.addEventListener('change', updateTypeHint);
+      updateTypeHint();
+    }
 
     function setSubmitting(isSubmitting: boolean): void {
       if (!submitButton || !submitLabel) return;

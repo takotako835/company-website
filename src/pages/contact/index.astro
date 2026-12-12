@@ -6,9 +6,14 @@ import PageHead from '../../components/layout/PageHead.astro';
 import LineButton from '../../components/ui/LineButton.astro';
 import ContactForm from '../../components/sections/ContactForm.astro';
 import PricingPolicy from '../../components/sections/PricingPolicy.astro';
-import { consultPriceLabel, consultPriceNote } from '../../lib/site';
+import BrandMark from '../../components/ui/BrandMark.astro';
+import { HOUJIN_LP_URL, SITE, consultPriceLabel, consultPriceNote } from '../../lib/site';
 
-// 最重要CVページ。個人はLINE(最短)、法人・料金はフォームの2経路(docs/content/contact.md)
+// 最重要CVページ。個人はLINE(最短)、法人はフォームの2経路(docs/content/contact.md)
+// 2026年12月10日: 法人会員(1対1のコースを会社名義で。料金は個人向けと同じ)を足し、お見積りはチーム研修・伴走支援だけ、と分かるように書き分けた
+// このサイトはサーバーで描くので(output: 'server')、?type=houjin で来たら、最初から法人会員の案内を出しておく(あとから切り替わって見えるのを防ぐ)
+const fromHoujin = Astro.url.searchParams.get('type') === 'houjin';
+
 const steps = [
   {
     title: 'LINEで「個別相談」と送る',
@@ -27,7 +32,7 @@ const steps = [
 
 <Base
   title="個別相談・お問い合わせ"
-  description={`個別相談は${consultPriceLabel()}・オンライン。LINEで「個別相談」と送るだけで始められます。法人研修・料金のご相談はお問い合わせフォームからも承っています。`}
+  description={`個別相談は${consultPriceLabel()}・オンライン。LINEで「個別相談」と送るだけで始められます。法人会員・チーム研修・伴走支援のご相談は、お問い合わせフォームから承っています。`}
 >
   <Breadcrumb items={[{ label: '個別相談・お問い合わせ' }]} />
 
@@ -36,7 +41,7 @@ const steps = [
       売り込みはしません。60分の個別相談({consultPriceNote()})で、あなたの現場の「どこから手を付けるか」の見立てを、その場で必ずお渡しします。まとまっていない相談ほど、歓迎です。相談だけで終えていただいて構いません。その場で決める必要はなく、うかがった内容を外に出すこともありません。
     </p>
     <p class="mt-6 max-w-[38em] text-sm text-lp-muted">
-      個別相談のお申し込みはLINEが最短です。法人でのご相談や料金のお問い合わせは、下のフォームからも承っています。
+      個別相談のお申し込みはLINEが最短です。法人の方のご相談は、下のフォームから承っています。
     </p>
   </PageHead>
 
@@ -56,19 +61,90 @@ const steps = [
 
     <LineButton class="mt-8 max-w-md" loc="contact_main" />
     <p class="mt-4 text-xs leading-relaxed text-lp-muted">
-      会社を通さず、個人のままお申し込みいただけます(企業のチーム研修も承っています)。
+      会社を通さず、個人のままお申し込みいただけます。会社名義でのお申し込みは、下のフォームからどうぞ。
     </p>
     <p class="mt-2 text-xs leading-relaxed text-lp-muted">
       合わないと感じたら、そこで終わりにして大丈夫です。
     </p>
   </HomeSection>
 
-  <HomeSection tone="cream" labelledby="form-heading" no="02" label="法人の方・料金">
+  <HomeSection tone="cream" labelledby="form-heading" no="02" label="法人の方">
     <Fragment slot="title">お問い合わせ<span class="block">フォーム</span></Fragment>
+    {/* 法人会員のLPから来た方(?type=houjin)と、種別で「法人会員」を選んだ方にだけ出す案内(2026年12月10日)。
+        LPと同じ言葉(中身の、パーソナルジム/法人会員/通う)で、何の相談で、送ったあと何が起きるかを先に見せる。
+        出し分けは ContactForm.astro の種別の処理が行う(id で探す)。出ているあいだは、下のふつうの案内(#contact-general)を隠す */}
+    <div id="contact-houjin" hidden={!fromHoujin} class="mb-10 border-t border-lp-carbon pt-6">
+      <p class="flex items-center gap-3 text-sm font-bold">
+        <BrandMark class="h-7 w-7 flex-none" />
+        <span>{SITE.serviceName}<span class="block text-xs text-lp-muted">法人会員のご相談</span></span>
+      </p>
+      <p class="mt-5 max-w-[42em] text-lg leading-[1.7] font-bold">
+        通うのは、社長ご自身ですか。それとも、次のリーダーにしたい方ですか。
+      </p>
+      <p class="mt-2 max-w-[42em]">
+        分かる範囲で、聞かせてください。仕事の考え方と伝え方を、1対1で鍛える場です。合いそうなコースを、お返しします。
+      </p>
+      <dl class="mt-6 border-t border-lp-carbon/20">
+        <div class="grid gap-x-6 gap-y-1 border-b border-lp-carbon/20 py-4 md:grid-cols-[8em_1fr]">
+          <dt class="font-bold">通える方</dt>
+          <dd class="text-sm text-lp-muted">社長ご自身、後継者の方、幹部候補・新任管理職の方。1名から。</dd>
+        </div>
+        <div class="grid gap-x-6 gap-y-1 border-b border-lp-carbon/20 py-4 md:grid-cols-[8em_1fr]">
+          <dt class="font-bold">料金</dt>
+          <dd class="text-sm text-lp-muted">
+            個人向けの1対1のコースと同じです。
+            <a href="/services/#plans" class="font-bold text-lp-carbon underline underline-offset-4">コースと料金を見る</a>
+          </dd>
+        </div>
+        <div class="grid gap-x-6 gap-y-1 border-b border-lp-carbon/20 py-4 md:grid-cols-[8em_1fr]">
+          <dt class="font-bold">お支払い</dt>
+          <dd class="text-sm text-lp-muted">会社名義でのお申し込みと、請求書でのお支払いに対応します。</dd>
+        </div>
+      </dl>
+      <p class="mt-8 text-xs font-bold tracking-[0.2em] text-lp-muted">送ったあとの流れ</p>
+      <ol class="mt-3 border-t border-lp-carbon/20">
+        {[
+          ['代表から、ご返信します', '3営業日以内に、メールでお返しします。'],
+          ['オンラインで、お話をうかがいます', '通う方のお仕事と、気になっている場面を聞かせてください。'],
+          ['合うコースを、お伝えします', '決めるのは、そのあとで構いません。売り込みはしません。'],
+        ].map(([title, body], i) => (
+          <li class="grid grid-cols-[32px_1fr] gap-x-4 border-b border-lp-carbon/20 py-4">
+            <span class="font-display pt-0.5 text-2xl leading-none font-normal" aria-hidden="true">{i + 1}</span>
+            <div>
+              <p class="font-bold">{title}</p>
+              <p class="mt-1 text-sm text-lp-muted">{body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="mt-3">
+        <a href={HOUJIN_LP_URL} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4">
+          法人会員の説明に戻る
+        </a>
+      </p>
+    </div>
+
+    <div id="contact-general" hidden={fromHoujin}>
     <div class="border-t border-lp-carbon pt-6">
       <p class="max-w-[42em]">
-        チーム研修・プロジェクト伴走支援のご相談、お見積りのご相談は、こちらからお送りください。検討段階のご相談も歓迎です。お見積りは内容を伺ったうえで個別にご案内します。
+        法人の方のご相談は、こちらからお送りください。検討段階のご相談も歓迎です。
       </p>
+      <dl class="mt-6 border-t border-lp-carbon/20">
+        <div class="grid gap-x-6 gap-y-1 border-b border-lp-carbon/20 py-4 md:grid-cols-[11em_1fr]">
+          <dt class="font-bold">法人会員</dt>
+          <dd class="text-sm text-lp-muted">
+            1対1のコースを、会社名義で申し込む形です。1名から。請求書でのお支払いに対応します。料金は、法人向けのページに載せています。
+            <a href={HOUJIN_LP_URL} target="_blank" rel="noopener" class="font-bold text-lp-carbon underline underline-offset-4">法人会員について見る</a>
+          </dd>
+        </div>
+        <div class="grid gap-x-6 gap-y-1 border-b border-lp-carbon/20 py-4 md:grid-cols-[11em_1fr]">
+          <dt class="font-bold">チーム研修・伴走支援</dt>
+          <dd class="text-sm text-lp-muted">
+            内容を伺ったうえで、個別にお見積りします。
+            <a href="/services/#corporate" class="font-bold text-lp-carbon underline underline-offset-4">内容を見る</a>
+          </dd>
+        </div>
+      </dl>
       {/* TODO: 返信の目安日数はユーザー確認のうえ確定する(暫定で3営業日以内としています) */}
       <p class="mt-4 max-w-[42em] text-sm text-lp-muted">
         3営業日以内にご返信します。営業目的のご連絡はいたしません。
@@ -79,9 +155,10 @@ const steps = [
       <PricingPolicy compact />
       <p class="mt-3">
         <a href="/services/#pricing" class="inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4">
-          料金について、詳しく見る
+          料金とお見積りについて、詳しく見る
         </a>
       </p>
+    </div>
     </div>
 
     <ContactForm />

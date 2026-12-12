@@ -8,7 +8,7 @@ import Fold from '../components/ui/Fold.astro';
 import CtaSection from '../components/sections/CtaSection.astro';
 import CaseList from '../components/sections/CaseList.astro';
 import PricingPolicy from '../components/sections/PricingPolicy.astro';
-import { CONSULT, CONSULT_PROMISE, SITE, consultPriceLabel } from '../lib/site';
+import { CONSULT, CONSULT_PROMISE, HOUJIN_LP_URL, SITE, consultPriceLabel } from '../lib/site';
 import { COURSE_TIME, PER_MONTH_NOTE, PLANS, PRICE_BASIS, WHY_ONE_ON_ONE, formatYen } from '../lib/lp/yoyuuPlans';
 import PlanPromises from '../components/ui/PlanPromises.astro';
 import PlanCards from '../components/ui/PlanCards.astro';
@@ -54,11 +54,12 @@ const teamGoals = [
   '支援を段階的に減らしても、取り組みが止まらない',
 ];
 
-// 価格方針(brief §6b・2026年12月9日 変更): 個人向けの3コースは料金を載せる(yoyuuPlans.ts)。法人向けは「お問い合わせください」
+// 価格方針(brief §6b・2026年12月9日 変更): 個人向けの3コースは料金を載せる(yoyuuPlans.ts)。
+// 2026年12月10日: 法人会員(同じコースを会社名義で)の料金は、法人向けのLPへ送る(2026年12月11日: 「同じ料金」とは書かない)。チーム研修・伴走支援は、これまでどおり都度お見積り
 const faqs = [
   {
     q: '料金はいくらですか。',
-    a: `個別相談は${consultPriceLabel()}です。個人向けの1対1のコースは、${PLANS.map((plan) => `${plan.name} ${formatYen(plan.price)}円`).join('、')}(いずれも税込)です。法人向けは、内容・期間により異なるため、お問い合わせにてご案内しています。`,
+    a: `個別相談は${consultPriceLabel()}です。個人向けの1対1のコースは、${PLANS.map((plan) => `${plan.name} ${formatYen(plan.price)}円`).join('、')}(いずれも税込)です。会社名義でお申し込みの場合(法人会員)の料金は、法人向けのページに載せています。チーム研修とプロジェクト伴走支援は、内容・期間により異なるため、個別にお見積りします。`,
   },
   {
     q: 'まだ悩みがまとまっていません。相談してもよいですか。',
@@ -66,7 +67,7 @@ const faqs = [
   },
   {
     q: '会社を通さず、個人で申し込めますか。',
-    a: 'はい。個人のままお申し込みいただけます(企業のチーム研修も承っています)。',
+    a: 'はい。個人のままお申し込みいただけます。会社名義で申し込みたい場合は、法人会員として承ります。法人会員の料金は、法人向けのページに載せています。',
   },
   {
     q: '業務の代行はしてもらえますか。',
@@ -87,13 +88,13 @@ const faqLd = {
 const flow = [
   {
     title: 'ご連絡',
-    body: '個人の方はLINEで「個別相談」と送信、法人の方はお問い合わせからご連絡ください。',
+    body: '個人の方はLINEで「個別相談」と送信、法人の方はお問い合わせフォームからご連絡ください。',
   },
   { title: '予約・日程調整', body: '予約フォームをお送りします。ご都合のよい枠をお選びください。' },
   { title: '個別相談・ヒアリング', body: 'オンラインで現状を伺い、「どこから手を付けるか」を一緒に見立てます。' },
   {
     title: 'ご提案・お見積り',
-    body: '内容を伺ったうえで、プログラムと金額を個別にご案内します。',
+    body: '1対1のコースの料金は、このページに載せているとおりです。チーム研修と伴走支援は、内容を伺ったうえで個別にお見積りします。',
   },
   { title: 'ご契約・開始', body: '内容にご納得いただけたら、伴走を開始します。' },
 ];
@@ -566,13 +567,25 @@ const supportPrinciples = [
   </HomeSection>
 
   <HomeSection tone="white" labelledby="corporate" no="03" label="法人の方">
-    <Fragment slot="title">チームで通いたい方へ</Fragment>
+    <Fragment slot="title">会社で通いたい方へ</Fragment>
     <p class="max-w-[42em]">
-      3名程度の少人数で行うチーム研修と、プロジェクトの伴走支援があります。現場の仕事を題材に進めます。料金は、状況を伺ったうえで個別にご案内します。
+      通い方は3つです。1対1のコースを会社名義で受ける「法人会員」、3名程度の少人数で行うチーム研修、プロジェクトの伴走支援。どれも、現場の仕事を題材に進めます。
     </p>
     <div class="mt-8 border-t border-lp-carbon">
+      {/* 法人会員(2026年12月10日 追加)。中身は個人向けの1対1のコースと同じなので、ここでは違いだけを書き、詳しくはLPへ送る */}
+      <div class="border-b border-lp-carbon/20 py-7">
+        <h3 class="text-xl leading-[1.4] font-bold">法人会員(1対1のコースを、会社名義で)</h3>
+        <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
+          社長ご自身や、次のリーダーにしたい社員の方が、1名から通えます。中身は、個人向けの1対1のコースと同じです。会社名義でのお申し込みと、請求書でのお支払いに対応します。社員の方が通う場合は、終了時に、経営者の方へご報告します。
+        </p>
+        <p class="mt-2 text-sm font-bold">料金は、法人向けのページに載せています。</p>
+        <p class="mt-1 flex flex-wrap gap-x-6">
+          <a href={HOUJIN_LP_URL} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="services_corporate" class={textLink}>法人会員について、詳しく見る</a>
+        </p>
+      </div>
       <div class="border-b border-lp-carbon/20 py-7">
         <h3 class="text-xl leading-[1.4] font-bold">チーム研修(基本パッケージ)</h3>
+        <p class="mt-2 text-xs font-bold tracking-[0.12em] text-lp-muted">料金は、個別にお見積りします</p>
         <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
           教育×実践×リフレクションによる、再現可能で持続的な成長のための包括支援です。3名程度の少人数・高密度で、自走化を前提に、段階的に支援を減らしていきます。貴社の状況に合わせてカスタマイズできます。
         </p>
@@ -600,6 +613,7 @@ const supportPrinciples = [
       </div>
       <div class="border-b border-lp-carbon/20 py-7">
         <h3 class="text-xl leading-[1.4] font-bold">プロジェクト伴走支援・コンサルティング</h3>
+        <p class="mt-2 text-xs font-bold tracking-[0.12em] text-lp-muted">料金は、個別にお見積りします</p>
         <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
           「はい、わかりました」とは言いません。代行ではなく共創で、ノウハウが社内に残り、自走できる状態をゴールにします。
         </p>

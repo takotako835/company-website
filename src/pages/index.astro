@@ -5,7 +5,7 @@ import HomeSection from '../components/home/HomeSection.astro';
 import RepTitle from '../components/ui/RepTitle.astro';
 import PowerFlow from '../components/ui/PowerFlow.astro';
 import SiteMovie from '../components/ui/SiteMovie.astro';
-import { CONSULT, consultPriceLabel, SITE } from '../lib/site';
+import { CONSULT, HOUJIN_LP_URL, consultPriceLabel, SITE } from '../lib/site';
 import { SKILLS } from '../lib/lp/yoyuuDiag';
 import { FORM_LENGTH } from '../lib/lp/diagItems';
 import { VOICES, VOICES_NOTE } from '../lib/lp/yoyuuVoices';
@@ -93,7 +93,7 @@ const faqs = [
   },
   {
     q: '料金はいくらですか',
-    a: `個別相談は${consult}(オンライン)です。1対1のコースは、${PLANS.map((plan) => `${plan.name} ${formatYen(plan.price)}円`).join('、')}(いずれも税込)です。法人向けは、状況を伺ったうえで個別にご案内しています。`,
+    a: `個別相談は${consult}(オンライン)です。1対1のコースは、${PLANS.map((plan) => `${plan.name} ${formatYen(plan.price)}円`).join('、')}(いずれも税込)です。会社名義でお申し込みの場合(法人会員)の料金は、法人向けのページに載せています。チーム研修と伴走支援は、状況を伺ったうえで個別にお見積りします。`,
   },
   {
     q: '売り込まれませんか',
@@ -351,9 +351,15 @@ const diagButton =
 
   <!-- 法人・新任リーダーの方は、これまでのページへ送る -->
   <HomeSection tone="chalk" labelledby="home-team-heading" no="07" label="法人の方へ">
-    <Fragment slot="title">チームで通いたい方へ</Fragment>
+    <Fragment slot="title">会社で通いたい方へ</Fragment>
     <p class="max-w-[42em]">
-      3名程度の少人数で行うチーム研修と、プロジェクトの伴走支援があります。現場の仕事を題材に進めます。料金は、状況を伺ったうえで個別にご案内します。
+      1対1のコースは、会社名義でも申し込めます(法人会員)。1名から。料金は、法人向けのページに載せています。
+    </p>
+    <p class="mt-2">
+      <a href={HOUJIN_LP_URL} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="home_team" class={textLink}>法人会員について見る</a>
+    </p>
+    <p class="mt-4 max-w-[42em]">
+      3名程度の少人数で行うチーム研修と、プロジェクトの伴走支援もあります。現場の仕事を題材に進めます。こちらの料金は、状況を伺ったうえで個別にお見積りします。
     </p>
     <p class="mt-6">
       <a

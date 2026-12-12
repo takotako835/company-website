@@ -1,9 +1,10 @@
 ---
 import LineButton from '../ui/LineButton.astro';
-import { consultPriceLabel } from '../../lib/site';
+import { HOUJIN_LP_URL, consultPriceLabel } from '../../lib/site';
 
 // 全ページ末尾の問い合わせ誘導。相談内容を具体化した2つの導線に分ける
-// (個人=LINEが最短 / 法人・料金=フォーム)。文言は既存3ページのCTAブロックを踏襲
+// (個人=LINEが最短 / 法人=フォーム)。文言は既存3ページのCTAブロックを踏襲
+// 2026年12月10日: 法人の欄に、法人会員(料金は個人向けと同じ)を足した。お見積りは、チーム研修・伴走支援だけ
 interface Props {
   /** 見出しをページに合わせて差し替え可能(プロフィールは「まず、聴かせてください」) */
   heading?: string;
@@ -50,11 +51,11 @@ const { heading = 'まず、話してみませんか' } = Astro.props;
 
       <div class="flex flex-col border-t border-white/40 pt-6">
         <p class="mb-3 text-xs font-bold tracking-[0.12em] text-white/70">
-          法人の方|チーム研修・伴走支援
+          法人の方|法人会員・チーム研修・伴走支援
         </p>
-        <h3 class="mb-2 text-lg font-bold">チーム研修・料金について問い合わせる</h3>
+        <h3 class="mb-2 text-lg font-bold">会社で通うことを、相談する</h3>
         <p class="mb-6 flex-1 text-sm opacity-90">
-          料金・お見積りは、状況を伺ったうえで個別にご案内します。検討段階のご相談も歓迎です。3営業日以内にご返信します。
+          1対1のコースを会社名義で受ける「法人会員」の料金は、法人向けのページに載せています。チーム研修と伴走支援は、状況を伺ったうえでお見積りします。3営業日以内にご返信します。
         </p>
         <a
           href="/contact/#form-heading"
@@ -65,6 +66,9 @@ const { heading = 'まず、話してみませんか' } = Astro.props;
           フォームで問い合わせる
           <span class="mt-0.5 block text-xs font-bold text-muted">入力は6項目・3分ほどで完了します</span>
         </a>
+        <p class="mt-3 text-center text-xs opacity-85">
+          <a href={HOUJIN_LP_URL} target="_blank" rel="noopener" class="inline-block py-3 font-bold underline underline-offset-4">法人会員について見る</a>
+        </p>
       </div>
     </div>
   </div>

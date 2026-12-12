@@ -23,6 +23,12 @@ export const SITE = {
     'https://line.me/R/oaMessage/@798sqegp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87',
 } as const;
 
+/**
+ * 法人会員のLP(東商 BizDane の広告の受け皿。2026年12月10日 作成)。
+ * シンレンタルサーバーに置いた静的HTMLで、このサイトのページではない(原本は docs/content/Houjin/。docs/content/lp-houjin.md)
+ */
+export const HOUJIN_LP_URL = 'https://ywc-maido-okini.com/houjin/';
+
 /** LINE公式アカウントのID */
 export const LINE_ID = '@798sqegp';
 

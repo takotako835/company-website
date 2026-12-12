@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Breadcrumb from '../components/layout/Breadcrumb.astro';
 import Section from '../components/layout/Section.astro';
 import SectionTitle from '../components/ui/SectionTitle.astro';
-import { SITE, CONSULT, consultCampaignActive } from '../lib/site';
+import { SITE, CONSULT, HOUJIN_LP_URL, consultCampaignActive } from '../lib/site';
 import { COURSE_RULES, PLANS, QUIT_FEES, UPGRADE_FEE, formatYen } from '../lib/lp/yoyuuPlans';
 
 // 原文: docs/content/tokushoho.html(既存サイトの内容を移植)
@@ -27,7 +27,7 @@ const rows: { label: string; body: string; note?: string; more?: string[] }[] = 
     more: [
       `1対1のコース: ${coursePrices}。個別相談のあとにお申し込みの場合、個別相談でお支払いいただいた料金(通常 ${CONSULT.normal})を受講料から差し引きます。基礎コースを終えたあと、差額${formatYen(UPGRADE_FEE)}円(税込)で実践コースに進めます`,
     ],
-    note: '勉強会・そのほかのプログラム: お申し込み前に、書面またはLINEで個別にご提示します',
+    note: `会社名義でお申し込みの場合(法人会員)の料金は、法人向けのページ(${HOUJIN_LP_URL})に載せています。チーム研修・プロジェクト伴走支援・勉強会・そのほかのプログラム: お申し込み前に、書面またはLINEで個別にご提示します`,
   },
   {
     label: '販売価格以外の必要料金',
@@ -36,12 +36,13 @@ const rows: { label: string; body: string; note?: string; more?: string[] }[] = 
   {
     label: 'お支払い方法',
     body: '個別相談: クレジットカード(オンライン決済)/ 請求書払い(銀行振込)',
-    more: [`1対1のコース: ${COURSE_RULES.payMethod}`],
+    // 法人会員(2026年12月10日 追加): 1対1のコースを会社名義で申し込む場合。LP(/houjin/)に「請求書払いに対応」と書いているので、ここにも書く
+    more: [`1対1のコース: ${COURSE_RULES.payMethod}`, '1対1のコースを会社名義でお申し込みの場合(法人会員): 請求書払い(銀行振込)にも対応します'],
   },
   {
     label: 'お支払い時期',
     body: '個別相談: クレジットカードは、ご予約確定後、相談実施日の前日まで。請求書払いは、請求書記載の期日まで',
-    more: [`1対1のコース: ${COURSE_RULES.payTiming}`],
+    more: [`1対1のコース: ${COURSE_RULES.payTiming}`, '法人会員の請求書払い: 請求書記載の期日まで'],
   },
   {
     label: 'サービスの提供時期',

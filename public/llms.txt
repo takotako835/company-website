@@ -9,8 +9,8 @@
 - 診断: 全11問・約2分・無料・登録不要。500点満点の点数と、次に鍛える1か所が分かる
 - 個別相談: 代表と1対1・60分・3,000円・オンライン。申し込みはLINE
 - 1対1のコース: 講座 全4回+隔週の1on1。基礎コース 60,000円(全4回)、実践コース 100,000円(全8回)、仕上げコース 132,000円(全12回)。いずれも税込。1回目が合わなければ、コースの料金はいただかない
-- 法人向けの料金: 個別に案内
-- 法人向け: 3名程度の少人数のチーム研修、プロジェクトの伴走支援
+- 法人会員: 1対1のコースを、会社名義で申し込む形。1名から。料金は法人向けのページ(https://ywc-maido-okini.com/houjin/)に掲載。請求書払いに対応。社員が通う場合は、終了時に経営者へ報告する
+- 法人向け(お見積り): 3名程度の少人数のチーム研修、プロジェクトの伴走支援。料金は個別に案内
 
 ## ページ
 
@@ -19,6 +19,7 @@
 - [ポータブルスキルとは](https://maido-crafts-website.onrender.com/portable-skills/): 5つの力の背景
 - [代表プロフィール](https://maido-crafts-website.onrender.com/profile/)
 - [会社案内](https://maido-crafts-website.onrender.com/about/)
+- [法人会員](https://ywc-maido-okini.com/houjin/): 会社名義で通う方向けの説明と、経営者向けの診断
 - [個別相談・お問い合わせ](https://maido-crafts-website.onrender.com/contact/)
 - [お知らせ・コラム](https://maido-crafts-website.onrender.com/news/): 代表が書いたコラムの一覧。note と同じ内容
 - [代表のnote](https://note.com/takoyakiman0106): コラムの初出
