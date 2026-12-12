@@ -3,8 +3,27 @@ import { phraseHtml } from './lib/lp/phrase';
 
 // 静的サイトのときは render.yaml で付けていたヘッダを、SSR ではここで付与する
 // (docs/05_tech-spec.md §5)
+/*
+ * 独自ドメイン(2026年12月12日)。HPに www.ywc-maido-okini.com を付ける。
+ * www なしの ywc-maido-okini.com は、これまでどおりレンタルサーバー(広告LP・申し込みLPなど)。
+ * 切り替える前は、www ありでもレンタルサーバーのページが開けていたので、
+ * www ありで、レンタルサーバーにしかないページが開かれたら、www なしの同じ場所へ移す。
+ */
+const WWW_HOST = 'www.ywc-maido-okini.com';
+const RENTAL_ORIGIN = 'https://ywc-maido-okini.com';
+/** レンタルサーバーにだけあるフォルダ(HPには、同じ名前のページがない) */
+const RENTAL_ONLY = /^\/(?:yoyuu|suhada|houjin|apply|sim|pdf|img)(?:\/|$)/;
+
 export const onRequest = defineMiddleware(async (context, next) => {
+  const host = (context.request.headers.get('x-forwarded-host') ?? context.request.headers.get('host') ?? '').split(',')[0]!.trim().toLowerCase();
+  const onWww = host === WWW_HOST;
+  const moved = (): Response =>
+    new Response(null, { status: 301, headers: { Location: RENTAL_ORIGIN + context.url.pathname + context.url.search, 'Cache-Control': 'no-cache' } });
+  if (onWww && RENTAL_ONLY.test(context.url.pathname)) return moved();
+
   let response = await next();
+  // HPにないページ(404)も、レンタルサーバーの側にあるかもしれないので、www なしへ移す(/lp/ の古いページなど)
+  if (onWww && response.status === 404 && context.request.method === 'GET') return moved();
 
   // 広告LP(/lp/)だけ、折り返してよい位置に <wbr> を入れる。iPhone では CSS の auto-phrase が
   // 効かず、語の途中で折り返されるため(src/lib/lp/phrase.ts)

@@ -409,3 +409,10 @@ git push
 - [ ] OGP画像(`public/ogp.png`)が仮版のままでよいか確認した
 - [ ] お知らせ記事の公開日が正しい
 - [ ] Google Search Console にサイトを登録し、sitemap を送信した
+
+## 2026年12月12日 追加(独自ドメインの準備)
+
+- HPに `www.ywc-maido-okini.com` を付ける(ユーザー決定)。www なしは、これまでどおりレンタルサーバー(広告LPなど)
+- `src/middleware.ts`: www ありで、レンタルサーバーにしかない場所(/yoyuu/・/suhada/・/houjin/・/apply/・/sim/・/pdf/・/img/)や、HPにないページが開かれたら、www なしの同じ場所へ移す(301)。切り替える前は、www ありでもレンタルサーバーのページが開けていたため
+- /shindan/ と /lp/yoyuu/ などは、HPにも同じ場所があるので、www ありではHPのページが出る
+- つながったあとに行うこと: HPの正式なアドレス(astro.config・site.ts)、広告LP 3本の中のHPへのリンク、onrender.com から www への転送、サーチコンソール
