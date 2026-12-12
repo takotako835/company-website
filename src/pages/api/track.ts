@@ -36,6 +36,8 @@ const EVENT_TYPES = new Set([
   'lp_diag_point',
   // HPから法人向けLPへ/メールの連絡先
   'houjin_lp_click',
+  // トップの最初の画面で、個人か会社かを選んだ(2026年12月12日)
+  'home_choose',
   'mail_click',
   // LPのサービス説明動画(冒頭のリンクを押した/再生した/最後まで見た)
   'lp_movie_link',

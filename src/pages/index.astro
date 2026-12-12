@@ -17,6 +17,9 @@ import tamaoka from '../assets/tamaoka.jpg';
 //   冒頭の入口は、扉が2つ(鍛えている人へ/整えている人へ)。どちらも、広告LPの診断へ進む
 //   法人・新任リーダーの方は、下の「チームで通いたい方へ」から、これまでのページへ
 //   文章は、広告LPで承認済みのものを主に使っている。新しく書いた文は docs/content/home.md §0 に一覧がある
+// 2026年12月12日(ユーザー決定): 最初の画面で「個人で通うか、会社で通うか」を選べるようにした。2つの入口は、同じ大きさ。
+//   先へ進めなくする形(選ぶまで読めない画面)にはしない。押さずに読み進めても、下の中身はそのまま読める
+//   個人 → すぐ下の扉2つへ。会社 → 法人向けのページ(HOUJIN_LP_URL)へ。原稿は docs/content/home.md §0
 //   検索とAIの回答のために: h1 は1つ/「何の会社か」を文で言い切る/よくある質問を FAQPage の構造化データでも出す
 
 // 診断の問いの数(最初の1タップの問い+10問)。広告LPと同じ数え方
@@ -135,7 +138,7 @@ const diagButton =
 
 <Base
   tagline="中身の、パーソナルジム"
-  description={`筋トレや美容で外見を磨いてきた方へ。次に鍛えるのは、仕事で通用する中身です。全${totalQuestions}問・約2分の無料診断で5つの力を測り、代表が1対1で伴走します。個別相談は${consultPriceLabel()}・オンライン。`}
+  description={`筋トレや美容で外見を磨いてきた方へ。次に鍛えるのは、仕事で通用する中身です。全${totalQuestions}問・約2分の無料診断で5つの力を測り、代表が1対1で伴走します。個別相談は${consultPriceLabel()}・オンライン。会社名義で通う法人会員もあります。`}
   jsonLd={[faqLd, serviceLd]}
   warm
   stickyDiag
@@ -154,8 +157,49 @@ const diagButton =
       <p class="mt-6 max-w-[36em]">
         <strong>仕事の考え方と伝え方を、1対1で鍛える</strong>サービスです。運動の施設ではありません。筋トレや美容を続けてきた方が、次に鍛える場所として作りました。
       </p>
+      {/* 個人か、会社か。同じ大きさの入口を2つ(2026年12月12日)。スマホでも横に並べて、最初の画面に入れる(下に固定の帯と重ならないよう、担当する人の顔より上に置く) */}
+      <nav aria-labelledby="home-choose-heading" class="mt-8">
+        <p id="home-choose-heading" class={groupLabel}>どちらで、通いますか。</p>
+        <ul class="mt-3 grid grid-cols-2 gap-3 md:gap-6">
+          {
+            [
+              { key: 'personal', href: '#home-doors', label: '個人で通う', sub: '無料の診断へ', down: true },
+              { key: 'company', href: HOUJIN_LP_URL, label: '会社で通う', sub: '法人のページへ', down: false },
+            ].map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  data-track="home_choose"
+                  data-loc={item.key}
+                  class="group flex h-full min-h-[76px] items-center justify-between gap-2 rounded-md border border-lp-carbon bg-white px-4 py-3 transition-colors duration-200 hover:bg-lp-chalk md:px-6 md:py-5"
+                >
+                  <span>
+                    <span class="block text-base font-bold whitespace-nowrap md:text-xl">{item.label}</span>
+                    <span class="mt-0.5 block text-xs text-lp-muted md:text-sm">{item.sub}</span>
+                  </span>
+                  <svg
+                    class:list={['flex-none transition-transform duration-200', item.down ? 'group-hover:translate-y-1' : 'group-hover:translate-x-1']}
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    {item.down ? <path d="M12 5v14M6 13l6 6 6-6" /> : <path d="M5 12h14M13 6l6 6-6 6" />}
+                  </svg>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
       {/* 担当する人の顔を、最初の画面で見せる(1対1のサービスは、人で選ばれるため)。入口は増やさず、下の章へ送るだけ */}
-      <a href="#home-author-heading" class="mt-6 inline-flex min-h-12 items-center gap-3">
+      <a href="#home-author-heading" class="mt-8 inline-flex min-h-12 items-center gap-3">
         <Image src={tamaoka} alt="" width={112} height={112} class="h-14 w-14 flex-none rounded-md object-cover" loading="eager" />
         <span>
           <span class="block text-xs font-bold text-lp-muted">診断も、相談も、コースも、担当はひとりです</span>
@@ -163,7 +207,9 @@ const diagButton =
         </span>
       </a>
 
-      <ul id="home-doors" class="mt-8 grid scroll-mt-24 gap-4 md:grid-cols-2 md:gap-6">
+
+      <p class:list={[groupLabel, 'mt-10']}>個人で通う方は、まず測るところから</p>
+      <ul id="home-doors" class="mt-3 grid scroll-mt-24 gap-4 md:grid-cols-2 md:gap-6">
         {doors.map((door) => (
           <li class="flex flex-col rounded-md border border-lp-carbon bg-white p-5 md:p-8">
             <p class={groupLabel}>{door.to}</p>
@@ -216,9 +262,7 @@ const diagButton =
         ))}
       </ul>
       <p class="mt-5 text-sm text-lp-muted">
-        どちらの扉も、測るものは同じ5つの力です。法人の方は、
-        <a href="#home-team-heading" class="inline-block py-3 font-bold text-lp-carbon underline underline-offset-4">会社で通いたい方へ</a>
-        をご覧ください。
+        どちらの扉も、測るものは同じ5つの力です。
       </p>
     </div>
   </div>
@@ -402,8 +446,8 @@ const diagButton =
         ))}
       </ul>
       <p class="mt-6 text-sm text-lp-muted">
-        法人の方は
-        <a href="/contact/#form-heading" class="inline-block py-3 font-bold text-lp-carbon underline underline-offset-4">お問い合わせフォーム</a>
+        会社で通いたい方は、
+        <a href={HOUJIN_LP_URL} data-track="houjin_lp_click" data-loc="home_close" class="inline-block py-3 font-bold text-lp-carbon underline underline-offset-4">法人向けのページ</a>
         へ。
       </p>
     </div>
