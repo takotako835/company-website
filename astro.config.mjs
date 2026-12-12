@@ -58,6 +58,8 @@ export default defineConfig({
         !page.includes('/contact/thanks') &&
         // 広告LPとLINE登録者向けの限定コラムは noindex のため載せない
         !page.includes('/lp/') &&
+        // 受講する方の測定ページも noindex
+        !page.endsWith('/m/') &&
         !page.includes('/api/') &&
         !page.includes('/admin') &&
         !page.includes('/healthz'),

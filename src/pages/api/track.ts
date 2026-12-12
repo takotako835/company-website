@@ -1,5 +1,9 @@
 import type { APIRoute } from 'astro';
 import { readAnalyticsConfig, sbFetch, visitorHash } from '../../lib/analytics/db';
+import { corsHeaders, preflight } from '../../lib/diag/server';
+
+// レンタルサーバーに置いた広告LPの写しからも届くので、決めた送り元だけ、外からの送信を受ける
+export const OPTIONS: APIRoute = ({ request }) => preflight(request);
 
 // 受け付けるイベント種別(それ以外は捨てる)
 const EVENT_TYPES = new Set([
@@ -69,7 +73,7 @@ const clip = (value: unknown, max: number): string | null =>
   typeof value === 'string' && value ? value.slice(0, max) : null;
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
-  const noContent = new Response(null, { status: 204 });
+  const noContent = new Response(null, { status: 204, headers: corsHeaders(request) });
 
   // 未設定のあいだは計測を静かに無効化(サイト本体に影響させない)
   const config = readAnalyticsConfig();

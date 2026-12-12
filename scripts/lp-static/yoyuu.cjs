@@ -19,7 +19,7 @@ async function convert(srcPath, file) {
     html = html.replace(re, to);
   };
   html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '');
-  // ページのスクリプトはそのまま埋め込む。計測ビーコン(/api/track)だけは、このサーバーで動かないので外す
+  // ページのスクリプトはそのまま埋め込む。計測ビーコンも残す(2026年12月12日。www なしで開かれたときは、HPのサーバーへ送る。Base.astro)
   html = html.replace(/<script type="module"(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g, (m, src, body) => {
     // ページどうしで共通の部品は別ファイルに分かれるので、読み込み先ごと1つにまとめる(esbuild は Astro に同梱)
     let code = src ? fs.readFileSync(path.join(repo, 'dist/client', src), 'utf8') : body;
@@ -27,7 +27,6 @@ async function convert(srcPath, file) {
       const esbuild = require(path.join(repo, 'node_modules/esbuild'));
       code = esbuild.buildSync({ entryPoints: [path.join(repo, 'dist/client', src)], bundle: true, format: 'esm', minify: true, write: false, charset: 'utf8', legalComments: 'none' }).outputFiles[0].text;
     }
-    if (code.includes('/api/track')) return '';
     if (/(^|[;}\s])import\s*["'{(*]|\sfrom\s*["']/.test(code)) {
       throw new Error(`${file}: スクリプトが別ファイルを読み込んでいます`);
     }

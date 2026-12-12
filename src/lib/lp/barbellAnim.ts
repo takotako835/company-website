@@ -23,7 +23,7 @@ const FLOOR = '#eadfce';
 const INK = '#2f2a26';
 const ORANGE = '#f39800';
 /** 文字に使うオレンジ(明るい地の上で読める濃さ) */
-const ACCENT = '#c2571e';
+const ACCENT = '#b04e1a';
 /** 締めの画面(キャッチコピー)の地。ページの濃い帯と同じ色 */
 const DEEP = '#2f2a26';
 /** 濃い地の上の文字 */

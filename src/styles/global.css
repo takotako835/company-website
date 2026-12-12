@@ -45,7 +45,7 @@
   --color-lp-carbon: #2f2a26;
   --color-lp-cream: #fdf9f3;
   --color-lp-band: #fbead6;
-  --color-lp-accent: #c2571e;
+  --color-lp-accent: #b04e1a;
   /* 2026年12月1日(2回目): 引き締めのため、主張を置く帯だけを濃い色に。真っ黒ではなく、文字と同じあたたかい墨色 */
   --color-lp-deep: #2f2a26;
   /* 濃い面の中でも変わらない墨色(オレンジのボタンの上の文字など) */
@@ -108,7 +108,7 @@
 .theme-warm {
   --color-primary-900: #2f2a26;
   --color-primary-700: #2f2a26;
-  --color-primary-500: #c2571e;
+  --color-primary-500: #b04e1a;
   --color-primary-100: #f6efe6;
   --color-ink: #2f2a26;
   --color-muted: #6a625a;
@@ -271,7 +271,7 @@
 .lp-light {
   --color-lp-carbon: #2f2a26;
   --color-lp-muted: #6a625a;
-  --color-lp-accent: #c2571e;
+  --color-lp-accent: #b04e1a;
 }
 
 /*

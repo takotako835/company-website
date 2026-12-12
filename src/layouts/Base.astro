@@ -131,10 +131,17 @@ const organizationLd = {
       // 広告ごとの経路タグ(?src=)。どの広告から来たかを、あとで比べられるようにする
       const adSource = params.get('src');
       if (adSource) abMeta.src = adSource.slice(0, 60);
+      // レンタルサーバーに置いた広告LPの写し(www なし)では、HPのサーバーへ送る(2026年12月12日。それまでは、写しでは計測を外していた)
+      const HP_ORIGIN = 'https://www.ywc-maido-okini.com';
+      const away = location.hostname === 'ywc-maido-okini.com';
       function track(type: string, meta: Record<string, unknown> = {}): void {
         if (isAdmin) return; // 管理画面の閲覧は計測に混ぜない
         try {
           const payload = JSON.stringify({ type, ...base, meta: { ...abMeta, ...meta } });
+          if (away) {
+            void fetch(HP_ORIGIN + '/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(() => undefined);
+            return;
+          }
           navigator.sendBeacon('/api/track', new Blob([payload], { type: 'application/json' }));
         } catch {
           // 計測の失敗で表示を止めない

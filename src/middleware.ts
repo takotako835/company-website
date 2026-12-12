@@ -17,6 +17,45 @@ const OLD_HOST = 'maido-crafts-website.onrender.com';
 const HP_ORIGIN = 'https://www.ywc-maido-okini.com';
 const RENTAL_ONLY = /^\/(?:yoyuu|suhada|houjin|apply|sim|pdf|img)(?:\/|$)/;
 
+/** レンタルサーバーに、その場所があるか。結果は10分おぼえておく(同じ場所を、何度も確かめに行かない) */
+const rentalSeen = new Map<string, { ok: boolean; at: number }>();
+async function onRental(pathname: string): Promise<boolean> {
+  // ファイル名らしくないもの・長すぎるものは、確かめに行かない
+  if (pathname.length > 120 || !/^\/[A-Za-z0-9._~\-/]*$/.test(pathname)) return false;
+  const hit = rentalSeen.get(pathname);
+  if (hit && Date.now() - hit.at < 600000) return hit.ok;
+  let ok = false;
+  try {
+    const res = await fetch(RENTAL_ORIGIN + pathname, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(2500) });
+    ok = res.status >= 200 && res.status < 400;
+  } catch {
+    ok = false;
+  }
+  if (rentalSeen.size > 500) rentalSeen.clear();
+  rentalSeen.set(pathname, { ok, at: Date.now() });
+  return ok;
+}
+
+/*
+ * 読み込んでよい先を決める(Content-Security-Policy。2026年12月12日)。
+ * ページの中のスクリプトとスタイルは、Astro が直接書き出すので 'unsafe-inline' を外せない。そのかわり、読み込み先を自サイトに絞る。
+ * 外から読むのは、広告LPの Meta ピクセル(connect.facebook.net / www.facebook.com)だけ。足すときは、ここに書く
+ */
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://connect.facebook.net",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://www.facebook.com",
+  "font-src 'self' data:",
+  "media-src 'self' blob:",
+  "connect-src 'self' https://www.facebook.com https://connect.facebook.net",
+  "frame-src 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join('; ');
+
 export const onRequest = defineMiddleware(async (context, next) => {
   const host = (context.request.headers.get('x-forwarded-host') ?? context.request.headers.get('host') ?? '').split(',')[0]!.trim().toLowerCase();
   const onWww = host === WWW_HOST;
@@ -34,8 +73,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (onWww && RENTAL_ONLY.test(context.url.pathname)) return moved();
 
   let response = await next();
-  // HPにないページ(404)も、レンタルサーバーの側にあるかもしれないので、www なしへ移す(/lp/ の古いページなど)
-  if (onWww && response.status === 404 && context.request.method === 'GET') return moved();
+  // HPにないページ(404)は、レンタルサーバーの側に同じ場所があるときだけ、www なしへ移す(/lp/ の古いページなど)。
+  // どちらにも無ければ、HPの「ページが見つかりません」を出す(2026年12月12日。それまでは、いつもレンタルサーバーへ移していた)
+  if (onWww && response.status === 404 && context.request.method === 'GET' && (await onRental(context.url.pathname))) return moved();
 
   // 広告LP(/lp/)だけ、折り返してよい位置に <wbr> を入れる。iPhone では CSS の auto-phrase が
   // 効かず、語の途中で折り返されるため(src/lib/lp/phrase.ts)
@@ -47,6 +87,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set('X-Frame-Options', 'SAMEORIGIN');
+  // 次からは必ず https で開かせる(1年)。使わない機能(カメラ・マイク・位置など)は、止めておく
+  response.headers.set('Strict-Transport-Security', 'max-age=31536000');
+  response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
+  if ((response.headers.get('content-type') ?? '').includes('text/html')) response.headers.set('Content-Security-Policy', CSP);
 
   /*
    * キャッシュ制御(docs/05_tech-spec.md §5)。

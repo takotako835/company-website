@@ -24,7 +24,7 @@ const minutes = 6;
           <BrandMark class="h-7 w-7" />
           <ServiceName />
         </p>
-        <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">受講する方の測定</p>
+        <h1 class="text-xs font-bold tracking-[0.2em] text-lp-muted">受講する方の測定</h1>
       </div>
     </div>
   </header>
@@ -35,7 +35,7 @@ const minutes = 6;
 
       {/* 1. 番号を入れる */}
       <section id="m-gate" aria-labelledby="m-gate-h">
-        <h1 id="m-gate-h" class="text-[26px] leading-[1.4] font-bold md:text-[32px]" tabindex="-1">番号を、入れてください。</h1>
+        <h2 id="m-gate-h" class="text-[26px] leading-[1.4] font-bold md:text-[32px]" tabindex="-1">番号を、入れてください。</h2>
         <p class="mt-3 text-sm text-lp-muted">代表からお渡しした、8文字の番号です。開始時・途中・修了時の測定を、この番号でつなぎます。</p>
         <form id="m-gate-form" class="mt-6" novalidate>
           <label for="m-code" class="block text-sm font-bold">測定用の番号</label>
@@ -68,7 +68,7 @@ const minutes = 6;
 
       {/* 2. これまでの記録と、次にすること */}
       <section id="m-home" hidden aria-labelledby="m-home-h">
-        <h1 id="m-home-h" class="text-[26px] leading-[1.4] font-bold md:text-[32px]" tabindex="-1">測定の記録</h1>
+        <h2 id="m-home-h" class="text-[26px] leading-[1.4] font-bold md:text-[32px]" tabindex="-1">測定の記録</h2>
         <p id="m-home-lead" class="mt-3 text-sm text-lp-muted"></p>
         <div id="m-follow-card" hidden class="mt-6 rounded-md border border-lp-carbon bg-white p-5">
           <p class="font-bold">修了してからの変化を、3つだけ教えてください。</p>
@@ -116,14 +116,14 @@ const minutes = 6;
 
       {/* 4. 結果 */}
       <section id="m-result" hidden aria-labelledby="m-result-h">
-        <h1 id="m-result-h" class="text-[26px] leading-[1.4] font-bold md:text-[32px]" tabindex="-1">今回の結果</h1>
+        <h2 id="m-result-h" class="text-[26px] leading-[1.4] font-bold md:text-[32px]" tabindex="-1">今回の結果</h2>
         <div id="m-result-body" class="mt-4"></div>
         <button type="button" id="m-result-home" class="mt-8 flex min-h-12 w-full cursor-pointer items-center justify-center rounded-md border border-lp-carbon bg-white px-4 font-bold transition-colors duration-200 hover:bg-lp-chalk">記録の一覧へ</button>
       </section>
 
       {/* 5. 修了後の変化 */}
       <section id="m-follow" hidden aria-labelledby="m-follow-h">
-        <h1 id="m-follow-h" class="text-[26px] leading-[1.4] font-bold md:text-[32px]" tabindex="-1">修了してからの変化</h1>
+        <h2 id="m-follow-h" class="text-[26px] leading-[1.4] font-bold md:text-[32px]" tabindex="-1">修了してからの変化</h2>
         <p class="mt-3 text-sm text-lp-muted">感じているとおりに、選んでください。良く見せる必要は、ありません。</p>
         <form id="m-follow-form" class="mt-6 grid gap-8" novalidate>
           <div id="m-follow-questions" class="grid gap-8"></div>

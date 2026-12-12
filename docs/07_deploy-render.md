@@ -424,3 +424,11 @@ git push
 - `src/middleware.ts`: onrender.com のアドレスでページが開かれたら、www ありの同じ場所へ移す(301。GET・HEAD だけ。`/api/` と `/healthz` は移さない)
 - 広告LP 3本の中の、HPへのリンクは www ありに書き換えた(`scripts/lp-static/` の `HP`、`docs/content/Houjin/`)。書き出し直したものを、レンタルサーバーへ上げる
 - Render の画面の、www なし(ルート)の行は、設定しない(広告LPとメールが止まる)
+
+## 2026年12月12日 追加(安全のためのヘッダー・404・www なしのトップ)
+
+- `src/middleware.ts` で、HTML の応答に次のヘッダーを付ける: `Content-Security-Policy`(読み込める先を、自分のサイトと Meta の計測タグだけにする)、`Strict-Transport-Security`(1年)、`Permissions-Policy`(カメラ・マイク・位置情報などを使わない)。外部のスクリプトや画像を新しく足すときは、`CSP` の定数にも足す(足さないと、読み込まれない)
+- www ありで、HPにないページが開かれたとき: レンタルサーバーに同じ場所があるかを確かめて(2.5秒まで・結果は10分おぼえる)、あるときだけ www なしへ移す。ないときは、HPの「ページが見つかりません」を出す。決まった場所(/yoyuu/ など)は、これまでどおり確かめずに移す
+- レンタルサーバーの写し(筋トレ版・美容版)からも、ボタンを押した数などを HP の `/api/track` へ送る(`Base.astro` の `track()`。`/api/track` は www なしからの送信を受ける)
+- www なしのトップ(`https://ywc-maido-okini.com/`)には、古い診断LPが残っている。レンタルサーバーのいちばん上の `.htaccess` に、HPのトップへ移す行を足す(行は `output/納品_20261212_wwwなしのトップを移す/`。作業はユーザーが手で行う)。広告やQRコードが www なしのトップを指しているときは、先に /yoyuu/ へ向け直す
+- 文字のオレンジは `#b04e1a`(生成りの上で 4.5:1 以上)。LINE の緑のボタンの文字は墨色(`docs/02_design-system.md`)
