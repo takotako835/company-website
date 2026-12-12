@@ -10,6 +10,7 @@ import {
   type TableDiagnosis,
 } from '../../lib/analytics/db';
 import { buildDashboard, type Dashboard, type EventRow } from '../../lib/analytics/stats';
+import AdminNav from '../../components/admin/AdminNav.astro';
 
 // 管理画面。ADMIN_PASSWORD で保護し、検索エンジンには載せない
 let loginError = '';
@@ -112,6 +113,7 @@ const td = 'px-3 py-2 border-t border-edge';
     ) : (
       dashboard && (
         <div class="space-y-10">
+          <AdminNav current="home" />
           <div>
             <h1 class="text-2xl font-bold">管理画面</h1>
             <p class="mt-1 text-sm text-muted">直近{DAYS}日間の計測(ボットは除外済み)</p>

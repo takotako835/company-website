@@ -950,6 +950,7 @@ const beforeAfter = [
       type FormItem,
       type SkillId,
     } from '../../../lib/lp/diagItems';
+    import { AnswerTimer, attrBlockHtml, handleAttrClick, newRid, postDiag } from '../../../lib/lp/diagSend';
     import { buildResultPdf } from '../../../lib/lp/resultPdf';
     import { applyPhrases } from '../../../lib/lp/phrase';
     import { POWER_FLOW } from '../../../lib/fivePowers';
@@ -1056,6 +1057,9 @@ const beforeAfter = [
     // 今回の出題(どの問いを、選択肢をどの並びで出すか)。測るたびに作り直す(diagItems.ts)
     let form: FormItem[] = [];
     let current = 0;
+    // 問いごとの、答えるまでの時間と選び直した回数(diagSend.ts)。rid は、今回の測定の番号
+    const timer = new AnswerTimer();
+    let rid = '';
     const countEl = document.getElementById('lp-diag-count')!;
     const cheerEl = document.getElementById('lp-diag-cheer')!;
     const progress = document.getElementById('lp-diag-progress')!;
@@ -1088,6 +1092,7 @@ const beforeAfter = [
         )
         .join('');
       locked = false;
+      timer.shown();
       if (focus) questionEl.focus({ preventScroll: true });
     }
 
@@ -1219,6 +1224,7 @@ const beforeAfter = [
       holdBack();
       clearProgress();
       answers.length = 0;
+      timer.reset();
       // 前回出た問いは後ろに回す(答えを覚えていても、点が上がらないようにする)
       form = buildForm(loadSaved()?.items ?? []);
       current = 0;
@@ -1236,6 +1242,7 @@ const beforeAfter = [
       if (!button || locked) return;
       locked = true; // 連打で2問進まないようにする
       answers[current] = Number(button.dataset.point);
+      timer.picked(current, [...optionsEl.querySelectorAll('button')].indexOf(button));
       saveProgress();
       optionsEl.querySelectorAll('button').forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
       // 選んだ答えが見えてから、次へ進む
@@ -1311,6 +1318,14 @@ const beforeAfter = [
       const words = resultWords(result);
       // 前回の点数と比べる(測り直したときだけ)
       const previous = restored ? null : loadSaved();
+      // 職種と年数を、任意で聞く枠(いま測り終えたときだけ。前の記録を開いたときは出さない)
+      rid = restored ? '' : newRid();
+      const attrBlock = restored
+        ? ''
+        : attrBlockHtml(
+            'min-h-11 cursor-pointer rounded-full border border-lp-carbon bg-white px-4 text-sm font-bold text-lp-carbon aria-pressed:border-lp-carbon aria-pressed:bg-lp-carbon aria-pressed:text-white',
+            'text-lp-muted',
+          );
       const signed = (value: number): string => (value > 0 ? `+${value}` : value === 0 ? '±0' : `−${Math.abs(value)}`);
       const compare = previous
         ? `<p class="mt-2 text-xs text-lp-muted">前回(${esc(formatDay(previous.date))}) ${previous.total} → 今回 ${result.total}(${signed(result.total - previous.total)})</p>`
@@ -1676,6 +1691,8 @@ const beforeAfter = [
         <p id="lp-diag-ics-note" class="mx-auto mt-2 max-w-[420px] text-xs text-lp-muted" aria-live="polite"></p>
         <p id="lp-diag-pdf-note" class="mx-auto mt-2 max-w-[420px] text-xs text-lp-muted" aria-live="polite"></p>
 
+        ${attrBlock}
+
         <div class="mt-10 rounded-md bg-lp-chalk px-6 py-2"><p class="pt-4 text-xs font-bold tracking-[0.2em] text-lp-muted">よくある質問</p>${faq}</div>
         <p class="mt-4 text-xs text-lp-muted"><a href="/lp/method/" target="_blank" rel="noopener" class="font-bold underline underline-offset-4">診断の作り方</a>を、公開しています。※あなたの回答だけにもとづく目安です。ほかの人との比較や、能力の判定ではありません。5つの力は、当社の講座で扱っている内容にもとづいています。</p>
         <button type="button" id="lp-diag-share" class="mt-2 inline-flex min-h-11 cursor-pointer items-center text-sm font-bold text-lp-muted underline underline-offset-4" data-text="${esc(words.shareText)}">友だちにも、測ってもらう</button>
@@ -1728,6 +1745,16 @@ const beforeAfter = [
           v: FORM_VERSION,
           retest: previous ? 1 : 0,
           items: form.map((item, index) => `${item.id}:${answers[index] ?? 0}`).join(','),
+        });
+        // 消えない置き場所にも残す(レンタルサーバーに置いた写しからも届く。名前や連絡先は送らない)
+        void postDiag('result', {
+          rid,
+          source: 'yoyuu',
+          ver: String(FORM_VERSION),
+          items: form.map((item, index) => ({ id: item.id, pick: answers[index] ?? 1, ...timer.of(index) })),
+          ms: timer.total(),
+          retest: previous ? 1 : 0,
+          src: new URLSearchParams(location.search).get('src') ?? undefined,
         });
       }
     }
@@ -1879,6 +1906,7 @@ const beforeAfter = [
     resultBox.addEventListener('click', async (event) => {
       const target = (event.target as Element | null)?.closest<HTMLButtonElement>('button');
       if (!target) return;
+      if (handleAttrClick(target, rid)) return;
       // いつ試すかを選んだ
       if (target.classList.contains('js-lp-when')) {
         resultBox.querySelectorAll('.js-lp-when').forEach((other) => other.setAttribute('aria-pressed', String(other === target)));

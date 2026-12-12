@@ -1,0 +1,100 @@
+---
+import Base from '../../../layouts/Base.astro';
+import AdminNav from '../../../components/admin/AdminNav.astro';
+import { isAuthenticated } from '../../../lib/analytics/auth';
+import { sbFetch } from '../../../lib/analytics/db';
+import { db, int, newCode, rows, str, tablesReady, type ResultRow, type TeamRow } from '../../../lib/diag/server';
+
+// 会社・部署(法人向け)。番号の付いたリンクから測ってもらい、会社ごとにまとめて見る(2026年12月12日)
+if (!isAuthenticated(Astro.request.headers.get('cookie'))) return Astro.redirect('/admin/');
+const config = db();
+const ready = config ? await tablesReady(config) : false;
+let error = '';
+
+if (config && ready && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData().catch(() => null);
+  const label = str(form?.get('label'), 60);
+  if (!label) error = '会社・部署の名前を、入れてください。';
+  else {
+    const code = newCode(6);
+    const saved = await sbFetch(config, 'diag_teams', { method: 'POST', body: { code, label, min_n: int(form?.get('min_n'), 3, 50) ?? 5 } });
+    if (saved.ok) return Astro.redirect(`/admin/teams/${code}/`, 303);
+    error = '登録できませんでした。少し時間をおいて、もう一度お試しください。';
+  }
+}
+
+const teams = config && ready ? await rows<TeamRow>(config, 'diag_teams?select=*&order=created_at.desc') : [];
+const results = config && ready ? await rows<ResultRow>(config, 'diag_results?select=team_code&team_code=not.is.null') : [];
+const counts = new Map<string, number>();
+for (const row of results) if (row.team_code) counts.set(row.team_code, (counts.get(row.team_code) ?? 0) + 1);
+const th = 'px-3 py-2 text-left text-xs font-bold text-muted';
+const td = 'px-3 py-3 border-t border-edge';
+const input = 'mt-1 w-full rounded-md border border-edge bg-white px-3 py-3';
+---
+
+<Base title="会社・部署|管理画面" description="会社・部署ごとの、診断のまとめです。" noindex>
+  <div class="mx-auto max-w-[1120px] px-5 py-10 lg:px-10">
+    <AdminNav current="teams" />
+    <h1 class="text-2xl font-bold">会社・部署</h1>
+    <p class="mt-1 text-sm text-muted">番号の付いたリンクから測った分を、会社・部署ごとにまとめます。個人ごとの答えは、出しません。</p>
+
+    {
+      !config ? (
+        <p class="mt-6 rounded-lg border border-edge bg-white p-5 text-sm text-muted">Supabase が未設定です。</p>
+      ) : !ready ? (
+        <p class="mt-6 rounded-lg border-2 border-error bg-white p-5 text-sm">
+          診断のデータの置き場所が、まだありません。Supabase の SQL Editor で、<code>supabase/diag.sql</code> の中身を貼り付けて実行してください。
+        </p>
+      ) : (
+        <>
+          <section aria-labelledby="new-h" class="mt-8 rounded-lg border border-edge bg-white p-5">
+            <h2 id="new-h" class="text-lg font-bold">新しく登録する</h2>
+            <form method="POST" class="mt-4 grid gap-4 md:grid-cols-[2fr_1fr_auto] md:items-end">
+              <div>
+                <label for="label" class="text-sm font-bold">会社・部署の名前(管理画面で見分けるための名前)</label>
+                <input id="label" name="label" required maxlength="60" class={input} />
+              </div>
+              <div>
+                <label for="min_n" class="text-sm font-bold">まとめを見せる人数(3〜50)</label>
+                <input id="min_n" name="min_n" type="number" min="3" max="50" value="5" class={input} />
+              </div>
+              <button type="submit" class="min-h-12 rounded-md bg-primary-700 px-6 font-bold text-white">登録して、番号を作る</button>
+              {error && <p class="text-sm text-error md:col-span-3" role="alert">{error}</p>}
+            </form>
+            <p class="mt-3 text-xs text-muted">人数が少ないと、誰の答えかが分かってしまいます。決めた人数に届くまで、まとめは出ません。</p>
+          </section>
+
+          <section aria-labelledby="list-h" class="mt-10">
+            <h2 id="list-h" class="text-lg font-bold">一覧</h2>
+            {teams.length === 0 ? (
+              <p class="mt-3 text-sm text-muted">まだ、登録がありません。</p>
+            ) : (
+              <div class="mt-3 overflow-x-auto rounded-lg border border-edge bg-white">
+                <table class="w-full min-w-[480px] text-sm">
+                  <thead>
+                    <tr>
+                      <th scope="col" class={th}>名前</th>
+                      <th scope="col" class={th}>番号</th>
+                      <th scope="col" class={th}>測った回数</th>
+                      <th scope="col" class={th}>まとめを見せる人数</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {teams.map((team) => (
+                      <tr>
+                        <td class={td}><a href={`/admin/teams/${team.code}/`} class="font-bold underline underline-offset-4">{team.label}</a></td>
+                        <td class={td}>{team.code}</td>
+                        <td class={td}>{counts.get(team.code) ?? 0}</td>
+                        <td class={td}>{team.min_n}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </>
+      )
+    }
+  </div>
+</Base>

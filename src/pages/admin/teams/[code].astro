@@ -1,0 +1,149 @@
+---
+import Base from '../../../layouts/Base.astro';
+import AdminNav from '../../../components/admin/AdminNav.astro';
+import { isAuthenticated } from '../../../lib/analytics/auth';
+import { HOUJIN_LP_URL } from '../../../lib/site';
+import { SKILL_KEYS, SKILL_NAMES, db, normalizeTeam, rows, type ResultRow, type TeamRow } from '../../../lib/diag/server';
+import { round1, teamReport } from '../../../lib/diag/stats';
+
+// 会社・部署ごとのまとめ(2026年12月12日)。印刷して、そのまま渡せる形にする。
+// 決めた人数に届くまでは、中身を出さない。個人ごとの答えは、出さない
+if (!isAuthenticated(Astro.request.headers.get('cookie'))) return Astro.redirect('/admin/');
+const config = db();
+const code = normalizeTeam(Astro.params.code);
+if (!config || !code) return Astro.redirect('/admin/teams/');
+const team = (await rows<TeamRow>(config, `diag_teams?select=*&code=eq.${code}`))[0];
+if (!team) return Astro.redirect('/admin/teams/');
+
+const all = await rows<ResultRow>(config, `diag_results?select=*&team_code=eq.${code}&order=ts.asc`);
+// 設問の違うもの(法人向けLPの10問と、受講する方の20問)は、足し合わせない
+const lp = all.filter((row) => row.source === 'houjin');
+const report = teamReport(lp, team.min_n);
+const meLink = `${HOUJIN_LP_URL}me.html?t=${code}`;
+const bossLink = `${HOUJIN_LP_URL}?t=${code}`;
+const WHO: Record<string, string> = { self: '経営者が、自分を測った', other: '相手を測った', me: '管理職・社員が、自分を測った' };
+const first = lp[0]?.ts.slice(0, 10);
+const last = lp[lp.length - 1]?.ts.slice(0, 10);
+const weakestMax = Math.max(1, ...report.weakest);
+const th = 'px-3 py-2 text-left text-xs font-bold text-muted whitespace-nowrap';
+const td = 'px-3 py-3 border-t border-edge';
+---
+
+<Base title={`${team.label}|会社・部署のまとめ`} description="会社・部署ごとの、診断のまとめです。" noindex>
+  <div class="mx-auto max-w-[880px] px-5 py-10 lg:px-10">
+    <AdminNav current="teams" />
+    <p class="text-sm print:hidden"><a href="/admin/teams/" class="underline underline-offset-4">会社・部署の一覧</a></p>
+    <h1 class="mt-2 text-2xl font-bold">{team.label}</h1>
+    <p class="mt-1 text-sm text-muted">仕事の5つの力の、まとめ{first && `(${first}${last && last !== first ? ` 〜 ${last}` : ''}の測定)`}</p>
+
+    <section aria-labelledby="link-h" class="mt-6 rounded-lg border border-edge bg-white p-5 print:hidden">
+      <h2 id="link-h" class="text-lg font-bold">測ってもらうためのリンク</h2>
+      <p class="mt-2 text-sm text-muted">このリンクから測った分だけが、ここにまとまります。お名前は、集まりません。</p>
+      <dl class="mt-3 grid gap-3 text-sm">
+        <div>
+          <dt class="font-bold">社員・管理職の方へ(診断だけのページ)</dt>
+          <dd class="mt-1 break-all rounded-md bg-paper-subtle px-3 py-2">{meLink}</dd>
+        </div>
+        <div>
+          <dt class="font-bold">経営者の方へ(法人向けのページ)</dt>
+          <dd class="mt-1 break-all rounded-md bg-paper-subtle px-3 py-2">{bossLink}</dd>
+        </div>
+      </dl>
+      <button type="button" id="print" class="mt-4 min-h-12 rounded-md border border-edge bg-white px-4 text-sm font-bold">このまとめを、印刷する(PDFに保存する)</button>
+    </section>
+
+    {
+      !report.enough ? (
+        <p class="mt-8 rounded-lg border border-edge bg-white p-5">
+          測った回数は、いま <b>{report.n}</b> です。<b>{team.min_n}</b> に届くと、まとめが出ます。人数が少ないうちは、誰の答えかが分かってしまうため、出していません。
+        </p>
+      ) : (
+        <>
+          <section aria-labelledby="mean-h" class="mt-8">
+            <h2 id="mean-h" class="text-lg font-bold">5つの力の平均({report.n}回の測定)</h2>
+            <div class="mt-3 overflow-x-auto rounded-lg border border-edge bg-white">
+              <table class="w-full min-w-[480px] text-sm">
+                <thead>
+                  <tr>
+                    <th scope="col" class={th}>力</th>
+                    <th scope="col" class={th}>平均(40〜100点)</th>
+                    <th scope="col" class={`${th} w-1/2`}><span class="sr-only">図</span></th>
+                    <th scope="col" class={th}>この力がいちばん低かった回数</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {SKILL_KEYS.map((key, index) => (
+                    <tr>
+                      <th scope="row" class={`${td} text-left font-bold`}>{SKILL_NAMES[key]}</th>
+                      <td class={td}>{round1(report.scores[index] ?? null)}</td>
+                      <td class={td}>
+                        <div class="h-2 overflow-hidden rounded-full bg-paper-subtle" aria-hidden="true">
+                          <div class="h-full bg-primary-700" style={`width:${Math.max(0, (((report.scores[index] ?? 40) - 20) / 80) * 100)}%`} />
+                        </div>
+                      </td>
+                      <td class={td}>
+                        {report.weakest[index]}
+                        {report.weakest[index] === weakestMax && report.weakest[index]! > 0 && <span class="ml-2 text-xs font-bold text-primary-700">多い</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p class="mt-2 text-sm">合計の平均: <b>{round1(report.total)}</b> / 500</p>
+          </section>
+
+          <section aria-labelledby="who-h" class="mt-10">
+            <h2 id="who-h" class="text-lg font-bold">立場ごと</h2>
+            <div class="mt-3 overflow-x-auto rounded-lg border border-edge bg-white">
+              <table class="w-full min-w-[640px] text-sm">
+                <thead>
+                  <tr>
+                    <th scope="col" class={th}>立場</th>
+                    <th scope="col" class={th}>回数</th>
+                    {SKILL_KEYS.map((key) => <th scope="col" class={th}>{SKILL_NAMES[key]}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.byWho.map((row) => (
+                    <tr>
+                      <th scope="row" class={`${td} text-left font-bold`}>{WHO[row.who] ?? row.who}</th>
+                      <td class={td}>{row.n}</td>
+                      {row.scores.map((value) => <td class={td}>{value === null ? '人数が届いていません' : round1(value)}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section aria-labelledby="zure-h" class="mt-10">
+            <h2 id="zure-h" class="text-lg font-bold">ふたりで測ったときの、ズレ</h2>
+            {report.pairs === 0 ? (
+              <p class="mt-3 text-sm text-muted">ふたりで測った組が、{team.min_n}組に届いていません。</p>
+            ) : (
+              <>
+                <p class="mt-1 text-sm text-muted">{report.pairs}組。見立てと、ご本人の答えが、いちばん離れていた力の数です。</p>
+                <ul class="mt-3 grid gap-2 text-sm">
+                  {SKILL_KEYS.map((key) => (
+                    <li class="flex justify-between border-t border-edge pt-2">
+                      <span class="font-bold">{SKILL_NAMES[key]}</span>
+                      <span>{report.zureTop[key] ?? 0}組</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
+
+          <p class="mt-10 text-xs leading-relaxed text-muted">
+            10問の回答にもとづく目安です。能力や人事評価を決めるものでは、ありません。同じ方が2回測った場合は、2回として数えています。問いと点数の出し方は、「診断の作り方」のページで公開しています。
+          </p>
+        </>
+      )
+    }
+  </div>
+  <script>
+    document.getElementById('print')?.addEventListener('click', () => window.print());
+  </script>
+</Base>

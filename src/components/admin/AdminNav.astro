@@ -1,0 +1,27 @@
+---
+// 管理画面の中の行き来(計測・受講する方・診断のデータ・会社と部署)
+interface Props {
+  current: 'home' | 'members' | 'diag' | 'teams';
+}
+const { current } = Astro.props;
+const items: [Props['current'], string, string][] = [
+  ['home', '/admin/', 'アクセスの計測'],
+  ['members', '/admin/members/', '受講する方'],
+  ['diag', '/admin/diag/', '診断のデータ'],
+  ['teams', '/admin/teams/', '会社・部署'],
+];
+---
+
+<nav aria-label="管理画面" class="mb-8 flex flex-wrap gap-2 border-b border-edge pb-4 text-sm print:hidden">
+  {
+    items.map(([key, href, label]) => (
+      <a
+        href={href}
+        aria-current={key === current ? 'page' : undefined}
+        class="inline-flex min-h-11 items-center rounded-md border border-edge bg-white px-4 font-bold aria-[current=page]:border-primary-700 aria-[current=page]:bg-primary-700 aria-[current=page]:text-white"
+      >
+        {label}
+      </a>
+    ))
+  }
+</nav>

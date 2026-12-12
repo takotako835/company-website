@@ -1,0 +1,471 @@
+---
+import Base from '../../../layouts/Base.astro';
+import AdminNav from '../../../components/admin/AdminNav.astro';
+import { isAuthenticated } from '../../../lib/analytics/auth';
+import { sbFetch } from '../../../lib/analytics/db';
+import {
+  FOLLOW_QUESTIONS,
+  JOBS,
+  SKILL_KEYS,
+  SKILL_NAMES,
+  YEARS,
+  dateStr,
+  db,
+  int,
+  normalizeTeam,
+  oneOf,
+  rows,
+  scoresOf,
+  str,
+  type FollowupRow,
+  type MemberRow,
+  type RatingRow,
+  type ResultRow,
+  type SessionRow,
+} from '../../../lib/diag/server';
+
+// 受講する方、1人の記録(2026年12月12日)。測定の推移・セッションの記録・代表の採点・修了後の変化
+if (!isAuthenticated(Astro.request.headers.get('cookie'))) return Astro.redirect('/admin/');
+const config = db();
+const id = Number(Astro.params.id);
+if (!config || !Number.isInteger(id) || id <= 0) return Astro.redirect('/admin/members/');
+const here = `/admin/members/${id}/`;
+
+/** 代表の採点の段階(1〜5)。記録には、測定と同じ物差し(40〜100点)に直して残す */
+const LEVELS: [number, string][] = [
+  [1, '型が、まだ使われていない'],
+  [2, '言われれば、使える'],
+  [3, '自分から、使えている'],
+  [4, '場面が変わっても、使えている'],
+  [5, '人に教えられる'],
+];
+const levelToScore = (level: number): number => 25 + level * 15;
+const scoreToLevel = (score: number | null): string => (score === null ? '—' : String(Math.round((score - 25) / 15)));
+const WORK_KINDS = ['資料', '報告の文章', '口頭の報告', 'その他'];
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData().catch(() => null);
+  const action = form?.get('action');
+  if (form && action === 'update') {
+    await sbFetch(config, `diag_members?id=eq.${id}`, {
+      method: 'PATCH',
+      body: {
+        label: str(form.get('label'), 40) ?? '(名前なし)',
+        course: str(form.get('course'), 40),
+        job: oneOf(
+          form.get('job'),
+          JOBS.map(([key]) => key),
+        ),
+        years: oneOf(
+          form.get('years'),
+          YEARS.map(([key]) => key),
+        ),
+        team_code: normalizeTeam(form.get('team_code')) || null,
+        started_on: dateStr(form.get('started_on')),
+        ended_on: dateStr(form.get('ended_on')),
+        note: str(form.get('note'), 1000),
+      },
+    });
+  } else if (form && action === 'session') {
+    const heldOn = dateStr(form.get('held_on'));
+    if (heldOn) {
+      await sbFetch(config, 'diag_sessions', {
+        method: 'POST',
+        body: {
+          member_id: id,
+          held_on: heldOn,
+          skills: SKILL_KEYS.filter((key) => form.get(`skill_${key}`) === '1').join(','),
+          kata: str(form.get('kata'), 200),
+          task: str(form.get('task'), 400),
+          feel: int(form.get('feel'), 1, 3),
+          note: str(form.get('note'), 1000),
+        },
+      });
+    }
+  } else if (form && action === 'rating') {
+    const ratedOn = dateStr(form.get('rated_on'));
+    const body: Record<string, unknown> = {
+      member_id: id,
+      rated_on: ratedOn,
+      work_kind: oneOf(form.get('work_kind'), WORK_KINDS),
+      work_title: str(form.get('work_title'), 100),
+      reason: str(form.get('reason'), 1500),
+    };
+    let any = false;
+    for (const key of SKILL_KEYS) {
+      const level = int(form.get(`level_${key}`), 1, 5);
+      body[`s_${key}`] = level === null ? null : levelToScore(level);
+      if (level !== null) any = true;
+    }
+    if (ratedOn && any) await sbFetch(config, 'diag_ratings', { method: 'POST', body });
+  } else if (form && action === 'delete-session') {
+    const target = int(form.get('target'), 1, 1e12);
+    if (target) await sbFetch(config, `diag_sessions?id=eq.${target}&member_id=eq.${id}`, { method: 'DELETE' });
+  } else if (form && action === 'delete-rating') {
+    const target = int(form.get('target'), 1, 1e12);
+    if (target) await sbFetch(config, `diag_ratings?id=eq.${target}&member_id=eq.${id}`, { method: 'DELETE' });
+  }
+  return Astro.redirect(here, 303);
+}
+
+const member = (await rows<MemberRow>(config, `diag_members?select=*&id=eq.${id}`))[0];
+if (!member) return Astro.redirect('/admin/members/');
+const [results, sessions, ratings, followups] = await Promise.all([
+  rows<ResultRow>(config, `diag_results?select=*&member_id=eq.${id}&form=eq.long&order=ts.asc`),
+  rows<SessionRow>(config, `diag_sessions?select=*&member_id=eq.${id}&order=held_on.desc`),
+  rows<RatingRow>(config, `diag_ratings?select=*&member_id=eq.${id}&order=rated_on.desc`),
+  rows<FollowupRow>(config, `diag_followups?select=*&member_id=eq.${id}&order=ts.desc`),
+]);
+const link = new URL(`/m/?c=${member.code}`, Astro.site).toString();
+const today = new Date().toISOString().slice(0, 10);
+const PHASES: Record<string, string> = { start: '開始時', mid: '途中', end: '修了時' };
+const first = results[0];
+const latest = results[results.length - 1];
+const signed = (value: number): string => (value > 0 ? `+${value}` : value === 0 ? '±0' : `−${Math.abs(value)}`);
+const followLabel = (key: string, value: string): string =>
+  FOLLOW_QUESTIONS.find((question) => question.key === key)?.options.find(([option]) => option === value)?.[1] ?? value;
+
+const th = 'px-3 py-2 text-left text-xs font-bold text-muted whitespace-nowrap';
+const td = 'px-3 py-3 border-t border-edge align-top';
+const input = 'mt-1 w-full rounded-md border border-edge bg-white px-3 py-3';
+const card = 'mt-10 rounded-lg border border-edge bg-white p-5';
+const primary = 'min-h-12 rounded-md bg-primary-700 px-6 font-bold text-white';
+---
+
+<Base title={`${member.label}|管理画面`} description="受講する方の記録です。" noindex>
+  <div class="mx-auto max-w-[1120px] px-5 py-10 lg:px-10">
+    <AdminNav current="members" />
+    <p class="text-sm"><a href="/admin/members/" class="underline underline-offset-4">受講する方の一覧</a></p>
+    <h1 class="mt-2 text-2xl font-bold">{member.label}</h1>
+
+    <section aria-labelledby="code-h" class="mt-6 rounded-lg border border-edge bg-white p-5">
+      <h2 id="code-h" class="text-lg font-bold">測定用の番号</h2>
+      <p class="mt-2 text-2xl font-bold tracking-[0.15em]">{member.code}</p>
+      <p class="mt-3 text-sm text-muted">次のリンクを、ご本人に送ってください。開くと、番号が入った状態で始まります。</p>
+      <div class="mt-2 flex flex-wrap items-center gap-3">
+        <input id="m-link" readonly value={link} aria-label="測定のページのリンク" class="min-w-0 flex-1 rounded-md border border-edge bg-paper-subtle px-3 py-3 text-sm" />
+        <button type="button" id="m-link-copy" class="min-h-12 rounded-md border border-edge bg-white px-4 text-sm font-bold">コピーする</button>
+      </div>
+      <p id="m-link-note" class="mt-2 min-h-5 text-sm text-muted" role="status"></p>
+    </section>
+
+    <section aria-labelledby="results-h" class={card}>
+      <h2 id="results-h" class="text-lg font-bold">測定の推移(ご本人の答え・20問)</h2>
+      {
+        results.length === 0 ? (
+          <p class="mt-3 text-sm text-muted">まだ、測っていません。</p>
+        ) : (
+          <>
+            {first && latest && first !== latest && (
+              <p class="mt-2 text-sm">
+                最初 {first.total} → いま {latest.total}(<b>{signed(latest.total - first.total)}</b>)
+              </p>
+            )}
+            <div class="mt-3 overflow-x-auto">
+              <table class="w-full min-w-[640px] text-sm">
+                <thead>
+                  <tr>
+                    <th scope="col" class={th}>日付</th>
+                    <th scope="col" class={th}>時期</th>
+                    <th scope="col" class={th}>合計</th>
+                    {SKILL_KEYS.map((key) => <th scope="col" class={th}>{SKILL_NAMES[key]}</th>)}
+                    <th scope="col" class={th}>かかった時間</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {results.map((row, index) => {
+                    const before = results[index - 1];
+                    const beforeScores = before ? scoresOf(before) : null;
+                    return (
+                      <tr>
+                        <td class={`${td} whitespace-nowrap`}>{row.ts.slice(0, 10)}</td>
+                        <td class={td}>{PHASES[row.phase ?? ''] ?? ''}</td>
+                        <td class={`${td} font-bold`}>{row.total}</td>
+                        {scoresOf(row).map((value, i) => {
+                          const diff = beforeScores ? (value ?? 0) - (beforeScores[i] ?? 0) : null;
+                          return (
+                            <td class={td}>
+                              {value}
+                              {diff !== null && diff !== 0 && <span class={`ml-1 text-xs ${Math.abs(diff) >= 15 ? 'font-bold text-primary-700' : 'text-muted'}`}>{signed(diff)}</span>}
+                            </td>
+                          );
+                        })}
+                        <td class={td}>{row.duration_ms ? `${Math.round(row.duration_ms / 6000) / 10}分` : ''}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p class="mt-2 text-xs text-muted">15点以上の差に、色を付けています。それより小さい差は、問いの当たり方でも動きます。</p>
+          </>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="rating-h" class={card}>
+      <h2 id="rating-h" class="text-lg font-bold">代表の採点(実際の仕事を、5つの力で見る)</h2>
+      <p class="mt-1 text-sm text-muted">見た力だけ、段階を選びます。見ていない力は、空のままにします。</p>
+      <details class="mt-3 text-sm">
+        <summary class="cursor-pointer font-bold">段階の目安(仮。代表の言葉に、直してください)</summary>
+        <ol class="mt-2 grid gap-1 text-muted">
+          {LEVELS.map(([level, text]) => <li>{level}: {text}</li>)}
+        </ol>
+      </details>
+      <form method="POST" class="mt-4 grid gap-4 md:grid-cols-2">
+        <input type="hidden" name="action" value="rating" />
+        <div>
+          <label for="rated_on" class="text-sm font-bold">採点した日</label>
+          <input id="rated_on" name="rated_on" type="date" required value={today} class={input} />
+        </div>
+        <div>
+          <label for="work_kind" class="text-sm font-bold">見たもの</label>
+          <select id="work_kind" name="work_kind" class={input}>
+            {WORK_KINDS.map((kind) => <option value={kind}>{kind}</option>)}
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label for="work_title" class="text-sm font-bold">題(任意。会社名や金額は、書かない)</label>
+          <input id="work_title" name="work_title" maxlength="100" class={input} />
+        </div>
+        <fieldset class="md:col-span-2">
+          <legend class="text-sm font-bold">5つの力の段階</legend>
+          <div class="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {
+              SKILL_KEYS.map((key) => (
+                <div>
+                  <label for={`level_${key}`} class="text-xs font-bold text-muted">{SKILL_NAMES[key]}</label>
+                  <select id={`level_${key}`} name={`level_${key}`} class={input}>
+                    <option value="">見ていない</option>
+                    {LEVELS.map(([level]) => <option value={level}>{level}</option>)}
+                  </select>
+                </div>
+              ))
+            }
+          </div>
+        </fieldset>
+        <div class="md:col-span-2">
+          <label for="reason" class="text-sm font-bold">そう採点した理由・直したところ</label>
+          <textarea id="reason" name="reason" rows="3" maxlength="1500" class={input}></textarea>
+        </div>
+        <div class="md:col-span-2"><button type="submit" class={primary}>採点を残す</button></div>
+      </form>
+      {
+        ratings.length > 0 && (
+          <div class="mt-6 overflow-x-auto">
+            <table class="w-full min-w-[640px] text-sm">
+              <thead>
+                <tr>
+                  <th scope="col" class={th}>日付</th>
+                  <th scope="col" class={th}>見たもの</th>
+                  {SKILL_KEYS.map((key) => <th scope="col" class={th}>{SKILL_NAMES[key]}</th>)}
+                  <th scope="col" class={th}>理由</th>
+                  <th scope="col" class={th}><span class="sr-only">消す</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {ratings.map((row) => (
+                  <tr>
+                    <td class={`${td} whitespace-nowrap`}>{row.rated_on}</td>
+                    <td class={td}>{[row.work_kind, row.work_title].filter(Boolean).join(' / ')}</td>
+                    {scoresOf(row).map((value) => <td class={td}>{scoreToLevel(value)}</td>)}
+                    <td class={`${td} min-w-[200px] whitespace-pre-wrap`}>{row.reason}</td>
+                    <td class={td}>
+                      <form method="POST" data-confirm="この採点を、消しますか。元には戻せません。">
+                        <input type="hidden" name="action" value="delete-rating" />
+                        <input type="hidden" name="target" value={row.id} />
+                        <button type="submit" class="min-h-11 text-xs underline underline-offset-4">消す</button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="session-h" class={card}>
+      <h2 id="session-h" class="text-lg font-bold">セッションの記録(何を扱ったか)</h2>
+      <p class="mt-1 text-sm text-muted">1〜2分で付けられる分だけで、足ります。扱った力は、あとで「扱った力が、次の測定で動いたか」を見るのに使います。</p>
+      <form method="POST" class="mt-4 grid gap-4 md:grid-cols-2">
+        <input type="hidden" name="action" value="session" />
+        <div>
+          <label for="held_on" class="text-sm font-bold">日付</label>
+          <input id="held_on" name="held_on" type="date" required value={today} class={input} />
+        </div>
+        <div>
+          <label for="feel" class="text-sm font-bold">手応え(任意)</label>
+          <select id="feel" name="feel" class={input}>
+            <option value="">選ばない</option>
+            <option value="3">つかめた</option>
+            <option value="2">半分ほど</option>
+            <option value="1">まだ</option>
+          </select>
+        </div>
+        <fieldset class="md:col-span-2">
+          <legend class="text-sm font-bold">扱った力</legend>
+          <div class="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+            {
+              SKILL_KEYS.map((key) => (
+                <label class="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+                  <input type="checkbox" name={`skill_${key}`} value="1" class="h-5 w-5" />
+                  {SKILL_NAMES[key]}
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+        <div>
+          <label for="kata" class="text-sm font-bold">扱った型(任意)</label>
+          <input id="kata" name="kata" maxlength="200" class={input} />
+        </div>
+        <div>
+          <label for="task" class="text-sm font-bold">出した課題(任意)</label>
+          <input id="task" name="task" maxlength="400" class={input} />
+        </div>
+        <div class="md:col-span-2">
+          <label for="s-note" class="text-sm font-bold">メモ(任意)</label>
+          <textarea id="s-note" name="note" rows="2" maxlength="1000" class={input}></textarea>
+        </div>
+        <div class="md:col-span-2"><button type="submit" class={primary}>記録を残す</button></div>
+      </form>
+      {
+        sessions.length > 0 && (
+          <div class="mt-6 overflow-x-auto">
+            <table class="w-full min-w-[640px] text-sm">
+              <thead>
+                <tr>
+                  <th scope="col" class={th}>日付</th>
+                  <th scope="col" class={th}>扱った力</th>
+                  <th scope="col" class={th}>型</th>
+                  <th scope="col" class={th}>課題</th>
+                  <th scope="col" class={th}>手応え</th>
+                  <th scope="col" class={th}>メモ</th>
+                  <th scope="col" class={th}><span class="sr-only">消す</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {sessions.map((row) => (
+                  <tr>
+                    <td class={`${td} whitespace-nowrap`}>{row.held_on}</td>
+                    <td class={td}>
+                      {row.skills
+                        .split(',')
+                        .filter(Boolean)
+                        .map((key) => SKILL_NAMES[key as keyof typeof SKILL_NAMES] ?? key)
+                        .join('・')}
+                    </td>
+                    <td class={td}>{row.kata}</td>
+                    <td class={td}>{row.task}</td>
+                    <td class={td}>{row.feel === 3 ? 'つかめた' : row.feel === 2 ? '半分ほど' : row.feel === 1 ? 'まだ' : ''}</td>
+                    <td class={`${td} min-w-[160px] whitespace-pre-wrap`}>{row.note}</td>
+                    <td class={td}>
+                      <form method="POST" data-confirm="この記録を、消しますか。元には戻せません。">
+                        <input type="hidden" name="action" value="delete-session" />
+                        <input type="hidden" name="target" value={row.id} />
+                        <button type="submit" class="min-h-11 text-xs underline underline-offset-4">消す</button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="follow-h" class={card}>
+      <h2 id="follow-h" class="text-lg font-bold">修了後の変化(ご本人の答え)</h2>
+      <p class="mt-1 text-sm text-muted">修了日を入れると、その75日後から、測定のページに3つの問いが出ます。</p>
+      {
+        followups.length === 0 ? (
+          <p class="mt-3 text-sm text-muted">まだ、答えはありません。</p>
+        ) : (
+          <ul class="mt-3 grid gap-4 text-sm">
+            {followups.map((row) => (
+              <li class="border-t border-edge pt-3">
+                <p class="font-bold">{row.ts.slice(0, 10)}(修了から約{row.months}か月)</p>
+                <ul class="mt-1 grid gap-1 text-muted">
+                  {FOLLOW_QUESTIONS.map((question) => (
+                    <li>{question.text} → <b class="text-ink">{followLabel(question.key, row.answers?.[question.key] ?? '')}</b></li>
+                  ))}
+                </ul>
+                {row.comment && <p class="mt-2 whitespace-pre-wrap">{row.comment}</p>}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="edit-h" class={card}>
+      <h2 id="edit-h" class="text-lg font-bold">登録の内容</h2>
+      <form method="POST" class="mt-4 grid gap-4 md:grid-cols-2">
+        <input type="hidden" name="action" value="update" />
+        <div>
+          <label for="label" class="text-sm font-bold">呼び名</label>
+          <input id="label" name="label" required maxlength="40" value={member.label} class={input} />
+        </div>
+        <div>
+          <label for="course" class="text-sm font-bold">コース</label>
+          <input id="course" name="course" maxlength="40" value={member.course ?? ''} class={input} />
+        </div>
+        <div>
+          <label for="job" class="text-sm font-bold">職種</label>
+          <select id="job" name="job" class={input}>
+            <option value="">選ばない</option>
+            {JOBS.map(([value, name]) => <option value={value} selected={member.job === value}>{name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label for="years" class="text-sm font-bold">働きはじめてから</label>
+          <select id="years" name="years" class={input}>
+            <option value="">選ばない</option>
+            {YEARS.map(([value, name]) => <option value={value} selected={member.years === value}>{name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label for="started_on" class="text-sm font-bold">開始日</label>
+          <input id="started_on" name="started_on" type="date" value={member.started_on ?? ''} class={input} />
+        </div>
+        <div>
+          <label for="ended_on" class="text-sm font-bold">修了日(入れると、次の測定が「修了時」になります)</label>
+          <input id="ended_on" name="ended_on" type="date" value={member.ended_on ?? ''} class={input} />
+        </div>
+        <div>
+          <label for="team_code" class="text-sm font-bold">会社・部署の番号(法人会員の方だけ)</label>
+          <input id="team_code" name="team_code" maxlength="6" value={member.team_code ?? ''} class={input} />
+        </div>
+        <div class="md:col-span-2">
+          <label for="note" class="text-sm font-bold">メモ</label>
+          <textarea id="note" name="note" rows="3" maxlength="1000" class={input}>{member.note ?? ''}</textarea>
+        </div>
+        <div class="md:col-span-2"><button type="submit" class={primary}>変更を残す</button></div>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    // リンクのコピーと、消す前の確かめ
+    const copy = document.getElementById('m-link-copy');
+    copy?.addEventListener('click', async () => {
+      const field = document.getElementById('m-link') as HTMLInputElement;
+      const note = document.getElementById('m-link-note');
+      try {
+        await navigator.clipboard.writeText(field.value);
+        if (note) note.textContent = 'コピーしました。';
+      } catch {
+        field.select();
+        if (note) note.textContent = '選んだ状態にしました。コピーしてください。';
+      }
+    });
+    document.querySelectorAll<HTMLFormElement>('form[data-confirm]').forEach((form) => {
+      form.addEventListener('submit', (event) => {
+        if (!window.confirm(form.dataset.confirm ?? '')) event.preventDefault();
+      });
+    });
+  </script>
+</Base>

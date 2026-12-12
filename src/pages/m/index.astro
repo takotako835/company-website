@@ -1,0 +1,529 @@
+---
+import Base from '../../layouts/Base.astro';
+import BrandMark from '../../components/ui/BrandMark.astro';
+import ServiceName from '../../components/ui/ServiceName.astro';
+import LpFooter from '../../components/lp/LpFooter.astro';
+import { LONG_LENGTH } from '../../lib/lp/diagItems';
+
+// 受講する方の測定ページ(2026年12月12日 作成)。番号を入れて、20問の長い版で測る。
+// 開始時・途中・修了時の記録を、番号でつなぐ(名前は、このページでは扱わない)。修了後は、変化を3問で聞く。
+// 考え方と項目: docs/09_diag-data.md。検索には載せない。ヘッダー・フッターの回遊は置かない
+const minutes = 6;
+---
+
+<Base
+  title="受講する方の測定|中身の、パーソナルジム"
+  description="受講する方のための測定のページです。お渡しした番号を入れて、仕事の5つの力を測ります。"
+  noindex
+  bare
+>
+  <header class="bg-lp-cream">
+    <div class="mx-auto max-w-[640px] px-5 pt-4">
+      <div class="flex items-center justify-between gap-3 border-b border-lp-carbon/20 pb-3">
+        <p class="flex items-center gap-2 text-sm font-bold text-lp-carbon">
+          <BrandMark class="h-7 w-7" />
+          <ServiceName />
+        </p>
+        <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">受講する方の測定</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="min-h-[70vh] bg-lp-cream text-lp-carbon">
+    <div class="mx-auto max-w-[640px] px-5 pt-8 pb-16" id="m-root" data-length={LONG_LENGTH}>
+      <noscript><p>このページは、JavaScript を有効にしてお使いください。</p></noscript>
+
+      {/* 1. 番号を入れる */}
+      <section id="m-gate" aria-labelledby="m-gate-h">
+        <h1 id="m-gate-h" class="text-[26px] leading-[1.4] font-bold md:text-[32px]" tabindex="-1">番号を、入れてください。</h1>
+        <p class="mt-3 text-sm text-lp-muted">代表からお渡しした、8文字の番号です。開始時・途中・修了時の測定を、この番号でつなぎます。</p>
+        <form id="m-gate-form" class="mt-6" novalidate>
+          <label for="m-code" class="block text-sm font-bold">測定用の番号</label>
+          <input
+            id="m-code"
+            name="code"
+            type="text"
+            inputmode="text"
+            autocapitalize="characters"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="12"
+            placeholder="例: K7MP-2XQ9"
+            aria-describedby="m-gate-error"
+            class="mt-2 w-full rounded-md border border-lp-carbon bg-white px-4 py-3 text-lg font-bold tracking-[0.15em] uppercase placeholder:font-normal placeholder:tracking-normal placeholder:text-lp-muted/70"
+          />
+          <p id="m-gate-error" class="mt-2 min-h-5 text-sm font-bold text-lp-accent" role="alert"></p>
+          <label class="mt-1 flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+            <input id="m-remember" type="checkbox" checked class="h-5 w-5 accent-lp-carbon" />
+            この端末に、番号を残す(次から、入力が要りません)
+          </label>
+          <button type="submit" id="m-gate-go" class="mt-4 flex min-h-14 w-full cursor-pointer items-center justify-center rounded-md bg-lp-carbon px-6 font-bold text-white transition-opacity duration-200 hover:opacity-90 disabled:cursor-wait disabled:opacity-60">
+            ひらく
+          </button>
+        </form>
+        <p class="mt-6 text-xs leading-relaxed text-lp-muted">
+          番号が分からないときは、代表へお知らせください。共用の端末では、「番号を残す」のチェックを外してください。
+        </p>
+      </section>
+
+      {/* 2. これまでの記録と、次にすること */}
+      <section id="m-home" hidden aria-labelledby="m-home-h">
+        <h1 id="m-home-h" class="text-[26px] leading-[1.4] font-bold md:text-[32px]" tabindex="-1">測定の記録</h1>
+        <p id="m-home-lead" class="mt-3 text-sm text-lp-muted"></p>
+        <div id="m-follow-card" hidden class="mt-6 rounded-md border border-lp-carbon bg-white p-5">
+          <p class="font-bold">修了してからの変化を、3つだけ教えてください。</p>
+          <p class="mt-1 text-sm text-lp-muted">1分ほどで終わります。</p>
+          <button type="button" id="m-follow-open" class="mt-4 flex min-h-12 w-full cursor-pointer items-center justify-center rounded-md border border-lp-carbon bg-white px-4 font-bold transition-colors duration-200 hover:bg-lp-chalk">
+            答える
+          </button>
+        </div>
+        <div id="m-resume" hidden class="mt-6 rounded-md bg-lp-band p-5">
+          <p id="m-resume-text" class="text-sm font-bold"></p>
+          <div class="mt-3 grid grid-cols-2 gap-3">
+            <button type="button" id="m-resume-go" class="flex min-h-12 cursor-pointer items-center justify-center rounded-md bg-lp-carbon px-3 text-sm font-bold text-white">続きから測る</button>
+            <button type="button" id="m-resume-clear" class="flex min-h-12 cursor-pointer items-center justify-center rounded-md border border-lp-carbon bg-white px-3 text-sm font-bold">最初から測る</button>
+          </div>
+        </div>
+        <button type="button" id="m-start" class="mt-6 flex min-h-14 w-full cursor-pointer flex-col items-center justify-center rounded-md bg-lp-carbon px-6 py-3 font-bold text-white transition-opacity duration-200 hover:opacity-90">
+          <span>測る</span>
+          <span class="text-xs font-normal">全{LONG_LENGTH}問・{minutes}分ほど。途中でやめても、続きから測れます</span>
+        </button>
+        <div id="m-history" class="mt-8"></div>
+        <p class="mt-8 text-xs leading-relaxed text-lp-muted">
+          仕事の場面を示して、「自分なら、どう動くか」を選ぶ問いです。正解を当てるものではありません。ふだんの自分に、近いものを選んでください。
+        </p>
+        <button type="button" id="m-forget" class="mt-4 inline-flex min-h-11 cursor-pointer items-center text-xs font-bold text-lp-muted underline underline-offset-4">この端末から、番号を消す</button>
+      </section>
+
+      {/* 3. 測る */}
+      <section id="m-quiz" hidden aria-label="測定">
+        <div class="flex items-baseline justify-between gap-3">
+          <p id="m-count" class="font-display text-2xl leading-none font-normal"></p>
+          <p id="m-round" class="text-xs font-bold text-lp-muted"></p>
+        </div>
+        <div id="m-progress" class="mt-3 h-1.5 overflow-hidden rounded-full bg-lp-carbon/15" role="progressbar" aria-label="進み具合" aria-valuemin="0" aria-valuemax={LONG_LENGTH} aria-valuenow="0">
+          <div id="m-bar" class="h-full origin-left bg-lp-accent transition-transform duration-300" style="transform:scaleX(0)"></div>
+        </div>
+        <p id="m-question" class="mt-8 text-lg leading-[1.7] font-bold md:text-xl" tabindex="-1"></p>
+        <p class="mt-2 text-xs text-lp-muted">ふだんの自分に、いちばん近いものを。</p>
+        <div id="m-options" class="mt-4 grid gap-3"></div>
+        <div class="mt-6 flex items-center justify-between gap-3">
+          <button type="button" id="m-back" class="inline-flex min-h-11 cursor-pointer items-center text-sm font-bold text-lp-muted underline underline-offset-4">1つ前へ</button>
+          <button type="button" id="m-quit" class="inline-flex min-h-11 cursor-pointer items-center text-sm font-bold text-lp-muted underline underline-offset-4">中断する</button>
+        </div>
+        <p id="m-cheer" class="mt-4 min-h-5 text-center text-sm font-bold text-lp-muted" aria-live="polite"></p>
+      </section>
+
+      {/* 4. 結果 */}
+      <section id="m-result" hidden aria-labelledby="m-result-h">
+        <h1 id="m-result-h" class="text-[26px] leading-[1.4] font-bold md:text-[32px]" tabindex="-1">今回の結果</h1>
+        <div id="m-result-body" class="mt-4"></div>
+        <button type="button" id="m-result-home" class="mt-8 flex min-h-12 w-full cursor-pointer items-center justify-center rounded-md border border-lp-carbon bg-white px-4 font-bold transition-colors duration-200 hover:bg-lp-chalk">記録の一覧へ</button>
+      </section>
+
+      {/* 5. 修了後の変化 */}
+      <section id="m-follow" hidden aria-labelledby="m-follow-h">
+        <h1 id="m-follow-h" class="text-[26px] leading-[1.4] font-bold md:text-[32px]" tabindex="-1">修了してからの変化</h1>
+        <p class="mt-3 text-sm text-lp-muted">感じているとおりに、選んでください。良く見せる必要は、ありません。</p>
+        <form id="m-follow-form" class="mt-6 grid gap-8" novalidate>
+          <div id="m-follow-questions" class="grid gap-8"></div>
+          <div>
+            <label for="m-follow-comment" class="block text-sm font-bold">変わったと感じる場面があれば(任意)</label>
+            <textarea id="m-follow-comment" rows="4" maxlength="600" class="mt-2 w-full rounded-md border border-lp-carbon bg-white px-4 py-3"></textarea>
+            <p class="mt-1 text-xs text-lp-muted">会社名や、ほかの方のお名前は、書かないでください。</p>
+          </div>
+          <p id="m-follow-error" class="min-h-5 text-sm font-bold text-lp-accent" role="alert"></p>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="m-follow-cancel" class="flex min-h-12 cursor-pointer items-center justify-center rounded-md border border-lp-carbon bg-white px-3 font-bold">やめる</button>
+            <button type="submit" id="m-follow-send" class="flex min-h-12 cursor-pointer items-center justify-center rounded-md bg-lp-carbon px-3 font-bold text-white disabled:opacity-60">送る</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <LpFooter />
+
+  <script>
+    import {
+      LONG_CHANGE_THRESHOLD,
+      LONG_LENGTH,
+      LONG_ROUNDS,
+      FORM_VERSION,
+      buildLongForm,
+      isValidLongForm,
+      itemById,
+      powersFromItems,
+      type FormItem,
+    } from '../../lib/lp/diagItems';
+    import { FOLLOW_QUESTIONS, SKILL_KEYS, SKILL_NAMES } from '../../lib/lp/diagAttrs';
+    import { AnswerTimer, newRid, postDiag } from '../../lib/lp/diagSend';
+
+    interface Past {
+      ts: string;
+      phase: string | null;
+      total: number;
+      scores: number[];
+    }
+    const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
+    const esc = (text: string): string => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sections = ['m-gate', 'm-home', 'm-quiz', 'm-result', 'm-follow'];
+    function show(id: string, heading?: string): void {
+      for (const name of sections) $(name).hidden = name !== id;
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      if (heading) $(heading).focus({ preventScroll: true });
+    }
+
+    const CODE_KEY = 'm_code_v1';
+    const PROGRESS_KEY = 'm_progress_v1';
+    const store = {
+      get(key: string): string | null {
+        try {
+          return localStorage.getItem(key);
+        } catch {
+          return null;
+        }
+      },
+      set(key: string, value: string): void {
+        try {
+          localStorage.setItem(key, value);
+        } catch {
+          // 残せなくても、測定は続けられる
+        }
+      },
+      remove(key: string): void {
+        try {
+          localStorage.removeItem(key);
+        } catch {
+          // 何もしない
+        }
+      },
+    };
+
+    let code = '';
+    let history: Past[] = [];
+    let followDue = false;
+    const PHASES: Record<string, string> = { start: '開始時', mid: '途中', end: '修了時' };
+    const day = (iso: string): string => {
+      const date = new Date(iso);
+      return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+    };
+    const signed = (value: number): string => (value > 0 ? `+${value}` : value === 0 ? '±0' : `−${Math.abs(value)}`);
+
+    // ----- 1. 番号 -----
+    const gateError = $('m-gate-error');
+    const codeInput = $<HTMLInputElement>('m-code');
+    async function open(input: string, silent = false): Promise<void> {
+      const button = $<HTMLButtonElement>('m-gate-go');
+      button.disabled = true;
+      gateError.textContent = '';
+      const res = await postDiag('member', { action: 'open', code: input });
+      button.disabled = false;
+      if (!res || res.ok !== true) {
+        if (silent) {
+          store.remove(CODE_KEY);
+          return;
+        }
+        gateError.textContent =
+          res?.reason === 'code'
+            ? '番号が、見つかりません。8文字を、もう一度確かめてください。'
+            : res?.reason === 'busy'
+              ? '少し時間をおいて、もう一度お試しください。'
+              : 'いまは、つながりません。少し時間をおいて、もう一度お試しください。';
+        codeInput.focus();
+        return;
+      }
+      code = input;
+      history = (res.history as Past[]) ?? [];
+      followDue = (res.follow as { due?: boolean } | undefined)?.due === true;
+      if ($<HTMLInputElement>('m-remember').checked) store.set(CODE_KEY, code);
+      else store.remove(CODE_KEY);
+      renderHome();
+      show('m-home', 'm-home-h');
+    }
+    $('m-gate-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const value = codeInput.value.trim();
+      if (value.replace(/[^A-Za-z0-9]/g, '').length !== 8) {
+        gateError.textContent = '番号は、8文字です。';
+        codeInput.focus();
+        return;
+      }
+      void open(value);
+    });
+    // リンクに番号が付いているとき(?c=)と、端末に残っているときは、入力を省く。番号は、アドレスの欄に残さない
+    const fromUrl = new URLSearchParams(location.search).get('c');
+    if (fromUrl) {
+      try {
+        window.history.replaceState(null, '', location.pathname);
+      } catch {
+        // 何もしない
+      }
+      codeInput.value = fromUrl;
+      void open(fromUrl);
+    } else {
+      const saved = store.get(CODE_KEY);
+      if (saved) {
+        codeInput.value = saved;
+        void open(saved, true);
+      }
+    }
+    $('m-forget').addEventListener('click', () => {
+      store.remove(CODE_KEY);
+      store.remove(PROGRESS_KEY);
+      code = '';
+      codeInput.value = '';
+      show('m-gate', 'm-gate-h');
+    });
+
+    // ----- 2. 記録の一覧 -----
+    function powerRows(scores: number[], before?: number[]): string {
+      return SKILL_KEYS.map((key, index) => {
+        const value = scores[index] ?? 0;
+        const diff = before ? value - (before[index] ?? 0) : null;
+        const marked = diff !== null && Math.abs(diff) >= LONG_CHANGE_THRESHOLD;
+        return `<div class="grid grid-cols-[1fr_auto] items-center gap-x-3 border-b border-lp-carbon/15 py-3">
+          <p class="text-sm font-bold">${SKILL_NAMES[key]}</p>
+          <p class="text-right text-sm whitespace-nowrap"><b class="font-display text-xl font-normal">${value}</b>${
+            diff === null ? '' : `<span class="ml-2 inline-block min-w-10 text-right text-xs ${marked ? 'font-bold text-lp-accent' : 'text-lp-muted'}">${signed(diff)}</span>`
+          }</p>
+          <div class="col-span-2 mt-2 h-1.5 overflow-hidden rounded-full bg-lp-carbon/15" aria-hidden="true"><div class="h-full origin-left bg-lp-carbon" style="transform:scaleX(${(value - 20) / 80})"></div></div>
+        </div>`;
+      }).join('');
+    }
+    function renderHome(): void {
+      const lead = $('m-home-lead');
+      lead.textContent = history.length
+        ? `これまでに、${history.length}回 測っています。`
+        : 'まだ、測っていません。最初の測定が、あなたの Before になります。';
+      $('m-follow-card').hidden = !followDue;
+      const progress = loadProgress();
+      $('m-resume').hidden = !progress;
+      $('m-start').hidden = !!progress;
+      if (progress) $('m-resume-text').textContent = `途中まで進んでいます(${progress.answers.length} / ${LONG_LENGTH} まで回答済み)`;
+      const list = [...history].reverse();
+      $('m-history').innerHTML = list.length
+        ? `<h2 class="text-xs font-bold tracking-[0.2em] text-lp-muted">これまでの記録</h2>
+          <table class="mt-3 w-full text-sm">
+            <thead><tr class="text-xs text-lp-muted"><th scope="col" class="py-2 text-left font-bold">日付</th><th scope="col" class="py-2 text-left font-bold">時期</th><th scope="col" class="py-2 text-right font-bold">合計</th><th scope="col" class="py-2 pl-3 text-right font-bold">前回との差</th></tr></thead>
+            <tbody>${list
+              .map((row, index) => {
+                const older = list[index + 1];
+                return `<tr class="border-t border-lp-carbon/15"><td class="py-3 whitespace-nowrap">${day(row.ts)}</td><td class="py-3 whitespace-nowrap">${PHASES[row.phase ?? ''] ?? ''}</td><td class="py-3 text-right font-bold">${row.total}</td><td class="py-3 pl-3 text-right text-lp-muted">${older ? signed(row.total - older.total) : '—'}</td></tr>`;
+              })
+              .join('')}</tbody>
+          </table>
+          <details class="group mt-4 rounded-md border border-lp-carbon/20 bg-white px-4">
+            <summary class="flex min-h-12 cursor-pointer items-center text-sm font-bold">いちばん新しい記録の、5つの力<span class="ml-auto font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span></summary>
+            <div class="pb-4">${powerRows(list[0]!.scores, list[1]?.scores)}</div>
+          </details>`
+        : '';
+    }
+
+    // ----- 3. 測る -----
+    interface Progress {
+      code: string;
+      form: FormItem[];
+      answers: number[];
+    }
+    let form: FormItem[] = [];
+    const answers: number[] = [];
+    let current = 0;
+    let locked = false;
+    const timer = new AnswerTimer();
+    const optionClass =
+      'min-h-14 cursor-pointer rounded-md border border-lp-carbon bg-white px-4 py-3 text-left font-bold transition-colors duration-200 hover:bg-lp-chalk aria-pressed:bg-lp-carbon aria-pressed:text-white';
+
+    function loadProgress(): Progress | null {
+      try {
+        const raw = JSON.parse(store.get(PROGRESS_KEY) ?? 'null') as Progress | null;
+        if (!raw || raw.code !== code || !isValidLongForm(raw.form) || !Array.isArray(raw.answers)) return null;
+        if (raw.answers.length === 0 || raw.answers.length >= LONG_LENGTH || raw.answers.some((n) => ![1, 2, 3].includes(n))) return null;
+        return raw;
+      } catch {
+        return null;
+      }
+    }
+    const saveProgress = (): void => store.set(PROGRESS_KEY, JSON.stringify({ code, form, answers } satisfies Progress));
+
+    const perRound = LONG_LENGTH / LONG_ROUNDS;
+    function cheer(done: number): string {
+      if (done === 0) return '';
+      if (done === LONG_LENGTH - 1) return '次が、最後の問いです。';
+      if (done % perRound === 0) return `${done / perRound}つ目の区切りまで、来ました。`;
+      return '';
+    }
+    function showQuestion(): void {
+      const item = form[current]!;
+      const question = itemById(item.id)!;
+      $('m-count').textContent = `${current + 1} / ${LONG_LENGTH}`;
+      $('m-round').textContent = `${LONG_ROUNDS}つの区切りの、${Math.floor(current / perRound) + 1}つ目`;
+      $('m-progress').setAttribute('aria-valuenow', String(current));
+      $('m-bar').style.transform = `scaleX(${current / LONG_LENGTH})`;
+      $('m-question').textContent = question.text;
+      $('m-cheer').textContent = cheer(current);
+      $('m-options').innerHTML = item.order
+        .map((index) => question.options[index]!)
+        .map(([label, point]) => `<button type="button" class="${optionClass}" data-point="${point}" aria-pressed="${answers[current] === point}">${esc(label)}</button>`)
+        .join('');
+      locked = false;
+      timer.shown();
+      $('m-question').focus({ preventScroll: true });
+    }
+    function startQuiz(resume: Progress | null): void {
+      answers.length = 0;
+      timer.reset();
+      if (resume) {
+        form = resume.form;
+        answers.push(...resume.answers);
+        current = resume.answers.length;
+      } else {
+        store.remove(PROGRESS_KEY);
+        form = buildLongForm();
+        current = 0;
+      }
+      show('m-quiz');
+      showQuestion();
+    }
+    $('m-start').addEventListener('click', () => startQuiz(null));
+    $('m-resume-go').addEventListener('click', () => startQuiz(loadProgress()));
+    $('m-resume-clear').addEventListener('click', () => startQuiz(null));
+    $('m-options').addEventListener('click', (event) => {
+      const button = (event.target as Element | null)?.closest<HTMLButtonElement>('button[data-point]');
+      if (!button || locked) return;
+      locked = true;
+      answers[current] = Number(button.dataset.point);
+      timer.picked(current, [...$('m-options').querySelectorAll('button')].indexOf(button));
+      saveProgress();
+      $('m-options')
+        .querySelectorAll('button')
+        .forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+      setTimeout(
+        () => {
+          if (current < LONG_LENGTH - 1) {
+            current++;
+            showQuestion();
+          } else {
+            void finish();
+          }
+        },
+        reduced ? 0 : 180,
+      );
+    });
+    $('m-back').addEventListener('click', () => {
+      if (current === 0) {
+        renderHome();
+        show('m-home', 'm-home-h');
+      } else {
+        current--;
+        showQuestion();
+      }
+    });
+    $('m-quit').addEventListener('click', () => {
+      // 1問も答えていなければ、残さない
+      if (answers.length === 0) store.remove(PROGRESS_KEY);
+      else saveProgress();
+      renderHome();
+      show('m-home', 'm-home-h');
+    });
+
+    // ----- 4. 結果 -----
+    async function finish(): Promise<void> {
+      const items = form.map((item, index) => ({ id: item.id, pick: answers[index] ?? 1, ...timer.of(index) }));
+      const powers = powersFromItems(items)!;
+      const scores = SKILL_KEYS.map((key) => powers[key]);
+      const total = scores.reduce((sum, value) => sum + value, 0);
+      const before = history[history.length - 1];
+      // 次に鍛える1か所: いちばん低い力(同じ点なら、仕事が進む順で、先のもの)
+      const growIndex = scores.indexOf(Math.min(...scores));
+      const even = scores.every((value) => value === scores[0]);
+      const body = $('m-result-body');
+      body.innerHTML = `
+        <p class="text-sm text-lp-muted">${day(new Date().toISOString())}</p>
+        <p class="mt-2"><b class="font-display text-[64px] leading-none font-normal">${total}</b><span class="ml-2 text-sm text-lp-muted">/ 500</span></p>
+        <p class="mt-2 text-sm text-lp-muted">${
+          before ? `前回(${day(before.ts)}) ${before.total} → 今回 ${total}(${signed(total - before.total)})` : 'この数字が、あなたの Before です。'
+        }</p>
+        <div class="mt-6 border-t border-lp-carbon/15">${powerRows(scores, before?.scores)}</div>
+        ${before ? `<p class="mt-3 text-xs text-lp-muted">差が${LONG_CHANGE_THRESHOLD}点以上の力に、色を付けています。それより小さい差は、問いの当たり方でも動きます。</p>` : ''}
+        <div class="mt-8 rounded-md bg-lp-band p-5">
+          <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">次に鍛える1か所</p>
+          <p class="mt-2 text-xl font-bold">${even ? '5つの力が、同じ点数です' : SKILL_NAMES[SKILL_KEYS[growIndex]!]}</p>
+          <p class="mt-2 text-sm">次のセッションで、この結果を一緒に見て、扱う順番を決めます。</p>
+        </div>
+        <p id="m-save-note" class="mt-4 min-h-5 text-sm font-bold" role="status">記録しています。</p>
+        <p class="mt-2 text-xs text-lp-muted">20問の回答にもとづく目安です。能力や評価を決めるものでは、ありません。</p>`;
+      show('m-result', 'm-result-h');
+
+      const payload = { rid: newRid(), source: 'member', ver: String(FORM_VERSION), code, items, ms: timer.total() };
+      const send = async (): Promise<boolean> => (await postDiag('result', payload))?.ok === true;
+      const note = $('m-save-note');
+      let saved = await send();
+      if (!saved) saved = await send();
+      if (saved) {
+        store.remove(PROGRESS_KEY);
+        note.textContent = '記録しました。';
+        history.push({ ts: new Date().toISOString(), phase: history.length ? 'mid' : 'start', total, scores });
+      } else {
+        // 届かなかったときは、やり直せるようにする(回答は、端末に残したまま)
+        note.innerHTML = '記録が、届きませんでした。電波のよい場所で、もう一度お試しください。<button type="button" id="m-save-retry" class="ml-2 inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4">もう一度送る</button>';
+        document.getElementById('m-save-retry')?.addEventListener('click', async () => {
+          note.textContent = '記録しています。';
+          if (await send()) {
+            store.remove(PROGRESS_KEY);
+            note.textContent = '記録しました。';
+            history.push({ ts: new Date().toISOString(), phase: history.length ? 'mid' : 'start', total, scores });
+          } else {
+            note.textContent = '記録が、届きませんでした。この画面を、代表にお見せください。';
+          }
+        });
+      }
+    }
+    $('m-result-home').addEventListener('click', () => {
+      renderHome();
+      show('m-home', 'm-home-h');
+    });
+
+    // ----- 5. 修了後の変化 -----
+    $('m-follow-questions').innerHTML = FOLLOW_QUESTIONS.map(
+      (question) => `<fieldset>
+        <legend class="font-bold">${esc(question.text)}</legend>
+        <div class="mt-3 grid gap-2">${question.options
+          .map(
+            ([value, label]) =>
+              `<label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border border-lp-carbon bg-white px-4 has-checked:bg-lp-band"><input type="radio" name="${question.key}" value="${value}" class="h-5 w-5 accent-lp-carbon" />${esc(label)}</label>`,
+          )
+          .join('')}</div>
+      </fieldset>`,
+    ).join('');
+    $('m-follow-open').addEventListener('click', () => show('m-follow', 'm-follow-h'));
+    $('m-follow-cancel').addEventListener('click', () => show('m-home', 'm-home-h'));
+    $('m-follow-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = new FormData(event.target as HTMLFormElement);
+      const picked: Record<string, string> = {};
+      for (const question of FOLLOW_QUESTIONS) {
+        const value = data.get(question.key);
+        if (typeof value !== 'string') {
+          $('m-follow-error').textContent = '3つとも、選んでください。';
+          return;
+        }
+        picked[question.key] = value;
+      }
+      const button = $<HTMLButtonElement>('m-follow-send');
+      button.disabled = true;
+      $('m-follow-error').textContent = '';
+      const res = await postDiag('member', { action: 'follow', code, answers: picked, comment: $<HTMLTextAreaElement>('m-follow-comment').value });
+      button.disabled = false;
+      if (res?.ok !== true) {
+        $('m-follow-error').textContent = '送れませんでした。少し時間をおいて、もう一度お試しください。';
+        return;
+      }
+      followDue = false;
+      renderHome();
+      $('m-home-lead').textContent = 'ありがとうございます。受け取りました。';
+      show('m-home', 'm-home-h');
+    });
+  </script>
+</Base>

@@ -1,0 +1,277 @@
+---
+import Base from '../../layouts/Base.astro';
+import AdminNav from '../../components/admin/AdminNav.astro';
+import { isAuthenticated } from '../../lib/analytics/auth';
+import {
+  FOLLOW_QUESTIONS,
+  SKILL_KEYS,
+  SKILL_NAMES,
+  db,
+  jobName,
+  rows,
+  tablesReady,
+  yearsName,
+  type FollowupRow,
+  type RatingRow,
+  type ResultRow,
+  type SessionRow,
+} from '../../lib/diag/server';
+import { ENOUGH, groupMeans, itemStats, round1, selfVsTrainer, skillEffects, tally, type GroupMean } from '../../lib/diag/stats';
+
+// 診断のデータの集計(2026年12月12日)。件数が少ないうちは、あてにならない。件数を、必ず一緒に見せる
+if (!isAuthenticated(Astro.request.headers.get('cookie'))) return Astro.redirect('/admin/');
+const config = db();
+const ready = config ? await tablesReady(config) : false;
+
+const [results, sessions, ratings, followups] =
+  config && ready
+    ? await Promise.all([
+        rows<ResultRow>(config, 'diag_results?select=*&order=ts.asc'),
+        rows<SessionRow>(config, 'diag_sessions?select=*'),
+        rows<RatingRow>(config, 'diag_ratings?select=*'),
+        rows<FollowupRow>(config, 'diag_followups?select=*'),
+      ])
+    : [[], [], [], []];
+
+// 版をまたいで足し合わせない: 問いの集計は、個人向け(同じ20問)の、いちばん新しい版だけ
+const pool = results.filter((row) => row.source !== 'houjin');
+const poolVer = pool.map((row) => row.ver).sort((a, b) => Number(b) - Number(a))[0];
+const poolNow = pool.filter((row) => row.ver === poolVer);
+const houjin = results.filter((row) => row.source === 'houjin');
+const houjinVer = houjin.map((row) => row.ver).sort().reverse()[0];
+const houjinNow = houjin.filter((row) => row.ver === houjinVer);
+
+const SOURCES: Record<string, string> = { yoyuu: '筋トレ版', suhada: '美容版', houjin: '法人向け', member: '受講する方(20問)' };
+const INDS: Record<string, string> = { common: '選ばない', maker: '製造・建設', shop: '小売・飲食', service: 'サービス・士業・医療介護', it: 'IT・Web' };
+const bySource = groupMeans(results, 'source');
+const byJob = groupMeans(poolNow, 'job');
+const byYears = groupMeans(poolNow, 'years');
+const byInd = groupMeans(houjinNow, 'ind');
+const items = itemStats(poolNow);
+const houjinItems = itemStats(houjinNow);
+const effects = skillEffects(results, sessions);
+const gaps = selfVsTrainer(results, ratings);
+const followAnswers = followups.map((row) => row.answers ?? {});
+const medianMinutes = (list: ResultRow[]): string => {
+  const sorted = list.map((row) => row.duration_ms ?? 0).filter((ms) => ms > 0).sort((a, b) => a - b);
+  return sorted.length ? `${Math.round(sorted[Math.floor(sorted.length / 2)]! / 6000) / 10}分` : '—';
+};
+
+const th = 'px-3 py-2 text-left text-xs font-bold text-muted whitespace-nowrap';
+const td = 'px-3 py-2 border-t border-edge align-top';
+const card = 'mt-10';
+const tableWrap = 'mt-3 overflow-x-auto rounded-lg border border-edge bg-white';
+const few = (n: number): string => (n < ENOUGH ? 'text-muted' : '');
+---
+
+<Base title="診断のデータ|管理画面" description="診断のデータの集計です。" noindex>
+  <div class="mx-auto max-w-[1120px] px-5 py-10 lg:px-10">
+    <AdminNav current="diag" />
+    <h1 class="text-2xl font-bold">診断のデータ</h1>
+    <p class="mt-1 text-sm text-muted">
+      {ENOUGH}件に届いていない数字は、うすい色で出しています(参考)。その数字を、サイトや資料に載せないでください。
+    </p>
+
+    {
+      !config ? (
+        <p class="mt-6 rounded-lg border border-edge bg-white p-5 text-sm text-muted">Supabase が未設定です。</p>
+      ) : !ready ? (
+        <p class="mt-6 rounded-lg border-2 border-error bg-white p-5 text-sm">
+          診断のデータの置き場所が、まだありません。Supabase の SQL Editor で、<code>supabase/diag.sql</code> の中身を貼り付けて実行してください。
+        </p>
+      ) : (
+        <>
+          <section aria-labelledby="src-h" class={card}>
+            <h2 id="src-h" class="text-lg font-bold">どこで、何件たまったか</h2>
+            <div class={tableWrap}>
+              <table class="w-full min-w-[640px] text-sm">
+                <thead>
+                  <tr>
+                    <th scope="col" class={th}>入口</th>
+                    <th scope="col" class={th}>件数</th>
+                    <th scope="col" class={th}>合計の平均</th>
+                    {SKILL_KEYS.map((key) => <th scope="col" class={th}>{SKILL_NAMES[key]}</th>)}
+                    <th scope="col" class={th}>かかった時間(中央)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bySource.length === 0 && <tr><td class={td} colspan="9">まだ、記録がありません。</td></tr>}
+                  {bySource.map((group) => (
+                    <tr class={few(group.n)}>
+                      <th scope="row" class={`${td} text-left font-bold`}>{SOURCES[group.key] ?? group.key}</th>
+                      <td class={td}>{group.n}</td>
+                      <td class={td}>{round1(group.total)}</td>
+                      {group.scores.map((value) => <td class={td}>{round1(value)}</td>)}
+                      <td class={td}>{medianMinutes(results.filter((row) => row.source === group.key))}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {(
+            [
+              ['job-h', '職種ごと(個人向け・任意で答えた方だけ)', byJob, jobName],
+              ['years-h', '年数ごと(個人向け・任意で答えた方だけ)', byYears, yearsName],
+              ['ind-h', '業種ごと(法人向け)', byInd, (key: string) => INDS[key] ?? key],
+            ] as [string, string, GroupMean[], (key: string) => string][]
+          ).map(([id, title, groups, name]) => (
+            <section aria-labelledby={id} class={card}>
+              <h2 id={id} class="text-lg font-bold">{title}</h2>
+              <div class={tableWrap}>
+                <table class="w-full min-w-[640px] text-sm">
+                  <thead>
+                    <tr>
+                      <th scope="col" class={th}>区分</th>
+                      <th scope="col" class={th}>件数</th>
+                      <th scope="col" class={th}>合計の平均</th>
+                      {SKILL_KEYS.map((key) => <th scope="col" class={th}>{SKILL_NAMES[key]}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {groups.length === 0 && <tr><td class={td} colspan="8">まだ、記録がありません。</td></tr>}
+                    {groups.map((group) => (
+                      <tr class={few(group.n)}>
+                        <th scope="row" class={`${td} text-left font-bold`}>{name(group.key)}</th>
+                        <td class={td}>{group.n}</td>
+                        <td class={td}>{round1(group.total)}</td>
+                        {group.scores.map((value) => <td class={td}>{round1(value)}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          ))}
+
+          <section aria-labelledby="effect-h" class={card}>
+            <h2 id="effect-h" class="text-lg font-bold">扱った力は、次の測定で動いたか</h2>
+            <p class="mt-1 text-sm text-muted">
+              同じ方が続けて測った2回のあいだに、その力をセッションで扱った場合と、扱わなかった場合の、点の動きの平均です。
+            </p>
+            <div class={tableWrap}>
+              <table class="w-full min-w-[560px] text-sm">
+                <thead>
+                  <tr>
+                    <th scope="col" class={th}>力</th>
+                    <th scope="col" class={th}>扱った(件数)</th>
+                    <th scope="col" class={th}>点の動き</th>
+                    <th scope="col" class={th}>扱わなかった(件数)</th>
+                    <th scope="col" class={th}>点の動き</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {effects.map((row) => (
+                    <tr class={few(Math.min(row.focusedN, row.otherN))}>
+                      <th scope="row" class={`${td} text-left font-bold`}>{SKILL_NAMES[row.skill]}</th>
+                      <td class={td}>{row.focusedN}</td>
+                      <td class={td}>{round1(row.focused)}</td>
+                      <td class={td}>{row.otherN}</td>
+                      <td class={td}>{round1(row.other)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section aria-labelledby="gap-h" class={card}>
+            <h2 id="gap-h" class="text-lg font-bold">ご本人の点と、代表の採点の差</h2>
+            <p class="mt-1 text-sm text-muted">
+              代表の採点と、その前後45日でいちばん近い測定をくらべています。正の数は、ご本人のほうが高く見ていることを表します。
+            </p>
+            <div class={tableWrap}>
+              <table class="w-full min-w-[420px] text-sm">
+                <thead>
+                  <tr>
+                    <th scope="col" class={th}>力</th>
+                    <th scope="col" class={th}>件数</th>
+                    <th scope="col" class={th}>差の平均</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {gaps.map((row) => (
+                    <tr class={few(row.n)}>
+                      <th scope="row" class={`${td} text-left font-bold`}>{SKILL_NAMES[row.skill]}</th>
+                      <td class={td}>{row.n}</td>
+                      <td class={td}>{round1(row.gap)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section aria-labelledby="follow-h" class={card}>
+            <h2 id="follow-h" class="text-lg font-bold">修了後の変化({followups.length}件)</h2>
+            <div class={tableWrap}>
+              <table class="w-full min-w-[560px] text-sm">
+                <tbody>
+                  {FOLLOW_QUESTIONS.map((question) => {
+                    const counts = tally(followAnswers, question.key);
+                    return (
+                      <tr class={few(followups.length)}>
+                        <th scope="row" class={`${td} text-left font-bold`}>{question.text}</th>
+                        {question.options.map(([value, label]) => <td class={`${td} whitespace-nowrap`}>{label} {counts[value] ?? 0}</td>)}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p class="mt-2 text-xs text-muted">サイトに載せるときは、「何名のうち何名(いつの時点)」の形で、母数と一緒に書きます。</p>
+          </section>
+
+          {(
+            [
+              ['items-h', `問いごとの選ばれ方(個人向け・版 ${poolVer ?? '—'}・${poolNow.length}件)`, items],
+              ['hitems-h', `問いごとの選ばれ方(法人向け・版 ${houjinVer ?? '—'}・${houjinNow.length}件)`, houjinItems],
+            ] as [string, string, typeof items][]
+          ).map(([id, title, list]) => (
+            <section aria-labelledby={id} class={card}>
+              <h2 id={id} class="text-lg font-bold">{title}</h2>
+              <p class="mt-1 text-sm text-muted">
+                「見分け」は、3点を選んだ方と、選ばなかった方の、合計点の差です。小さい問いは、力を見分けていません。「上の偏り」は、いちばん上に出た選択肢が選ばれた割合から、偶然の分を引いたものです。
+              </p>
+              <div class={tableWrap}>
+                <table class="w-full min-w-[820px] text-sm">
+                  <thead>
+                    <tr>
+                      <th scope="col" class={th}>問い</th>
+                      <th scope="col" class={th}>件数</th>
+                      <th scope="col" class={th}>3点 / 2点 / 1点</th>
+                      <th scope="col" class={th}>時間(中央)</th>
+                      <th scope="col" class={th}>選び直し</th>
+                      <th scope="col" class={th}>見分け</th>
+                      <th scope="col" class={th}>上の偏り</th>
+                      <th scope="col" class={th}>気になる点</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {list.length === 0 && <tr><td class={td} colspan="8">まだ、記録がありません。</td></tr>}
+                    {list.map((item) => (
+                      <tr class={few(item.n)}>
+                        <th scope="row" class={`${td} max-w-[320px] text-left font-normal`}>
+                          <span class="font-bold">{item.id}</span>
+                          {item.text && <span class="mt-1 block text-xs text-muted">{item.text}</span>}
+                        </th>
+                        <td class={td}>{item.n}</td>
+                        <td class={`${td} whitespace-nowrap`}>{item.share.join('% / ')}%</td>
+                        <td class={td}>{item.medianSec === null ? '—' : `${item.medianSec}秒`}</td>
+                        <td class={td}>{item.changed === null ? '—' : `${item.changed}%`}</td>
+                        <td class={td}>{round1(item.gap)}</td>
+                        <td class={td}>{item.topBias === null ? '—' : `${Math.round(item.topBias * 100)}pt`}</td>
+                        <td class={`${td} font-bold text-error`}>{item.flag}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          ))}
+        </>
+      )
+    }
+  </div>
+</Base>

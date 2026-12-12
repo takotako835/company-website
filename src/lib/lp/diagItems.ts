@@ -362,3 +362,76 @@ export function powersOf(answers: number[]): Record<SkillId, number> {
  */
 export const STEP = 15;
 export const CHANGE_THRESHOLD = 30;
+
+/*
+ * ===== 長い版(受講する方の測定。2026年12月12日) =====
+ * 20問すべてを出す。1つの力を4問で測るので、点の刻みが細かくなる(9段階)。
+ * 冗談の選択肢は出さない。5問ごとに、5つの力を1問ずつ出す(同じ力の問いが続かないようにする)。
+ */
+export const LONG_ROUNDS = 4;
+const LONG_ORDER: SkillId[] = ['comm', 'goal', 'analysis', 'strategy', 'solve'];
+export const LONG_LENGTH = LONG_ORDER.length * LONG_ROUNDS;
+
+export function buildLongForm(random: () => number = Math.random): FormItem[] {
+  const queues = new Map<SkillId, Question[]>();
+  for (const skill of LONG_ORDER) {
+    queues.set(
+      skill,
+      shuffled(
+        ITEM_POOL.filter((item) => item.skill === skill),
+        random,
+      ),
+    );
+  }
+  const out: FormItem[] = [];
+  for (let round = 0; round < LONG_ROUNDS; round++) {
+    for (const skill of LONG_ORDER) {
+      const question = queues.get(skill)!.shift()!;
+      out.push({ id: question.id, order: shuffled([0, 1, 2], random) });
+    }
+  }
+  return out;
+}
+
+export function isValidLongForm(form: unknown): form is FormItem[] {
+  if (!Array.isArray(form) || form.length !== LONG_LENGTH) return false;
+  const ids = new Set<string>();
+  for (const item of form) {
+    if (!item || typeof item !== 'object') return false;
+    const { id, order } = item as FormItem;
+    if (typeof id !== 'string' || !itemById(id) || ids.has(id) || !Array.isArray(order)) return false;
+    if ([...order].sort().join() !== '0,1,2') return false;
+    ids.add(id);
+  }
+  return true;
+}
+
+/** 長い版: 1つの力は4問・各3〜1点。合計4〜12点を、40〜100の点数に直す(短い版と同じ物差し) */
+export function toPowerLong(raw: number): number {
+  return 40 + Math.round((Math.min(12, Math.max(4, raw)) - 4) * 7.5);
+}
+
+/** 長い版で、変化の目安にする差(2段階ぶん) */
+export const LONG_CHANGE_THRESHOLD = 15;
+
+/** 問いの id と点から、5つの力の点数を出す(短い版・長い版のどちらも。サーバーでの確かめにも使う) */
+export function powersFromItems(items: { id: string; pick: number }[]): Record<SkillId, number> | null {
+  const raw: Record<SkillId, number> = { goal: 0, analysis: 0, strategy: 0, solve: 0, comm: 0 };
+  const count: Record<SkillId, number> = { goal: 0, analysis: 0, strategy: 0, solve: 0, comm: 0 };
+  for (const { id, pick } of items) {
+    const question = itemById(id);
+    if (!question || ![1, 2, 3].includes(pick)) return null;
+    raw[question.skill] += pick;
+    count[question.skill]++;
+  }
+  const per = count.goal;
+  if ((per !== 2 && per !== 4) || Object.values(count).some((n) => n !== per)) return null;
+  const convert = per === 2 ? toPower : toPowerLong;
+  return {
+    goal: convert(raw.goal),
+    analysis: convert(raw.analysis),
+    strategy: convert(raw.strategy),
+    solve: convert(raw.solve),
+    comm: convert(raw.comm),
+  };
+}
