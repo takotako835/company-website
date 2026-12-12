@@ -216,9 +216,9 @@ const diagButton =
         ))}
       </ul>
       <p class="mt-5 text-sm text-lp-muted">
-        どちらの扉も、測るものは同じ5つの力です。法人の方は
-        <a href="#home-team-heading" class="inline-block py-3 font-bold text-lp-carbon underline underline-offset-4">こちら</a>
-        へ。
+        どちらの扉も、測るものは同じ5つの力です。法人の方は、
+        <a href="#home-team-heading" class="inline-block py-3 font-bold text-lp-carbon underline underline-offset-4">会社で通いたい方へ</a>
+        をご覧ください。
       </p>
     </div>
   </div>
@@ -355,7 +355,11 @@ const diagButton =
     <p class="max-w-[42em]">
       1対1のコースは、会社名義でも申し込めます(法人会員)。1名から。料金は、法人向けのページに載せています。
     </p>
-    <p class="mt-2">
+    <p class="mt-2 max-w-[42em]">
+      右腕にしたい人を、2分で測れます。ご本人にも測ってもらうと、見え方のズレが数字で出ます。
+    </p>
+    <p class="mt-2 flex flex-wrap gap-x-6 gap-y-1">
+      <a href={`${HOUJIN_LP_URL}#diag`} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="home_team_zure" class={textLink}>ズレ診断を、試す</a>
       <a href={HOUJIN_LP_URL} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="home_team" class={textLink}>法人会員について見る</a>
     </p>
     <p class="mt-4 max-w-[42em]">

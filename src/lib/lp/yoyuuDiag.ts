@@ -127,7 +127,7 @@ export const SKILLS: Skill[] = [
     strength:
       '相手が知りたい順番で話せる人です。結論から置き、反対意見には先に耳を傾けられるので、格上の相手とも対話になります。',
     growQuip: 'いい筋肉なのに、見せ方で損をしている。',
-    grow: '考えは合っているのに、伝える順番で損をしています。結論を先に置けるようになると、いまある力がそのまま評価に変わります。',
+    grow: '考えは合っているのに、伝える順番で損をしていることが多いようです。結論を先に置けるようになると、いまある力が評価につながりやすくなります。',
     after: '部長の「で、結論は?」に、ひと言めで返せるようになります。',
     when: ['次の報告で', '明日の朝会で', '今日のチャットで'],
     step1: '次の報告を「結論は◯◯です。理由は2つあります」の一文で始める。',
@@ -138,9 +138,9 @@ export const SKILLS: Skill[] = [
 /** 合計点に添える所見。点が低くても、けなさない */
 export function verdict(total: number): string {
   if (total >= 440) return '中身も、かなり仕上がっています。残っているのは、仕上げの部位だけです。';
-  if (total >= 350) return '土台はできています。効かせる部位を決めれば、まだ伸びます。';
-  if (total >= 260) return '筋トレでいえば、いちばん数字が伸びる時期です。';
-  return '正直に答えた人の数字です。ここからが、いちばん伸びます。';
+  if (total >= 350) return '土台はできています。効かせる部位を決めれば、まだ伸ばせます。';
+  if (total >= 260) return '筋トレでいえば、数字が動きやすい時期です。';
+  return '正直に答えた人の数字です。ここから、伸ばしていけます。';
 }
 
 /** 設問の途中で出す一言(done = 答え終えた問いの数、total = 全問数) */
@@ -272,7 +272,7 @@ export function resultWords(result: DiagResult): ResultWords {
     growQuip: growHigh ? '' : grow.growQuip,
     growBody: growHigh ? '点数は高いので、弱点ではありません。さらに磨くなら、という話です。' : grow.grow,
     growScenes: growHigh ? [] : grow.growScenes,
-    growReassure: growHigh ? '' : '弱点ではありません。負荷のかけ方を、まだ知らないだけです。',
+    growReassure: growHigh ? '' : '弱点ではありません。負荷のかけ方を、まだ教わっていないだけです。',
     tieNote: allEqual
       ? '5つとも同じ点数でした。下の「次に鍛えるなら」は、話す場面でいちばん先に出る力を選んでいます。'
       : tie

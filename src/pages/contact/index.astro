@@ -92,8 +92,8 @@ const steps = [
         <div class="grid gap-x-6 gap-y-1 border-b border-lp-carbon/20 py-4 md:grid-cols-[8em_1fr]">
           <dt class="font-bold">料金</dt>
           <dd class="text-sm text-lp-muted">
-            個人向けの1対1のコースと同じです。
-            <a href="/services/#plans" class="font-bold text-lp-carbon underline underline-offset-4">コースと料金を見る</a>
+            法人向けのページに載せています。
+            <a href={`${HOUJIN_LP_URL}#price`} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="contact_price" class="font-bold text-lp-carbon underline underline-offset-4">法人会員の料金を見る</a>
           </dd>
         </div>
         <div class="grid gap-x-6 gap-y-1 border-b border-lp-carbon/20 py-4 md:grid-cols-[8em_1fr]">
@@ -127,7 +127,7 @@ const steps = [
     <div id="contact-general" hidden={fromHoujin}>
     <div class="border-t border-lp-carbon pt-6">
       <p class="max-w-[42em]">
-        法人の方のご相談は、こちらからお送りください。検討段階のご相談も歓迎です。
+        法人の方のご相談は、下のフォームからお送りください。検討段階のご相談も歓迎です。
       </p>
       <dl class="mt-6 border-t border-lp-carbon/20">
         <div class="grid gap-x-6 gap-y-1 border-b border-lp-carbon/20 py-4 md:grid-cols-[11em_1fr]">

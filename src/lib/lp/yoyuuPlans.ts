@@ -233,6 +233,13 @@ export const COURSE_RULES_SHORT =
   '日程の変更は、前日まで無料です。当日の変更は、コースの期間中に1回まで振り替えます。2回目からの当日の変更と、ご連絡のない欠席は、受けた回として数えます。';
 
 /** 途中でやめた場合の、1回分の金額の説明(約束と、特定商取引法に基づく表記で共用) */
+/**
+ * 受け入れ人数の一文(2026年12月12日。法人向けLPで決めた書き方を、個人向けにもそろえる)。
+ * 人数の数字・期限・「残りわずか」は書かない。空きがないときの行き先を必ず添える
+ */
+export const CAPACITY_NOTE =
+  '代表ひとりが、一人ひとりの仕事を最後まで見ます。そのために、同時にお受けする人数を決めています。枠が埋まっている場合は、開始できる月をご案内します。';
+
 export const QUIT_FEES = `講座は1回 ${formatYen(FIRST_SESSION_FEE)}円、1on1は1回 ${formatYen(ONE_ON_ONE_FEE)}円。いずれも税込`;
 
 export const planTerms = (consultFee: string): { title: string; body: string }[] => [

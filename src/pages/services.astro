@@ -124,7 +124,7 @@ const bootcampSteps = [
 const bootcampFeatures = [
   {
     title: '「思考OS」をインストールできる',
-    body: 'メソッドをご自身の案件に当てはめて使うから、「知っている」が「使える」になります。',
+    body: 'メソッドをご自身の案件に当てはめて使うから、「知っている」が「使える」に変わりやすくなります。',
   },
   {
     title: '"社外参謀"スタイルのマンツーマン形式',
@@ -224,7 +224,7 @@ const differences = [
 const goodFit = [
   {
     title: '小さくても、行動を起こす方',
-    body: '「1万回分析しても、行動しなければ成果はゼロ」と考えています。完璧でなくて構いません。実際に動いてくださる方と、いちばん良い成果が出ています。',
+    body: '「1万回分析しても、行動しなければ成果はゼロ」と考えています。完璧でなくて構いません。実際に動いてくださる方とは、進めやすいと感じています。',
   },
   {
     title: '「できるようになる」ことを望む方',
@@ -272,17 +272,17 @@ const rewards = [
   {
     kind: '成長的報酬',
     title: '成長が続く',
-    body: '答えの代わりに、再現できる「型」が残ります。プログラムが終わったあとも、自分の力で成長を続けられます。',
+    body: '答えの代わりに、再現できる「型」が残ります。プログラムが終わったあとも、自分の力で成長を続けられる状態を目指します。',
   },
   {
     kind: '後見的報酬',
     title: '後ろ盾ができる',
-    body: '勝負どころの前に、壁打ちできる社外参謀が隣にいます。判断をひとりで抱え込む夜が、減っていきます。',
+    body: '勝負どころの前に、壁打ちできる社外参謀が隣にいます。判断をひとりで抱え込む夜が、減っていくことを目指します。',
   },
   {
     kind: '感情的報酬',
     title: '霧が晴れる',
-    body: '何のために働くのかを、自分の言葉にできるようになります。仕事の手応えと、人生の満足度が上がっていきます。',
+    body: '何のために働くのかを、自分の言葉にできる状態を目指します。仕事の手応えと、人生の満足度が上がっていくことを目指します。',
   },
 ];
 
@@ -578,8 +578,12 @@ const supportPrinciples = [
         <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
           社長ご自身や、次のリーダーにしたい社員の方が、1名から通えます。中身は、個人向けの1対1のコースと同じです。会社名義でのお申し込みと、請求書でのお支払いに対応します。社員の方が通う場合は、終了時に、経営者の方へご報告します。
         </p>
+        <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
+          始め方は、2分のズレ診断です。右腕にしたい人を測り、ご本人にも測ってもらうと、見え方のズレが数字で出ます。
+        </p>
         <p class="mt-2 text-sm font-bold">料金は、法人向けのページに載せています。</p>
-        <p class="mt-1 flex flex-wrap gap-x-6">
+        <p class="mt-1 flex flex-wrap gap-x-6 gap-y-1">
+          <a href={`${HOUJIN_LP_URL}#diag`} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="services_corporate_zure" class={textLink}>ズレ診断を、試す</a>
           <a href={HOUJIN_LP_URL} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="services_corporate" class={textLink}>法人会員について、詳しく見る</a>
         </p>
       </div>
