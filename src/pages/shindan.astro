@@ -31,7 +31,7 @@ import Breadcrumb from '../components/layout/Breadcrumb.astro';
           その原因は、あなたの能力ではなく「構造」にあるのかもしれません。
         </p>
         <p class="mt-5 border-t border-white/20 pt-4 text-xs font-bold leading-relaxed text-primary-100">
-          経営・心理の文献と講師の現場経験に基づいて設計。受講生30名以上・満足度100%<span class="font-normal opacity-75">(受講者アンケート・「価値があった」以上の回答割合。回答30名中30名)</span>
+          経営・心理の文献と代表の現場経験に基づいて設計。受講生32名(2026年10月時点)・満足度100%<span class="font-normal opacity-75">(受講者アンケート・「価値があった」以上の回答割合。受講32名のうち、回答30名中30名)</span>
         </p>
       </div>
 
@@ -170,7 +170,6 @@ import Breadcrumb from '../components/layout/Breadcrumb.astro';
   }
   const LINE_CONSULT_URL =
     'https://line.me/R/oaMessage/' + encodeURIComponent(LINE_ID) + '/?' + encodeURIComponent('個別相談');
-  const SLOTS_LEFT = 3;
 
   interface QType {
     name: string;
@@ -325,17 +324,17 @@ import Breadcrumb from '../components/layout/Breadcrumb.astro';
   };
 
   const CTA_GET = [
-    'あなたの現場の状況を伺い、「どこから手を付けるか」の見立てを、その場で必ずお渡しします',
-    '選ぶのは、まだ先で大丈夫。勉強会と1on1のどちらが合うか(まだ不要かも含めて)、こちらから正直にお伝えします',
+    'あなたの現場の状況を伺い、どこで詰まっているかを一緒に特定して、明日からやることを1つ決めます',
+    '選ぶのは、まだ先で大丈夫。1対1のコースが合うか(まだ不要かも含めて)、当社から正直にお伝えします',
     '売り込みは一切なし。忙しさで後回しになりがちな「立ち止まって考える60分」としてお使いください',
   ];
 
   const FAQS: [string, string][] = [
-    ['個人でも申し込めますか?', 'はい、もちろんです。会社を通す必要はなく、勉強会も1on1も、個別相談も、個人のままお申し込みいただけます。「企業研修 導入実績あり」と書いているのは実績のご紹介で、法人限定という意味ではありません。'],
-    ['この診断は、何を根拠にしていますか?', '経営・心理の文献(適応課題、暗黙知、制約理論など)を参考にしつつ、講師自身がリーダー支援の現場で得た経験に基づいて設計したものです。厳密な診断テストではなく、ご自身の状況を整理するためのセルフチェックとしてお使いください。'],
+    ['個人でも申し込めますか?', 'はい、もちろんです。会社を通す必要はなく、1対1のコースも、個別相談も、個人のままお申し込みいただけます。「企業研修 導入実績あり」と書いているのは実績のご紹介で、法人限定という意味ではありません。'],
+    ['この診断は、何を根拠にしていますか?', '経営・心理の文献(適応課題、暗黙知、制約理論など)を参考にしつつ、代表がリーダー支援の現場で得た経験に基づいて設計したものです。厳密な診断テストではなく、ご自身の状況を整理するためのセルフチェックとしてお使いください。'],
     ['本やネットで学べる内容では?', '正直に言うと、8割は「聞いたことがある」話かもしれません。実際、受講者の方にもそう言われます。ただ、その方はこう続けました。「忙しさの中で整理できていなかったことが体系になり、初めて仕事で使えるようになった」。「知っている」と「現場で使える」の間にある溝を、一緒に埋めさせてください。'],
-    ['相談が有料なのは、なぜですか?', `おひとりずつ枠を確保して、本気で変えたい方との時間を守るためです。内容は、勉強会や1on1で行っている「見立て」と同じプロセスなので、無料の営業面談ではなく、中身のある60分としてご提供します。${consultCampaignActive() ? `通常は${CONSULT.normal}ですが、${CONSULT.campaignUntilLabel}までにお申し込みの方は${CONSULT.campaign}でご利用いただけます(11月1日以降は${CONSULT.normal}に戻ります)。` : `料金は${CONSULT.normal}です。`}なお、勉強会・1on1は別のプログラム(別料金)です。相談だけで終えていただいて、もちろん構いません。お支払いのご案内は、ご予約の確認後にお送りします(オンライン決済)。`],
-    ['本当に売り込まれませんか?', 'しません。相談の目的は「見立て」をお渡しすることです。勉強会や1on1は、その手段が合う方にだけご提案し、合わない方には「まだ不要です」と正直にお伝えしています。'],
+    ['相談が有料なのは、なぜですか?', `おひとりずつ枠を確保して、本気で変えたい方との時間を守るためです。内容は、1対1のコースで行っている「見立て」と同じプロセスなので、無料の営業面談ではなく、中身のある60分としてご提供します。${consultCampaignActive() ? `通常は${CONSULT.normal}ですが、${CONSULT.campaignUntilLabel}までにお申し込みの方は${CONSULT.campaign}でご利用いただけます(11月1日以降は${CONSULT.normal}に戻ります)。` : `料金は${CONSULT.normal}です。`}なお、勉強会・1on1は別のプログラム(別料金)です。相談だけで終えていただいて、もちろん構いません。お支払いのご案内は、ご予約の確認後にお送りします(オンライン決済)。`],
+    ['本当に売り込まれませんか?', 'しません。相談の目的は「見立て」をお渡しすることです。1対1のコースは、合う方にだけご案内し、合わない方には「まだ不要です」と正直にお伝えしています。'],
     ['何を話せばいいか、まとまっていません', 'まとまっていなくて大丈夫です。診断結果を見せていただければ、こちらから質問しながら一緒に整理します。「うまく話す」準備は要りません。'],
     ['相談しても、何も変わらなかったら?', 'そう感じたら、遠慮なくそこで終わりにしてください。それでも最低限、「自分のチームのボトルネックはこれだ」という言語化は持ち帰れます。その一言があるだけで、上司への説明や、同僚への相談の解像度が変わります。'],
     ['オンラインですか?時間は選べますか?', 'オンライン(Zoom等)で、平日夜・土日も枠があります。LINEで「個別相談」と送っていただくと、日程候補をお送りします。'],
@@ -475,7 +474,7 @@ import Breadcrumb from '../components/layout/Breadcrumb.astro';
       <p class="mt-3 text-xs leading-relaxed text-muted">あなたの診断タイプに近い受講者の声を表示しています。</p>
       <ul class="mt-2 space-y-1 text-xs leading-relaxed text-muted">
         <li>※満足度は受講者アンケートで「価値があった」以上と回答した割合(受講32名のうち、アンケート回答30名。30名中30名)。感想は一部要約・和訳しています。</li>
-        <li>※企業研修は実績のご紹介です。勉強会・1on1・個別相談は、個人でそのままお申し込みいただけます。</li>
+        <li>※企業研修は実績のご紹介です。1対1のコース・個別相談は、個人でそのままお申し込みいただけます。</li>
       </ul>
     </div>
 
@@ -507,7 +506,7 @@ import Breadcrumb from '../components/layout/Breadcrumb.astro';
       </ul>
       <p class="mb-4 text-sm font-bold leading-loose opacity-90">診断で見えたものは、明日からの忙しさの中で、また見えなくなりがちです。見えている今のうちに、一度だけ話してみませんか。</p>
       ${consultCampaignActive() ? `<p class="mb-4 rounded-lg bg-white/15 px-4 py-3 text-center text-sm font-bold">${CONSULT.campaignUntilLabel}までのお申し込みは${CONSULT.campaign}(通常${CONSULT.normal})。11月1日以降は${CONSULT.normal}に戻ります</p>` : ''}
-      <p class="mb-4 rounded-lg bg-white/15 py-2.5 text-center text-sm font-bold">おひとりずつじっくりお聴きするため、個別相談は月 ${SLOTS_LEFT} 名までとしています</p>
+      <p class="mb-4 rounded-lg bg-white/15 py-2.5 text-center text-sm font-bold">代表ひとりが、おひとりずつお聴きします。そのために、同時にお受けする人数を決めています</p>
       <p class="mb-4 rounded-lg bg-white/10 px-4 py-3 text-sm font-bold leading-loose">うまく話せるか不安でも、大丈夫。まとまっていないまま、来てください。整理するところから、一緒にやります。</p>
       <a class="block rounded-full bg-line-green px-6 py-4 text-center font-bold text-white shadow-[0_1px_10px_rgba(6,199,85,0.28)]" href="${LINE_CONSULT_URL}" target="_blank" rel="noopener" data-track="shindan_line_click" data-loc="result_cta_${tid}">LINEで「個別相談」と送る<small class="mt-0.5 block text-xs font-bold">「個別相談」の4文字を送るだけ・約30秒</small></a>
       <p class="mt-3 text-center text-xs leading-relaxed opacity-85">送ったあとの流れ: 予約フォームが届く → 枠を選ぶだけ(お支払いのご案内は予約確認後にお送りします)</p>

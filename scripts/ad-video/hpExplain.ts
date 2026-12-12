@@ -114,7 +114,7 @@ function scenePowers(ctx: Ctx, s: number, alpha: number): void {
   text(ctx, '仕事が進む順番に、並んでいます。', CX, 430, 44, INK, alpha * 0.85 * easeOut(span(s, 0.6, 0.9)));
   powerRows(ctx, s, alpha, 610, 100, 1.0, 0.3);
   text(ctx, '1つ抜けると、次へ進めません。', CX, 1150, 44, INK, alpha * easeOut(span(s, 2.8, 3.1)));
-  mixed(ctx, '診断で、いちばん弱い1か所が分かります。', CX, 1220, 40, INK, alpha * 0.8 * easeOut(span(s, 3.7, 4.0)), 'center', INK);
+  mixed(ctx, '診断で、次に鍛える1か所が分かります。', CX, 1220, 40, INK, alpha * 0.8 * easeOut(span(s, 3.7, 4.0)), 'center', INK);
 }
 
 /** 4 メニューは3つ */

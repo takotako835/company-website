@@ -44,7 +44,7 @@ const bootcampGoals = [
 // チーム研修の進め方
 const teamSteps = [
   ['00 キックオフ(必須)', '参加者同士の自己紹介などを通じて心理的安全性を確保し、ポータブルスキルと取り組みの狙いを説明します。あわせて「自走力を高めること」が支援の目的であることを明確にします'],
-  ['01 ポータブルスキルワークショップ', '1〜2週間ごと・全4回(1回 最大2時間ほど※)。現状分析、目標設定、戦略思考、問題解決、コミュニケーション、ファシリテーションなど'],
+  ['01 ポータブルスキルワークショップ', '1〜2週間ごと・全4回(1回 最大2時間ほど※)。目標設定、現状分析、戦略思考、問題解決、コミュニケーション、ファシリテーションなど'],
   ['02 プロジェクト計画書の作成支援', '学びを行動計画書(プロジェクト計画書)に落とし込みます(5時間程度)'],
   ['03 フォローアップ / プロジェクト遂行支援', '週1回または隔週で、実行を徹底的に支援します。小さな成功体験に注目し、成長の実感を促します'],
 ];
@@ -91,7 +91,7 @@ const flow = [
     body: '個人の方はLINEで「個別相談」と送信、法人の方はお問い合わせフォームからご連絡ください。',
   },
   { title: '予約・日程調整', body: '予約フォームをお送りします。ご都合のよい枠をお選びください。' },
-  { title: '個別相談・ヒアリング', body: 'オンラインで現状を伺い、「どこから手を付けるか」を一緒に見立てます。' },
+  { title: '個別相談・ヒアリング', body: 'オンラインで現状を伺い、どこで詰まっているかを一緒に特定します。法人の方の最初のご相談(30分)は、無料です。' },
   {
     title: 'ご提案・お見積り',
     body: '1対1のコースの料金は、このページに載せているとおりです。チーム研修と伴走支援は、内容を伺ったうえで個別にお見積りします。',
@@ -123,7 +123,7 @@ const bootcampSteps = [
 // ブートキャンプの特徴(同資料 p.14 より。見出し+1行に圧縮)
 const bootcampFeatures = [
   {
-    title: '「思考OS」をインストールできる',
+    title: '「考え方の型」が身につく',
     body: 'メソッドをご自身の案件に当てはめて使うから、「知っている」が「使える」に変わりやすくなります。',
   },
   {
@@ -232,7 +232,7 @@ const goodFit = [
   },
   {
     title: '成長のための時間を守れる方',
-    body: '週に一度でも構いません。学びと振り返りの時間を確保する意思のある方と、ご一緒しています。',
+    body: '新しく取る時間は、月に2回・1回60分です。この時間を守れる方と、ご一緒しています。',
   },
   {
     title: 'まだ、整理がついていない方',
@@ -251,7 +251,7 @@ const notFit = [
   },
   {
     title: '時間をまったく確保できない状況での実施',
-    body: '成長には、まとまった時間が必要です。今は難しいという場合は、状況が整うタイミングまでお待ちすることもあります。',
+    body: '月に2回・1回60分の時間が要ります。今は難しいという場合は、状況が整うタイミングまでお待ちすることもあります。',
   },
 ];
 
@@ -262,7 +262,7 @@ const rewards = [
   {
     kind: '経済的価値',
     title: '消えない資産が残る',
-    body: '身につけたポータブルスキルと思考OSは、会社や職種が変わっても使えます。昇格・転職・独立、どの道を選んでも、次の一手を支える資産です。',
+    body: '身につけたポータブルスキルと考え方の型は、会社や職種が変わっても使えます。昇格・転職・独立、どの道を選んでも、次の一手を支える資産です。',
   },
   {
     kind: '関係的報酬',
@@ -294,7 +294,7 @@ const supportPrinciples = [
   },
   {
     title: '成長のための時間を確保する',
-    body: 'ポータブルスキルの開発には、まとまった時間を確保していただきます。たとえば毎週金曜日を「勉強会の日」と決め、その時間は参加者の成長に集中します。',
+    body: '月に2回・1回60分の時間を、確保していただきます。その時間は、ご自身の成長に集中します。回と回のあいだは、ふだんの仕事で試します。',
   },
   {
     title: '「教育×実践×リフレクション」の循環',
@@ -317,7 +317,7 @@ const supportPrinciples = [
         {SITE.serviceName}
       </p>
       <h1 class="mt-5 text-[32px] leading-[1.3] font-bold md:text-[44px]">サービス</h1>
-      <p class="mt-6 text-xl leading-[1.5] font-bold md:text-2xl">測って、直して、鍛える。ジムと同じ順番です。</p>
+      <p class="mt-6 text-xl leading-[1.5] font-bold md:text-2xl">測る。見てもらう。続ける。ジムと、同じやり方です。</p>
       <p class="mt-4 max-w-[38em]">
         <strong>{SITE.serviceLine}</strong>サービスです。診断だけ、相談だけで終えていただいて構いません。次へ進むかどうかは、毎回ご自身で決めてください。
       </p>
@@ -366,7 +366,7 @@ const supportPrinciples = [
           <h3 class="mt-2 text-xl leading-[1.4] font-bold">個別相談</h3>
           <p class="mt-1 text-xs font-bold text-lp-muted">代表と1対1・{consultPriceLabel()}・オンライン</p>
           <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
-            いま引っかかっている場面を1つ伺い、「どこから手を付けるか」の見立てを、その場でお渡しします。相談だけで終えていただいて構いません。
+            いま引っかかっている場面を1つ伺い、どこで詰まっているかを一緒に特定して、明日からやることを1つ決めます。相談だけで終えていただいて構いません。
           </p>
           <p class="mt-3 max-w-[42em] border-l-2 border-brand-orange pl-4 text-sm font-bold">{CONSULT_PROMISE}</p>
           <LineButton class="mt-5 max-w-md" loc="services_step0" />
@@ -501,7 +501,7 @@ const supportPrinciples = [
       ))}
     </ul>
     <p class="mt-8 max-w-[42em]">
-      だから私たちは、講義で終わらせません。<strong>「どこから手を付けるか」の見立て</strong>と、<strong>実行が続く仕組み(定期セッション・チャットでの壁打ち・振り返り)</strong>をセットにして、実際の仕事で使えるようになるまで、隣を走ります。
+      だから私たちは、講義で終わらせません。<strong>「どこで詰まっているか」の見立て</strong>と、<strong>実行が続く仕組み(定期セッション・チャットでの壁打ち・振り返り)</strong>をセットにして、実際の仕事で使えるようになるまで、隣を走ります。
     </p>
     <div class="mt-8 border-t border-lp-carbon/20">
       <Fold title="支援の3原則">
@@ -527,7 +527,7 @@ const supportPrinciples = [
           ))}
         </ul>
       </Fold>
-      <Fold title="「思考OS」が変えるもの">
+      <Fold title="「考え方の型」が変えるもの">
         <div class="grid gap-5 md:grid-cols-2">
           <div>
             <p class="text-xs font-bold">インストール前</p>
@@ -581,7 +581,7 @@ const supportPrinciples = [
         <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
           始め方は、2分のズレ診断です。右腕にしたい人を測り、ご本人にも測ってもらうと、見え方のズレが数字で出ます。
         </p>
-        <p class="mt-2 text-sm font-bold">料金は、法人向けのページに載せています。</p>
+        <p class="mt-2 text-sm font-bold">料金は、法人向けのページに載せています。法人の方の最初のご相談(30分・オンライン)は、無料です。</p>
         <p class="mt-1 flex flex-wrap gap-x-6 gap-y-1">
           <a href={`${HOUJIN_LP_URL}#diag`} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="services_corporate_zure" class={textLink}>ズレ診断を、試す</a>
           <a href={HOUJIN_LP_URL} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="services_corporate" class={textLink}>法人会員について、詳しく見る</a>
