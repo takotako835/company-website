@@ -23,10 +23,10 @@ const factors = [
   compact ? (
     <div class="border-l-2 border-brand-orange pl-5">
       <p class="font-bold">お見積りについて</p>
-      <p class="mt-2 text-sm text-muted">
+      <p class="mt-2 text-base/[1.8] text-muted">
         法人会員(1対1のコースを、会社名義で)の料金は、法人向けのページに載せています。チーム研修とプロジェクト伴走支援は、期間・対象人数・関与の深さによって必要な支援が変わるため、一律の価格表は掲載していません。内容を伺ったうえで、必要な範囲だけをご提案します。
       </p>
-      <p class="mt-2 text-sm text-muted">
+      <p class="mt-2 text-base/[1.8] text-muted">
         お見積りのあと、こちらから催促のご連絡をすることはありません。見送る判断も、そのままお知らせいただければ大丈夫です。
       </p>
     </div>
@@ -41,17 +41,17 @@ const factors = [
         {factors.map((factor) => (
           <div class="grid grid-cols-[6.5em_1fr] gap-x-4 border-b border-lp-carbon/20 py-4">
             <dt class="font-bold text-lp-carbon">{factor.label}</dt>
-            <dd class="text-sm text-lp-muted">{factor.body}</dd>
+            <dd class="text-base/[1.8] text-lp-muted">{factor.body}</dd>
           </div>
         ))}
       </dl>
 
       <p class="mt-8 font-bold text-lp-carbon">お問い合わせのあとに、売り込みはしません</p>
-      <p class="mt-2 max-w-[42em] text-sm text-lp-muted">
+      <p class="mt-2 max-w-[42em] text-base/[1.8] text-lp-muted">
         お見積りをお送りしたあと、こちらから催促のご連絡をすることはありません。見送る判断も、そのままお知らせいただければ大丈夫です。検討のための質問だけでも歓迎です。
       </p>
 
-      <p class="mt-6 text-sm text-muted">
+      <p class="mt-6 text-base/[1.8] text-muted">
         個別相談は{consultPriceLabel()}です。1対1のコースの料金は、<a href="/services/#personal" class="font-bold underline underline-offset-4">個人の方</a>の欄をご覧ください。
       </p>
     </div>

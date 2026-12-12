@@ -12,7 +12,8 @@ const { diag = false } = Astro.props;
 ---
 
 <div
-  class="fixed inset-x-0 bottom-0 z-40 border-t border-edge bg-paper/85 px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] backdrop-blur-lg md:hidden"
+  data-sticky-cta={diag ? 'after-doors' : undefined}
+  class="fixed inset-x-0 bottom-0 z-40 border-t border-edge bg-paper/85 px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] backdrop-blur-lg transition-transform duration-200 md:hidden"
 >
   {
     diag ? (
@@ -38,3 +39,23 @@ const { diag = false } = Astro.props;
     )
   }
 </div>
+
+{
+  diag && (
+    <script is:inline>
+      // トップ: 最初の画面には、同じ行き先の入口がすでに並んでいる。扉を通りすぎてから、下に固定のボタンを出す(2026年12月12日)。
+      // スクリプトが動かないときは、出たままになる
+      (() => {
+        const bar = document.querySelector('[data-sticky-cta="after-doors"]');
+        const doors = document.getElementById('home-doors');
+        if (!bar || !doors || !('IntersectionObserver' in window)) return;
+        const set = (show) => {
+          bar.style.transform = show ? '' : 'translateY(100%)';
+          bar.toggleAttribute('inert', !show);
+        };
+        set(false);
+        new IntersectionObserver(([entry]) => set(!entry.isIntersecting && entry.boundingClientRect.bottom < 0)).observe(doors);
+      })();
+    </script>
+  )
+}

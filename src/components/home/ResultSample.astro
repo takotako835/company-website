@@ -1,0 +1,58 @@
+---
+/**
+ * トップの最初の画面に置く「結果の見本」(PC幅だけ)。測ると何が出るのかを、測る前に見せる。
+ * 広告LPの見本と同じ考え方: 形は見本で、点数は「?」にする(実在の誰かの結果に見えないようにするため)
+ */
+const CX = 180;
+const CY = 128;
+const R = 78;
+const at = (index: number, value: number): [number, number] => {
+  const angle = ((-90 + index * 72) * Math.PI) / 180;
+  return [CX + R * (value / 100) * Math.cos(angle), CY + R * (value / 100) * Math.sin(angle)];
+};
+const points = (values: number[]): string =>
+  values.map((value, index) => at(index, value).map((v) => v.toFixed(1)).join(',')).join(' ');
+const axes = ['コミュニケーション力', '目標設定力', '現状分析力', '戦略思考力', '問題解決力'].map((name, index) => {
+  const [vx, vy] = at(index, 100);
+  return {
+    name,
+    x2: vx.toFixed(1),
+    y2: vy.toFixed(1),
+    x: (vx + (index === 0 ? 0 : index <= 2 ? 10 : -10)).toFixed(1),
+    y: (index === 0 ? vy - 12 : index === 1 || index === 4 ? vy + 6 : vy + 26).toFixed(1),
+    anchor: index === 0 ? 'middle' : index <= 2 ? 'start' : 'end',
+  };
+});
+---
+
+<figure class="rounded-md border border-lp-carbon/20 bg-white p-6">
+  <figcaption class="flex items-center justify-between gap-3">
+    <span class="text-xs font-bold tracking-[0.2em] text-lp-muted">測ると、こう出ます</span>
+    <span class="rounded-sm border border-lp-carbon/20 px-2 text-xs leading-6 font-bold text-lp-carbon">見本</span>
+  </figcaption>
+  <svg viewBox="-22 0 404 250" class="mx-auto mt-3 block w-full" role="img" aria-label="結果の見本。5つの力が五角形の図で表され、合計が500点満点で出ます">
+    <polygon points={points([100, 100, 100, 100, 100])} fill="none" stroke="#2f2a26" stroke-opacity="0.22" stroke-width="1"></polygon>
+    <polygon points={points([70, 70, 70, 70, 70])} fill="none" stroke="#2f2a26" stroke-opacity="0.16" stroke-width="1"></polygon>
+    <polygon points={points([40, 40, 40, 40, 40])} fill="none" stroke="#2f2a26" stroke-opacity="0.16" stroke-width="1"></polygon>
+    {axes.map((axis) => <line x1={CX} y1={CY} x2={axis.x2} y2={axis.y2} stroke="#2f2a26" stroke-opacity="0.16" stroke-width="1" />)}
+    <polygon points={points([62, 88, 55, 78, 70])} fill="#f39800" fill-opacity="0.2" stroke="#f39800" stroke-width="2.5" stroke-dasharray="7 6" stroke-linejoin="round"></polygon>
+    {
+      axes.map((axis) => (
+        <text x={axis.x} y={axis.y} text-anchor={axis.anchor} font-size="15" font-weight="700" fill="#2f2a26">
+          {axis.name}
+        </text>
+      ))
+    }
+    <text x={CX} y={CY + 14} text-anchor="middle" font-size="46" fill="#2f2a26" class="font-display">???</text>
+  </svg>
+  <dl class="mt-3 border-t border-lp-carbon/20 text-sm">
+    <div class="flex items-baseline justify-between gap-3 border-b border-lp-carbon/20 py-2.5">
+      <dt class="text-lp-muted">合計</dt>
+      <dd class="font-bold"><span class="font-display text-xl font-normal">???</span> / 500点</dd>
+    </div>
+    <div class="flex items-baseline justify-between gap-3 py-2.5">
+      <dt class="text-lp-muted">次に鍛える1か所</dt>
+      <dd class="font-bold">5つのうち、1つ</dd>
+    </div>
+  </dl>
+</figure>

@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import HomeSection from '../components/home/HomeSection.astro';
+import ResultSample from '../components/home/ResultSample.astro';
 import RepTitle from '../components/ui/RepTitle.astro';
 import PowerFlow from '../components/ui/PowerFlow.astro';
 import SiteMovie from '../components/ui/SiteMovie.astro';
@@ -146,6 +147,9 @@ const diagButton =
   <!-- 冒頭。言い切りを1つ、扉を2つ。ほかは置かない -->
   <div class="bg-lp-cream text-lp-carbon">
     <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-16 md:pt-16 md:pb-24 lg:px-10">
+      {/* PC幅では、右に「結果の見本」を置く(右半分が空いて見えたため。2026年12月12日)。スマホでは出さない(最初の画面に、入口を残すため) */}
+      <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-center lg:gap-12">
+      <div>
       <p class="flex items-center gap-3 text-xs font-bold tracking-[0.2em] text-lp-muted">
         <span class="h-2.5 w-2.5 flex-none bg-brand-orange" aria-hidden="true"></span>
         中身の、パーソナルジム。
@@ -157,6 +161,9 @@ const diagButton =
       <p class="mt-6 max-w-[36em]">
         <strong>仕事の考え方と伝え方を、1対1で鍛える</strong>サービスです。運動の施設ではありません。筋トレや美容を続けてきた方が、次に鍛える場所として作りました。
       </p>
+      </div>
+      <div class="hidden lg:block"><ResultSample /></div>
+      </div>
       {/* 個人か、会社か。同じ大きさの入口を2つ(2026年12月12日)。スマホでも横に並べて、最初の画面に入れる(下に固定の帯と重ならないよう、担当する人の顔より上に置く) */}
       <nav aria-labelledby="home-choose-heading" class="mt-8">
         <p id="home-choose-heading" class={groupLabel}>どちらで、通いますか。</p>
@@ -261,7 +268,7 @@ const diagButton =
           </li>
         ))}
       </ul>
-      <p class="mt-5 text-sm text-lp-muted">
+      <p class="mt-5 text-base/[1.8] text-lp-muted">
         どちらの扉も、測るものは同じ5つの力です。
       </p>
     </div>
@@ -310,18 +317,18 @@ const diagButton =
             <h3 class="mt-2 text-xl leading-[1.4] font-bold">{item.name}</h3>
             <p class="mt-1 text-xs font-bold text-lp-muted">{item.meta}</p>
           </div>
-          <p class="col-start-2 mt-3 text-sm text-lp-muted md:col-start-3 md:mt-0">{item.body}</p>
+          <p class="col-start-2 mt-3 text-base/[1.8] text-lp-muted md:col-start-3 md:mt-0">{item.body}</p>
         </li>
       ))}
     </ol>
-    <p class="mt-8 max-w-[42em] text-sm text-lp-muted">
+    <p class="mt-8 max-w-[42em] text-base/[1.8] text-lp-muted">
       診断だけ、相談だけで終えていただいて構いません。次へ進むかどうかは、毎回ご自身で決めてください。
     </p>
     <div class="mt-8 border-t border-lp-carbon/20 pt-6">
       <h3 class={groupLabel}>鍛える部位は、5つ</h3>
       <p class="mt-3 font-bold">仕事は、この順番で進みます。</p>
       <div class="mt-4"><PowerFlow reason compact /></div>
-      <p class="mt-3 max-w-[42em] text-sm text-lp-muted">診断で、次に鍛える1か所が分かります。その1か所から鍛えます。</p>
+      <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">診断で、次に鍛える1か所が分かります。その1か所から鍛えます。</p>
       <p class="mt-2"><a href="/portable-skills/#why-five" class={textLink}>なぜ、この5つなのかを読む</a></p>
     </div>
     <p class="mt-8">
@@ -335,7 +342,7 @@ const diagButton =
       {lpVoices.map((voice) => (
         <figure class="border-t border-lp-carbon pt-6">
           <p class="text-lg leading-[1.5] font-bold">{voice.title}</p>
-          <blockquote class="mt-4 text-sm text-lp-muted">{voice.quote}</blockquote>
+          <blockquote class="mt-4 text-base/[1.8] text-lp-muted">{voice.quote}</blockquote>
           <figcaption class="mt-4 text-xs font-bold text-lp-muted">{voice.who}</figcaption>
         </figure>
       ))}
@@ -387,7 +394,7 @@ const diagButton =
             <h3 class="font-bold">{faq.q}</h3>
             <span class="flex-none font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
           </summary>
-          <p class="pb-5 text-sm text-lp-muted">{faq.a}</p>
+          <p class="pb-5 text-base/[1.8] text-lp-muted">{faq.a}</p>
         </details>
       ))}
     </div>
@@ -445,7 +452,7 @@ const diagButton =
           </li>
         ))}
       </ul>
-      <p class="mt-6 text-sm text-lp-muted">
+      <p class="mt-6 text-base/[1.8] text-lp-muted">
         会社で通いたい方は、
         <a href={HOUJIN_LP_URL} data-track="houjin_lp_click" data-loc="home_close" class="inline-block py-3 font-bold text-lp-carbon underline underline-offset-4">法人向けのページ</a>
         へ。

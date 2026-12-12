@@ -60,12 +60,12 @@ const script = [
           type="button"
           hidden
           data-movie-play
-          class="group absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-md bg-lp-cream/90 text-lp-ink"
+          class="group absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-md text-lp-ink"
         >
           <span class="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-brand-orange transition-transform duration-200 group-hover:scale-105 group-active:scale-95" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>
           </span>
-          <span class="text-sm font-bold">再生する({SECONDS}秒・音なし)</span>
+          <span class="rounded-full bg-lp-cream px-4 py-1.5 text-sm font-bold">再生する({SECONDS}秒・音なし)</span>
         </button>
         </div>
         <p id={`${id}-note`} class="mt-2 text-xs text-muted">音は出ません。同じ内容を、文字でも置いています。</p>
@@ -79,7 +79,7 @@ const script = [
             </p>
           )
         }
-      <details class="group border-t border-b border-edge text-sm">
+      <details class="group border-t border-b border-edge text-base/[1.8]">
         <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 font-bold [&::-webkit-details-marker]:hidden">
           動画の内容を、文字で読む
           <span class="font-normal text-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>

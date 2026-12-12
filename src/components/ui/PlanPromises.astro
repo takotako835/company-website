@@ -6,6 +6,13 @@ import { CAPACITY_NOTE, COURSE_RULES_SHORT, planTerms } from '../../lib/lp/yoyuu
 // 2026年12月9日: 開いて読む行から、料金のすぐ下に常に見える形へ出した(料金だけが見えて、安心できる条件が隠れていたため)。
 // 文と金額は yoyuuPlans.ts の planTerms から読む。HPのサービスのページと、広告LP 2本で共用
 const terms = planTerms(CONSULT.normal);
+
+interface Props {
+  /** 説明の文を16pxにする(HP用。広告LPは14pxのまま) */
+  large?: boolean;
+}
+const { large = false } = Astro.props;
+const size = large ? 'text-base/[1.8]' : 'text-sm';
 ---
 
 <div>
@@ -19,14 +26,14 @@ const terms = planTerms(CONSULT.normal);
           </span>
           <div>
             <p class="font-bold text-lp-carbon">{term.title}</p>
-            <p class="mt-1 max-w-[42em] text-sm text-lp-muted">{term.body}</p>
+            <p class:list={['mt-1 max-w-[42em] text-lp-muted', size]}>{term.body}</p>
           </div>
         </li>
       ))
     }
   </ol>
-  <p class="mt-4 max-w-[42em] text-sm text-lp-muted">{CAPACITY_NOTE}</p>
-  <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
+  <p class:list={['mt-4 max-w-[42em] text-lp-muted', size]}>{CAPACITY_NOTE}</p>
+  <p class:list={['mt-3 max-w-[42em] text-lp-muted', size]}>
     {COURSE_RULES_SHORT}お支払いと返金の細かい決まりは、<a href="/tokushoho/" class="font-bold underline underline-offset-4">特定商取引法に基づく表記</a>に載せています。
   </p>
 </div>

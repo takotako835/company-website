@@ -96,7 +96,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
       <p class="mt-4 max-w-[38em]">
         はじめまして。このページには、私たちがどんな会社で、なぜこの仕事をしているのかをまとめました。5分ほどで読めます。読み終えたとき、<strong>「一度、話してみようかな」</strong>と思っていただけたら、うれしいです。
       </p>
-      <p class="mt-8 text-sm text-lp-muted">先に、ご自身の現在地を測ることもできます。</p>
+      <p class="mt-8 text-base/[1.8] text-lp-muted">先に、ご自身の現在地を測ることもできます。</p>
       <DiagLink loc="about_top" class="mt-3" />
     </div>
   </div>
@@ -159,7 +159,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
       <p class="max-w-[42em]">
         後藤新平は、明治から昭和初期にかけて活躍した政治家・医師です。東京市長、初代満鉄総裁、内務大臣などを歴任しました。事業や資産そのものよりも、次代を担う人を育て、遺すことにこそ最も大きな価値がある──この言葉には、そんな思いが込められています。
       </p>
-      <p class="mt-6 text-sm text-lp-muted">経営の言葉に置き換えると、こうなります。</p>
+      <p class="mt-6 text-base/[1.8] text-lp-muted">経営の言葉に置き換えると、こうなります。</p>
     </div>
     <ol class="mt-3 border-t border-lp-carbon/20" data-reveal="group">
       {legacyLadder.map((step) => (
@@ -171,7 +171,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
         >
           <span class:list={['text-lg font-bold', step.top ? 'text-lp-carbon' : 'text-lp-muted']}>{step.rank}</span>
           <span class:list={['font-bold', step.top ? 'text-xl' : 'text-lg']}>{step.label}</span>
-          <span class="col-start-2 mt-1 text-sm text-lp-muted md:col-start-3 md:mt-0">{step.body}</span>
+          <span class="col-start-2 mt-1 text-base/[1.8] text-lp-muted md:col-start-3 md:mt-0">{step.body}</span>
         </li>
       ))}
     </ol>
@@ -180,7 +180,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
       <p class="max-w-[26em] text-xl leading-[1.6] font-bold md:text-2xl">
         自分が抜けても、自ら判断し、顧客価値を生み、さらに人を育てられる人を遺せるか。
       </p>
-      <p class="mt-3 text-sm text-lp-muted">私たちは、この問いを事業として突き詰めていきます。</p>
+      <p class="mt-3 text-base/[1.8] text-lp-muted">私たちは、この問いを事業として突き詰めていきます。</p>
     </div>
 
     <p class="mt-10 max-w-[42em]" data-reveal>
@@ -192,7 +192,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
 
     {/* 感情が動いた直後の受け皿(中間CTA)。控えめに一つだけ置く */}
     <div class="mt-10 border-t border-lp-carbon/20 pt-5" data-reveal>
-      <p class="text-sm">ここまで読んで、少し話してみたくなった方へ。<strong>売り込みはしません。</strong></p>
+      <p class="text-base/[1.8]">ここまで読んで、少し話してみたくなった方へ。<strong>売り込みはしません。</strong></p>
       <p>
         <a href="/contact/" data-track="cta_contact_click" data-loc="about_mid" class={textLink}>個別相談・お問い合わせ</a>
       </p>
@@ -207,7 +207,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
         <p class="mt-3 max-w-[42em]">
           成長の土台となるポータブルスキルを構築し、個人と組織の持続的な発展を促進することで、社会に貢献できる人材を輩出します。
         </p>
-        <p class="mt-4 max-w-[42em] border-l-2 border-brand-orange pl-4 text-sm font-bold">
+        <p class="mt-4 max-w-[42em] border-l-2 border-brand-orange pl-4 text-base/[1.8] font-bold">
           つまり ── どこの会社でも通用する仕事の土台をあなたと一緒につくり、あなたが誰かを育てる側になるまで伴走する、ということです。
         </p>
       </div>
@@ -216,13 +216,13 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
         <p class="mt-3 max-w-[42em]">
           すべての人が自らの成長を実感し、その喜びを仕事に見出せる社会を創造します。「教育と実践の融合」というアプローチで、人と組織の可能性を最大限に引き出す最高のパートナーとなります。
         </p>
-        <p class="mt-4 max-w-[42em] border-l-2 border-brand-orange pl-4 text-sm font-bold">
+        <p class="mt-4 max-w-[42em] border-l-2 border-brand-orange pl-4 text-base/[1.8] font-bold">
           目指しているのは、「成長がうれしい」と言える人と職場を、この国に増やすことです。
         </p>
       </div>
       <div class="pt-7" data-reveal>
         <p class={smallLabel}>行動指針</p>
-        <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
+        <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">
           行動指針は、お客様への約束でもあると考えています。それぞれの指針が、あなたにとって何を意味するのかを添えました。
         </p>
         <ol class="mt-4 border-t border-lp-carbon/20">
@@ -231,8 +231,8 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
               <span class="font-display pt-0.5 text-2xl leading-none font-normal" aria-hidden="true">{i + 1}</span>
               <div>
                 <h3 class="font-bold">{principle.title}</h3>
-                <p class="mt-1 max-w-[42em] text-sm text-lp-muted">{principle.body}</p>
-                <p class="mt-2 flex gap-2.5 text-sm font-bold">
+                <p class="mt-1 max-w-[42em] text-base/[1.8] text-lp-muted">{principle.body}</p>
+                <p class="mt-2 flex gap-2.5 text-base/[1.8] font-bold">
                   <span class="mt-[0.85em] h-px w-3 flex-none bg-brand-orange" aria-hidden="true"></span>
                   <span>{principle.vow}</span>
                 </p>
@@ -272,11 +272,11 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
         <li class="grid grid-cols-[32px_1fr] items-baseline gap-x-4 border-b border-lp-carbon/20 py-5 md:grid-cols-[32px_160px_1fr]">
           <span class="font-display text-2xl leading-none font-normal" aria-hidden="true">{i + 1}</span>
           <h3 class="text-lg font-bold">{step.title}</h3>
-          <p class="col-start-2 mt-1 text-sm text-lp-muted md:col-start-3 md:mt-0">{step.body}</p>
+          <p class="col-start-2 mt-1 text-base/[1.8] text-lp-muted md:col-start-3 md:mt-0">{step.body}</p>
         </li>
       ))}
     </ol>
-    <p class="mt-6 max-w-[42em] text-sm text-lp-muted">
+    <p class="mt-6 max-w-[42em] text-base/[1.8] text-lp-muted">
       受講アンケートには「毎回楽しく参加できた」という声が並びます。学びは、しかめっ面でやるものではないと思っています。
     </p>
   </HomeSection>
@@ -319,7 +319,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
 
   <HomeSection tone="white" labelledby="about-overview" no="09" label="概要">
     <Fragment slot="title">会社概要</Fragment>
-    <dl class="border-t border-lp-carbon text-sm">
+    <dl class="border-t border-lp-carbon text-base/[1.8]">
       {overview.map(([label, value]) => (
         <div class="grid gap-1 border-b border-lp-carbon/20 py-4 md:grid-cols-[140px_1fr] md:gap-6">
           <dt class="font-bold text-lp-muted">{label}</dt>

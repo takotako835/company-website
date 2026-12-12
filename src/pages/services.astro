@@ -192,7 +192,7 @@ const bootcampCases = [
           <p class={groupLabel}>測定</p>
           <h3 class="mt-2 text-xl leading-[1.4] font-bold">診断</h3>
           <p class="mt-1 text-xs font-bold text-lp-muted">全{totalQuestions}問・約2分・無料・登録不要</p>
-          <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
+          <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">
             500点満点の点数と、次に鍛える1か所が、その場で分かります。名前もメールアドレスも聞きません。
           </p>
           <p class="mt-2"><a href="/#home-doors" class={textLink}>診断を受ける(筋トレ版・美容版)</a></p>
@@ -205,10 +205,10 @@ const bootcampCases = [
           <p class={groupLabel}>フォームチェック</p>
           <h3 class="mt-2 text-xl leading-[1.4] font-bold">個別相談</h3>
           <p class="mt-1 text-xs font-bold text-lp-muted">代表と1対1・{consultPriceLabel()}・オンライン</p>
-          <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
+          <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">
             いま引っかかっている場面を1つ伺い、どこで詰まっているかを一緒に特定して、明日からやることを1つ決めます。相談だけで終えていただいて構いません。
           </p>
-          <p class="mt-3 max-w-[42em] border-l-2 border-brand-orange pl-4 text-sm font-bold">{CONSULT_PROMISE}</p>
+          <p class="mt-3 max-w-[42em] border-l-2 border-brand-orange pl-4 text-base/[1.8] font-bold">{CONSULT_PROMISE}</p>
           <LineButton class="mt-5 max-w-md" loc="services_step0" />
         </div>
       </li>
@@ -219,7 +219,7 @@ const bootcampCases = [
           <p class={groupLabel}>パーソナルトレーニング</p>
           <h3 class="mt-2 text-xl leading-[1.4] font-bold">1対1のコース</h3>
           <p class="mt-1 text-xs font-bold text-lp-muted">講座 全4回+隔週の1on1</p>
-          <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
+          <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">
             題材は、あなたの実際の仕事です。講座で基本の型を学び、隔週の1on1で、実際の仕事に使います。続けたい方だけが、3つのコースから選びます。
           </p>
 
@@ -227,11 +227,11 @@ const bootcampCases = [
 
           <div class="mt-8 border-t border-lp-carbon/20 pt-5">
             <h4 class="font-bold">講座と1on1の中身</h4>
-            <p class="mt-2 max-w-[42em] text-sm text-lp-muted">
+            <p class="mt-2 max-w-[42em] text-base/[1.8] text-lp-muted">
               講座 全4回は「社外参謀 1on1ブートキャンプ」、そのあとの隔週の1on1は「社外参謀 伴走プログラム」の内容です。4回の講座で、90日のアクションプランを作り切ります。
             </p>
             <div class="mt-3 border-t border-lp-carbon/20">
-              <Fold title="プログラムの流れ(全4回)">
+              <Fold large title="プログラムの流れ(全4回)">
                 <ol class="space-y-2.5">
                   {bootcampSteps.map(([title, body], i) => (
                     <li class="flex gap-3">
@@ -241,7 +241,7 @@ const bootcampCases = [
                   ))}
                 </ol>
               </Fold>
-              <Fold title="終了時に目指す状態">
+              <Fold large title="終了時に目指す状態">
                 <ul class="space-y-1.5">
                   {bootcampGoals.map((goal) => (
                     <li class="flex gap-2"><span class={dot} aria-hidden="true"></span>{goal}</li>
@@ -251,7 +251,7 @@ const bootcampCases = [
                 <p class="mt-1">スキル: {bootcampGains.join(' / ')}</p>
                 <p class="mt-1">マインドセット: {bootcampMindsets.join(' / ')}</p>
               </Fold>
-              <Fold title="活用例(2件)">
+              <Fold large title="活用例(2件)">
                 <div class="grid gap-6 lg:grid-cols-2">
                   {bootcampCases.map((c) => (
                     <div>
@@ -300,11 +300,11 @@ const bootcampCases = [
       <div class="mt-8">
         <PlanCards plans={PLANS} />
       </div>
-      <p class="mt-6 max-w-[48em] text-sm text-lp-muted">
+      <p class="mt-6 max-w-[48em] text-base/[1.8] text-lp-muted">
         {COURSE_TIME}すべて1対1で、グループはありません。{PER_MONTH_NOTE}
       </p>
       <div class="mt-10">
-        <PlanPromises />
+        <PlanPromises large />
       </div>
     </div>
   </section>
@@ -318,13 +318,13 @@ const bootcampCases = [
       {/* 法人会員(2026年12月10日 追加)。中身は個人向けの1対1のコースと同じなので、ここでは違いだけを書き、詳しくはLPへ送る */}
       <div class="border-b border-lp-carbon/20 py-7">
         <h3 class="text-xl leading-[1.4] font-bold">法人会員(1対1のコースを、会社名義で)</h3>
-        <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
+        <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">
           社長ご自身や、次のリーダーにしたい社員の方が、1名から通えます。中身は、個人向けの1対1のコースと同じです。会社名義でのお申し込みと、請求書でのお支払いに対応します。社員の方が通う場合は、終了時に、経営者の方へご報告します。
         </p>
-        <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
+        <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">
           始め方は、2分のズレ診断です。右腕にしたい人を測り、ご本人にも測ってもらうと、見え方のズレが数字で出ます。
         </p>
-        <p class="mt-2 text-sm font-bold">料金は、法人向けのページに載せています。法人の方の最初のご相談(30分・オンライン)は、無料です。</p>
+        <p class="mt-2 text-base/[1.8] font-bold">料金は、法人向けのページに載せています。法人の方の最初のご相談(30分・オンライン)は、無料です。</p>
         <p class="mt-1 flex flex-wrap gap-x-6 gap-y-1">
           <a href={`${HOUJIN_LP_URL}#diag`} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="services_corporate_zure" class={textLink}>ズレ診断を、試す</a>
           <a href={HOUJIN_LP_URL} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="services_corporate" class={textLink}>法人会員について、詳しく見る</a>
@@ -333,11 +333,11 @@ const bootcampCases = [
       <div class="border-b border-lp-carbon/20 py-7">
         <h3 class="text-xl leading-[1.4] font-bold">チーム研修(基本パッケージ)</h3>
         <p class="mt-2 text-xs font-bold tracking-[0.12em] text-lp-muted">料金は、個別にお見積りします</p>
-        <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
+        <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">
           教育×実践×リフレクションによる、再現可能で持続的な成長のための包括支援です。3名程度の少人数・高密度で、自走化を前提に、段階的に支援を減らしていきます。貴社の状況に合わせてカスタマイズできます。
         </p>
         <div class="mt-4 border-t border-lp-carbon/20">
-          <Fold title="進め方(00 キックオフ 〜 03 フォローアップ)">
+          <Fold large title="進め方(00 キックオフ 〜 03 フォローアップ)">
             <ol class="space-y-3">
               {teamSteps.map(([title, body]) => (
                 <li>
@@ -349,7 +349,7 @@ const bootcampCases = [
             <p class="mt-3">支援の終わりには「卒業式」として成果発表会を行い、学びの定着と自信につなげます。</p>
             <p class="mt-3 text-xs">※時間は3名で実施した場合の平均の目安です。状況に応じて、回数・時間は柔軟に調整します。</p>
           </Fold>
-          <Fold title="目指す変化">
+          <Fold large title="目指す変化">
             <ul class="space-y-1.5">
               {teamGoals.map((goal) => (
                 <li class="flex gap-2"><span class={dot} aria-hidden="true"></span>{goal}</li>
@@ -361,16 +361,16 @@ const bootcampCases = [
       <div class="border-b border-lp-carbon/20 py-7">
         <h3 class="text-xl leading-[1.4] font-bold">プロジェクト伴走支援・コンサルティング</h3>
         <p class="mt-2 text-xs font-bold tracking-[0.12em] text-lp-muted">料金は、個別にお見積りします</p>
-        <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
+        <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">
           「はい、わかりました」とは言いません。代行ではなく共創で、ノウハウが社内に残り、自走できる状態をゴールにします。
         </p>
-        <p class="mt-2 text-sm font-bold">足りない形を見つけ、その形になり、共に完成させる。</p>
+        <p class="mt-2 text-base/[1.8] font-bold">足りない形を見つけ、その形になり、共に完成させる。</p>
         <p class="mt-1"><a href="/news/2026-project-approach/" class={textLink}>コラム「私たちのプロジェクト支援アプローチ」を読む</a></p>
       </div>
     </div>
 
     <div class="mt-10 border-t border-lp-carbon/20">
-      <Fold title="支援実績を見る"><CaseList /></Fold>
+      <Fold large title="支援実績を見る"><CaseList /></Fold>
     </div>
 
     <p class="mt-8">
@@ -389,7 +389,7 @@ const bootcampCases = [
     <Fragment slot="title">よくあるご質問</Fragment>
     <div class="border-t border-lp-carbon">
       {faqs.map((faq) => (
-        <Fold heading title={faq.q}>{faq.a}</Fold>
+        <Fold large heading title={faq.q}>{faq.a}</Fold>
       ))}
     </div>
   </HomeSection>

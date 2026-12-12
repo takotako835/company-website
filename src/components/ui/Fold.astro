@@ -7,9 +7,11 @@ interface Props {
   title: string;
   /** 行の見出しを h3 にする(よくある質問など、行そのものが見出しのとき) */
   heading?: boolean;
+  /** 中の文を16pxにする(HP用。広告LPは14pxのまま) */
+  large?: boolean;
 }
 
-const { title, heading = false } = Astro.props;
+const { title, heading = false, large = false } = Astro.props;
 ---
 
 <details class="group border-b border-lp-carbon/20">
@@ -17,7 +19,7 @@ const { title, heading = false } = Astro.props;
     {heading ? <h3 class="font-bold">{title}</h3> : <span>{title}</span>}
     <span class="flex-none font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
   </summary>
-  <div class="pb-5 text-sm text-lp-muted">
+  <div class:list={['pb-5 text-lp-muted', large ? 'text-base/[1.8]' : 'text-sm']}>
     <slot />
   </div>
 </details>

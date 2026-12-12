@@ -22,9 +22,12 @@ interface Props {
   compact?: boolean;
   /** like の1行を、表の下の「開いて読む行」にまとめる(広告LP用。表を短くする) */
   foldLike?: boolean;
+  /** 説明の文を16pxにする(HP用。広告LPは14pxのまま) */
+  large?: boolean;
 }
 
-const { care = false, reason = false, scenes, like, noFigure = false, compact = false, foldLike = false } = Astro.props;
+const { care = false, reason = false, scenes, like, noFigure = false, compact = false, foldLike = false, large = false } = Astro.props;
+const size = large ? 'text-base/[1.8]' : 'text-sm';
 const likeLabel = like === 'beauty' ? '美容では' : '筋トレでは';
 const change = care ? '手入れで変わるもの' : '鍛えれば変わるもの';
 ---
@@ -54,7 +57,7 @@ const change = care ? '手入れで変わるもの' : '鍛えれば変わるも�
             </p>
           )}
           {scenes?.[step.id] && (
-            <div class="col-start-2 mt-3 text-sm sm:col-end-4">
+            <div class:list={['col-start-2 mt-3 sm:col-end-4', size]}>
               <p class="text-xs font-bold text-lp-muted">ここが弱いと、起きること</p>
               <ul class="mt-1 grid gap-1">
                 {scenes[step.id].map((scene) => (
@@ -91,7 +94,7 @@ const change = care ? '手入れで変わるもの' : '鍛えれば変わるも�
       <div class="mt-5 max-w-[42em]">
         <p class="font-bold text-lp-carbon">1つ抜けると、次へ進めません。だから、5つです。</p>
         {!compact && (
-          <p class="mt-2 text-sm text-lp-muted">
+          <p class:list={['mt-2 text-lp-muted', size]}>
             性格・やる気・専門知識は、測りません。{change}、職場が変わっても使えるものだけに絞りました。
           </p>
         )}
