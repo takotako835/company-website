@@ -434,3 +434,11 @@
 - **このパソコンには python がないので、書き出しのスクリプトは流していない。** 元(`docs/content/Houjin/` の index.html・me.html)と、上げる版(`output/納品_20261210_BizDaneLP/01_サーバーにアップ/houjin/`)の両方に、同じ置き換えを直接入れ、zip を作り直した。次に python のある環境で直すときは、build_me → build_method → build_dist を流して、同じ結果になることを確かめる
 - 動画の中の文字は、直していない(書き出しに python が要るため)。動画に「最初に鍛える」が出ているかは、未確認
 - 決まりの全体は `docs/content/home.md` の「2026年12月12日 追加(ユーザー決定: 言い方の統一)」
+
+## 2026年12月12日 追加(python を入れた・1コマンドで作る・料金を自動で合わせる)
+
+- このPCに python 3.12 を入れた(`%LOCALAPPDATA%\Programs\Python\Python312`)。書き出しのスクリプトを流し、手で直した版と同じ結果になることを確かめた
+- **`npm run houjin:build`**: 料金を `yoyuuPlans.ts` に合わせる(`scripts/houjin-lp/sync-price.mjs`)→ build_me → build_method → build_dist を、順に流す。元を直したら、これだけ流せばよい
+- `npm run houjin:check`: 料金が `yoyuuPlans.ts` と食い違っていないかだけを確かめる(書き換えない)
+- 税抜は、整数で計算する(税込 × 10 ÷ 11 の切り捨て。132,000円 → 120,000円)
+- 法人の料金を、個人と別にするときは、`sync-price.mjs` を `build-all.mjs` から外し、HTMLを直接直す

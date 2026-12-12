@@ -7,7 +7,6 @@ import DiagLink from '../components/ui/DiagLink.astro';
 import Fold from '../components/ui/Fold.astro';
 import CtaSection from '../components/sections/CtaSection.astro';
 import CaseList from '../components/sections/CaseList.astro';
-import PricingPolicy from '../components/sections/PricingPolicy.astro';
 import { CONSULT, CONSULT_PROMISE, HOUJIN_LP_URL, SITE, consultPriceLabel } from '../lib/site';
 import { COURSE_TIME, PER_MONTH_NOTE, PLANS, PRICE_BASIS, WHY_ONE_ON_ONE, formatYen } from '../lib/lp/yoyuuPlans';
 import PlanPromises from '../components/ui/PlanPromises.astro';
@@ -26,12 +25,6 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
 const groupLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
 const dot = 'mt-2 h-1.5 w-1.5 flex-none rounded-full bg-lp-carbon/40';
 
-// なぜ、学びは現場で止まるのか
-const stalls = [
-  '研修を受けても、現場で行動が変わらない',
-  '日々の忙しさで、振り返りが続かない',
-  '上司も忙しく、フォローしきれない',
-];
 
 // 終了時に目指す状態(業務の言葉で)
 const bootcampGoals = [
@@ -57,6 +50,10 @@ const teamGoals = [
 // 価格方針(brief §6b・2026年12月9日 変更): 個人向けの3コースは料金を載せる(yoyuuPlans.ts)。
 // 2026年12月10日: 法人会員(同じコースを会社名義で)の料金は、法人向けのLPへ送る(2026年12月11日: 「同じ料金」とは書かない)。チーム研修・伴走支援は、これまでどおり都度お見積り
 const faqs = [
+  {
+    q: 'どんな人に、向いていますか。',
+    a: '小さくても、実際に試してみる方に向いています。新しく取る時間は、月に2回・1回60分です。答えを代わりに出すことや、仕事を代わりに引き受けることは、していません。ご自身で考え、動けるようになることを目指します。',
+  },
   {
     q: '料金はいくらですか。',
     a: `個別相談は${consultPriceLabel()}です。個人向けの1対1のコースは、${PLANS.map((plan) => `${plan.name} ${formatYen(plan.price)}円`).join('、')}(いずれも税込)です。会社名義でお申し込みの場合(法人会員)の料金は、法人向けのページに載せています。チーム研修とプロジェクト伴走支援は、内容・期間により異なるため、個別にお見積りします。`,
@@ -85,19 +82,6 @@ const faqLd = {
   })),
 };
 
-const flow = [
-  {
-    title: 'ご連絡',
-    body: '個人の方はLINEで「個別相談」と送信、法人の方はお問い合わせフォームからご連絡ください。',
-  },
-  { title: '予約・日程調整', body: '予約フォームをお送りします。ご都合のよい枠をお選びください。' },
-  { title: '個別相談・ヒアリング', body: 'オンラインで現状を伺い、どこで詰まっているかを一緒に特定します。法人の方の最初のご相談(30分)は、無料です。' },
-  {
-    title: 'ご提案・お見積り',
-    body: '1対1のコースの料金は、このページに載せているとおりです。チーム研修と伴走支援は、内容を伺ったうえで個別にお見積りします。',
-  },
-  { title: 'ご契約・開始', body: '内容にご納得いただけたら、伴走を開始します。' },
-];
 
 const bootcampGains = [
   '戦略的思考・仮説構築力',
@@ -120,25 +104,6 @@ const bootcampSteps = [
   ['アクションプランの明確化', '次のステージへ進むための、90日間の計画を作り切ります。'],
 ];
 
-// ブートキャンプの特徴(同資料 p.14 より。見出し+1行に圧縮)
-const bootcampFeatures = [
-  {
-    title: '「考え方の型」が身につく',
-    body: 'メソッドをご自身の案件に当てはめて使うから、「知っている」が「使える」に変わりやすくなります。',
-  },
-  {
-    title: '"社外参謀"スタイルのマンツーマン形式',
-    body: '「何を変えれば前へ進めるのか」を、伴走しながら一緒に作り込みます。',
-  },
-  {
-    title: '案件ベースの実践的なフィードバック',
-    body: '実案件をテーマに、アウトプットの磨き込みまでセッション中に行います。',
-  },
-  {
-    title: 'スキル・マインドセットの両方を体系化',
-    body: '転職・副業・独立など、人生の意思決定の場面でも使いまわせる形にします。',
-  },
-];
 
 // 活用例(同資料 p.13 の事例を、比較しやすい項目形式で要約)
 const bootcampCases = [
@@ -170,137 +135,12 @@ const bootcampCases = [
   },
 ];
 
-// 伴走プログラムで目指す状態(同資料 p.19 より)
-const partnerGoals = [
-  {
-    wall: '仕事',
-    body: '主要案件で「自分の成果」と言える実績が挙がり、上司・クライアントからの信頼・期待値が一段上がる',
-  },
-  {
-    wall: 'キャリア',
-    body: '次の一手(昇格・転職・社内異動・独立など)について、具体的な行動とスケジュールが動き出している',
-  },
-  {
-    wall: '人生',
-    body: '大事にしたい価値観が明確になり、ワークライフバランスや投資すべき領域が整理されている',
-  },
-];
 
-// 思考OSインストール前後の変化(同資料 p.8 より)
-const osBefore = [
-  '頑張っているのに、満足度が低い',
-  '向かう先が見えない',
-  '「このまま今の会社でいいのか」と悩み続ける',
-  '転職・副業・独立を決断できない',
-];
-const osAfter = [
-  '何のために働くのかを、自分の言葉にできる',
-  '次の3年の軸が定まる',
-  '優先順位が明確になり、意思決定がぶれない',
-  '人生の満足度が上がる',
-];
 
-// ほかの研修・コーチングと違う理由(同資料 p.4 より)
-const differences = [
-  {
-    title: '「理屈」だけでなく「実装」を知っている',
-    body: 'シンプルだから実装できる、実装できるから使い続けられる。現場で使い切れる形のフレームワークにこだわります。',
-  },
-  {
-    title: '「キャリア」と「人生」を統合的に見ている',
-    body: '今の案件で成果を出すこと、キャリアを戦略的に描くこと、人生の満足度を高めること。この3つを同時に追いかけます。',
-  },
-  {
-    title: '「内部からは見えない盲点」を指摘できる',
-    body: '利害関係のない外部者だからこそ、社内では言いにくいこと、内側からは気づけない本当のボトルネックを浮き彫りにできます。',
-  },
-  {
-    title: '「商店街で学んだ温かさ」を忘れていない',
-    body: '突き放さず、評論家にもならず。一緒に考え、一緒に悩み、一緒に進みます。',
-  },
-];
 
-// 相性を正直に示す。理念(行動重視・自走支援・時間の確保)と既存FAQから導いた内容のみ
-const goodFit = [
-  {
-    title: '小さくても、行動を起こす方',
-    body: '「1万回分析しても、行動しなければ成果はゼロ」と考えています。完璧でなくて構いません。実際に動いてくださる方とは、進めやすいと感じています。',
-  },
-  {
-    title: '「できるようになる」ことを望む方',
-    body: '成果物を受け取ることよりも、自分やチームに再現できる力が残ることに価値を感じる方に向いています。',
-  },
-  {
-    title: '成長のための時間を守れる方',
-    body: '新しく取る時間は、月に2回・1回60分です。この時間を守れる方と、ご一緒しています。',
-  },
-  {
-    title: 'まだ、整理がついていない方',
-    body: 'まとまっていない相談ほど歓迎です。何が問題なのかを言葉にするところから、一緒に始めます。',
-  },
-];
 
-const notFit = [
-  {
-    title: '業務の代行',
-    body: '資料作成やプロジェクトの運営を、代わりに引き受けることはしません。ご自身が再現できる形でお渡しすることが、私たちの役割だと考えているためです。',
-  },
-  {
-    title: '答えだけをお渡しすること',
-    body: '先生の顔をせず、同じ側から一緒に考える進め方をとっています。結論だけを急いで受け取りたい場合は、ご期待に沿えないかもしれません。',
-  },
-  {
-    title: '時間をまったく確保できない状況での実施',
-    body: '月に2回・1回60分の時間が要ります。今は難しいという場合は、状況が整うタイミングまでお待ちすることもあります。',
-  },
-];
 
-// 受講の報酬デザイン(5類型)。約束ではなく「目指す状態」として書く。
-// 出典: 持ち運べる=厚労省定義文脈 / 昇格・転職・独立と信頼一段上=資料p.19 /
-// 勝負どころの壁打ち=p.18 / 何のために働くか・人生の満足度=p.8 / 型が残る・利害関係のない参謀=既存承認済み
-const rewards = [
-  {
-    kind: '経済的価値',
-    title: '消えない資産が残る',
-    body: '身につけたポータブルスキルと考え方の型は、会社や職種が変わっても使えます。昇格・転職・独立、どの道を選んでも、次の一手を支える資産です。',
-  },
-  {
-    kind: '関係的報酬',
-    title: '関係が変わる',
-    body: '上司や部下、クライアントからの信頼が一段上がる状態を目指します。期間中は、利害関係なく本音で話せる相手もいます。',
-  },
-  {
-    kind: '成長的報酬',
-    title: '成長が続く',
-    body: '答えの代わりに、再現できる「型」が残ります。プログラムが終わったあとも、自分の力で成長を続けられる状態を目指します。',
-  },
-  {
-    kind: '後見的報酬',
-    title: '後ろ盾ができる',
-    body: '勝負どころの前に、壁打ちできる社外参謀が隣にいます。判断をひとりで抱え込む夜が、減っていくことを目指します。',
-  },
-  {
-    kind: '感情的報酬',
-    title: '霧が晴れる',
-    body: '何のために働くのかを、自分の言葉にできる状態を目指します。仕事の手応えと、人生の満足度が上がっていくことを目指します。',
-  },
-];
 
-// 支援の3原則(会社説明資料 p.20 より)
-const supportPrinciples = [
-  {
-    title: '「釣りを教える」アプローチ',
-    body: '業務の代行ではなく、ご自身が再現できるスキルと手法を身につけるサポートをします。答えを教えるのではなく、自ら考え、行動する力を引き出すことを重視します。',
-  },
-  {
-    title: '成長のための時間を確保する',
-    body: '月に2回・1回60分の時間を、確保していただきます。その時間は、ご自身の成長に集中します。回と回のあいだは、ふだんの仕事で試します。',
-  },
-  {
-    title: '「教育×実践×リフレクション」の循環',
-    body: '知識の提供だけで終わらせず、実践と振り返りのサイクルを回します。定期的なフォローアップで、継続的な成長を支えます。',
-  },
-];
 ---
 
 <Base
@@ -329,7 +169,7 @@ const supportPrinciples = [
           {[
             { href: '#personal', label: '個人の方' },
             { href: '#corporate', label: '法人の方' },
-            { href: '#pricing', label: '料金について' },
+            { href: '#plans', label: 'コースと料金' },
             { href: '#faq', label: 'よくあるご質問' },
           ].map((jump) => (
             <li>
@@ -411,16 +251,6 @@ const supportPrinciples = [
                 <p class="mt-1">スキル: {bootcampGains.join(' / ')}</p>
                 <p class="mt-1">マインドセット: {bootcampMindsets.join(' / ')}</p>
               </Fold>
-              <Fold title="このプログラムの特徴(4つ)">
-                <ul class="space-y-3">
-                  {bootcampFeatures.map((feature) => (
-                    <li>
-                      <p class="font-bold text-lp-carbon">{feature.title}</p>
-                      <p class="mt-0.5">{feature.body}</p>
-                    </li>
-                  ))}
-                </ul>
-              </Fold>
               <Fold title="活用例(2件)">
                 <div class="grid gap-6 lg:grid-cols-2">
                   {bootcampCases.map((c) => (
@@ -446,20 +276,6 @@ const supportPrinciples = [
                     </div>
                   ))}
                 </div>
-              </Fold>
-              <Fold title="1on1の期間中のサポートと、目指す状態">
-                <ul class="space-y-1.5">
-                  <li class="flex gap-2"><span class={dot} aria-hidden="true"></span>重要会議・提案・評価面談・転職面接など「勝負どころ」の前後で、壁打ち・シミュレーションを行います。</li>
-                </ul>
-                <p class="mt-4 font-bold text-lp-carbon">期間終了時に目指す状態</p>
-                <dl class="mt-2 space-y-2">
-                  {partnerGoals.map((goal) => (
-                    <div class="flex gap-3">
-                      <dt class="w-16 flex-none font-bold text-lp-carbon">{goal.wall}</dt>
-                      <dd>{goal.body}</dd>
-                    </div>
-                  ))}
-                </dl>
               </Fold>
             </div>
           </div>
@@ -493,80 +309,7 @@ const supportPrinciples = [
     </div>
   </section>
 
-  <HomeSection tone="cream" labelledby="method" no="02" label="進め方">
-    <Fragment slot="title">なぜ、学びは<span class="block">現場で止まるのか</span></Fragment>
-    <ul class="border-t border-lp-carbon">
-      {stalls.map((stall) => (
-        <li class="border-b border-lp-carbon/20 py-4 text-lg leading-[1.6] font-bold">{stall}</li>
-      ))}
-    </ul>
-    <p class="mt-8 max-w-[42em]">
-      だから私たちは、講義で終わらせません。<strong>「どこで詰まっているか」の見立て</strong>と、<strong>実行が続く仕組み(定期セッション・チャットでの壁打ち・振り返り)</strong>をセットにして、実際の仕事で使えるようになるまで、隣を走ります。
-    </p>
-    <div class="mt-8 border-t border-lp-carbon/20">
-      <Fold title="支援の3原則">
-        <ol class="space-y-3">
-          {supportPrinciples.map((principle, i) => (
-            <li class="flex gap-3">
-              <span class="flex-none font-bold tabular-nums" aria-hidden="true">{i + 1}</span>
-              <div>
-                <p class="font-bold text-lp-carbon">{principle.title}</p>
-                <p class="mt-0.5">{principle.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </Fold>
-      <Fold title="ほかの研修・コーチングと違う、4つの理由">
-        <ul class="space-y-3">
-          {differences.map((diff) => (
-            <li>
-              <p class="font-bold text-lp-carbon">{diff.title}</p>
-              <p class="mt-0.5">{diff.body}</p>
-            </li>
-          ))}
-        </ul>
-      </Fold>
-      <Fold title="「考え方の型」が変えるもの">
-        <div class="grid gap-5 md:grid-cols-2">
-          <div>
-            <p class="text-xs font-bold">インストール前</p>
-            <ul class="mt-2 space-y-1.5">
-              {osBefore.map((item) => (
-                <li class="flex gap-2"><span class={dot} aria-hidden="true"></span>{item}</li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p class="text-xs font-bold text-lp-carbon">インストール後</p>
-            <ul class="mt-2 space-y-1.5">
-              {osAfter.map((item) => (
-                <li class="flex gap-2 font-bold text-lp-carbon">
-                  <span class="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </Fold>
-      <Fold title="何が、返ってくるのか(5つ)">
-        <p>投じていただくのは、お金と時間です。だから、何が返ってくるのかも先に示しておきます。</p>
-        <ul class="mt-3 space-y-3">
-          {rewards.map((reward) => (
-            <li>
-              <p class="font-bold text-lp-carbon">{reward.title}<span class="ml-2 text-xs font-bold text-lp-muted">{reward.kind}</span></p>
-              <p class="mt-0.5">{reward.body}</p>
-            </li>
-          ))}
-        </ul>
-        <p class="mt-3 text-xs">※いずれも、プログラムを通じて目指す状態です。到達までの期間や度合いは、状況によって異なります。</p>
-      </Fold>
-    </div>
-    <p class="mt-4"><a href="/portable-skills/" class={textLink}>鍛える5つの力(ポータブルスキル)について読む</a></p>
-  </HomeSection>
-
-  <HomeSection tone="white" labelledby="corporate" no="03" label="法人の方">
+  <HomeSection tone="white" labelledby="corporate" no="02" label="法人の方">
     <Fragment slot="title">会社で通いたい方へ</Fragment>
     <p class="max-w-[42em]">
       通い方は3つです。1対1のコースを会社名義で受ける「法人会員」、3名程度の少人数で行うチーム研修、プロジェクトの伴走支援。どれも、現場の仕事を題材に進めます。
@@ -626,8 +369,9 @@ const supportPrinciples = [
       </div>
     </div>
 
-    <h3 class:list={[groupLabel, 'mt-10']}>支援実績</h3>
-    <div class="mt-4"><CaseList /></div>
+    <div class="mt-10 border-t border-lp-carbon/20">
+      <Fold title="支援実績を見る"><CaseList /></Fold>
+    </div>
 
     <p class="mt-8">
       <a
@@ -641,48 +385,7 @@ const supportPrinciples = [
     </p>
   </HomeSection>
 
-  <HomeSection tone="chalk" labelledby="fit" no="04" label="相性">
-    <Fragment slot="title">こんな方と、<span class="block">ご一緒しています</span></Fragment>
-    <p class="max-w-[42em]">
-      <strong>どなたにでも合う支援ではありません。</strong>だから、合わないかもしれない点も先にお伝えします。
-    </p>
-    <h3 class:list={[groupLabel, 'mt-8']}>ご一緒したい方</h3>
-    <div class="mt-3 border-t border-lp-carbon">
-      {goodFit.map((item) => (
-        <Fold title={item.title}>{item.body}</Fold>
-      ))}
-    </div>
-    <h3 class:list={[groupLabel, 'mt-8']}>反対に、お力になれないこと</h3>
-    <div class="mt-3 border-t border-lp-carbon">
-      {notFit.map((item) => (
-        <Fold title={item.title}>{item.body}</Fold>
-      ))}
-    </div>
-    <p class="mt-6 text-sm text-lp-muted">無理にお勧めすることはありません。</p>
-    <p class="mt-2"><a href="/about/" class={textLink}>私たちの理念とビジョンを読む</a></p>
-  </HomeSection>
-
-  <HomeSection tone="white" labelledby="pricing" no="05" label="料金">
-    <Fragment slot="title">料金について</Fragment>
-    <PricingPolicy />
-  </HomeSection>
-
-  <HomeSection tone="cream" labelledby="flow" no="06" label="流れ">
-    <Fragment slot="title">ご相談の流れ</Fragment>
-    <ol class="border-t border-lp-carbon">
-      {flow.map((step, i) => (
-        <li class="grid grid-cols-[40px_1fr] gap-x-4 border-b border-lp-carbon/20 py-5">
-          <p class="font-display text-2xl leading-none" aria-hidden="true">{i + 1}</p>
-          <div>
-            <h3 class="font-bold">{step.title}</h3>
-            <p class="mt-1 text-sm text-lp-muted">{step.body}</p>
-          </div>
-        </li>
-      ))}
-    </ol>
-  </HomeSection>
-
-  <HomeSection tone="white" labelledby="faq" no="07" label="質問">
+  <HomeSection tone="white" labelledby="faq" no="03" label="質問">
     <Fragment slot="title">よくあるご質問</Fragment>
     <div class="border-t border-lp-carbon">
       {faqs.map((faq) => (

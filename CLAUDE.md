@@ -60,6 +60,8 @@ npm run tidy:output -- --dry-run # 何が移るかを見るだけ
 node scripts/fonts/subset-display.mjs  # 見出しの題字の書体を抜き出し直す(題字の文を変えたとき)
 node scripts/fonts/subset-hand.mjs     # 手書きの書体を抜き出し直す
 node scripts/note/import-note.mjs      # 代表の note の新しい記事を、コラムに取り込む(docs/content/news.md)
+npm run lp:export                      # 筋トレ版・美容版の広告LPを、レンタルサーバー用に書き出す(ビルド → 書き出しまで。道具は scripts/lp-static/)
+npm run houjin:build                   # 法人向けLPを、上げる版と zip まで作る(料金を yoyuuPlans.ts に合わせる。python が要る)
 node scripts/ad-video/build.mjs hp     # HPの説明動画(サービスと会社・約50秒)を書き出し直す(絵と文は scripts/ad-video/hpExplain.ts)
 ```
 

@@ -7,11 +7,12 @@
  *   最初のコマから見出しが出ている/1場面に言いたいことは1つ/上の目盛りが進み具合を示す/場面は下から入り、上へ抜ける
  *
  * 流れ(秒):
- *   0.0  体は、鍛えた。肌も、整えた。次は、中身。
- *   5.0  仕事の考え方と伝え方を、1対1で鍛える。(運動の施設ではない)
+ *   0.0  体は、鍛えた。肌も、整えた。次は、中身。(仕事の考え方と伝え方を、1対1で鍛える。運動の施設ではない)
+ *   5.0  こんな場面は、ありませんか。(共感。性格ではなく、型をまだ教わっていないだけ)
  *  10.5  鍛える部位は、5つです。
- *  16.0  メニューは、3つです。(測定/フォームチェック/パーソナルトレーニング)
- *  26.5  チームで通うこともできます。(法人)
+ *  16.0  測る。見てもらう。続ける。(メニューは3つ: 測定/フォームチェック/パーソナルトレーニング)
+ *  26.5  会社で通うこともできます。(法人会員・チーム研修・伴走支援)
+ *  (2026年12月12日 組み直し・ユーザー指示: 見た人が自分のことだと思える場面から入る。3語と法人会員を、HPの本文にそろえる)
  *  32.0  トレーナーは、ひとりです。(代表と会社)
  *  39.5  売り込みは、しません。(約束)
  *  45.5  余裕は、鍛えられる。(〜50.0)
@@ -83,28 +84,42 @@ function sceneHook(ctx: Ctx, s: number, alpha: number): void {
   ctx.fillStyle = ORANGE;
   ctx.fillRect(90, 910, 560 * line, 12);
   ctx.globalAlpha = 1;
-  text(ctx, 'サービスと会社を、50秒でご紹介します。', 90, 1180, 40, INK, alpha * 0.8 * easeOut(span(s, 3.3, 3.7)), 'left');
+  const what = alpha * easeOut(span(s, 3.2, 3.6));
+  text(ctx, '仕事の考え方と伝え方を、', 90, 1090, 46, INK, what, 'left');
+  mixed(ctx, '1対1で鍛える場です。', 90, 1160, 46, INK, what, 'left', INK);
+  text(ctx, '運動の施設では、ありません。', 90, 1240, 36, INK, what * 0.7, 'left');
 }
 
-/** 2 何の場か */
+/** 2 共感(こんな場面は、ありませんか) */
 function sceneWhat(ctx: Ctx, s: number, alpha: number): void {
   if (alpha <= 0) return;
   nameTag(ctx, alpha, INK);
-  text(ctx, '仕事の考え方と伝え方を、', CX, 400, 72, INK, alpha);
-  mixed(ctx, '1対1で鍛える。', CX, 520, 104, INK, alpha, 'center', INK);
-  const sub = alpha * easeOut(span(s, 0.9, 1.3));
-  ctx.globalAlpha = sub;
-  roundRect(ctx, 190, 640, 700, 96, 48);
+  text(ctx, 'こんな場面は、ありませんか。', 90, 360, 44, INK, alpha * 0.75, 'left');
+  // 場面は2つ。吹き出しではなく、罫線と大きな字で見せる
+  const scenes: [string, string][] = [
+    ['「で、結論は?」と、', '聞き返される。'],
+    ['帰り道に、「ああ言えば', 'よかった」が出てくる。'],
+  ];
+  scenes.forEach(([first, second], index) => {
+    const begin = 0.5 + index * 1.2;
+    const show = alpha * easeOut(span(s, begin, begin + 0.4));
+    if (show <= 0) return;
+    const y = 540 + index * 250;
+    ctx.globalAlpha = show;
+    ctx.fillStyle = FLOOR;
+    ctx.fillRect(90, y - 96, 900, 4);
+    ctx.globalAlpha = 1;
+    text(ctx, first, 96, y, 62, INK, show, 'left');
+    text(ctx, second, 96, y + 84, 62, INK, show, 'left');
+  });
+  const turn = alpha * easeOut(span(s, 3.2, 3.6));
+  ctx.globalAlpha = turn;
+  roundRect(ctx, 90, 1010, 620, 100, 50);
   ctx.fillStyle = INK;
   ctx.fill();
   ctx.globalAlpha = 1;
-  text(ctx, '運動の施設では、ありません。', CX, 704, 44, CREAM, sub);
-  const lines = ['結論から、話す。', '考えを、整理する。'];
-  lines.forEach((line, index) => {
-    const begin = 2.0 + index * 0.6;
-    text(ctx, line, CX, 900 + index * 100, 64, INK, alpha * easeOut(span(s, begin, begin + 0.35)));
-  });
-  text(ctx, 'そういう力を、測って、鍛えます。', CX, 1190, 46, INK, alpha * easeOut(span(s, 3.4, 3.8)));
+  text(ctx, '性格では、ありません。', 400, 1077, 48, CREAM, turn);
+  text(ctx, '型を、まだ教わっていないだけです。', 96, 1210, 50, ACCENT, alpha * easeOut(span(s, 3.9, 4.3)), 'left');
 }
 
 /** 3 鍛える部位は5つ */
@@ -120,7 +135,8 @@ function scenePowers(ctx: Ctx, s: number, alpha: number): void {
 /** 4 メニューは3つ */
 function sceneMenu(ctx: Ctx, s: number, alpha: number): void {
   if (alpha <= 0) return;
-  mixed(ctx, 'メニューは、3つです。', CX, 330, 80, INK, alpha);
+  text(ctx, 'ジムと、同じやり方です。', CX, 250, 40, INK, alpha * 0.75);
+  text(ctx, '測る。見てもらう。続ける。', CX, 350, 76, INK, alpha);
   const rows: [string, string, string][] = [
     ['測定', '診断', '11問・約2分・無料'],
     ['フォームチェック', '個別相談', '代表と1対1・60分・3,000円'],
@@ -143,22 +159,22 @@ function sceneMenu(ctx: Ctx, s: number, alpha: number): void {
 function sceneTeam(ctx: Ctx, s: number, alpha: number): void {
   if (alpha <= 0) return;
   text(ctx, '法人の方へ', CX, 300, 36, INK, alpha * 0.7);
-  text(ctx, 'チームで通うことも、', CX, 410, 80, INK, alpha);
-  text(ctx, 'できます。', CX, 510, 80, INK, alpha);
+  text(ctx, '会社で通うことも、できます。', CX, 400, 68, INK, alpha);
   const rows: [string, string][] = [
+    ['法人会員', '1名から・会社名義・請求書払い'],
     ['チーム研修', '3名程度の少人数で進めます'],
     ['プロジェクトの伴走支援', '現場の仕事を題材に進めます'],
   ];
   rows.forEach(([name, note], index) => {
-    const begin = 0.9 + index * 0.9;
+    const begin = 0.6 + index * 0.8;
     const show = alpha * easeOut(span(s, begin, begin + 0.4));
-    const y = 760 + index * 210;
+    const y = 640 + index * 200;
     row(ctx, index, y, show, () => {
       text(ctx, name, 200, y - 20, 60, INK, show, 'left');
       mixed(ctx, note, 202, y + 46, 38, INK, show * 0.85, 'left', INK);
     });
   });
-  text(ctx, 'ご相談は、お問い合わせフォームから。', CX, 1210, 42, INK, alpha * easeOut(span(s, 3.2, 3.6)));
+  mixed(ctx, '法人の方の最初のご相談は、無料です。', CX, 1230, 42, INK, alpha * easeOut(span(s, 3.2, 3.6)), 'center', INK);
 }
 
 /** 6 代表と会社 */

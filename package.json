@@ -8,7 +8,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "lint": "astro check",
-    "tidy:output": "node scripts/tidy-output.mjs"
+    "tidy:output": "node scripts/tidy-output.mjs",
+    "lp:export": "node scripts/lp-static/export.mjs",
+    "houjin:build": "node scripts/houjin-lp/build-all.mjs",
+    "houjin:check": "node scripts/houjin-lp/sync-price.mjs --check"
   },
   "engines": {
     "node": ">=22"
