@@ -28,6 +28,15 @@ const EVENT_TYPES = new Set([
   'lp_diag_when',
   'lp_diag_who',
   'lp_diag_copy',
+  // 2026年12月12日: 法人向けLPの工夫を、個人向けLPの診断に入れた(中断・最初に戻る・記録を消す・3か月後の予定・要点)
+  'lp_diag_quit',
+  'lp_diag_home',
+  'lp_diag_record_delete',
+  'lp_diag_ics',
+  'lp_diag_point',
+  // HPから法人向けLPへ/メールの連絡先
+  'houjin_lp_click',
+  'mail_click',
   // LPのサービス説明動画(冒頭のリンクを押した/再生した/最後まで見た)
   'lp_movie_link',
   'lp_movie_play',

@@ -162,6 +162,13 @@ const steps = [
     </div>
 
     <ContactForm />
+
+    {/* メールの連絡先(2026年12月12日・ユーザー決定)。フォームを使いにくい方のため */}
+    <p class="mt-8 max-w-[42em] border-t border-lp-carbon/20 pt-5 text-sm text-lp-muted">
+      メールでのご連絡は、
+      <a href={`mailto:${SITE.supportEmail}`} data-track="mail_click" data-loc="contact" class="inline-flex min-h-11 items-center font-bold text-lp-carbon underline underline-offset-4">{SITE.supportEmail}</a>
+      へお送りください。3営業日以内にご返信します。
+    </p>
   </HomeSection>
 </Base>
 

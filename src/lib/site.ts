@@ -13,8 +13,9 @@ export const SITE = {
   foundingDate: '2024-12',
   representative: '玉岡 諒太',
   address: '東京都台東区浅草1丁目13番5号 井門浅草すしや通りビル',
-  // 問い合わせ窓口はサイト内のフォームとLINEに一本化する(メールアドレスは掲載しない)。
-  // フォームの送信先は環境変数 CONTACT_TO で設定する
+  // 問い合わせ窓口は、フォームとLINE。2026年12月12日(ユーザー決定): お問い合わせのページに、メールの連絡先も載せる
+  // (法人向けLPに載せたものと同じ)。フォームの送信先は環境変数 CONTACT_TO で設定する
+  supportEmail: 'support@ywc-maido.com',
   contactPath: '/contact/',
   /** 代表が書いている note。コラムはここと同じ内容を載せている */
   noteUrl: 'https://note.com/takoyakiman0106',

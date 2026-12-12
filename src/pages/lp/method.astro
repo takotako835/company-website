@@ -1,0 +1,196 @@
+---
+import Base from '../../layouts/Base.astro';
+import BrandMark from '../../components/ui/BrandMark.astro';
+import ServiceName from '../../components/ui/ServiceName.astro';
+import LpFooter from '../../components/lp/LpFooter.astro';
+import LpSection from '../../components/lp/LpSection.astro';
+import { CHANGE_THRESHOLD, FORM_LENGTH, ITEM_POOL, STEP, type SkillId } from '../../lib/lp/diagItems';
+import { SKILLS } from '../../lib/lp/yoyuuDiag';
+
+// 診断の作り方(筋トレ版・美容版の広告LPの診断。2026年12月12日 作成)。
+// 法人向けLPの「診断の作り方」(/houjin/method.html)と同じ考え方で、個人向けの診断についても、作り方と限界を公開する。
+// 設問と力の対応は diagItems.ts から読む(設問を直せば、このページも変わる)。どの答えが何点かは、載せない。
+// 「検証済み」「科学的」とは書かない(統計での検証は、まだ行っていない)。原稿: docs/content/lp-yoyuu.md 末尾
+const bySkill = SKILLS.map((skill) => ({
+  ...skill,
+  items: ITEM_POOL.filter((item) => item.skill === (skill.id as SkillId)),
+}));
+const perSkill = bySkill[0]!.items.length;
+const perForm = FORM_LENGTH / SKILLS.length;
+const minPower = 40;
+const maxPower = 100;
+
+const can = [
+  '5つの力のうち、いま、ふだんの仕事でどれを使えていて、どれを使えていないか',
+  '次に手を付ける1か所',
+  '日を置いて測り直したときの、前と後の変化',
+];
+const cannot = [
+  '能力の高さや、仕事の成果',
+  'ほかの人とくらべた順位',
+  '性格や、やる気',
+];
+const honest = [
+  {
+    title: '統計での検証は、まだ行っていません',
+    body: '同じ力の問いどうしが同じものを測っているか、測り直したときに結果が安定するかを、数字ではまだ確かめていません。回答の集計がたまったら確かめ、問いを直します。',
+  },
+  {
+    title: '問いは、当社が作りました',
+    body: '当社の講座で扱っている内容(5つの力の定義)をもとに、代表が作った問いです。外部の検査や、学術的な尺度ではありません。',
+  },
+  {
+    title: '点数は、目安です',
+    body: `1つの力を${perForm}問で測るので、${STEP}点の差は1問ぶんです。${CHANGE_THRESHOLD}点以上の差を、変化の目安にしてください。点数そのものより、5つの力のでこぼこと、前と後の変化を見てください。`,
+  },
+  {
+    title: '記録の残し方',
+    body: '結果は、お使いの端末にだけ残ります(名前やメールアドレスは聞きません)。どの答えが選ばれたかと点数は、名前と結びつかない形で、診断を良くするための集計にだけ使います。',
+  },
+];
+---
+
+<Base
+  title="診断の作り方|中身の、パーソナルジム"
+  description="仕事の5つの力を測る診断(約2分・全11問)の作り方。何を測っているか、点数の出し方、分かることと分からないこと、まだ確かめていないことを、そのまま書いています。"
+  noindex
+  bare
+>
+  <header class="bg-lp-cream">
+    <div class="mx-auto max-w-[800px] px-5 pt-4 lg:px-10">
+      <div class="flex items-center justify-between gap-3 border-b border-lp-carbon/20 pb-3">
+        <p class="flex items-center gap-2 text-sm font-bold text-lp-carbon">
+          <BrandMark class="h-7 w-7" />
+          <ServiceName />
+        </p>
+        <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">診断の作り方</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="bg-lp-cream text-lp-carbon">
+    <div class="mx-auto max-w-[800px] px-5 pt-10 pb-4 md:pt-16 lg:px-10">
+      <h1 class="text-[28px] leading-[1.4] font-bold md:text-[40px]">
+        この診断は、<span class="inline-block">どう作っているのか。</span>
+      </h1>
+      <p class="mt-5 max-w-[42em]">
+        測った数字を信じてよいかどうかは、作り方を見ないと決められません。何を測っているか、点数をどう出しているか、まだ確かめていないことは何かを、そのまま書きます。
+      </p>
+      <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
+        筋トレ版と美容版の診断は、同じ問いを使っています(言い回しの一部だけが違います)。
+      </p>
+    </div>
+  </div>
+
+  <LpSection labelledby="m-what-heading" no="01" label="測っているもの">
+    <Fragment slot="title">能力の高さではなく、<span class="inline-block">ふだんの動き方です。</span></Fragment>
+    <p class="max-w-[42em]">
+      仕事の場面を1つ示し、「自分なら、どう動くか」を選んでもらいます。知識を問う問いではありません。選択肢は、どれも仕事の現場でふつうにある動き方です。
+    </p>
+    <p class="mt-3 max-w-[42em]">
+      見ているのは、仕事が進む順番にならべた5つの力を、ふだんどれだけ使えているかです。
+    </p>
+    <ol class="mt-6 border-t border-lp-carbon/20">
+      {
+        SKILLS.map((skill, index) => (
+          <li class="grid grid-cols-[32px_1fr] gap-x-4 border-b border-lp-carbon/20 py-4">
+            <span class="font-display pt-0.5 text-2xl leading-none font-normal" aria-hidden="true">{index + 1}</span>
+            <div>
+              <p class="font-bold">{skill.name}</p>
+              <p class="mt-1 text-sm text-lp-muted">{skill.what}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </LpSection>
+
+  <LpSection tone="chalk" labelledby="m-items-heading" no="02" label="問いと力">
+    <Fragment slot="title">1つの力に{perSkill}問。<span class="inline-block">1回に出るのは、{perForm}問ずつです。</span></Fragment>
+    <p class="max-w-[42em]">
+      問いは全部で{ITEM_POOL.length}問あります。1回の診断では、1つの力につき{perForm}問、合わせて{FORM_LENGTH}問が出ます(最初の1タップの問いを入れて、全{FORM_LENGTH + 1}問。最初の問いは、点数に入りません)。測り直すときは、前回出なかった問いが先に出ます。選択肢の並びも、毎回入れ替わります。
+    </p>
+    <div class="mt-6 grid gap-3">
+      {
+        bySkill.map((skill) => (
+          <details class="group rounded-md border border-lp-carbon/20 bg-white px-4">
+            <summary class="flex min-h-12 cursor-pointer items-center font-bold">
+              {skill.name}の問い({skill.items.length}問)
+              <span class="ml-auto font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
+            </summary>
+            <ul class="grid gap-2 pb-4 text-sm text-lp-muted">
+              {skill.items.map((item) => <li class="border-t border-lp-carbon/20 pt-2">{item.text}</li>)}
+            </ul>
+          </details>
+        ))
+      }
+    </div>
+    <p class="mt-4 max-w-[42em] text-sm text-lp-muted">
+      どの答えが何点かは、載せていません。覚えてから測ると、点数が、ふだんの動き方を表さなくなるためです。
+    </p>
+  </LpSection>
+
+  <LpSection labelledby="m-score-heading" no="03" label="点数の出し方">
+    <Fragment slot="title">足して、直すだけです。</Fragment>
+    <ol class="border-t border-lp-carbon/20">
+      {
+        [
+          ['1問の答えに、3・2・1点', 'その力の定義に、どれだけ近い動き方かで決めています。2点の答えも、悪い答えではありません。'],
+          [`${perForm}問の合計を、${minPower}〜${maxPower}点に直す`, `合計は2〜6点。1点ふえるごとに${STEP}点ずつ上がります(${minPower}・55・70・85・${maxPower}点)。`],
+          [`5つを足して、${minPower * SKILLS.length}〜${maxPower * SKILLS.length}点`, '5つの力の点数を、そのまま足したものが合計です。重みは付けていません。'],
+        ].map(([title, body], index) => (
+          <li class="grid grid-cols-[32px_1fr] gap-x-4 border-b border-lp-carbon/20 py-4">
+            <span class="font-display pt-0.5 text-2xl leading-none font-normal" aria-hidden="true">{index + 1}</span>
+            <div>
+              <p class="font-bold">{title}</p>
+              <p class="mt-1 text-sm text-lp-muted">{body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </LpSection>
+
+  <LpSection tone="chalk" labelledby="m-limit-heading" no="04" label="分かること">
+    <Fragment slot="title">分かることと、<span class="inline-block">分からないこと。</span></Fragment>
+    <div class="grid gap-8 md:grid-cols-2">
+      <div>
+        <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">分かること</p>
+        <ul class="mt-2 border-t border-lp-carbon/20">
+          {can.map((text) => <li class="border-b border-lp-carbon/20 py-3">{text}</li>)}
+        </ul>
+      </div>
+      <div>
+        <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">分からないこと</p>
+        <ul class="mt-2 border-t border-lp-carbon/20">
+          {cannot.map((text) => <li class="border-b border-lp-carbon/20 py-3 text-lp-muted">{text}</li>)}
+        </ul>
+      </div>
+    </div>
+  </LpSection>
+
+  <LpSection labelledby="m-honest-heading" no="05" label="正直に">
+    <Fragment slot="title">正直に、書いておくこと。</Fragment>
+    <dl class="border-t border-lp-carbon/20">
+      {
+        honest.map((row) => (
+          <div class="border-b border-lp-carbon/20 py-4">
+            <dt class="font-bold">{row.title}</dt>
+            <dd class="mt-1 max-w-[42em] text-sm text-lp-muted">{row.body}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="mt-8 text-xs font-bold tracking-[0.2em] text-lp-muted">診断に戻る</p>
+    <ul class="mt-2 flex flex-wrap gap-x-8">
+      <li>
+        <a href="/lp/yoyuu/#lp-diag" class="inline-flex min-h-11 items-center font-bold underline underline-offset-4">筋トレ版の診断へ</a>
+      </li>
+      <li>
+        <a href="/lp/suhada/#lp-diag" class="inline-flex min-h-11 items-center font-bold underline underline-offset-4">美容版の診断へ</a>
+      </li>
+    </ul>
+  </LpSection>
+
+  <LpFooter />
+</Base>

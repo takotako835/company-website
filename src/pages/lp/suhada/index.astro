@@ -369,9 +369,11 @@ const beforeAfter = [
               id="lp-diag-saved-clear"
               class="min-h-11 cursor-pointer rounded-md border border-lp-carbon bg-white px-4 py-2 text-sm font-bold text-lp-carbon transition-colors duration-200 hover:bg-lp-chalk"
             >
-              記録を消す
+              記録を見る・消す
             </button>
           </div>
+          <!-- 記録の一覧(1件ずつ見る・消す。消す前に、その場で一度確かめる)。2026年12月12日: 法人向けLPと同じ作りに -->
+          <div id="lp-diag-recs" class="mt-4 border-t border-lp-carbon/20 pt-3" aria-live="polite" hidden></div>
         </div>
         <p class="text-xs font-bold tracking-[0.08em] text-lp-muted">まずはウォームアップ|1タップで答える</p>
         <h2 id="lp-question-heading" class="mt-3 text-2xl font-bold md:text-[32px]">
@@ -422,6 +424,7 @@ const beforeAfter = [
           </button>
           <p class="mt-4 text-sm text-lp-muted">
             測るのは5つの力です(目標設定力・現状分析力・戦略思考力・問題解決力・コミュニケーション力)。当社の講座で扱っている内容にもとづいています。
+            <a href="/lp/method/" target="_blank" rel="noopener" class="font-bold text-lp-carbon underline underline-offset-4">診断の作り方を見る</a>
           </p>
         </div>
         <!-- 診断が面倒な人へ。1問目に答えなくても、いつでも見える -->
@@ -464,6 +467,16 @@ const beforeAfter = [
         >
           1つ前に戻る
         </button>
+        <div class="mt-2 border-t border-lp-carbon/20 pt-2">
+          <button
+            type="button"
+            id="lp-diag-quit"
+            class="inline-flex min-h-11 cursor-pointer items-center text-sm font-bold text-lp-muted underline underline-offset-4"
+          >
+            中断して、最初の画面に戻る
+          </button>
+          <p class="text-xs text-lp-muted">ここまでの答えは、この端末に残ります。「続きから測る」で戻れます。</p>
+        </div>
       </div>
 
       <!-- 測定中(結果の前の、短い間) -->
@@ -1197,6 +1210,10 @@ const beforeAfter = [
         // 消せなくても表示だけは消す
       }
     }
+    const formatTime = (iso: string): string => {
+      const at = new Date(iso);
+      return Number.isNaN(at.getTime()) ? '' : ` ${at.getHours()}:${String(at.getMinutes()).padStart(2, '0')}`;
+    };
     const formatDay = (iso: string): string => {
       const at = new Date(iso);
       return Number.isNaN(at.getTime()) ? '前回' : `${at.getMonth() + 1}月${at.getDate()}日`;
@@ -1536,7 +1553,7 @@ const beforeAfter = [
         ],
         [
           'いますぐ、相談したいのですが',
-          `<a href="${consultUrl}" target="_blank" rel="noopener" data-nosrc data-track="cta_line_click" data-loc="lp_suhada_result_consult" class="inline-flex min-h-11 items-center font-bold text-lp-carbon underline underline-offset-4">この結果を、60分で一緒に読み解く(LINEで「個別相談」と送る)</a><span class="block">予約フォームが届きます。うまく話す準備は要りません。当日は、この結果と、最近うまく語れなかった場面を1つ、一緒に見ます。</span>`,
+          `<a href="${consultUrl}" target="_blank" rel="noopener" data-nosrc data-track="cta_line_click" data-loc="lp_suhada_result_consult" class="inline-flex min-h-11 items-center font-bold text-lp-carbon underline underline-offset-4">この結果を、60分で一緒に見る(LINEで「個別相談」と送る)</a><span class="block">予約フォームが届きます。うまく話す準備は要りません。当日は、この結果と、最近うまく語れなかった場面を1つ、一緒に見ます。</span>`,
         ],
       ]
         .map(
@@ -1565,7 +1582,37 @@ const beforeAfter = [
           </ol>
         </section>`;
 
+      // 結果のいちばん上: 戻る・測り直す(下までめくらなくても、出られるようにする)
+      const linkBtn = 'inline-flex min-h-11 cursor-pointer items-center text-sm font-bold text-lp-muted underline underline-offset-4';
+      const exitBar = `<div class="mb-5 flex flex-wrap items-center gap-x-6 border-b border-lp-carbon/20 pb-2">
+          <button type="button" id="lp-diag-home" class="${linkBtn}">最初の画面に戻る</button>
+          <button type="button" class="js-lp-retry ${linkBtn}">測り直す</button>
+        </div>`;
+      // この結果の、要点(3つ)。長い結果を読む前に、持ち帰るものを先に見せる
+      const pointRow = (no: number, label: string, body: string, link: string): string =>
+        `<li class="grid grid-cols-[24px_1fr] gap-x-3 border-b border-lp-carbon/20 py-3 last:border-b-0"><span class="font-display pt-0.5 text-xl leading-none font-normal text-lp-carbon" aria-hidden="true">${no}</span><div><p class="text-xs font-bold text-lp-muted">${label}</p><p class="mt-1 font-bold text-lp-carbon">${body}</p>${link}</div></li>`;
+      const pointLink = (href: string, text: string): string =>
+        `<a href="${href}" data-track="lp_diag_point" data-loc="${href.slice(1)}" class="mt-1 inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4">${text}</a>`;
+      const points = `<section class="mt-6 rounded-md bg-lp-chalk px-5 pt-5 pb-2" aria-labelledby="lp-points-heading">
+          <h3 id="lp-points-heading" class="text-xs font-bold tracking-[0.2em] text-lp-muted">この結果の、要点</h3>
+          <ol class="mt-1">
+            ${pointRow(1, '伸ばすところ', esc(words.growHeading), pointLink('#lp-r-grow', '伸ばすところを、くわしく見る'))}
+            ${pointRow(2, '明日からの一歩', esc(grow.step1), '')}
+            ${pointRow(3, '次の一歩', '続きの2つとPDFを、LINEで受け取れます。', pointLink('#lp-r-line', '受け取り方を見る'))}
+          </ol>
+        </section>`;
+      const howToRead = `<details class="group mt-4 rounded-md border border-lp-carbon/20 bg-white px-4 text-sm">
+          <summary class="flex min-h-11 cursor-pointer items-center font-bold text-lp-carbon">結果の見方<span class="ml-auto font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span></summary>
+          <dl class="grid gap-3 pb-4 text-lp-muted">
+            <div><dt class="font-bold text-lp-carbon">点数</dt><dd>1つの力は40〜100点、合計は200〜500点です。1つの力を2問で測るので、15点の差は1問ぶんです。30点以上の差を、変化の目安にしてください。</dd></div>
+            <div><dt class="font-bold text-lp-carbon">図</dt><dd>五角形が外に広いほど、その力をふだん使えています。形のへこんだところが、伸ばすところです。</dd></div>
+            <div><dt class="font-bold text-lp-carbon">タイプ</dt><dd>5つの力のうち、点の高い力で決まります。性格を表すものではありません。</dd></div>
+            <div><dt class="font-bold text-lp-carbon">位置づけ</dt><dd>ご自身の回答だけにもとづく目安です。ほかの人との比較や、能力の判定ではありません。統計での検証は、まだ行っていません。</dd></div>
+          </dl>
+        </details>`;
+
       resultBox.innerHTML = `
+        ${exitBar}
         <p class="text-xs font-bold tracking-[0.24em] text-lp-muted">測定結果</p>
         <h2 class="mt-4 text-lp-carbon" aria-label="${esc(words.typeHeading)}">
           <span class="block text-base font-bold text-lp-muted">${esc(words.typeLead)}</span>
@@ -1583,8 +1630,10 @@ const beforeAfter = [
           <p class="mt-3 text-sm">${esc(verdict(result.total))}</p>
           ${compare}
         </div>
+        ${points}
         <div class="mt-8">${radar}</div>
         <ul class="mt-4 grid gap-2">${legend}</ul>
+        ${howToRead}
         ${compareBlock}
         ${words.tieNote ? `<p class="mt-2 text-xs text-lp-muted">${esc(words.tieNote)}</p>` : ''}
 
@@ -1606,7 +1655,7 @@ const beforeAfter = [
           ${words.bestScenes.length ? sceneList(words.bestScenes) : ''}
         </div>
 
-        <div class="mt-8 rounded-md border border-lp-carbon bg-white p-5">
+        <div id="lp-r-grow" class="mt-8 scroll-mt-24 rounded-md border border-lp-carbon bg-white p-5">
           <p class="text-xs font-bold text-lp-carbon">伸ばすところ</p>
           <h3 class="mt-2 text-lg font-bold text-lp-carbon">${esc(words.growHeading)}</h3>
           ${flowNote}
@@ -1631,7 +1680,7 @@ const beforeAfter = [
 
         ${gift}
 
-        <div class="mx-auto mt-8 max-w-[420px]">
+        <div id="lp-r-line" class="mx-auto mt-8 max-w-[420px] scroll-mt-24">
           <a href="${lineUrl}" target="_blank" rel="noopener" data-track="cta_line_click" data-loc="lp_suhada_result" class="js-result-line ${lineClass}">
             <span class="block whitespace-nowrap">続きとPDFを、LINEで受け取る</span>
             <span class="mt-0.5 block text-xs font-bold whitespace-nowrap">無料・送信するだけ</span>
@@ -1646,10 +1695,14 @@ const beforeAfter = [
           <button type="button" id="lp-diag-pdf" class="${secondaryClass}">PDFで保存</button>
           <button type="button" id="lp-diag-retry" class="${secondaryClass}">測り直す</button>
         </div>
+        <div class="mx-auto mt-3 max-w-[420px]">
+          <button type="button" id="lp-diag-ics" class="${secondaryClass} w-full">3か月後の測定を、予定に入れる</button>
+        </div>
+        <p id="lp-diag-ics-note" class="mx-auto mt-2 max-w-[420px] text-xs text-lp-muted" aria-live="polite"></p>
         <p id="lp-diag-pdf-note" class="mx-auto mt-2 max-w-[420px] text-xs text-lp-muted" aria-live="polite"></p>
 
         <div class="mt-10 rounded-md bg-lp-chalk px-6 py-2"><p class="pt-4 text-xs font-bold tracking-[0.2em] text-lp-muted">よくある質問</p>${faq}</div>
-        <p class="mt-4 text-xs text-lp-muted">※あなたの回答だけにもとづく目安です。ほかの人との比較や、能力の判定ではありません。5つの力は、当社の講座で扱っている内容にもとづいています。</p>
+        <p class="mt-4 text-xs text-lp-muted"><a href="/lp/method/" target="_blank" rel="noopener" class="font-bold underline underline-offset-4">診断の作り方</a>を、公開しています。※あなたの回答だけにもとづく目安です。ほかの人との比較や、能力の判定ではありません。5つの力は、当社の講座で扱っている内容にもとづいています。</p>
         <button type="button" id="lp-diag-share" class="mt-2 inline-flex min-h-11 cursor-pointer items-center text-sm font-bold text-lp-muted underline underline-offset-4" data-text="${esc(words.shareText)}">友だちにも、測ってもらう</button>
       `;
 
@@ -1704,52 +1757,148 @@ const beforeAfter = [
       }
     }
 
-    // 途中までの回答が端末に残っていれば、続きから測れるようにする
+    // 途中までの回答が端末に残っていれば、続きから測れるようにする(読み込んだときと、中断して戻ったとき)
     const resumeBox = document.getElementById('lp-diag-resume');
-    const progressAtLoad = loadProgress();
-    if (resumeBox && progressAtLoad) {
+    function refreshResume(): void {
+      if (!resumeBox) return;
+      const progressNow = loadProgress();
       const resumeText = document.getElementById('lp-diag-resume-text');
-      if (resumeText) {
-        resumeText.textContent = `途中まで進んでいます(${progressAtLoad.answers.length + 1} / ${total} まで回答済み)`;
+      if (progressNow && resumeText) {
+        resumeText.textContent = `途中まで進んでいます(${progressNow.answers.length + 1} / ${total} まで回答済み)`;
       }
-      resumeBox.hidden = false;
-      document.getElementById('lp-diag-resume-go')?.addEventListener('click', () => {
-        answers.length = 0;
-        answers.push(...progressAtLoad.answers);
-        form = progressAtLoad.form;
-        current = progressAtLoad.answers.length;
-        holdBack();
-        intro.hidden = true;
-        resultBox.hidden = true;
-        quiz.hidden = false;
-        showQuestion(true);
-        card.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
-        track('lp_diag_resume', { from: current });
-      });
-      document.getElementById('lp-diag-resume-clear')?.addEventListener('click', () => {
-        clearProgress();
-        resumeBox.hidden = true;
-      });
+      resumeBox.hidden = !progressNow;
     }
+    refreshResume();
+    document.getElementById('lp-diag-resume-go')?.addEventListener('click', () => {
+      const progressNow = loadProgress();
+      if (!progressNow) {
+        refreshResume();
+        return;
+      }
+      answers.length = 0;
+      answers.push(...progressNow.answers);
+      form = progressNow.form;
+      current = progressNow.answers.length;
+      holdBack();
+      intro.hidden = true;
+      resultBox.hidden = true;
+      quiz.hidden = false;
+      showQuestion(true);
+      card.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+      track('lp_diag_resume', { from: current });
+    });
+    document.getElementById('lp-diag-resume-clear')?.addEventListener('click', () => {
+      clearProgress();
+      refreshResume();
+    });
 
-    // 前回の結果が端末に残っていれば、見られるようにする
+    // 前回までの結果が端末に残っていれば、見られるようにする。記録は、1件ずつ見る・消すができる
     const savedBox = document.getElementById('lp-diag-saved');
-    const savedAtLoad = loadSaved();
-    if (savedBox && savedAtLoad) {
+    const recsBox = document.getElementById('lp-diag-recs');
+    const recsToggle = document.getElementById('lp-diag-saved-clear');
+    /** 消す前の確かめを出している記録(番号)。'all' は、すべて */
+    let confirming: number | 'all' | null = null;
+    function writeHistory(list: Saved[]): void {
+      try {
+        if (list.length) localStorage.setItem(STORE_KEY, JSON.stringify({ history: list }));
+        else localStorage.removeItem(STORE_KEY);
+        localStorage.removeItem(LEGACY_KEY);
+      } catch {
+        // 書けない設定のブラウザでは、表示だけを変える
+      }
+    }
+    function renderRecs(): void {
+      if (!recsBox) return;
+      const list = loadHistory();
+      const small =
+        'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center px-2 text-sm font-bold text-lp-carbon underline underline-offset-4';
+      const rowClass = 'flex flex-wrap items-center justify-between gap-x-3 border-b border-lp-carbon/20 py-1';
+      const rows = list
+        .map((entry, index) => ({ entry, index }))
+        .reverse()
+        .map(({ entry, index }) =>
+          confirming === index
+            ? `<li class="${rowClass}"><span class="text-sm font-bold text-lp-carbon">${esc(formatDay(entry.date) + formatTime(entry.date))}の記録を、消しますか。</span><span class="flex gap-2"><button type="button" class="${small}" data-rec-yes="${index}">消す</button><button type="button" class="${small}" data-rec-no>やめる</button></span></li>`
+            : `<li class="${rowClass}"><span class="text-sm text-lp-carbon tabular-nums">${esc(formatDay(entry.date) + formatTime(entry.date))}・${entry.total}点</span><span class="flex gap-2"><button type="button" class="${small}" data-rec-open="${index}">見る</button><button type="button" class="${small}" data-rec-del="${index}">消す</button></span></li>`,
+        )
+        .join('');
+      const all =
+        confirming === 'all'
+          ? `<p class="${rowClass} border-b-0"><span class="text-sm font-bold text-lp-carbon">すべての記録を、消しますか。消すと、前回とくらべられなくなります。</span><span class="flex gap-2"><button type="button" class="${small}" data-rec-yes="all">消す</button><button type="button" class="${small}" data-rec-no>やめる</button></span></p>`
+          : `<button type="button" class="${small} px-0" data-rec-del="all">すべての記録を消す</button>`;
+      recsBox.innerHTML = `<p class="text-xs font-bold text-lp-muted">この端末に残っている記録(新しい順)</p><ul class="mt-1">${rows}</ul><div class="mt-1">${all}</div>`;
+    }
+    function refreshSaved(): void {
+      if (!savedBox) return;
+      const list = loadHistory();
+      const last = list.at(-1);
+      savedBox.hidden = !last;
+      if (!last) return;
       const savedText = document.getElementById('lp-diag-saved-text');
       if (savedText) {
-        savedText.textContent = `前回の測定結果があります(${formatDay(savedAtLoad.date)}・仕事の素肌力 ${savedAtLoad.total})。もう一度測ると、前回とくらべられます(設問は毎回変わります)`;
+        savedText.textContent = `前回の測定結果があります(${formatDay(last.date)}・仕事の素肌力 ${last.total})。もう一度測ると、前回とくらべられます(設問は毎回変わります)`;
       }
-      savedBox.hidden = false;
-      document.getElementById('lp-diag-saved-open')?.addEventListener('click', () => {
-        intro.hidden = true;
-        showResult(true, savedAtLoad);
-      });
-      document.getElementById('lp-diag-saved-clear')?.addEventListener('click', () => {
-        clearSaved();
-        savedBox.hidden = true;
-      });
+      if (recsToggle) recsToggle.textContent = `記録を見る・消す(${list.length}件)`;
+      if (recsBox && !recsBox.hidden) renderRecs();
     }
+    refreshSaved();
+    document.getElementById('lp-diag-saved-open')?.addEventListener('click', () => {
+      const last = loadSaved();
+      if (!last) return;
+      intro.hidden = true;
+      showResult(true, last);
+    });
+    recsToggle?.setAttribute('aria-expanded', 'false');
+    recsToggle?.addEventListener('click', () => {
+      if (!recsBox) return;
+      recsBox.hidden = !recsBox.hidden;
+      recsToggle.setAttribute('aria-expanded', String(!recsBox.hidden));
+      confirming = null;
+      renderRecs();
+    });
+    recsBox?.addEventListener('click', (event) => {
+      const button = (event.target as Element | null)?.closest<HTMLButtonElement>('button');
+      if (!button) return;
+      const list = loadHistory();
+      if (button.dataset.recOpen !== undefined) {
+        const entry = list[Number(button.dataset.recOpen)];
+        if (!entry) return;
+        intro.hidden = true;
+        showResult(true, entry);
+        return;
+      }
+      if (button.dataset.recDel !== undefined) {
+        confirming = button.dataset.recDel === 'all' ? 'all' : Number(button.dataset.recDel);
+      } else if (button.dataset.recYes !== undefined) {
+        if (button.dataset.recYes === 'all') {
+          clearSaved();
+          track('lp_diag_record_delete', { all: 1 });
+        } else {
+          writeHistory(list.filter((_, index) => index !== Number(button.dataset.recYes)));
+          track('lp_diag_record_delete', { all: 0 });
+        }
+        confirming = null;
+      } else if (button.dataset.recNo !== undefined) {
+        confirming = null;
+      }
+      renderRecs();
+      refreshSaved();
+    });
+
+    /** 最初の画面に戻る(測っている途中からも、結果からも)。途中までの答えと、記録の案内を出し直す */
+    function goHome(): void {
+      quiz.hidden = true;
+      resultBox.hidden = true;
+      measureBox.hidden = true;
+      intro.hidden = false;
+      refreshResume();
+      refreshSaved();
+      card.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+    }
+    document.getElementById('lp-diag-quit')?.addEventListener('click', () => {
+      track('lp_diag_quit', { at: current + 2 });
+      goHome();
+    });
 
     // 結果画面のボタン(やり直し・PDF保存)。結果は描き直されるので、親でまとめて受ける
     resultBox.addEventListener('click', async (event) => {
@@ -1781,7 +1930,51 @@ const beforeAfter = [
         }
         track('lp_diag_copy');
       }
-      if (target.id === 'lp-diag-retry') {
+      if (target.id === 'lp-diag-home') {
+        track('lp_diag_home');
+        goHome();
+      }
+      // 3か月後の測定を、カレンダーの予定に入れる(予定のファイルを、画面の中で作る。どこにも送らない)
+      if (target.id === 'lp-diag-ics') {
+        const note = document.getElementById('lp-diag-ics-note');
+        const pad = (value: number): string => String(value).padStart(2, '0');
+        const ymd = (day: Date): string => `${day.getFullYear()}${pad(day.getMonth() + 1)}${pad(day.getDate())}`;
+        const start = new Date();
+        start.setMonth(start.getMonth() + 3);
+        const end = new Date(start);
+        end.setDate(end.getDate() + 1);
+        const pageUrl = location.origin + location.pathname;
+        const ics = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//maido and crafts strategy//diag//JA',
+          'BEGIN:VEVENT',
+          `UID:${Date.now()}@lp-diag`,
+          `DTSTAMP:${ymd(new Date())}T000000Z`,
+          `DTSTART;VALUE=DATE:${ymd(start)}`,
+          `DTEND;VALUE=DATE:${ymd(end)}`,
+          'SUMMARY:仕事の素肌力を、測り直す(約2分)',
+          `DESCRIPTION:同じ端末・同じブラウザで測ると、前回との差が出ます。 ${pageUrl}`,
+          `URL:${pageUrl}`,
+          'END:VEVENT',
+          'END:VCALENDAR',
+        ].join('\r\n');
+        try {
+          const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'sokutei-3months.ics';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          if (note) note.textContent = '予定のファイルを保存しました。開くと、3か月後の日付で、カレンダーに入ります。';
+          track('lp_diag_ics');
+        } catch {
+          if (note) note.textContent = '予定のファイルを作れませんでした。お手数ですが、カレンダーに直接ご記入ください。';
+        }
+      }
+      if (target.id === 'lp-diag-retry' || target.classList.contains('js-lp-retry')) {
         startQuiz();
         track('lp_diag_retry');
       }
