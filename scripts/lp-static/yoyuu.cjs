@@ -53,7 +53,7 @@ async function convert(srcPath, file) {
   if (html.includes('="/movie/')) throw new Error(`${file}: /movie/ の絶対パスが残っています`);
   // サイト内リンク(会社案内・代表プロフィール・プライバシーポリシー・特商法)は、本番のHPへ(2026-12-09 ユーザー指示。
   // 以前は同じサーバーの申込LP ../apply/ の古いページへ送っていた)
-  const HP = 'https://maido-crafts-website.onrender.com/';
+  const HP = 'https://www.ywc-maido-okini.com/';
   html = html.replace(/href="\/profile\/"/g, 'href="' + HP + 'profile/"');
   html = html.replace(/href="\/about\/"/g, 'href="' + HP + 'about/"');
   html = html.replace(/href="\/privacy\/"/g, 'href="' + HP + 'privacy/"');

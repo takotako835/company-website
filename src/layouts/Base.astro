@@ -76,6 +76,8 @@ const organizationLd = {
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
+    {/* Google サーチコンソールの、持ち主の確認(2026年12月12日)。消すと、確認が外れる */}
+    <meta name="google-site-verification" content="wnzE__6UnjxN5BrxD6dQqbZzPp6_vr68xlubRUI4pRI" />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />

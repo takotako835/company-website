@@ -8,7 +8,7 @@ const ACCOUNT = 'takoyakiman0106';
 const OUT = 'src/content/news';
 // この日より前の記事は載せない(2026年12月9日 ユーザー決定。独立前に書いたものを除くため)
 const SINCE = '2026-10-16';
-const SITE_HOSTS = ['maido-crafts-website.onrender.com'];
+const SITE_HOSTS = ['maido-crafts-website.onrender.com', 'www.ywc-maido-okini.com'];
 // 本文に書かれた自サイトのURLは、サイト内リンクにして、この呼び名で見せる
 const INTERNAL_LABELS = [
   ['/contact/', '個別相談・お問い合わせ'],

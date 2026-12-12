@@ -12,11 +12,23 @@ import { phraseHtml } from './lib/lp/phrase';
 const WWW_HOST = 'www.ywc-maido-okini.com';
 const RENTAL_ORIGIN = 'https://ywc-maido-okini.com';
 /** レンタルサーバーにだけあるフォルダ(HPには、同じ名前のページがない) */
+/** Render が最初にくれたアドレス。開かれたら、正式なアドレス(www あり)の同じ場所へ移す */
+const OLD_HOST = 'maido-crafts-website.onrender.com';
+const HP_ORIGIN = 'https://www.ywc-maido-okini.com';
 const RENTAL_ONLY = /^\/(?:yoyuu|suhada|houjin|apply|sim|pdf|img)(?:\/|$)/;
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const host = (context.request.headers.get('x-forwarded-host') ?? context.request.headers.get('host') ?? '').split(',')[0]!.trim().toLowerCase();
   const onWww = host === WWW_HOST;
+  // 古いアドレス → 正式なアドレス。ページを開くとき(GET・HEAD)だけ。フォームの送信・計測(/api/)・死活確認は、そのまま通す
+  if (
+    host === OLD_HOST &&
+    (context.request.method === 'GET' || context.request.method === 'HEAD') &&
+    !context.url.pathname.startsWith('/api/') &&
+    context.url.pathname !== '/healthz'
+  ) {
+    return new Response(null, { status: 301, headers: { Location: HP_ORIGIN + context.url.pathname + context.url.search, 'Cache-Control': 'no-cache' } });
+  }
   const moved = (): Response =>
     new Response(null, { status: 301, headers: { Location: RENTAL_ORIGIN + context.url.pathname + context.url.search, 'Cache-Control': 'no-cache' } });
   if (onWww && RENTAL_ONLY.test(context.url.pathname)) return moved();

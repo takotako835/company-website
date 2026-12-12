@@ -416,3 +416,11 @@ git push
 - `src/middleware.ts`: www ありで、レンタルサーバーにしかない場所(/yoyuu/・/suhada/・/houjin/・/apply/・/sim/・/pdf/・/img/)や、HPにないページが開かれたら、www なしの同じ場所へ移す(301)。切り替える前は、www ありでもレンタルサーバーのページが開けていたため
 - /shindan/ と /lp/yoyuu/ などは、HPにも同じ場所があるので、www ありではHPのページが出る
 - つながったあとに行うこと: HPの正式なアドレス(astro.config・site.ts)、広告LP 3本の中のHPへのリンク、onrender.com から www への転送、サーチコンソール
+
+## 2026年12月12日 追加(独自ドメインにつないだ)
+
+- HPの正式なアドレスは `https://www.ywc-maido-okini.com`(`astro.config.mjs` の `DEFAULT_SITE_URL`、`render.yaml` の `SITE_URL`)。canonical・OGP・sitemap・robots.txt は、ここから作る。Render の画面の `SITE_URL` に古い onrender.com のアドレスが残っていても、正式なアドレスを使う
+- `astro.config.mjs` の `allowedDomains` に、www ありと onrender.com の両方を入れる。入っていないアドレスからのフォーム送信は、403 になる
+- `src/middleware.ts`: onrender.com のアドレスでページが開かれたら、www ありの同じ場所へ移す(301。GET・HEAD だけ。`/api/` と `/healthz` は移さない)
+- 広告LP 3本の中の、HPへのリンクは www ありに書き換えた(`scripts/lp-static/` の `HP`、`docs/content/Houjin/`)。書き出し直したものを、レンタルサーバーへ上げる
+- Render の画面の、www なし(ルート)の行は、設定しない(広告LPとメールが止まる)

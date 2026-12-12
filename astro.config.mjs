@@ -6,10 +6,13 @@ import node from '@astrojs/node';
 import { readdirSync, readFileSync } from 'node:fs';
 
 // 公開URLは環境変数で切り替える(canonical / OGP / sitemap / robots.txt に反映される)。
-// Render では render.yaml の SITE_URL、独自ドメイン取得後はその値を書き換えるだけでよい。
-// TODO: 独自ドメインが確定したら DEFAULT_SITE_URL も本番ドメインに更新する(brief §8)
-const DEFAULT_SITE_URL = 'https://maido-crafts-website.onrender.com';
-const site = process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || DEFAULT_SITE_URL;
+// 2026年12月12日: 独自ドメイン www.ywc-maido-okini.com を正式なアドレスにした。
+// Render の画面に、古い onrender.com のアドレスが SITE_URL として残っていても、正式なアドレスを使う。
+const DEFAULT_SITE_URL = 'https://www.ywc-maido-okini.com';
+/** Render が最初にくれたアドレス。いまも開けるが、正式なアドレスへ移す(src/middleware.ts) */
+const OLD_HOST = 'maido-crafts-website.onrender.com';
+const envSite = process.env.SITE_URL || '';
+const site = envSite && !envSite.includes('onrender.com') ? envSite : DEFAULT_SITE_URL;
 
 /**
  * お知らせ記事のURL一覧。
@@ -35,6 +38,8 @@ export default defineConfig({
     // (Render はリバースプロキシ経由なので X-Forwarded-* の信頼が必須)
     allowedDomains: [
       { hostname: new URL(site).hostname },
+      // 古いアドレスで届いた送信も、はじかない(正式なアドレスへ移すのは GET だけ)
+      { hostname: OLD_HOST },
       // 手元の開発サーバー
       { hostname: 'localhost' },
       { hostname: '127.0.0.1' },

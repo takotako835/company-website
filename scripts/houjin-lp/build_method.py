@@ -175,7 +175,7 @@ footer .ga a{display:inline;margin:0;text-decoration:underline;text-underline-of
   <p class="note">ご本人に測ってもらうときは、<a href="./me.html">ご本人用のページ</a>(診断だけが開きます)をお使いください。ふたりの数字を並べるには、相手を測った結果の画面にある「ご本人に送るリンクをコピー」から送ります。</p>
 </div></section>
 </main>
-<footer><p>運営 maido&amp;crafts strategy株式会社</p><p class="ga">このページは、改善のために、Google LLC の「Google アナリティクス」で、開かれた回数を数えています。診断のページでは、選ばれた答えと点数を、お名前や呼び名とは結びつけずに集めています。<a href="./#data">くわしく</a></p><p><a href="./">法人会員のページ</a><a href="https://maido-crafts-website.onrender.com/privacy/">プライバシーポリシー</a></p></footer>
+<footer><p>運営 maido&amp;crafts strategy株式会社</p><p class="ga">このページは、改善のために、Google LLC の「Google アナリティクス」で、開かれた回数を数えています。診断のページでは、選ばれた答えと点数を、お名前や呼び名とは結びつけずに集めています。<a href="./#data">くわしく</a></p><p><a href="./">法人会員のページ</a><a href="https://www.ywc-maido-okini.com/privacy/">プライバシーポリシー</a></p></footer>
 </body>
 </html>
 '''%ind

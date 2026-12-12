@@ -34,9 +34,9 @@ services:
         value: 0.0.0.0
       # PORT は Render が自動で渡すため、ここでは指定しない
       # 公開URL。canonical / OGP / sitemap / robots.txt に反映される。
-      # 初回デプロイ後に実際のURLを確認し、独自ドメイン設定時はその値に変更する
+      # 2026年12月12日: 独自ドメインにした
       - key: SITE_URL
-        value: https://maido-crafts-website.onrender.com
+        value: https://www.ywc-maido-okini.com
 
       # ── メールの送信(Resend)。Render の画面で入力する ──
       # ★API キーは秘密。リポジトリには絶対に書かない

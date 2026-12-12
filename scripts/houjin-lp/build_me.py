@@ -29,7 +29,7 @@ s=s[:e]+'\n<div id="contact" hidden></div><button type="button" id="cheer-share"
 # フッター: 社名と、プライバシーポリシーだけ
 i=s.index('<footer'); j=s.index('</footer>',i)+9
 _c=s[s.index('<!--data-common-->'):s.index('<!--/data-common-->')]
-s=s[:i]+'<footer class="dark"><div class="in"><p class="s">運営 maido&amp;crafts strategy株式会社</p><details class="fdata" id="data"><summary>このページで扱う情報について</summary><div class="fd">'+_c+'</div></details><ul style="display:flex!important"><li><a href="https://maido-crafts-website.onrender.com/privacy/">プライバシーポリシー</a></li></ul></div></footer>'+s[j:]
+s=s[:i]+'<footer class="dark"><div class="in"><p class="s">運営 maido&amp;crafts strategy株式会社</p><details class="fdata" id="data"><summary>このページで扱う情報について</summary><div class="fd">'+_c+'</div></details><ul style="display:flex!important"><li><a href="https://www.ywc-maido-okini.com/privacy/">プライバシーポリシー</a></li></ul></div></footer>'+s[j:]
 # 診断の章の中の、社長向けのもの(入口の説明・立場の選択・使い方・予約とLINE)を外す
 cut('    <p class="no" aria-hidden="true"><b>02</b>','    <div id="dg" class="dg">','    <h1 id="h-dg" class="sr">仕事の進め方の診断</h1>\n')
 cut('        <div class="dg-how2">','        <p class="note" style="margin-top:16px">※お名前や呼び名は、','        <div hidden><div class="dg-mode"></div><input id="dg-label"><button type="button" id="dg-other-go"></button><div id="dg-other-step"></div></div>\n')
