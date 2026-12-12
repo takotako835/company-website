@@ -86,7 +86,24 @@ export interface ContactInput {
   email: string;
   phone: string;
   message: string;
+  /** 何でお知りになりましたか(任意。選ばなければ空) */
+  source: string;
 }
+
+/**
+ * 「何でお知りになりましたか」の選択肢(2026年12月12日)。新聞・リリースなどの効果を見分けるため。
+ * 画面(ContactForm.astro)と、サーバーでの確かめ(api/contact.ts)の両方で使う。key は集計に残るので、変えない
+ */
+export const CONTACT_SOURCES: [string, string][] = [
+  ['news', '新聞・雑誌・ニュースサイトの記事'],
+  ['release', 'プレスリリース'],
+  ['search', '検索(Google など)'],
+  ['sns', 'SNS(X・Instagram など)'],
+  ['ad', '広告'],
+  ['note', 'note・コラム'],
+  ['referral', '知人・取引先の紹介'],
+  ['other', 'その他'],
+];
 
 /** サイトのお問い合わせフォームから届いた内容を、社内に知らせる文面 */
 export function contactMail(input: ContactInput): {
@@ -100,6 +117,7 @@ export function contactMail(input: ContactInput): {
     ['お名前', input.name],
     ['メールアドレス', input.email],
     ['電話番号', input.phone || '未記入'],
+    ['何でお知りになったか', CONTACT_SOURCES.find(([key]) => key === input.source)?.[1] ?? '未選択'],
   ];
 
   return {

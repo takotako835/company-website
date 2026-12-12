@@ -1,6 +1,6 @@
 ---
 import LineButton from '../ui/LineButton.astro';
-import { readMailConfig } from '../../lib/mail';
+import { CONTACT_SOURCES, readMailConfig } from '../../lib/mail';
 
 // 送信は自社の /api/contact が受け、Resend でメールを送る。
 // 送信設定(RESEND_API_KEY / MAIL_FROM / CONTACT_TO)が未設定のときはフォームを出さず
@@ -154,6 +154,18 @@ const typeHints: Record<string, string> = {
           class="w-full rounded-md border border-edge bg-white p-4 focus:border-primary-500"
         />
         <p id="phone-error" class="mt-2 hidden items-center gap-1.5 text-sm text-error" role="alert" />
+      </div>
+
+      {/* 流入元の把握(2026年12月12日)。新聞・リリース・そのほかの効果を見分ける。任意。選ばなくても送れる */}
+      <div>
+        <label for="source" class="mb-2 block font-bold">
+          何でお知りになりましたか
+          <span class="ml-2 text-xs font-normal text-muted">任意</span>
+        </label>
+        <select id="source" name="source" class="w-full rounded-md border border-edge bg-white p-4 focus:border-primary-500">
+          <option value="">選ばない</option>
+          {CONTACT_SOURCES.map(([key, label]) => <option value={key}>{label}</option>)}
+        </select>
       </div>
 
       <div>
@@ -429,7 +441,10 @@ const typeHints: Record<string, string> = {
         }
 
         clearDraft();
-        (window as unknown as { __track?: (t: string) => void }).__track?.('form_submit');
+        // 何で知ったか(選んだ方だけ)を、集計にも残す。名前や連絡先は入れない
+        (window as unknown as { __track?: (t: string, meta?: Record<string, unknown>) => void }).__track?.('form_submit', {
+          source: form.querySelector<HTMLSelectElement>('select[name="source"]')?.value || 'none',
+        });
         window.location.href = '/contact/thanks/';
       } catch (error) {
         // 失敗しても入力値はそのまま残す(05_tech-spec §4)。個人情報はログに出さない

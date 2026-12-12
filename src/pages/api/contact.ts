@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { contactMail, readMailConfig, sendMail, type ContactInput } from '../../lib/mail';
+import { CONTACT_SOURCES, contactMail, readMailConfig, sendMail, type ContactInput } from '../../lib/mail';
 
 // クライアント側の検証は迂回できるため、サーバー側でも必ず検証する(05_tech-spec §4)
 const LIMITS = {
@@ -9,6 +9,7 @@ const LIMITS = {
   email: 254,
   phone: 20,
   message: 2000,
+  source: 20,
 } as const;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -89,6 +90,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     email: readField(form, 'email'),
     phone: readField(form, 'phone'),
     message: readField(form, 'message'),
+    // 任意。用意した選択肢のほかは、空として扱う
+    source: CONTACT_SOURCES.some(([key]) => key === readField(form, 'source')) ? readField(form, 'source') : '',
   };
 
   const invalid = validate(input);

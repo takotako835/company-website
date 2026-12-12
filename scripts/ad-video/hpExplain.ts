@@ -28,7 +28,8 @@ import { mixed, powerRows, scene, timeline } from './lpExplain';
 import { ACCENT, BG, CREAM, DEEP, FLOOR, INK, ORANGE, JP, NUM, brandLockup, clamp, easeInOut, easeOut, span, text } from './yoyuuAd15';
 
 /** 8つの場面が、それぞれ終わる時刻(秒)。最後の値が、動画の長さ */
-export const HP_CUTS = [5.0, 10.5, 16.0, 26.5, 32.0, 39.5, 45.5, 50];
+// 2026年12月12日: 締めに、行き先(ホームページのアドレス)を足した。読める長さにするため、締めを2秒のばした(50 → 52秒)
+export const HP_CUTS = [5.0, 10.5, 16.0, 26.5, 32.0, 39.5, 45.5, 52];
 /** 内容の確認用に止め絵を書き出す時刻(秒)。場面ごとに、終わる少し前。4枚目(メニューは、3つです)は、再生前に見せる絵にも使う */
 export const HP_STILLS = HP_CUTS.map((cut) => cut - 0.6);
 
@@ -263,10 +264,18 @@ function sceneClose(ctx: Ctx, s: number, progress: number): void {
   ctx.globalAlpha = 1;
 
   const info = fade * easeOut(span(s, 1.2, 1.6));
-  text(ctx, 'まずは、測るところから。', 90, 880, 56, CREAM, info, 'left');
-  mixed(ctx, '無料の診断|11問・約2分・登録不要', 90, 970, 42, CREAM, info, 'left', ORANGE);
-  brandLockup(ctx, 90, 1090, 80, CREAM, fade * span(s, 1.4, 2.1), 'left');
-  text(ctx, 'maido&crafts strategy株式会社', 90, 1250, 32, CREAM, 0.7 * info, 'left');
+  text(ctx, 'まずは、測るところから。', 90, 850, 52, CREAM, info, 'left');
+  mixed(ctx, '無料の診断|11問・約2分・登録不要', 90, 925, 40, CREAM, info, 'left', ORANGE);
+  // 行き先。動画だけを見た方(記事・SNSなど、押せない場所)が、たどり着けるようにする
+  const where = fade * easeOut(span(s, 1.9, 2.3));
+  ctx.globalAlpha = where * 0.35;
+  ctx.fillStyle = CREAM;
+  ctx.fillRect(90, 975, 900, 3);
+  ctx.globalAlpha = 1;
+  text(ctx, '個人の方も、会社の方も、ホームページから', 90, 1035, 32, CREAM, 0.8 * where, 'left');
+  text(ctx, 'www.ywc-maido-okini.com', 90, 1105, 58, ORANGE, where, 'left');
+  brandLockup(ctx, 90, 1160, 64, CREAM, fade * span(s, 1.4, 2.1), 'left');
+  text(ctx, 'maido&crafts strategy株式会社', 90, 1290, 30, CREAM, 0.7 * info, 'left');
 }
 
 /** 時刻 t(秒)の絵を、1080×1350 の座標で描く */

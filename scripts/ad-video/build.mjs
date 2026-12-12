@@ -4,7 +4,7 @@
 //   node scripts/ad-video/build.mjs            … SNS広告用(15秒・縦型 1080×1920)
 //   node scripts/ad-video/build.mjs explain         … LPに置くサービス説明・筋トレ版(約45秒・1080×1350)。public/movie/ にも置く
 //   node scripts/ad-video/build.mjs explain-suhada  … 同じく美容版
-//   node scripts/ad-video/build.mjs hp              … HPに置く、サービスと会社の説明(約50秒・1080×1350)。public/movie/ にも置く
+//   node scripts/ad-video/build.mjs hp              … HPに置く、サービスと会社の説明(52秒・1080×1350)。public/movie/ にも置く
 //   どれも、後ろに --no-video を付けると、プレビューHTMLと止め絵だけを書き出す
 //
 // 代表の語り(音声)を合わせるとき(explain / explain-suhada だけ):
@@ -83,7 +83,7 @@ const VIDEOS = {
     sources: ['hpExplain.ts', 'lpExplain.ts', 'yoyuuAd15.ts'],
     width: 1080,
     height: 1350,
-    duration: 50,
+    duration: 52,
     bitsPerSecond: 2_500_000,
     stillPrefix: '止め絵_',
     label: 'サービスと会社の説明の動画。内容は、HPの「動画の内容を、文字で読む」に書いてあります。',
