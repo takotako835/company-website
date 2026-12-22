@@ -21,6 +21,11 @@ const LINK_LABELS = [
   ['https://line.me/', 'LINEで個別相談する'],
   ['https://ywc-maido-okini.com/sim/life/', '10年後の私、シミュレーションを開く'],
   ['https://ywc-maido-okini.com/sim/', 'リーダー1年目シミュレーションを開く'],
+  // 2026年12月22日 追加(広告LP・法人向けのページ・予約のページ)
+  ['https://ywc-maido-okini.com/yoyuu/', '筋トレ版の診断を開く'],
+  ['https://ywc-maido-okini.com/suhada/', '美容版の診断を開く'],
+  ['https://ywc-maido-okini.com/houjin/', '法人向けのページを開く'],
+  ['https://timerex.net/', '日時を選んで予約する'],
 ];
 const force = process.argv.includes('--force');
 const UA = { 'User-Agent': 'Mozilla/5.0' };
@@ -87,6 +92,12 @@ function link(node, ctx) {
   if (!href) return text;
   const same = SAME_PAGE.find(([from]) => href === from);
   if (same) return '[' + (plain(node).trim().startsWith('http') ? same[2] : text) + '](' + same[1] + ')';
+  // note から来た、という印(utm_…)は外す。HPのコラムから開いた人を、note から来た人と数えないため(2026年12月22日)
+  try {
+    const u = new URL(href);
+    for (const key of [...u.searchParams.keys()]) if (key.startsWith('utm_')) u.searchParams.delete(key);
+    href = u.toString();
+  } catch { /* 相対URLなど */ }
   let host = '';
   try { host = new URL(href).hostname; } catch { /* 相対URLなど */ }
   if (host.endsWith('linkedin.com')) return text; // ハッシュタグの残り。文字だけ残す
