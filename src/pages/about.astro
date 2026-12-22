@@ -118,7 +118,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
         {SITE.companyName}
       </p>
       <h1 class="mt-5 text-[32px] leading-[1.3] font-bold md:text-[44px]">会社案内</h1>
-      <p class="mt-6 text-xl leading-[1.5] font-bold md:text-2xl">できないのは、教わっていないだけ。</p>
+      <p class="mt-6 text-xl leading-[1.5] font-bold md:text-2xl palt">できないのは、教わっていないだけ。</p>
       <p class="mt-4 max-w-[38em]">
         はじめまして。このページには、私たちがどんな会社で、なぜこの仕事をしているのかをまとめました。5分ほどで読めます。読み終えたとき、<strong>「一度、話してみようかな」</strong>と思っていただけたら、うれしいです。
       </p>
@@ -131,8 +131,8 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
 
   <HomeSection tone="white" labelledby="about-origin" no="01" label="原点">
     <Fragment slot="title">「まいど！」に<span class="block">込めた想い</span></Fragment>
-    <p class="border-t border-lp-carbon pt-6 text-xl leading-[1.6] font-bold md:text-2xl">「まいど！最近、元気ないな？」</p>
-    <div class="mt-6 max-w-[36em] space-y-7 text-base/[1.9] md:text-lg/[2]">
+    <p class="border-t border-lp-carbon pt-6 text-xl leading-[1.6] font-bold md:text-2xl palt">「まいど！最近、元気ないな？」</p>
+    <div class="read mt-6 max-w-[36em] space-y-7 text-base/[1.9] md:text-lg/[2]">
       <p>
         代表の玉岡が育った大阪の商店街では、こんな声が毎日飛び交っていました。八百屋さんは体調を気遣い、魚屋さんは「兄ちゃん、大きくなったなぁ」と成長を喜んでくれる。そこにあったのは、売買を超えて<strong>互いの成長を喜び合う文化</strong>でした。
       </p>
@@ -157,7 +157,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
         <div class="grid gap-x-6 border-b border-lp-carbon/20 py-7 md:grid-cols-[120px_1fr]">
           <dt class={smallLabel}>{row.ask}</dt>
           <dd class="mt-3 md:mt-0">
-            <p class="text-xl leading-[1.5] font-bold md:text-2xl">{row.answer}</p>
+            <p class="text-xl leading-[1.5] font-bold md:text-2xl palt">{row.answer}</p>
             <p class="mt-3 max-w-[38em] text-base/[1.8] text-lp-muted">{row.body}</p>
             {'href' in row && <p class="mt-1"><a href={row.href} class={textLink}>{row.link}</a></p>}
           </dd>
@@ -166,12 +166,12 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
     </dl>
     <div class="mt-12 border-l-2 border-brand-orange pl-5" data-reveal>
       <p class={smallLabel}>その先に起きること(経営理念)</p>
-      <p class="mt-3 max-w-[26em] text-xl leading-[1.6] font-bold md:text-2xl">人の成長が、価値を倍増させる。</p>
+      <p class="mt-3 max-w-[26em] text-xl leading-[1.6] font-bold md:text-2xl palt">人の成長が、価値を倍増させる。</p>
       <p class="mt-3 max-w-[38em] text-base/[1.8] text-lp-muted">
         教わっていないだけなら、鍛えられます。鍛えれば、人は伸びます。人が伸びると、同じ予算・設備・情報から生まれる価値が、大きくなる。私たちは、そう考えています。
       </p>
       <p class:list={[smallLabel, 'mt-8']}>遺したいもの(指針)</p>
-      <p class="mt-3 max-w-[26em] text-xl leading-[1.6] font-bold md:text-2xl">人を遺す。</p>
+      <p class="mt-3 max-w-[26em] text-xl leading-[1.6] font-bold md:text-2xl palt">人を遺す。</p>
       <p class="mt-3 max-w-[38em] text-base/[1.8] text-lp-muted">育った人が、次の人を育てる。そういう人を遺すことを、事業の指針にしています。</p>
     </div>
     <p class="mt-8">
@@ -234,7 +234,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
     </ol>
 
     <div class="mt-12 border-l-2 border-brand-orange pl-5" data-reveal>
-      <p class="max-w-[26em] text-xl leading-[1.6] font-bold md:text-2xl">
+      <p class="max-w-[26em] text-xl leading-[1.6] font-bold md:text-2xl palt">
         自分が抜けても、自ら判断し、顧客価値を生み、さらに人を育てられる人を遺せるか。
       </p>
       <p class="mt-3 text-base/[1.8] text-lp-muted">私たちは、この問いを事業として突き詰めていきます。</p>
@@ -303,7 +303,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
 
   <HomeSection tone="chalk" labelledby="about-portable" no="05" label="土台">
     <Fragment slot="title">なぜ「ポータブルスキル」<span class="block">なのか</span></Fragment>
-    <div class="max-w-[36em] space-y-7 border-t border-lp-carbon pt-6 text-base/[1.9] md:text-lg/[2]">
+    <div class="read max-w-[36em] space-y-7 border-t border-lp-carbon pt-6 text-base/[1.9] md:text-lg/[2]">
       <p>
         成果を出せない真の原因は、多くの場合、専門知識ではなく<strong>ポータブルスキルの欠如</strong>にあります。目標設定力、現状分析力、戦略思考力、問題解決力、コミュニケーション力。業種や職種が変わっても持ち運べる、価値を生み出す実践的能力です。
       </p>
@@ -351,7 +351,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
   {/* 未来を語る、感情のクライマックス。事実の主張はせず、目指す情景と信念だけを書く */}
   <HomeSection tone="chalk" labelledby="about-future" no="09" label="未来">
     <Fragment slot="title">私たちが<span class="block">見ている未来</span></Fragment>
-    <div class="max-w-[36em] space-y-7 text-base/[1.9] md:text-lg/[2] border-t border-lp-carbon pt-6" data-reveal>
+    <div class="read max-w-[36em] space-y-7 text-base/[1.9] md:text-lg/[2] border-t border-lp-carbon pt-6" data-reveal>
       <p>私たちが見ているのは、そう遠くない未来です。</p>
       <p>
         月曜の朝の会議で、若手が自分の言葉で論点を語りはじめる。任せた仕事が、思っていたより良い形になって返ってくる。「あの人がいないと回らない」ではなく、<strong>「あの人のおかげで、みんなができるようになった」</strong>と言われる人が、組織の真ん中で笑っている。
@@ -365,7 +365,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
       <p>
         だから今日も、目の前のひとりに全力で伴走します。10年後のあなたが「あのとき、一歩を踏み出してよかった」と笑っていられるように。
       </p>
-      <p class="text-xl leading-[1.6] font-bold md:text-2xl">あなたの現場から、始めませんか。</p>
+      <p class="text-xl leading-[1.6] font-bold md:text-2xl palt">あなたの現場から、始めませんか。</p>
     </div>
     <div class="mt-10 flex items-end gap-4" data-reveal aria-hidden="true">
       <span class="h-px flex-1 bg-lp-carbon/25"></span>

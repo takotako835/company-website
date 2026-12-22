@@ -96,6 +96,18 @@ function canBreak(prev: string, seg: string, next: string | undefined): boolean 
   return false;
 }
 
+/** 短いかぎかっこ(中が10字まで)。HPでは、この中で折り返さない */
+const SHORT_QUOTE = /[「『][^「」『』\u0000]{0,10}(?:\u0000[^「」『』\u0000]{0,10})+[」』]/g;
+
+/** 短いかぎかっこの中の切れ目を外す(「あと一歩の壁」が「あと/一歩の壁」と折れないように) */
+export function keepShortQuotes(parts: string[]): string[] {
+  if (parts.length < 2) return parts;
+  return parts
+    .join('\u0000')
+    .replace(SHORT_QUOTE, (m) => (m.replace(/\u0000/g, '').length <= 12 ? m.replace(/\u0000/g, '') : m))
+    .split('\u0000');
+}
+
 /** 文を、折り返してよい位置で区切る */
 export function phrases(text: string): string[] {
   const segs = words(text);
@@ -121,7 +133,7 @@ const INLINE = /^<\/?(strong|span|a|b|em|small|wbr)[\s>/]/i;
 const SKIP = /^<(script|style|svg|title|canvas|textarea|noscript)[\s>]/i;
 
 /** HTMLの文字の部分にだけ <wbr> を入れる(サーバー側。タグ・script・svg には触れない) */
-export function phraseHtml(html: string): string {
+export function phraseHtml(html: string, opts: { keepQuotes?: boolean } = {}): string {
   const start = html.indexOf('<body');
   if (start < 0) return html;
   const head = html.slice(0, start);
@@ -137,7 +149,8 @@ export function phraseHtml(html: string): string {
       continue;
     }
     if (!token.trim()) continue;
-    const parts = JA.test(token) ? phrases(token) : [token];
+    const split = JA.test(token) ? phrases(token) : [token];
+    const parts = opts.keepQuotes ? keepShortQuotes(split) : split;
     let lead = '';
     if (tail && !/\s$/.test(tail) && !/^\s/.test(token)) {
       // タグの前後で文が続いているとき: つなげて区切り、つなぎ目が切れ目なら <wbr> を置く
@@ -145,7 +158,8 @@ export function phraseHtml(html: string): string {
       const joined = phrases(last + token);
       if (joined.length > 1 && joined[0] === last) lead = '<wbr>';
     }
-    tokens[i] = lead + parts.join('<wbr>');
+    // HPでは、行の途中の「。」のあとに、空の印を置く。字間を詰めた言い切りの行(.palt・題字)で、文と文のあいだを少し空けるため(global.css の .sg)
+    tokens[i] = lead + (opts.keepQuotes ? parts.map((part, n) => (n < parts.length - 1 && part.endsWith('。') ? part + '<span class="sg"></span>' : part)) : parts).join('<wbr>');
     tail = token;
   }
   return head + tokens.join('').replace('<body', '<body data-lp-phrase');

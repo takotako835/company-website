@@ -155,6 +155,18 @@
     letter-spacing: 0.02em;
   }
 
+  /* 題字の書体と、大きく置く言い切りの文は、見出しでなくても、句読点とかっこのアキを詰める(2026年12月22日) */
+  .font-jp-display,
+  .palt {
+    font-feature-settings: "palt" 1;
+    letter-spacing: 0.02em;
+  }
+
+  /* 字間を詰めた行では、文と文のあいだ(行の途中の「。」のあと)を少し空ける。印は phrase.ts が置く */
+  :is(h1, h2, h3, .font-jp-display, .palt) .sg {
+    margin-left: 0.28em;
+  }
+
   /*
    * 行内強調(02_design-system §3b)。色は継承し、太さだけで差をつける。
    * 紺地に白文字のCTAでも破綻しないよう、色を固定しないのが要点
@@ -291,6 +303,12 @@ body[data-lp-phrase] {
 /* 本文も、行の長さをそろえる(文節で折ると右端が大きくでこぼこするため、各行を近い長さに整える) */
 body[data-lp-phrase] :is(p, li, dd):not(.whitespace-nowrap) {
   text-wrap: balance;
+}
+/* HPの読みもの(記事・物語など、文が長く続くところ)は、行の長さをそろえない。段落ごとに幅が変わって見えるため。
+   最後の行に1〜2文字だけ残さないことだけを守る(2026年12月23日。HPにも文節の折り返しを広げたときに足した) */
+body[data-lp-phrase] .news-body :is(p, li),
+body[data-lp-phrase] .read :is(p, li) {
+  text-wrap: pretty;
 }
 /* 折り返さないと決めた語句の中では、<wbr> を効かせない */
 body[data-lp-phrase] .whitespace-nowrap wbr {

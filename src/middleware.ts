@@ -77,12 +77,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // どちらにも無ければ、HPの「ページが見つかりません」を出す(2026年12月12日。それまでは、いつもレンタルサーバーへ移していた)
   if (onWww && response.status === 404 && context.request.method === 'GET' && (await onRental(context.url.pathname))) return moved();
 
-  // 広告LP(/lp/)だけ、折り返してよい位置に <wbr> を入れる。iPhone では CSS の auto-phrase が
-  // 効かず、語の途中で折り返されるため(src/lib/lp/phrase.ts)
-  if (context.url.pathname.startsWith('/lp/') && (response.headers.get('content-type') ?? '').includes('text/html')) {
+  // 折り返してよい位置に <wbr> を入れる。iPhone では CSS の auto-phrase が効かず、語の途中で折り返されるため(src/lib/lp/phrase.ts)。
+  // 2026年12月22日: 広告LP(/lp/)だけだったのを、HPの全ページに広げた(管理画面は除く)。文字組みの決まりは docs/02_design-system.md §3
+  if (!context.url.pathname.startsWith('/admin') && (response.headers.get('content-type') ?? '').includes('text/html')) {
     const headers = new Headers(response.headers);
     headers.delete('content-length');
-    response = new Response(phraseHtml(await response.text()), { status: response.status, headers });
+    response = new Response(phraseHtml(await response.text(), { keepQuotes: !context.url.pathname.startsWith('/lp/') }), { status: response.status, headers });
   }
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
