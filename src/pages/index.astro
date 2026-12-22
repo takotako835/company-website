@@ -178,7 +178,7 @@ const diagButton =
                   href={item.href}
                   data-track="home_choose"
                   data-loc={item.key}
-                  class="group flex h-full min-h-[76px] items-center justify-between gap-2 rounded-md border border-lp-carbon bg-white px-4 py-3 transition-colors duration-200 hover:bg-lp-chalk md:px-6 md:py-5"
+                  class="group flex h-full min-h-[76px] items-center justify-between gap-2 border-t border-b border-t-lp-carbon border-b-lp-carbon/20 px-1 py-3 transition-colors duration-200 hover:bg-lp-chalk md:px-2 md:py-5"
                 >
                   <span>
                     <span class="block text-base font-bold whitespace-nowrap md:text-xl">{item.label}</span>
@@ -216,9 +216,9 @@ const diagButton =
 
 
       <p class:list={[groupLabel, 'mt-10']}>個人で通う方は、まず測るところから</p>
-      <ul id="home-doors" class="mt-3 grid scroll-mt-24 gap-4 md:grid-cols-2 md:gap-6">
+      <ul id="home-doors" class="mt-3 grid scroll-mt-24 gap-12 md:grid-cols-2 md:gap-12">
         {doors.map((door) => (
-          <li class="flex flex-col rounded-md border border-lp-carbon bg-white p-5 md:p-8">
+          <li class="flex flex-col border-t border-lp-carbon pt-6">
             <p class={groupLabel}>{door.to}</p>
             {door.key === 'yoyuu' ? (
               <svg class="order-2 mt-6 h-auto w-full max-w-[300px]" viewBox="0 0 300 96" fill="none" aria-hidden="true">
