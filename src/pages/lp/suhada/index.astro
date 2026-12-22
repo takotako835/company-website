@@ -1790,7 +1790,8 @@ const beforeAfter = [
           items: form.map((item, index) => ({ id: item.id, pick: answers[index] ?? 1, ...timer.of(index) })),
           ms: timer.total(),
           retest: previous ? 1 : 0,
-          src: new URLSearchParams(location.search).get('src') ?? undefined,
+          // 経路タグ。Base.astro が、最初のページの ?src=(無ければ ?utm_source=)を覚えている
+          src: (window as unknown as { __adSrc?: string }).__adSrc || undefined,
         });
       }
     }

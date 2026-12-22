@@ -128,9 +128,17 @@ const organizationLd = {
       for (const [key, value] of Object.entries(document.body.dataset)) {
         if (key.startsWith('ab') && value) abMeta[key] = value;
       }
-      // 広告ごとの経路タグ(?src=)。どの広告から来たかを、あとで比べられるようにする
-      const adSource = params.get('src');
-      if (adSource) abMeta.src = adSource.slice(0, 60);
+      // 広告・リリースごとの経路タグ(?src=。無ければ ?utm_source=)。どこから来たかを、あとで比べられるようにする。
+      // 最初のページで覚えておき、同じタブでほかのページへ進んでも引き継ぐ(2026年12月23日。トップに着いてから診断へ進む人の経路が、消えていたため)
+      let adSource = (params.get('src') ?? params.get('utm_source') ?? '').slice(0, 60);
+      try {
+        if (adSource) sessionStorage.setItem('ad_src', adSource);
+        else adSource = sessionStorage.getItem('ad_src') ?? '';
+      } catch {
+        // 保存できない設定のブラウザでは、そのページの分だけ数える
+      }
+      if (adSource) abMeta.src = adSource;
+      (window as unknown as { __adSrc?: string }).__adSrc = adSource;
       // レンタルサーバーに置いた広告LPの写し(www なし)では、HPのサーバーへ送る(2026年12月12日。それまでは、写しでは計測を外していた)
       const HP_ORIGIN = 'https://www.ywc-maido-okini.com';
       const away = location.hostname === 'ywc-maido-okini.com';
