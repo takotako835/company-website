@@ -48,6 +48,13 @@ const goldenCircle = [
     body: '仕事の進め方は、誰からも教わりません。それなのに、できないと「能力がない」と言われます。私たちは、その一言で人があきらめる場面を、減らしたいと考えています。',
   },
   {
+    ask: 'なぜ、今か',
+    answer: '道具は、速くなる。行き先は、決めてくれない。',
+    body: '生成AIなどの道具は、これからも便利になります。けれど、使いこなすのは人です。仕事の組み立て方が定まらないまま使っても、効果は出にくい。代表がDXの仕事で学んだのは、道具よりも、どこへ向かうかのほうが大事だ、ということです。',
+    href: '/story/#story-04',
+    link: 'なぜ今なのかを、ストーリーで読む',
+  },
+  {
     ask: 'どうやって',
     answer: '測る。見てもらう。続ける。',
     body: '体を鍛えるのと、同じやり方です。型は、教えます。答えは、渡しません。一人でできるようになったら、卒業です。',
@@ -144,7 +151,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
   {/* 会社の軸(なぜ・どうやって・何を)。2026年12月22日 決定。docs/01_brand-guidelines.md §1b。経営理念は、その先にあるものとして置く */}
   <HomeSection tone="chalk" labelledby="about-circle" no="02" label="考え方">
     <Fragment slot="title">なぜ、どうやって、<span class="block">何を</span></Fragment>
-    <p class="border-t border-lp-carbon pt-6 max-w-[42em]">私たちの仕事を、3つの問いで言うと、こうなります。</p>
+    <p class="border-t border-lp-carbon pt-6 max-w-[42em]">私たちの仕事を、4つの問いで言うと、こうなります。</p>
     <dl class="mt-6 border-t border-lp-carbon/20" data-reveal="group">
       {goldenCircle.map((row) => (
         <div class="grid gap-x-6 border-b border-lp-carbon/20 py-7 md:grid-cols-[120px_1fr]">
@@ -152,6 +159,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
           <dd class="mt-3 md:mt-0">
             <p class="text-xl leading-[1.5] font-bold md:text-2xl">{row.answer}</p>
             <p class="mt-3 max-w-[38em] text-base/[1.8] text-lp-muted">{row.body}</p>
+            {'href' in row && <p class="mt-1"><a href={row.href} class={textLink}>{row.link}</a></p>}
           </dd>
         </div>
       ))}
