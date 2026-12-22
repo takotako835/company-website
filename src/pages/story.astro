@@ -65,7 +65,25 @@ import CtaSection from '../components/sections/CtaSection.astro';
     </div>
   </HomeSection>
 
-  <HomeSection tone="chalk" labelledby="story-04" no="04" label="変化">
+  {/* なぜ、いまなのか(2026年12月22日 追加。代表の話にもとづく。成果を約束する文にしない) */}
+  <HomeSection tone="cream" labelledby="story-04" no="04" label="いま">
+    <Fragment slot="title">道具は、速くなる。<span class="block">行き先は、決めてくれない</span></Fragment>
+    <div class="max-w-[36em] space-y-7 text-base/[1.9] md:text-lg/[2] border-t border-lp-carbon pt-6" data-reveal>
+      <p>
+        生成AIをはじめ、仕事の道具は、これからも便利になっていきます。けれど、使いこなすのは、人です。
+      </p>
+      <p>
+        仕事の組み立て方が定まらないまま道具を使っても、効果は出にくい。どこへ向かうのかが決まっていなければ、速くなるのは、作業だけです。
+      </p>
+      <p>
+        玉岡は、DXの仕事に関わってきました。そこで学んだのは、<strong>道具よりも、どこへ向かうかのほうが大事だ</strong>ということです。行き先が定まっている仕事では、どの道具を選んでも、結果はついてきました。
+      </p>
+      <p class="text-xl leading-[1.6] font-bold md:text-2xl">道具が強くなるほど、行き先を決める力が要る。</p>
+      <p>だから、いま、仕事の土台を鍛える場が要ると、私たちは考えています。</p>
+    </div>
+  </HomeSection>
+
+  <HomeSection tone="chalk" labelledby="story-05" no="05" label="変化">
     <Fragment slot="title">受講した人に、起こること</Fragment>
     <div class="max-w-[36em] space-y-7 text-base/[1.9] md:text-lg/[2] border-t border-lp-carbon pt-6" data-reveal>
       <p>
@@ -91,7 +109,7 @@ import CtaSection from '../components/sections/CtaSection.astro';
     </div>
   </HomeSection>
 
-  <HomeSection tone="white" labelledby="story-05" no="05" label="実現したい未来">
+  <HomeSection tone="white" labelledby="story-06" no="06" label="実現したい未来">
     <Fragment slot="title">人を、遺す</Fragment>
     <div class="max-w-[36em] space-y-7 text-base/[1.9] md:text-lg/[2] border-t border-lp-carbon pt-6" data-reveal>
       <p>
