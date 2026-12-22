@@ -71,6 +71,9 @@ const few = (n: number): string => (n < ENOUGH ? 'text-muted' : '');
     <p class="mt-1 text-sm text-muted">
       {ENOUGH}件に届いていない数字は、うすい色で出しています(参考)。その数字を、サイトや資料に載せないでください。
     </p>
+    <p class="mt-4">
+      <a href="/admin/diag/report/" class="inline-flex min-h-12 items-center rounded-md border border-edge bg-white px-4 text-sm font-bold">結果レポートを出す(期間を選んで、印刷・CSV)</a>
+    </p>
 
     {
       !config ? (

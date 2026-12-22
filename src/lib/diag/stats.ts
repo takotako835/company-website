@@ -235,3 +235,100 @@ export function tally(list: Record<string, string>[], key: string): Record<strin
   }
   return out;
 }
+
+// ----- 結果レポート(期間を決めて、印刷・CSV で出す)。2026年12月22日 -----
+
+/** 記録の日時(UTC)を、日本時間の日付(YYYY-MM-DD)に直す */
+export const jstDate = (ts: string): string => {
+  const at = new Date(ts).getTime();
+  return Number.isFinite(at) ? new Date(at + 9 * 3600000).toISOString().slice(0, 10) : '';
+};
+/** 日本時間の日時(YYYY-MM-DD HH:MM) */
+export const jstDateTime = (ts: string): string => {
+  const at = new Date(ts).getTime();
+  return Number.isFinite(at) ? new Date(at + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' ') : '';
+};
+
+/** 期間(日本時間の日付。両端を含む)で絞る。空のほうは、絞らない */
+export function inPeriod(results: ResultRow[], from: string | null, to: string | null): ResultRow[] {
+  return results.filter((row) => {
+    const day = jstDate(row.ts);
+    return (!from || day >= from) && (!to || day <= to);
+  });
+}
+
+/** いちばん低い力(5つが同じ点のときは、なし)。同じ点で並んだときは、先に出る力 */
+export function weakestOf(row: ResultRow): SkillKey | null {
+  const scores = SKILL_KEYS.map((key) => scoreOf(row, key));
+  if (scores.every((value) => value === scores[0])) return null;
+  return SKILL_KEYS[scores.indexOf(Math.min(...scores))] ?? null;
+}
+
+/** 合計点(200〜500)の区切り */
+export const TOTAL_BANDS: [number, number][] = [
+  [200, 249],
+  [250, 299],
+  [300, 349],
+  [350, 399],
+  [400, 449],
+  [450, 500],
+];
+
+export interface PeriodReport {
+  n: number;
+  total: number | null;
+  scores: (number | null)[];
+  /** いちばん低い力が、どれだったかの数(SKILL_KEYS の順) */
+  weakest: number[];
+  /** 合計点の区切りごとの数(TOTAL_BANDS の順) */
+  bands: number[];
+  /** 測り直しの数 */
+  retest: number;
+}
+
+/** 設問が同じもの同士のまとめ(設問の違うものを、足し合わせない。呼ぶ側で分けてから渡す) */
+export function periodReport(results: ResultRow[]): PeriodReport {
+  const weakest = SKILL_KEYS.map(() => 0);
+  const bands = TOTAL_BANDS.map(() => 0);
+  for (const row of results) {
+    const key = weakestOf(row);
+    if (key) weakest[SKILL_KEYS.indexOf(key)]!++;
+    const index = TOTAL_BANDS.findIndex(([low, high]) => row.total >= low && row.total <= high);
+    if (index >= 0) bands[index]!++;
+  }
+  return {
+    n: results.length,
+    total: mean(results.map((row) => row.total)),
+    scores: SKILL_KEYS.map((key) => mean(results.map((row) => scoreOf(row, key)))),
+    weakest,
+    bands,
+    retest: results.filter((row) => row.retest).length,
+  };
+}
+
+/** 週ごとの件数(月曜始まり・日本時間)。記録のない週も、0件で出す */
+export function weeklyCounts(results: ResultRow[]): { week: string; n: number }[] {
+  const mondayOf = (day: string): string => {
+    const date = new Date(`${day}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
+    return date.toISOString().slice(0, 10);
+  };
+  const counts = new Map<string, number>();
+  for (const row of results) {
+    const day = jstDate(row.ts);
+    if (!day) continue;
+    const week = mondayOf(day);
+    counts.set(week, (counts.get(week) ?? 0) + 1);
+  }
+  const weeks = [...counts.keys()].sort();
+  if (!weeks.length) return [];
+  const out: { week: string; n: number }[] = [];
+  const cursor = new Date(`${weeks[0]}T00:00:00Z`);
+  const end = new Date(`${weeks[weeks.length - 1]}T00:00:00Z`);
+  for (let guard = 0; cursor <= end && guard < 520; guard++) {
+    const week = cursor.toISOString().slice(0, 10);
+    out.push({ week, n: counts.get(week) ?? 0 });
+    cursor.setUTCDate(cursor.getUTCDate() + 7);
+  }
+  return out;
+}

@@ -1,0 +1,290 @@
+---
+import Base from '../../../layouts/Base.astro';
+import AdminNav from '../../../components/admin/AdminNav.astro';
+import { isAuthenticated } from '../../../lib/analytics/auth';
+import { SKILL_KEYS, SKILL_NAMES, dateStr, db, jobName, rows, tablesReady, yearsName, type ResultRow } from '../../../lib/diag/server';
+import { ENOUGH, TOTAL_BANDS, groupMeans, inPeriod, jstDate, periodReport, round1, weeklyCounts, type GroupMean } from '../../../lib/diag/stats';
+
+// 診断の結果レポート(2026年12月22日)。期間を決めて、印刷(PDFに保存)できる形で出す。
+// 設問の違うもの(個人向け10問・法人向け10問・受講する方20問)は、足し合わせない。
+// 30件に届かない数字には、そのことを書く(サイトや資料に載せない。docs/09_diag-data.md)
+if (!isAuthenticated(Astro.request.headers.get('cookie'))) return Astro.redirect('/admin/');
+const config = db();
+const ready = config ? await tablesReady(config) : false;
+
+const today = jstDate(new Date().toISOString());
+const fromParam = dateStr(Astro.url.searchParams.get('from'));
+const toParam = dateStr(Astro.url.searchParams.get('to'));
+// 何も選ばれていないときは、今月の1日から今日まで
+const from = fromParam ?? (toParam ? null : `${today.slice(0, 8)}01`);
+const to = toParam ?? (fromParam ? null : today);
+
+const all = config && ready ? await rows<ResultRow>(config, 'diag_results?select=*&order=ts.asc') : [];
+const list = inPeriod(all, from, to);
+
+// いちばん新しい版だけでまとめる(設問を変える前の記録を、足し合わせない)
+const latest = (rowsIn: ResultRow[], numeric: boolean): { ver: string | undefined; now: ResultRow[]; older: number } => {
+  const vers = rowsIn.map((row) => row.ver);
+  const ver = numeric ? vers.sort((a, b) => Number(b) - Number(a))[0] : vers.sort().reverse()[0];
+  const now = rowsIn.filter((row) => row.ver === ver);
+  return { ver, now, older: rowsIn.length - now.length };
+};
+const personal = latest(list.filter((row) => row.source === 'yoyuu' || row.source === 'suhada'), true);
+const houjin = latest(list.filter((row) => row.source === 'houjin'), false);
+const member = latest(list.filter((row) => row.source === 'member'), true);
+
+const SOURCES: Record<string, string> = { yoyuu: '筋トレ版', suhada: '美容版', houjin: '法人向け', member: '受講する方(20問)' };
+const bySource = groupMeans(list, 'source');
+const weeks = weeklyCounts(list);
+const weekMax = Math.max(1, ...weeks.map((week) => week.n));
+
+const groups = [
+  { id: 'personal', title: '個人向けの診断(筋トレ版・美容版。10問)', data: personal, report: periodReport(personal.now) },
+  { id: 'houjin', title: '法人向けの診断(10問。設問は、個人向けと別)', data: houjin, report: periodReport(houjin.now) },
+  { id: 'member', title: '受講する方の測定(20問)', data: member, report: periodReport(member.now) },
+];
+const byJob = groupMeans(personal.now, 'job');
+const byYears = groupMeans(personal.now, 'years');
+
+const period = `${from ?? '最初の記録'} 〜 ${to ?? today}`;
+const query = new URLSearchParams();
+if (from) query.set('from', from);
+if (to) query.set('to', to);
+const csvHref = `/admin/diag/export.csv${query.size ? `?${query}` : ''}`;
+const percent = (n: number, total: number): string => (total ? `${Math.round((n / total) * 100)}%` : '—');
+
+const th = 'px-3 py-2 text-left text-xs font-bold text-muted whitespace-nowrap';
+const td = 'px-3 py-2 border-t border-edge align-top';
+const tableWrap = 'mt-3 overflow-x-auto rounded-lg border border-edge bg-white';
+const few = (n: number): string => (n < ENOUGH ? 'text-muted' : '');
+const input = 'mt-1 block min-h-12 rounded-md border border-edge bg-white px-3 text-base';
+const button = 'inline-flex min-h-12 items-center rounded-md border border-edge bg-white px-4 text-sm font-bold';
+---
+
+<Base title="診断の結果レポート|管理画面" description="期間を決めて、診断の結果をまとめたレポートです。" noindex>
+  <div class="mx-auto max-w-[880px] px-5 py-10 lg:px-10">
+    <AdminNav current="diag" />
+    <p class="text-sm print:hidden"><a href="/admin/diag/" class="underline underline-offset-4">診断のデータ</a></p>
+    <h1 class="mt-2 text-2xl font-bold">診断の結果レポート</h1>
+    <p class="mt-1 text-sm text-muted">期間: {period}(日本時間)/作った日: {today}</p>
+
+    <section aria-labelledby="pick-h" class="mt-6 rounded-lg border border-edge bg-white p-5 print:hidden">
+      <h2 id="pick-h" class="text-lg font-bold">期間を選ぶ</h2>
+      <form method="get" action="/admin/diag/report/" class="mt-3 flex flex-wrap items-end gap-4">
+        <label class="text-sm font-bold">
+          いつから
+          <input type="date" name="from" value={from ?? ''} max={today} class={input} />
+        </label>
+        <label class="text-sm font-bold">
+          いつまで
+          <input type="date" name="to" value={to ?? ''} max={today} class={input} />
+        </label>
+        <button type="submit" class="inline-flex min-h-12 items-center rounded-md bg-primary-700 px-5 text-sm font-bold text-white">この期間で出す</button>
+      </form>
+      <p class="mt-2 text-xs text-muted">両方を空にすると、最初の記録から今日までを出します。</p>
+      <div class="mt-5 flex flex-wrap gap-3 border-t border-edge pt-5">
+        <button type="button" id="print" class={button}>このレポートを、印刷する(PDFに保存する)</button>
+        <a href={csvHref} class={button} download>1件ずつの結果を、CSVで保存する</a>
+      </div>
+      <p class="mt-2 text-xs text-muted">
+        CSVは、1回の測定が1行です。お名前・連絡先は、もともと集めていません。受講する方の番号と、会社・部署の番号は、入れていません。
+      </p>
+    </section>
+
+    {
+      !config ? (
+        <p class="mt-6 rounded-lg border border-edge bg-white p-5 text-sm text-muted">Supabase が未設定です。</p>
+      ) : !ready ? (
+        <p class="mt-6 rounded-lg border-2 border-error bg-white p-5 text-sm">
+          診断のデータの置き場所が、まだありません。Supabase の SQL Editor で、<code>supabase/diag.sql</code> の中身を貼り付けて実行してください。
+        </p>
+      ) : list.length === 0 ? (
+        <p class="mt-8 rounded-lg border border-edge bg-white p-5">この期間の記録は、ありません。</p>
+      ) : (
+        <>
+          <section aria-labelledby="sum-h" class="mt-8">
+            <h2 id="sum-h" class="text-lg font-bold">受けた回数(合わせて {list.length} 回)</h2>
+            <p class="mt-1 text-sm text-muted">同じ方が2回測った場合は、2回として数えています。お名前を集めていないので、人数は分かりません。</p>
+            <div class={tableWrap}>
+              <table class="w-full min-w-[420px] text-sm">
+                <thead>
+                  <tr>
+                    <th scope="col" class={th}>入口</th>
+                    <th scope="col" class={th}>回数</th>
+                    <th scope="col" class={th}>全体に占める割合</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bySource.map((group: GroupMean) => (
+                    <tr>
+                      <th scope="row" class={`${td} text-left font-bold`}>{SOURCES[group.key] ?? group.key}</th>
+                      <td class={td}>{group.n}</td>
+                      <td class={td}>{percent(group.n, list.length)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section aria-labelledby="week-h" class="mt-10">
+            <h2 id="week-h" class="text-lg font-bold">週ごとの回数</h2>
+            <div class={tableWrap}>
+              <table class="w-full min-w-[420px] text-sm">
+                <thead>
+                  <tr>
+                    <th scope="col" class={th}>週(月曜の日付)</th>
+                    <th scope="col" class={th}>回数</th>
+                    <th scope="col" class={`${th} w-1/2`}><span class="sr-only">図</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {weeks.map((week) => (
+                    <tr>
+                      <th scope="row" class={`${td} text-left font-normal whitespace-nowrap`}>{week.week}</th>
+                      <td class={td}>{week.n}</td>
+                      <td class={td}>
+                        <div class="h-2 overflow-hidden rounded-full bg-paper-subtle" aria-hidden="true">
+                          <div class="h-full bg-primary-700" style={`width:${(week.n / weekMax) * 100}%`} />
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {groups.map(({ id, title, data, report }) => (
+            <section aria-labelledby={`${id}-h`} class="report-block mt-10">
+              <h2 id={`${id}-h`} class="text-lg font-bold">{title}</h2>
+              {report.n === 0 ? (
+                <p class="mt-3 text-sm text-muted">この期間の記録は、ありません。</p>
+              ) : (
+                <>
+                  <p class="mt-1 text-sm">
+                    <b>{report.n}</b> 回(設問の版 {data.ver ?? '—'})。合計の平均: <b>{round1(report.total)}</b> / 500。うち、測り直し {report.retest} 回。
+                    {data.older > 0 && `設問を変える前の記録 ${data.older} 回は、足していません。`}
+                  </p>
+                  {report.n < ENOUGH && (
+                    <p class="mt-2 rounded-md border border-edge bg-paper-subtle px-3 py-2 text-sm font-bold">
+                      {ENOUGH}回に届いていないので、参考の数字です。サイトや資料に、載せないでください。
+                    </p>
+                  )}
+                  <div class={tableWrap}>
+                    <table class={`w-full min-w-[520px] text-sm ${few(report.n)}`}>
+                      <thead>
+                        <tr>
+                          <th scope="col" class={th}>力</th>
+                          <th scope="col" class={th}>平均(40〜100点)</th>
+                          <th scope="col" class={`${th} w-2/5`}><span class="sr-only">図</span></th>
+                          <th scope="col" class={th}>いちばん低かった回数</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {SKILL_KEYS.map((key, index) => (
+                          <tr>
+                            <th scope="row" class={`${td} text-left font-bold`}>{SKILL_NAMES[key]}</th>
+                            <td class={td}>{round1(report.scores[index] ?? null)}</td>
+                            <td class={td}>
+                              <div class="h-2 overflow-hidden rounded-full bg-paper-subtle" aria-hidden="true">
+                                <div class="h-full bg-primary-700" style={`width:${Math.max(0, (((report.scores[index] ?? 40) - 20) / 80) * 100)}%`} />
+                              </div>
+                            </td>
+                            <td class={td}>
+                              {report.weakest[index]}({percent(report.weakest[index] ?? 0, report.n)})
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <h3 class="mt-5 text-sm font-bold">合計点の広がり</h3>
+                  <div class={tableWrap}>
+                    <table class={`w-full min-w-[420px] text-sm ${few(report.n)}`}>
+                      <thead>
+                        <tr>
+                          <th scope="col" class={th}>合計点</th>
+                          <th scope="col" class={th}>回数</th>
+                          <th scope="col" class={th}>割合</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {TOTAL_BANDS.map(([low, high], index) => (
+                          <tr>
+                            <th scope="row" class={`${td} text-left font-normal`}>{low}〜{high}点</th>
+                            <td class={td}>{report.bands[index]}</td>
+                            <td class={td}>{percent(report.bands[index] ?? 0, report.n)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </section>
+          ))}
+
+          {(
+            [
+              ['job-h', '職種ごと(個人向け・任意で答えた方だけ)', byJob, jobName],
+              ['years-h', '年数ごと(個人向け・任意で答えた方だけ)', byYears, yearsName],
+            ] as [string, string, GroupMean[], (key: string) => string][]
+          ).map(
+            ([id, title, rowsOf, name]) =>
+              rowsOf.length > 0 && (
+                <section aria-labelledby={id} class="report-block mt-10">
+                  <h2 id={id} class="text-lg font-bold">{title}</h2>
+                  <div class={tableWrap}>
+                    <table class="w-full min-w-[640px] text-sm">
+                      <thead>
+                        <tr>
+                          <th scope="col" class={th}>区分</th>
+                          <th scope="col" class={th}>回数</th>
+                          <th scope="col" class={th}>合計の平均</th>
+                          {SKILL_KEYS.map((key) => <th scope="col" class={th}>{SKILL_NAMES[key]}</th>)}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rowsOf.map((group) => (
+                          <tr class={few(group.n)}>
+                            <th scope="row" class={`${td} text-left font-bold`}>{name(group.key)}</th>
+                            <td class={td}>{group.n}</td>
+                            <td class={td}>{round1(group.total)}</td>
+                            {group.scores.map((value) => <td class={td}>{round1(value)}</td>)}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p class="mt-2 text-xs text-muted">{ENOUGH}回に届いていない行は、うすい色で出しています(参考)。</p>
+                </section>
+              ),
+          )}
+
+          <p class="mt-10 text-xs leading-relaxed text-muted">
+            回答にもとづく目安です。能力や人事評価を決めるものでは、ありません。統計での検証は、まだ行っていません。{ENOUGH}回に届いていない数字は、サイトや資料に載せません。載せるときは、「何回のうち何回(いつの時点)」の形で、母数と一緒に書きます。
+          </p>
+        </>
+      )
+    }
+  </div>
+  <script>
+    document.getElementById('print')?.addEventListener('click', () => window.print());
+  </script>
+</Base>
+
+<style is:global>
+  /* 印刷するときは、サイトの上下の帯を出さない。表の途中で、ページを切らない */
+  @media print {
+    body > header,
+    body > footer,
+    body > div {
+      display: none !important;
+    }
+    .report-block,
+    tr {
+      break-inside: avoid;
+    }
+  }
+</style>
