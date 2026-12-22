@@ -305,7 +305,7 @@ body[data-lp-phrase] :is(p, li, dd):not(.whitespace-nowrap) {
   text-wrap: balance;
 }
 /* HPの読みもの(記事・物語など、文が長く続くところ)は、行の長さをそろえない。段落ごとに幅が変わって見えるため。
-   最後の行に1〜2文字だけ残さないことだけを守る(2026年12月23日。HPにも文節の折り返しを広げたときに足した) */
+   最後の行に1〜2文字だけ残さないことだけを守る(2026年12月22日。HPにも文節の折り返しを広げたときに足した) */
 body[data-lp-phrase] .news-body :is(p, li),
 body[data-lp-phrase] .read :is(p, li) {
   text-wrap: pretty;

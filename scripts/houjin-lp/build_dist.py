@@ -70,6 +70,10 @@ for f in ['index.html','me.html','method.html']:
     (out/f).write_text(b,encoding='utf-8',newline='\n')
     left=len(re.findall(r'<!--',b))-1
     print(f,len(a.encode('utf-8')),'->',len(b.encode('utf-8')),'bytes | 残った注記',left)
+# 文節での折り返しを入れる(HP・広告LPと同じ決まり。scripts/houjin-lp/phrase-step.mjs)
+import subprocess
+node=shutil.which('node') or r'C:\Program Files\nodejs\node.exe'
+subprocess.run([node,str(root/'scripts/houjin-lp/phrase-step.mjs'),str(out)],check=True,cwd=str(root))
 z=out.parent.parent/'houjin_アップ用'
 if z.with_suffix('.zip').exists(): z.with_suffix('.zip').unlink()
 shutil.make_archive(str(z),'zip',str(out.parent)); print('zip ok')

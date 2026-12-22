@@ -82,7 +82,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (!context.url.pathname.startsWith('/admin') && (response.headers.get('content-type') ?? '').includes('text/html')) {
     const headers = new Headers(response.headers);
     headers.delete('content-length');
-    response = new Response(phraseHtml(await response.text(), { keepQuotes: !context.url.pathname.startsWith('/lp/') }), { status: response.status, headers });
+    response = new Response(phraseHtml(await response.text(), { keepQuotes: true }), { status: response.status, headers });
   }
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
