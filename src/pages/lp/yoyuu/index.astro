@@ -1541,10 +1541,6 @@ const beforeAfter = [
           '売り込まれませんか',
           `個別相談(${consult})のご案内はします。ジムでいう、フォームチェックです。申し込むかどうかは、ご自身で決めてください。相談のあとも、こちらからプログラムをお勧めする連絡はしません。`,
         ],
-        [
-          'いますぐ、相談したいのですが',
-          `<a href="${consultUrl}" target="_blank" rel="noopener" data-nosrc data-track="cta_line_click" data-loc="lp_yoyuu_result_consult" class="inline-flex min-h-11 items-center font-bold text-lp-carbon underline underline-offset-4">この結果を、60分で一緒に見る(LINEで「個別相談」と送る)</a><span class="block">予約フォームが届きます。うまく話す準備は要りません。当日は、この結果と、最近うまく話せなかった場面を1つ、一緒に見ます。</span>`,
-        ],
       ]
         .map(
           ([q, a], index) =>
@@ -1600,6 +1596,19 @@ const beforeAfter = [
             <div><dt class="font-bold text-lp-carbon">位置づけ</dt><dd>ご自身の回答だけにもとづく目安です。ほかの人との比較や、能力の判定ではありません。統計での検証は、まだ行っていません。</dd></div>
           </dl>
         </details>`;
+
+      // 個別相談へ進む理由を、結果のすぐあとに置く(2026年12月22日)。診断で分かるのは「どこを伸ばすか」まで。
+      // 「自分の仕事のどの場面で出ているか」は相談で見る、と正直に書く。主のボタンは、上のLINEのまま(ここは線のボタン)
+      const consultBlock = `<section class="mt-10 border-t border-lp-carbon pt-6" aria-labelledby="lp-consult-heading">
+          <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">個別相談(フォームチェック)</p>
+          <h3 id="lp-consult-heading" class="mt-3 text-[22px] leading-[1.45] font-black text-lp-carbon"><span class="block">診断で分かるのは、</span><span class="block">どこを伸ばすか、までです。</span></h3>
+          <p class="mt-4">「${esc(grow.name)}」が、あなたの仕事のどの場面で引っかかっているのか。それは、回答からは分かりません。</p>
+          <p class="mt-3">個別相談では、最近うまく話せなかった場面を1つ伺い、どこで詰まったかを一緒に特定して、明日からやることを1つ決めます。</p>
+          <p class="mt-4 text-sm font-bold text-lp-carbon">代表と1対1・${consult}・オンライン</p>
+          <p class="mt-2 border-l-2 border-brand-orange pl-4 text-sm text-lp-muted">相談だけで終えて、構いません。申し込みを迫ることはありません。準備も、要りません。</p>
+          <p class="mt-5"><a href="${consultUrl}" target="_blank" rel="noopener" data-nosrc data-track="cta_line_click" data-loc="lp_yoyuu_result_consult" class="inline-flex min-h-12 items-center rounded-md border border-lp-carbon bg-white px-5 font-bold text-lp-carbon transition-colors duration-200 hover:bg-lp-chalk">この結果を、60分で一緒に見る</a></p>
+          <p class="mt-2 text-xs text-lp-muted">LINEが開きます。「個別相談」と入力済みなので、送信するだけです。予約フォームが届きます。</p>
+        </section>`;
 
       resultBox.innerHTML = `
         ${exitBar}
@@ -1690,6 +1699,8 @@ const beforeAfter = [
         </div>
         <p id="lp-diag-ics-note" class="mx-auto mt-2 max-w-[420px] text-xs text-lp-muted" aria-live="polite"></p>
         <p id="lp-diag-pdf-note" class="mx-auto mt-2 max-w-[420px] text-xs text-lp-muted" aria-live="polite"></p>
+
+        ${consultBlock}
 
         ${attrBlock}
 
