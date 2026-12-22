@@ -257,11 +257,22 @@ export function inPeriod(results: ResultRow[], from: string | null, to: string |
   });
 }
 
-/** いちばん低い力(5つが同じ点のときは、なし)。同じ点で並んだときは、先に出る力 */
+/**
+ * いちばん低い力(5つが同じ点のときは、なし)。
+ * 同じ点で並んだときは、あとに出る力(2026年12月23日 修正。診断の結果の画面で「次に鍛える1か所」として出る力と、同じにする。
+ * 決め方は src/lib/lp/yoyuuDiag.ts の resultFromPowers。前は先に出る力を数えていて、画面に出た力と食い違っていた)
+ */
 export function weakestOf(row: ResultRow): SkillKey | null {
   const scores = SKILL_KEYS.map((key) => scoreOf(row, key));
   if (scores.every((value) => value === scores[0])) return null;
-  return SKILL_KEYS[scores.indexOf(Math.min(...scores))] ?? null;
+  return SKILL_KEYS[scores.lastIndexOf(Math.min(...scores))] ?? null;
+}
+
+/** いちばん低い点の力が、2つ以上あるか(「次に鍛える1か所」が、同点の中から選ばれたもの) */
+export function weakestTied(row: ResultRow): boolean {
+  const scores = SKILL_KEYS.map((key) => scoreOf(row, key));
+  const low = Math.min(...scores);
+  return scores.filter((value) => value === low).length > 1 && !scores.every((value) => value === scores[0]);
 }
 
 /** 合計点(200〜500)の区切り */
@@ -284,6 +295,8 @@ export interface PeriodReport {
   bands: number[];
   /** 測り直しの数 */
   retest: number;
+  /** いちばん低い力が、同点の中から選ばれた数 */
+  tied: number;
 }
 
 /** 設問が同じもの同士のまとめ(設問の違うものを、足し合わせない。呼ぶ側で分けてから渡す) */
@@ -303,6 +316,7 @@ export function periodReport(results: ResultRow[]): PeriodReport {
     weakest,
     bands,
     retest: results.filter((row) => row.retest).length,
+    tied: results.filter((row) => weakestTied(row)).length,
   };
 }
 

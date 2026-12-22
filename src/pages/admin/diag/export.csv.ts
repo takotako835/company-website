@@ -6,7 +6,7 @@
 import type { APIRoute } from 'astro';
 import { isAuthenticated } from '../../../lib/analytics/auth';
 import { SKILL_KEYS, SKILL_NAMES, dateStr, db, jobName, rows, yearsName, type ResultRow } from '../../../lib/diag/server';
-import { inPeriod, jstDateTime, weakestOf } from '../../../lib/diag/stats';
+import { inPeriod, jstDateTime, weakestOf, weakestTied } from '../../../lib/diag/stats';
 
 export const prerender = false;
 
@@ -44,6 +44,7 @@ export const GET: APIRoute = async ({ request, url }) => {
     '合計(500点満点)',
     ...SKILL_KEYS.map((key) => SKILL_NAMES[key]),
     'いちばん低い力',
+    '同点から選んだ',
     'かかった時間(秒)',
     '測り直し',
     '端末',
@@ -67,6 +68,7 @@ export const GET: APIRoute = async ({ request, url }) => {
       row.s_solve,
       row.s_comm,
       weakest ? SKILL_NAMES[weakest] : '',
+      weakestTied(row) ? 'はい' : '',
       row.duration_ms && row.duration_ms > 0 ? Math.round(row.duration_ms / 1000) : '',
       row.retest ? 'はい' : '',
       row.device === 'mobile' ? 'スマホ' : row.device === 'desktop' ? 'パソコン' : '',

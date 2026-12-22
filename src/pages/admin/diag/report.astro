@@ -163,7 +163,7 @@ const button = 'inline-flex min-h-12 items-center rounded-md border border-edge 
               ) : (
                 <>
                   <p class="mt-1 text-sm">
-                    <b>{report.n}</b> 回(設問の版 {data.ver ?? '—'})。合計の平均: <b>{round1(report.total)}</b> / 500。うち、測り直し {report.retest} 回。
+                    <b>{report.n}</b> 回(設問の版 {data.ver ?? '—'})。合計の平均: <b>{round1(report.total)}</b> / 500。うち、測り直し {report.retest} 回。いちばん低い力が、同点の中から選ばれたもの {report.tied} 回(同点のときは、結果の画面と同じく、あとに出る力を数えています)。
                     {data.older > 0 && `設問を変える前の記録 ${data.older} 回は、足していません。`}
                   </p>
                   {report.n < ENOUGH && (
