@@ -139,12 +139,12 @@ const diagButton =
 
 <Base
   tagline="中身の、パーソナルジム"
-  description={`筋トレや美容で外見を磨いてきた方へ。次に鍛えるのは、仕事で通用する中身です。全${totalQuestions}問・約2分の無料診断で5つの力を測り、代表が1対1で伴走します。個別相談は${consultPriceLabel()}・オンライン。会社名義で通う法人会員もあります。`}
+  description={`できないのは、教わっていないだけ。だから、鍛えられる。仕事の考え方と伝え方を、代表が1対1で鍛える「中身の、パーソナルジム」です。全${totalQuestions}問・約2分の無料診断で、5つの力を測れます。個別相談は${consultPriceLabel()}・オンライン。会社名義で通う法人会員もあります。`}
   jsonLd={[faqLd, serviceLd]}
   warm
   stickyDiag
 >
-  <!-- 冒頭。言い切りを1つ、扉を2つ。ほかは置かない -->
+  <!-- 冒頭。言い切りを1つ、扉を2つ。ほかは置かない。題字は、会社の「なぜ」(2026年12月22日 変更。前は「体は、鍛えた。肌も、整えた。次は、中身。」で、いまは診断の扉の上に置いている。02の濃い帯は、題字と重なるので外した) -->
   <div class="bg-lp-cream text-lp-carbon">
     <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-16 md:pt-16 md:pb-24 lg:px-10">
       {/* PC幅では、右に「結果の見本」を置く(右半分が空いて見えたため。2026年12月12日)。スマホでは出さない(最初の画面に、入口を残すため) */}
@@ -155,11 +155,11 @@ const diagButton =
         中身の、パーソナルジム。
       </p>
       <h1 class="font-jp-display mt-5 font-black">
-        <span class="block text-[clamp(22px,6.6vw,32px)] leading-[1.35] text-lp-muted md:text-[44px]">体は、鍛えた。肌も、整えた。</span>
-        <span class="mt-1 block text-[56px] leading-[1.1] md:text-[88px]">次は、中身。</span>
+        <span class="block text-[clamp(22px,6.6vw,32px)] leading-[1.35] text-lp-muted md:text-[44px] lg:text-[36px]">教わっていないだけ。</span>
+        <span class="mt-1 block text-[clamp(28px,8.6vw,40px)] leading-[1.15] md:text-[64px] lg:text-[clamp(44px,4.6vw,56px)]">だから、鍛えられる。</span>
       </h1>
       <p class="mt-6 max-w-[36em]">
-        <strong>仕事の考え方と伝え方を、1対1で鍛える</strong>サービスです。運動の施設ではありません。筋トレや美容を続けてきた方が、次に鍛える場所として作りました。
+        <strong>仕事の考え方と伝え方を、1対1で鍛える</strong>サービスです。運動の施設ではありません。仕事の進め方は、誰からも教わりません。だから、体のジムと同じやり方で鍛えます。
       </p>
       </div>
       <div class="hidden lg:block"><ResultSample /></div>
@@ -216,7 +216,8 @@ const diagButton =
 
 
       <p class:list={[groupLabel, 'mt-10']}>個人で通う方は、まず測るところから</p>
-      <ul id="home-doors" class="mt-3 grid scroll-mt-24 gap-12 md:grid-cols-2 md:gap-12">
+      <p class="font-jp-display mt-3 text-xl leading-[1.5] font-black md:text-2xl">体は、鍛えた。肌も、整えた。次は、中身。</p>
+      <ul id="home-doors" class="mt-5 grid scroll-mt-24 gap-12 md:grid-cols-2 md:gap-12">
         {doors.map((door) => (
           <li class="flex flex-col border-t border-lp-carbon pt-6">
             <p class={groupLabel}>{door.to}</p>
@@ -285,38 +286,14 @@ const diagButton =
       ))}
     </ul>
     <p class="mt-8">
-      性格の問題ではありません。<strong>鍛えていない部位が、あるだけです。</strong>
+      性格の問題ではありません。仕事の進め方を、誰からも教わっていないだけです。<strong>鍛えていない部位が、あるだけです。</strong>
+    </p>
+    <p class="mt-3">
+      <a href="/story/" class={textLink}>私たちがこの仕事をする理由を読む</a>
     </p>
   </HomeSection>
 
-  <!-- 主張は、ここに1つだけ置く。会社の「なぜ」(2026年12月22日 決定。docs/01_brand-guidelines.md §1b) -->
-  <section aria-labelledby="home-reframe-heading" class="bg-lp-deep py-16 text-lp-cream md:py-28">
-    <div class="mx-auto max-w-[1120px] px-5 lg:px-10">
-      <p class="flex items-end gap-4" aria-hidden="true">
-        <span class="font-display text-[44px] leading-[0.8] font-normal md:text-[56px]">02</span>
-        <span class="mb-0.5 h-px flex-1 bg-lp-cream/30"></span>
-        <span class="text-xs leading-none font-bold tracking-[0.2em] text-lp-cream/70">なぜ、やるのか</span>
-      </p>
-      <h2 id="home-reframe-heading" class="font-jp-display mt-10 text-[clamp(30px,8.6vw,44px)] leading-[1.2] font-black md:mt-14 md:text-[80px] md:leading-[1.14]">
-        できないのは、<span class="block text-brand-orange">教わっていないだけ。</span>
-      </h2>
-      <div class="mt-10 md:mt-14 md:grid md:grid-cols-[1fr_1fr] md:gap-16">
-        <p class="max-w-[30em] text-base/[1.9] text-lp-cream/85">
-          仕事の進め方は、誰からも教わりません。隣で見てくれる人も、いません。それなのに、できないと「能力がない」と言われます。その一言で人があきらめる場面を、減らしたい。私たちは、そう考えています。
-        </p>
-        <div class="mt-8 border-t border-lp-cream/30 pt-6 md:mt-0">
-          <p class="text-lg leading-[1.7] font-bold md:text-xl">
-            だから、鍛えられます。<span class="block">体と、同じやり方で。</span>
-          </p>
-          <p class="mt-4">
-            <a href="/story/" class="inline-flex min-h-11 items-center text-sm font-bold text-lp-cream underline underline-offset-4">私たちがこの仕事をする理由を読む</a>
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <HomeSection tone="cream" labelledby="home-menu-heading" no="03" label="メニュー" wide>
+  <HomeSection tone="cream" labelledby="home-menu-heading" no="02" label="メニュー" wide>
     <Fragment slot="title">測る。見てもらう。続ける。<span class="block">ジムと、同じやり方です</span></Fragment>
     <ol class="border-t border-lp-carbon">
       {menu.map((item, index) => (
@@ -349,7 +326,7 @@ const diagButton =
     </p>
   </HomeSection>
 
-  <HomeSection quiet tone="white" labelledby="home-voices-heading" no="04" label="先に鍛えた人" wide>
+  <HomeSection quiet tone="white" labelledby="home-voices-heading" no="03" label="先に鍛えた人" wide>
     <Fragment slot="title">先に鍛えた人が、<span class="block md:inline">気づいたこと</span></Fragment>
     <div class="max-w-[42em]">
       {lpVoices.map((voice) => (
@@ -363,7 +340,7 @@ const diagButton =
     <p class="mt-8 text-xs text-lp-muted">{VOICES_NOTE}</p>
   </HomeSection>
 
-  <HomeSection quiet tone="cream" labelledby="home-author-heading" no="05" label="担当する人" wide>
+  <HomeSection quiet tone="cream" labelledby="home-author-heading" no="04" label="担当する人" wide>
     <Fragment slot="title">トレーナーは、ひとりです</Fragment>
     <div class="md:grid md:grid-cols-[200px_1fr] md:items-start md:gap-10">
       <div class="flex items-end gap-5 md:block">
@@ -398,7 +375,7 @@ const diagButton =
     </div>
   </HomeSection>
 
-  <HomeSection quiet tone="white" labelledby="home-faq-heading" no="06" label="質問">
+  <HomeSection quiet tone="white" labelledby="home-faq-heading" no="05" label="質問">
     <Fragment slot="title">よくある質問</Fragment>
     <div class="border-t border-lp-carbon">
       {faqs.map((faq) => (
