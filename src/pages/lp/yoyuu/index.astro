@@ -438,9 +438,9 @@ const beforeAfter = [
           !slim && (
             <Fragment>
         <div class="mt-5 border-l-2 border-brand-orange pl-4">
-          <p class="font-bold text-lp-carbon">Before / After を、測れます</p>
+          <p class="font-bold text-lp-carbon">前回との差を、目安として見られます</p>
           <p class="mt-1 text-sm text-lp-muted">
-            今日の結果が、あなたの Before です。日を置いてもう一度測ると、5つの力ごとに、前回との差が出ます(同じ端末・同じブラウザで測った場合)。設問は毎回入れ替わるので、答えを覚えていても、点は上がりません。
+            日を置いてもう一度測ると、5つの力ごとに、前回との差が出ます(同じ端末・同じブラウザで測った場合)。1つの力は2問で測っているので、差は目安として見てください。設問は、毎回入れ替わります。
           </p>
         </div>
         <p class="mt-4 text-sm text-lp-muted">
@@ -508,7 +508,7 @@ const beforeAfter = [
           <div id="lp-diag-bar" class="h-full w-full origin-left bg-brand-orange transition-transform duration-300 ease-out"></div>
         </div>
         <h3 id="lp-diag-question" tabindex="-1" class="mt-6 min-h-[3.2em] text-[22px] leading-[1.45] font-bold md:text-2xl"></h3>
-        <p class="mt-2 text-sm text-lp-muted">直感で、ふだんの自分に近いほうをタップ。正解は、ありません。</p>
+        <p class="mt-2 text-sm text-lp-muted">直感で、ふだんの自分に近いほうをタップ。どちらも、まちがいではありません。</p>
         <div id="lp-diag-options" class="mt-5 grid grid-cols-2 gap-3"></div>
         <button
           type="button"
@@ -704,7 +704,7 @@ const beforeAfter = [
       ※考え方の型を当てはめた例です。受講した方の結果ではありません。
     </p>
     <p class="mt-8">
-      あなた自身の Before は、診断の数字で残せます。鍛えたあとに、もう一度測ってみてください。
+      あなた自身のいまの位置は、診断の数字で、目安として残せます。鍛えたあとに、もう一度測ってみてください。
     </p>
   </LpSection>
 
@@ -930,7 +930,7 @@ const beforeAfter = [
 
       <div class="mt-8 md:mt-0">
         <p>
-          玉岡です。富士通、ベイカレント、ベンチャー、NECと4社を渡り歩き、<strong>転職のたびに年収を上げてきました。</strong>いまは独立して、おかげさまで3期目です。
+          玉岡です。富士通、ベイカレント、ベンチャー、NECと4社を渡り歩き、<strong>転職のたびに年収を上げてきました。</strong>2024年12月に会社を設立し、おかげさまで3期目に入りました。
         </p>
         <p class="mt-4">
           独立したい。でも、どうすればいいか分からない。そのときに使ったのが、この5つの力でした。いまも、会社を経営するうえで使い続けています。
@@ -951,7 +951,7 @@ const beforeAfter = [
         <p class="mt-8 flex items-end gap-3 border-t border-lp-carbon/20 pt-5">
           <span class="font-display text-[56px] leading-[0.85] font-normal text-lp-carbon">32</span>
           <span class="text-sm leading-snug font-bold">
-            名<span class="block text-xs font-normal text-lp-muted">受講生(2026年10月時点)</span>
+            名<span class="block text-xs font-normal text-lp-muted">前身の「社外メンターサービス」の受講生(2026年10月時点)</span>
           </span>
         </p>
         <a
@@ -989,7 +989,7 @@ const beforeAfter = [
       <div class="mt-12 border-t border-lp-carbon/20 pt-6 text-left text-sm">
         <p>
           <strong class="mr-2 text-lp-accent">追伸</strong>
-          測る前に、ひとつだけ。誰の前で、いつもどおりに話せるようになりたいですか。いまの数字が、その Before になります。
+          測る前に、ひとつだけ。誰の前で、いつもどおりに話せるようになりたいですか。いまの数字が、その出発点の目安になります。
         </p>
         <p class="mt-3 text-right text-xs text-lp-muted">{SITE.companyName} 代表取締役 玉岡 諒太</p>
       </div>
@@ -1423,11 +1423,22 @@ const beforeAfter = [
       measureCanvas.height = Math.round((measureCanvas.width * 12) / 19);
       const labels = SKILLS.map((skill) => skill.name);
       const startedAt = performance.now();
+      // 結果は、かならず出す(2026年12月24日)。この演出は、画面の描画に合わせて進む。描画が止まる場面
+      // (ほかのアプリやタブへ移った・省電力・一部のアプリ内ブラウザ)では、ここで止まったままになる。時間でも打ち切る
+      let finished = false;
+      const finish = (): void => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(guard);
+        measureBox.hidden = true;
+        done();
+      };
+      const guard = setTimeout(finish, MEASURE_DURATION * 1000 + 600);
       const frame = (now: number): void => {
+        if (finished) return;
         const seconds = (now - startedAt) / 1000;
         if (seconds >= MEASURE_DURATION) {
-          measureBox.hidden = true;
-          done();
+          finish();
           return;
         }
         drawMeasuring(ctx, measureCanvas.width, measureCanvas.height, seconds, labels);
@@ -1459,7 +1470,7 @@ const beforeAfter = [
       const signed = (value: number): string => (value > 0 ? `+${value}` : value === 0 ? '±0' : `−${Math.abs(value)}`);
       const compare = previous
         ? `<p class="mt-2 text-xs text-lp-muted">前回(${esc(formatDay(previous.date))}) ${previous.total} → 今回 ${result.total}(${signed(result.total - previous.total)})</p>`
-        : '<p class="mt-2 text-xs text-lp-muted">この数字が、あなたの Before です。</p>';
+        : '<p class="mt-2 text-xs text-lp-muted">いまの位置の、目安です。</p>';
       // ----- 前回とくらべる(端末に前回の記録が残っている方だけ) -----
       // 30点は1問ぶんの差で、問いが変わっただけでも動く。60点の差だけを「変化」として印をつける
       const compareBlock = previous
@@ -1495,8 +1506,8 @@ const beforeAfter = [
         : restored
           ? ''
           : `<div class="mt-8 border-l-2 border-brand-orange pl-4">
-          <p class="font-bold text-lp-carbon">今日の数字が、あなたの Before です</p>
-          <p class="mt-1 text-sm text-lp-muted">鍛えたあとに、もう一度測ってください。ここに、5つの力ごとの「前回 → 今回」の差が出ます(同じ端末・同じブラウザで測った場合)。設問は毎回入れ替わるので、答えを覚えていても、点は上がりません。</p>
+          <p class="font-bold text-lp-carbon">この数字は、目安です</p>
+          <p class="mt-1 text-sm text-lp-muted">1つの力は2問で測っていて、点は40・70・100の3段階です。能力の判定ではありません。鍛えたあとにもう一度測ると、ここに、5つの力ごとの「前回 → 今回」の差が出ます(同じ端末・同じブラウザで測った場合)。差も、目安として見てください。</p>
         </div>`;
       if (!restored) save(result);
       clearProgress();
@@ -1688,7 +1699,7 @@ const beforeAfter = [
           <h3 id="lp-about-heading" class="mt-3 text-[26px] leading-[1.35] font-black text-lp-carbon"><span class="block">続け方は、もう</span><span class="block">体が知っている。</span></h3>
           <p class="mt-4"><span class="block">測る。プロに見てもらう。続ける。</span>同じやり方で、仕事の中身を鍛えるのが、「${esc(card.dataset.service ?? '')}」です。</p>
           <ol class="mt-5 border-t border-lp-carbon/20">
-            <li class="grid grid-cols-[2.5rem_1fr] gap-3 border-b border-lp-carbon/20 py-4"><span class="font-display text-2xl leading-none font-normal text-brand-orange" aria-hidden="true">01</span><span><strong class="block text-lp-carbon">数字から、始める。</strong><span class="mt-1 block text-sm">いま出た${result.total}点が、あなたの Before です。</span></span></li>
+            <li class="grid grid-cols-[2.5rem_1fr] gap-3 border-b border-lp-carbon/20 py-4"><span class="font-display text-2xl leading-none font-normal text-brand-orange" aria-hidden="true">01</span><span><strong class="block text-lp-carbon">数字から、始める。</strong><span class="mt-1 block text-sm">いま出た${result.total}点が、出発点の目安です。</span></span></li>
             <li class="grid grid-cols-[2.5rem_1fr] gap-3 border-b border-lp-carbon/20 py-4"><span class="font-display text-2xl leading-none font-normal text-brand-orange" aria-hidden="true">02</span><span><strong class="block text-lp-carbon">鍛える場所に、迷わない。</strong><span class="mt-1 block text-sm"><span class="whitespace-nowrap">次に鍛える1か所は、</span><span class="whitespace-nowrap">「${esc(grow.name)}」です。</span></span></span></li>
             <li class="grid grid-cols-[2.5rem_1fr] gap-3 border-b border-lp-carbon/20 py-4"><span class="font-display text-2xl leading-none font-normal text-brand-orange" aria-hidden="true">03</span><span><strong class="block text-lp-carbon">教材は、あなたの明日の仕事。</strong><span class="mt-1 block text-sm">型を教え、資料や話し方を、その場で一緒に直します。</span></span></li>
           </ol>

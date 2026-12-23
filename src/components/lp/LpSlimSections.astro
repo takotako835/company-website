@@ -32,7 +32,8 @@ const goalSteps = [
   { step: plans[0].name, span: plans[0].stage, goal: plans[0].goal },
   { step: plans[1].name, span: plans[1].stage, goal: plans[1].goal },
 ];
-// 受講した方の例(ご本人の同意済み・匿名で載せる。2026年12月23日 代表に確認)。個人の例で、結果の約束ではない
+// 受講した方の例(ご本人の同意済み・匿名で載せる。2026年12月23日 代表に確認)。個人の例で、結果の約束ではない。
+// 2名とも、いまのコースではなく、前身の「社外メンターサービス」を受けた方(2026年12月24日 代表に確認)。見出しと注記に、そう書く
 const woman = { who: '30代・女性', before: '家庭も仕事も大事にしたい。でも、どう抜け出せばいいか、分からない。', after: '転職し、家庭と仕事を両立。' };
 const man = { who: '30代・男性', before: '転職したばかり。どう動けばいいか分からず、焦っていた。', after: '強みと次の一手がはっきりし、周りから頼られるように。' };
 const cases = [woman, man];
@@ -69,7 +70,7 @@ const cases = [woman, man];
       ))
     }
   </ol>
-  <h3 class="mt-12 text-lg font-bold">受講した方の例</h3>
+  <h3 class="mt-12 text-lg font-bold">前身のサービスを受けた方の例</h3>
   <ul class="mt-4 grid gap-3 md:grid-cols-2">
     {
       cases.map((item) => (
@@ -82,7 +83,7 @@ const cases = [woman, man];
       ))
     }
   </ul>
-  <p class="mt-3 text-xs text-lp-muted">※めざす状態と、個人の例です。同じ変化を、お約束するものではありません。</p>
+  <p class="mt-3 text-xs text-lp-muted">※例は、いまのコースの前身にあたる「社外メンターサービス」を受けた方のものです。めざす状態と、個人の例で、同じ変化をお約束するものではありません。</p>
   <!-- 誰が見るのかと、これまでの数を、ここで1度だけ見せる(顔と数字が、たたんだ中にしか無かったため。2026年12月24日)。
        数字は brief §6 のもの。母数を必ず添える -->
   <div class="mt-8 flex items-center gap-4 border-t border-lp-carbon/20 pt-6 md:justify-center">
@@ -91,7 +92,7 @@ const cases = [woman, man];
       <p class="font-bold">
         見るのは、代表ひとりです。<a href="#lp-author-heading" class="whitespace-nowrap underline underline-offset-4">玉岡 諒太のこと</a>
       </p>
-      <p class="mt-1 text-lp-muted">これまでの受講は32名(2026年10月時点)。アンケートに答えた30名中30名が、「価値があった」以上と回答しています。</p>
+      <p class="mt-1 text-lp-muted">前身の「社外メンターサービス」は、32名が受講しました(2026年10月時点)。アンケートに答えた30名中30名が、「価値があった」以上と回答しています。</p>
     </div>
   </div>
   <div class="mx-auto mt-10 max-w-[420px]">
