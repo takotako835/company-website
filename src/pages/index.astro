@@ -62,7 +62,9 @@ const menu = [
     gym: 'パーソナルトレーニング',
     name: '1対1のコース',
     meta: '講座 全4回+隔週の1on1',
-    body: '題材は、あなたの実際の仕事です。続けたい方だけが進みます。コースは3つで、料金はサービスのページに載せています。',
+    body: '題材は、あなたの実際の仕事です。続けたい方だけが進みます。コースは、3つです。',
+    // コース3つの違いを、1行ずつ見せる(2026年12月24日 ユーザー決定)。名前・期間・めざす状態だけ。料金は、ここには出さない
+    plans: true,
   },
 ];
 
@@ -299,6 +301,26 @@ const diagButton =
             <p class="mt-1 text-xs font-bold text-lp-muted">{item.meta}</p>
           </div>
           <p class="col-start-2 mt-3 text-base/[1.8] text-lp-muted md:col-start-3 md:mt-0">{item.body}</p>
+          {'plans' in item && (
+            <div class="col-start-2 mt-4 md:col-end-4 md:mt-6">
+              {/* コース3つの違い。文は yoyuuPlans.ts の「めざす状態」(サービスのページ・広告LPと同じ文)。料金は、よくある質問とサービスのページに置く。
+                  パソコンでは、上の行と同じ列の幅(230px と残り)にそろえ、めざす状態を1行で読めるようにする */}
+              <ul class="border-t border-lp-carbon/20">
+                {PLANS.map((plan) => (
+                  <li class="border-b border-lp-carbon/20 py-3 md:grid md:grid-cols-[230px_1fr] md:items-baseline md:gap-x-6">
+                    <p class="flex items-baseline gap-x-3">
+                      <span class="text-base font-bold whitespace-nowrap">{plan.name}</span>
+                      <span class="text-xs font-bold whitespace-nowrap text-lp-muted">{plan.stage}</span>
+                    </p>
+                    <p class="mt-1 text-sm/[1.7] md:mt-0 md:text-base/[1.7]">{plan.goal}</p>
+                  </li>
+                ))}
+              </ul>
+              <p class="mt-2">
+                <a href="/services/#plans" class={textLink}>料金と、くわしい内容を見る</a>
+              </p>
+            </div>
+          )}
         </li>
       ))}
     </ol>
