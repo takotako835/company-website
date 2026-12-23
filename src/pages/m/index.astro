@@ -149,7 +149,7 @@ const minutes = 6;
       LONG_CHANGE_THRESHOLD,
       LONG_LENGTH,
       LONG_ROUNDS,
-      FORM_VERSION,
+      LONG_FORM_VERSION,
       buildLongForm,
       isValidLongForm,
       itemById,
@@ -456,7 +456,7 @@ const minutes = 6;
         <p class="mt-2 text-xs text-lp-muted">20問の回答にもとづく目安です。能力や評価を決めるものでは、ありません。</p>`;
       show('m-result', 'm-result-h');
 
-      const payload = { rid: newRid(), source: 'member', ver: String(FORM_VERSION), code, items, ms: timer.total() };
+      const payload = { rid: newRid(), source: 'member', ver: String(LONG_FORM_VERSION), code, items, ms: timer.total() };
       const send = async (): Promise<boolean> => (await postDiag('result', payload))?.ok === true;
       const note = $('m-save-note');
       let saved = await send();

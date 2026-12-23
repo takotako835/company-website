@@ -432,9 +432,9 @@ const beforeAfter = [
         >
           <div id="lp-diag-bar" class="h-full w-full origin-left bg-brand-orange transition-transform duration-300 ease-out"></div>
         </div>
-        <h3 id="lp-diag-question" tabindex="-1" class="mt-6 text-lg font-bold md:text-xl"></h3>
-        <p class="mt-2 text-sm text-lp-muted">正解を当てる問いではありません。ふだんの自分に、いちばん近いものを選んでください。</p>
-        <div id="lp-diag-options" class="mt-6 grid gap-3"></div>
+        <h3 id="lp-diag-question" tabindex="-1" class="mt-6 min-h-[3.2em] text-[22px] leading-[1.45] font-bold md:text-2xl"></h3>
+        <p class="mt-2 text-sm text-lp-muted">直感で、ふだんの自分に近いほうをタップ。正解は、ありません。</p>
+        <div id="lp-diag-options" class="mt-5 grid grid-cols-2 gap-3"></div>
         <button
           type="button"
           id="lp-diag-back"
@@ -520,6 +520,13 @@ const beforeAfter = [
         <span class="block text-lp-carbon/55">度胸でも、トーク術でもない。</span>
         <span class="block">話の構造が、見えているだけ。</span>
       </p>
+      <!-- ここから下は、たたんで置く(2026年12月23日。文は消さない。読みたい方だけが開く) -->
+      <details class="lp-fold group mt-10">
+        <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 border-y border-lp-carbon/20 py-3 font-bold [&::-webkit-details-marker]:hidden">
+          <span>なぜ、鍛えられるのか<span class="mt-0.5 block text-xs text-lp-muted">5つの力と、仕事が進む順番</span></span>
+          <span class="flex-none text-xl font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
+        </summary>
+        <div>
       <p class="mt-8 opacity-95">
         落ち着いて見える人は、いま何の話をしているのか、結論は何か、どこが詰まっているのかが見えています。だから、相手が誰でも慌てません。
       </p>
@@ -559,6 +566,8 @@ const beforeAfter = [
       <p class="mt-8 opacity-95">
         外見を続けてきた方は、「決めて、続ける」力をすでに持っていることが多いようです。同じやり方で、中身も鍛えていけます。
       </p>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -665,7 +674,7 @@ const beforeAfter = [
   </div>
 
   <!-- 講座 全4回の中身(補足)。見出しと1行だけ。実際の講座と同じ順番 -->
-  <LpSection quiet wide tone="white" labelledby="lp-sessions-heading" no="05" label="講座 全4回">
+  <LpSection quiet wide fold hint="第1回のワークの例と、4回の中身" tone="white" labelledby="lp-sessions-heading" no="05" label="講座 全4回">
     <Fragment slot="title">講座は全4回。<span class="block">題材は、あなたの実際の仕事です</span></Fragment>
     <p>中身は、代表が「maido!勉強会」で教えてきた内容がもとです。第1回は、身近な作業を分けるところから始まります。たとえば、こういう問いです。</p>
 
@@ -748,7 +757,7 @@ const beforeAfter = [
   </LpSection>
 
   <!-- コース(3つ)と料金(補足)。お勧めの1つだけを箱で強く、ほかの2つは罫線の行で静かに。申込ボタンは付けない -->
-  <LpSection quiet wide tone="chalk" labelledby="lp-plans-heading" no="06" label="コース">
+  <LpSection quiet wide fold hint={`${PLANS.map((plan) => `${plan.name.replace('コース', '')} ${formatYen(plan.price)}円`).join('・')}(税込)`} tone="chalk" labelledby="lp-plans-heading" no="06" label="コース">
     <Fragment slot="title">鍛え方は、<span class="whitespace-nowrap">3つから選べます</span></Fragment>
     <p>
       順番は、診断 → 個別相談({consultPriceLabel()}・体験)→ 続けたい方だけ、コース。すべて1対1で、グループはありません。人前では出しにくい話を、そのまま材料にするためです。
@@ -921,9 +930,9 @@ const beforeAfter = [
       rel="noopener"
       data-track="cta_line_click"
       data-loc="lp_yoyuu_sticky"
-      class="block rounded-full bg-line-green py-3.5 text-center font-bold text-lp-ink"
+      class="lp-line-btn"
     >
-      伸ばし方の続きを、LINEで受け取る
+      <Fragment set:html={`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.6 1.6 4.9 4 6.3-.2.9-.7 2.3-1.5 3.2 1.9-.2 3.6-1 4.8-1.9.9.2 1.8.3 2.7.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg>`} /><span>伸ばし方の続きを、LINEで受け取る</span><Fragment set:html={`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`} />
     </a>
   </div>
 
@@ -945,7 +954,7 @@ const beforeAfter = [
       buildForm,
       isValidForm,
       itemById,
-      optionsOf,
+      twoOptions,
       powersOf,
       type FormItem,
       type SkillId,
@@ -1068,8 +1077,9 @@ const beforeAfter = [
     const optionsEl = document.getElementById('lp-diag-options')!;
     const backButton = document.getElementById('lp-diag-back')!;
     let locked = false;
+    // 2択(2026年12月23日)。大きい札を左右に2枚。読む字を減らして、直感で押せるようにする
     const optionClass =
-      'min-h-14 cursor-pointer rounded-md border border-lp-carbon bg-white px-4 py-3 text-left font-bold transition-colors duration-200 hover:border-lp-carbon hover:bg-lp-chalk aria-pressed:border-lp-carbon aria-pressed:bg-lp-carbon aria-pressed:text-white';
+      'flex min-h-[112px] cursor-pointer items-center justify-center rounded-md border-2 border-lp-carbon bg-white px-2 py-4 text-center text-base leading-[1.6] font-bold transition-[background-color,color,transform] duration-150 hover:bg-lp-chalk active:scale-[0.97] aria-pressed:bg-lp-carbon aria-pressed:text-white';
     const secondaryClass =
       'flex min-h-12 cursor-pointer items-center justify-center rounded-md border border-lp-carbon bg-white px-2 py-3 text-center text-sm font-bold whitespace-nowrap text-lp-carbon transition-colors duration-200 hover:bg-lp-chalk';
 
@@ -1081,14 +1091,17 @@ const beforeAfter = [
       cheerEl.textContent = cheer(done, total);
       progress.setAttribute('aria-valuenow', String(done));
       bar.style.transform = `scaleX(${done / total})`;
-      questionEl.textContent = question.text;
+      questionEl.textContent = question.ask ?? question.text;
       // 戻ってきたときは、前に選んだ答えに印をつけておく
-      const options = optionsOf(question, 'yoyuu');
+      const options = twoOptions(question);
       optionsEl.innerHTML = item.order
         .map((index) => options[index]!)
         .map(
           ([label, point]) =>
-            `<button type="button" class="${optionClass}" data-point="${point}" aria-pressed="${answers[current] === point}">${esc(label)}</button>`,
+            `<button type="button" class="${optionClass}" data-point="${point}" aria-pressed="${answers[current] === point}"><span>${label
+              .split('|')
+              .map((line) => `<span class="block whitespace-nowrap">${esc(line)}</span>`)
+              .join('')}</span></button>`,
         )
         .join('');
       locked = false;
@@ -1331,7 +1344,7 @@ const beforeAfter = [
         ? `<p class="mt-2 text-xs text-lp-muted">前回(${esc(formatDay(previous.date))}) ${previous.total} → 今回 ${result.total}(${signed(result.total - previous.total)})</p>`
         : '<p class="mt-2 text-xs text-lp-muted">この数字が、あなたの Before です。</p>';
       // ----- 前回とくらべる(端末に前回の記録が残っている方だけ) -----
-      // 15点は1問ぶんの差で、問いが変わっただけでも動く。30点以上の差だけを「変化」として印をつける
+      // 30点は1問ぶんの差で、問いが変わっただけでも動く。60点の差だけを「変化」として印をつける
       const compareBlock = previous
         ? `<div class="mt-8 border-y border-lp-carbon/20 py-5">
           <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">前回とくらべる</p>
@@ -1359,8 +1372,8 @@ const beforeAfter = [
               }).join('')}
             </tbody>
           </table>
-          <p class="mt-3 text-xs text-lp-muted">図の点線が、前回(${esc(formatDay(previous.date))})です。1つの力は2問で測っているので、15点の差は1問ぶんで、誤差の範囲です。30点以上の差に、印をつけています。</p>
-          <p class="mt-1 text-xs text-lp-muted">${previous.v < FORM_VERSION ? '前回は、以前の設問での結果です。いまの設問は、どれが高い点の答えかが分かりにくいので、点数は前回より下がりやすくなっています。' : '設問は、毎回入れ替わります。今回も、前回と違う問いを出しました。答えを覚えていても、点が上がらないようにするためです。'}</p>
+          <p class="mt-3 text-xs text-lp-muted">図の点線が、前回(${esc(formatDay(previous.date))})です。1つの力は2問で測っているので、30点の差は1問ぶんで、誤差の範囲です。60点の差に、印をつけています。</p>
+          <p class="mt-1 text-xs text-lp-muted">${previous.v < FORM_VERSION ? '前回は、以前の設問(3択)での結果です。いまは2択で、点数の刻みが違います(40・70・100点)。差は、目安として見てください。' : '設問は、毎回入れ替わります。今回も、前回と違う問いを出しました。答えを覚えていても、点が上がらないようにするためです。'}</p>
         </div>`
         : restored
           ? ''
@@ -1394,8 +1407,10 @@ const beforeAfter = [
           </div>
         </div>`;
       const consult = esc(card.dataset.consult ?? '');
-      const lineClass =
-        'block rounded-full bg-line-green px-6 py-4 text-center font-bold text-lp-ink shadow-[0_1px_10px_rgba(6,199,85,0.28)] transition-opacity duration-200 hover:opacity-90';
+      // LINEのボタン。形は global.css の .lp-line-btn(吹き出しの印・右向きの矢印・下の段)。2026年12月23日
+      const lineClass = 'lp-line-btn';
+      const lineIcon = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.6 1.6 4.9 4 6.3-.2.9-.7 2.3-1.5 3.2 1.9-.2 3.6-1 4.8-1.9.9.2 1.8.3 2.7.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg>';
+      const lineChev = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 
       // ----- 五角形のレーダー図 -----
       // 軸の並びは、いちばん長い名前(コミュニケーション力)が真上に来るようにする(左右に置くと、スマホ幅で切れるため)。
@@ -1584,13 +1599,12 @@ const beforeAfter = [
           <ol class="mt-1">
             ${pointRow(1, '伸ばすところ', esc(words.growHeading), pointLink('#lp-r-grow', '伸ばすところを、くわしく見る'))}
             ${pointRow(2, '明日からの一歩', esc(grow.step1), '')}
-            ${pointRow(3, '次の一歩', '続きの2つとPDFを、LINEで受け取れます。', pointLink('#lp-r-line', '受け取り方を見る'))}
           </ol>
         </section>`;
       const howToRead = `<details class="group mt-4 rounded-md border border-lp-carbon/20 bg-white px-4 text-sm">
           <summary class="flex min-h-11 cursor-pointer items-center font-bold text-lp-carbon">結果の見方<span class="ml-auto font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span></summary>
           <dl class="grid gap-3 pb-4 text-lp-muted">
-            <div><dt class="font-bold text-lp-carbon">点数</dt><dd>1つの力は40〜100点、合計は200〜500点です。1つの力を2問で測るので、15点の差は1問ぶんです。30点以上の差を、変化の目安にしてください。</dd></div>
+            <div><dt class="font-bold text-lp-carbon">点数</dt><dd>1つの力は40〜100点、合計は200〜500点です。1つの力を2問・2択で測るので、点数は40・70・100点の3段階です。30点の差は、1問ぶんです。</dd></div>
             <div><dt class="font-bold text-lp-carbon">図</dt><dd>五角形が外に広いほど、その力をふだん使えています。形のへこんだところが、伸ばすところです。</dd></div>
             <div><dt class="font-bold text-lp-carbon">タイプ</dt><dd>5つの力のうち、点の高い力で決まります。性格を表すものではありません。</dd></div>
             <div><dt class="font-bold text-lp-carbon">位置づけ</dt><dd>ご自身の回答だけにもとづく目安です。ほかの人との比較や、能力の判定ではありません。統計での検証は、まだ行っていません。</dd></div>
@@ -1630,20 +1644,22 @@ const beforeAfter = [
           ${compare}
         </div>
         ${points}
-        <div class="mt-8">${radar}</div>
+        <div class="mx-auto mt-5 max-w-[420px]">
+          <a href="${lineUrl}" target="_blank" rel="noopener" data-track="cta_line_click" data-loc="lp_yoyuu_result_top" class="js-result-line ${lineClass}">
+            ${lineIcon}<span>伸ばし方を、LINEで受け取る<small>無料・7日間メニューのPDFつき</small></span>${lineChev}
+          </a>
+        </div>
+        ${lineSteps}
+
+        <details id="lp-r-more" class="group mt-6 border-y border-lp-carbon/20">
+          <summary data-track="lp_diag_more" class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 font-bold text-lp-carbon [&::-webkit-details-marker]:hidden"><span>くわしい結果を見る<span class="mt-0.5 block text-xs font-bold text-lp-muted">5つの力の図・よいところ・伸ばし方</span></span><span class="flex-none text-xl font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span></summary>
+          <div class="pb-8">
+        <div class="mt-4">${radar}</div>
         <ul class="mt-4 grid gap-2">${legend}</ul>
         ${howToRead}
         ${compareBlock}
         ${words.tieNote ? `<p class="mt-2 text-xs text-lp-muted">${esc(words.tieNote)}</p>` : ''}
 
-        <div class="mx-auto mt-6 max-w-[420px]">
-          <a href="${lineUrl}" target="_blank" rel="noopener" data-track="cta_line_click" data-loc="lp_yoyuu_result_top" class="js-result-line ${lineClass}">
-            <span class="block whitespace-nowrap">伸ばし方を、LINEで受け取る</span>
-            <span class="mt-0.5 block text-xs font-bold whitespace-nowrap">無料・7日間メニューのPDFつき</span>
-          </a>
-        </div>
-        <p class="mx-auto mt-3 max-w-[420px] text-center text-sm text-lp-muted">よいところと伸ばすところは、この下に続きます。</p>
-        ${lineSteps}
 
         <p class="mt-10 border-t border-lp-carbon/20 pt-6 text-sm text-lp-muted">ここまでは、ちょっとした遊びです。ここからが本題です。</p>
 
@@ -1677,12 +1693,15 @@ const beforeAfter = [
 
         ${about}
 
+        ${consultBlock}
+          </div>
+        </details>
+
         ${gift}
 
         <div id="lp-r-line" class="mx-auto mt-8 max-w-[420px] scroll-mt-24">
           <a href="${lineUrl}" target="_blank" rel="noopener" data-track="cta_line_click" data-loc="lp_yoyuu_result" class="js-result-line ${lineClass}">
-            <span class="block whitespace-nowrap">続きとPDFを、LINEで受け取る</span>
-            <span class="mt-0.5 block text-xs font-bold whitespace-nowrap">無料・送信するだけ</span>
+            ${lineIcon}<span>続きとPDFを、LINEで受け取る<small>無料・送信するだけ</small></span>${lineChev}
           </a>
         </div>
         <p class="mx-auto mt-3 max-w-[420px] text-center text-sm text-lp-muted">LINEが開きます。「${esc(diagLineMessage(grow))}」と入力済みなので、送信するだけです。</p>
@@ -1700,14 +1719,20 @@ const beforeAfter = [
         <p id="lp-diag-ics-note" class="mx-auto mt-2 max-w-[420px] text-xs text-lp-muted" aria-live="polite"></p>
         <p id="lp-diag-pdf-note" class="mx-auto mt-2 max-w-[420px] text-xs text-lp-muted" aria-live="polite"></p>
 
-        ${consultBlock}
-
         ${attrBlock}
 
         <div class="mt-10 rounded-md bg-lp-chalk px-6 py-2"><p class="pt-4 text-xs font-bold tracking-[0.2em] text-lp-muted">よくある質問</p>${faq}</div>
         <p class="mt-4 text-xs text-lp-muted"><a href="/lp/method/" target="_blank" rel="noopener" class="font-bold underline underline-offset-4">診断の作り方</a>を、公開しています。※あなたの回答だけにもとづく目安です。ほかの人との比較や、能力の判定ではありません。5つの力は、当社の講座で扱っている内容にもとづいています。</p>
         <button type="button" id="lp-diag-share" class="mt-2 inline-flex min-h-11 cursor-pointer items-center text-sm font-bold text-lp-muted underline underline-offset-4" data-text="${esc(words.shareText)}">友だちにも、測ってもらう</button>
       `;
+
+      // 「くわしい結果」の中へ飛ぶリンクは、先に開いてから移る
+      const more = resultBox.querySelector<HTMLDetailsElement>('#lp-r-more');
+      resultBox.querySelectorAll<HTMLAnchorElement>('a[href="#lp-r-grow"]').forEach((link) =>
+        link.addEventListener('click', () => {
+          if (more) more.open = true;
+        }),
+      );
 
       quiz.hidden = true;
       resultBox.hidden = false;

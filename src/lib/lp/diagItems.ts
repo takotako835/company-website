@@ -27,7 +27,12 @@ export interface Question {
   id: string;
   skill: SkillId;
   text: string;
-  /** [選択肢, 点数(3・2・1)]。画面では毎回並びを入れ替える */
+  /** 2択の版で出す、短い問い(書かなければ text を出す) */
+  ask?: string;
+  /** 2択の版で出す、短い言葉の選択肢。[3点の動き方, 1点の動き方]。どちらも、現場でふつうにある動き方にする。
+   *  「|」は、札の中で行を分ける位置。1行は7字まで(スマホの札の幅に収めるため) */
+  two: [string, string];
+  /** [選択肢, 点数(3・2・1)]。長い版(受講する方の測定)で出す。画面では毎回並びを入れ替える */
   options: [string, number][];
   /** 冗談の選択肢(あれば、たまに4つ目として出す。1点) */
   joke?: string;
@@ -46,8 +51,25 @@ export function optionsOf(question: Question, variant: 'yoyuu' | 'suhada' = 'yoy
   return joke ? [...question.options, [joke, 1]] : question.options;
 }
 
-/** 設問を変えたら上げる(端末に残した前回の記録と、集計の両方で、版を見分けるため) */
-export const FORM_VERSION = 2;
+/**
+ * 2択の版(広告LPの診断。2026年12月23日・ユーザー決定)。
+ * 3〜4択だと、読む字が多く、迷って途中でやめやすい。直感で答えられるよう、短い言葉の2択にした。
+ *   - 選択肢は [3点の動き方, 1点の動き方]。左右の並びは、毎回入れ替える
+ *   - 冗談の選択肢は、出さない(3つ目があると、2択にならないため)
+ *   - 1つの力は2問なので、点数は 40・70・100 の3段階になる(前の版は5段階)。同点が増える
+ *   - 長い版(受講する方の20問)は、これまでどおり3択
+ */
+export function twoOptions(question: Question): [string, number][] {
+  return [
+    [question.two[0], 3],
+    [question.two[1], 1],
+  ];
+}
+
+/** 設問を変えたら上げる(端末に残した前回の記録と、集計の両方で、版を見分けるため)。3 = 2択の版(2026年12月23日) */
+export const FORM_VERSION = 3;
+/** 長い版(受講する方の測定)の版。3択のままなので、上げていない */
+export const LONG_FORM_VERSION = 2;
 
 export const ITEM_POOL: Question[] = [
   // ----- 目標設定力: 動く前に、期限と「どうなっていれば合格か」を決める -----
@@ -55,6 +77,8 @@ export const ITEM_POOL: Question[] = [
     id: 'goal-1',
     skill: 'goal',
     text: '金曜の17時。上司から「月曜の朝までに、この資料を直しておいて」と言われた。',
+    ask: '金曜の17時。「月曜の朝までに、直しておいて」と言われた。',
+    two: ['どこまで直すか|聞く', '全体を|見直す'],
     options: [
       ['「どこを、どの程度まで直せば足りますか」と、その場で聞く', 3],
       ['指摘されそうな点を3つ予想してから、直し始める', 2],
@@ -65,6 +89,7 @@ export const ITEM_POOL: Question[] = [
     id: 'goal-2',
     skill: 'goal',
     text: '上司から「この件、いい感じに進めといて」と言われた。',
+    two: ['使い道と期限を|聞く', 'ほめられた形に|寄せる'],
     options: [
       ['「来週の会議で使う想定で合っていますか」と、使い道と期限を確かめる', 3],
       ['半日でたたき台を作り、早めに見せて反応を見る', 2],
@@ -77,6 +102,7 @@ export const ITEM_POOL: Question[] = [
     id: 'goal-3',
     skill: 'goal',
     text: '「来月から、後輩の育成を担当して」と言われた。',
+    two: ['3か月後の姿を|決める', '教える順番を|組む'],
     options: [
       ['「3か月後に、何ができていれば成功か」を、上司と決める', 3],
       ['後輩と1対1で話し、本人の希望を聞く', 2],
@@ -87,6 +113,8 @@ export const ITEM_POOL: Question[] = [
     id: 'goal-4',
     skill: 'goal',
     text: '忙しい1週間が終わった。何が進んだのかは、はっきりしない。来週に向けて。',
+    ask: '忙しい1週間が終わった。来週に向けて。',
+    two: ['来週の合格を|1つ書く', '空き時間を|押さえる'],
     options: [
       ['来週の終わりに「これができていれば合格」と言えることを、1つ書く', 3],
       ['今週やったことを書き出して、時間の使い方を振り返る', 2],
@@ -98,6 +126,8 @@ export const ITEM_POOL: Question[] = [
     id: 'analysis-1',
     skill: 'analysis',
     text: '先月より成果が落ちた。まず何をしますか。',
+    ask: '先月より、成果が落ちた。',
+    two: ['数字を分けて|探す', '変えたことを|元に戻す'],
     options: [
       ['数字を相手別・週別に分けて、どこで落ちたのかを探す', 3],
       ['うまくいっている同僚に、やり方の違いを聞く', 2],
@@ -110,6 +140,8 @@ export const ITEM_POOL: Question[] = [
     id: 'analysis-2',
     skill: 'analysis',
     text: '明日の会議で「現場から不満が出ています」と報告する。その前に。',
+    ask: '「現場から不満が出ています」と、報告する前に。',
+    two: ['誰から何件か|数える', '対策の案を|添える'],
     options: [
       ['誰から・何件・いつ出たのかを、数えておく', 3],
       ['強く言っていた2〜3人の話を、具体的にまとめておく', 2],
@@ -120,6 +152,7 @@ export const ITEM_POOL: Question[] = [
     id: 'analysis-3',
     skill: 'analysis',
     text: 'お客様から「最近、対応が遅いですね」と言われた。',
+    two: ['かかった日数を|調べる', 'まずお詫びして|急ぐ'],
     options: [
       ['直近の対応を見返し、どの件で何日かかったのかを確かめる', 3],
       ['担当したメンバーに、事情を聞いて回る', 2],
@@ -130,6 +163,8 @@ export const ITEM_POOL: Question[] = [
     id: 'analysis-4',
     skill: 'analysis',
     text: '新しい施策を提案したい。上司は慎重な人だ。',
+    ask: '慎重な上司に、新しい施策を提案したい。',
+    two: ['自社の数字で|差を示す', '効果の見込みを|厚く書く'],
     options: [
       ['自社のいまの数字を調べ、どこに差があるのかを示す', 3],
       ['他社の成功事例を集めて、資料に入れる', 2],
@@ -141,6 +176,8 @@ export const ITEM_POOL: Question[] = [
     id: 'strategy-1',
     skill: 'strategy',
     text: 'やることが10個ある。時間は半分しかない。',
+    ask: 'やることが10個。時間は半分しかない。',
+    two: ['2〜3個に|絞る', '早く終わる|ものから'],
     options: [
       ['効果の大きい2〜3個に絞り、残りはやらないと決める', 3],
       ['優先順位をつけて、上から順に片づける', 2],
@@ -153,6 +190,8 @@ export const ITEM_POOL: Question[] = [
     id: 'strategy-2',
     skill: 'strategy',
     text: '新しい仕事を任された。最初の30分で何をしますか。',
+    ask: '新しい仕事を任された。最初の30分。',
+    two: ['進め方を2案|比べる', '関係者に|まず相談'],
     options: [
       ['ゴールから逆算して、進め方の案を2つ出して比べる', 3],
       ['過去の似た資料を探して、進め方を参考にする', 2],
@@ -163,6 +202,8 @@ export const ITEM_POOL: Question[] = [
     id: 'strategy-3',
     skill: 'strategy',
     text: 'すでに手いっぱいのところに、別の部署から頼まれごとが来た。',
+    ask: '手いっぱいなのに、別の部署から頼まれた。',
+    two: ['止めるか断るか|決める', '引き受けて|合間に進める'],
     options: [
       ['いまの仕事と比べて、どれかを止めるか、断るかを決める', 3],
       ['いまの仕事の期限を伝えたうえで、いつならできるかを答える', 2],
@@ -173,6 +214,8 @@ export const ITEM_POOL: Question[] = [
     id: 'strategy-4',
     skill: 'strategy',
     text: '半年かけた取り組みが、思ったほど成果につながっていない。',
+    ask: '半年続けた取り組みの成果が、出ていない。',
+    two: ['やめる条件を|決めて試す', 'もう一段|力を入れる'],
     options: [
       ['続ける条件とやめる条件を決めて、あと1か月だけ試す', 3],
       ['やり方を少し変えて、様子を見る', 2],
@@ -184,6 +227,7 @@ export const ITEM_POOL: Question[] = [
     id: 'solve-1',
     skill: 'solve',
     text: '同じミスが3回続いた。',
+    two: ['手順そのものを|変える', '本人と注意点を|確かめる'],
     options: [
       ['ミスが起きるまでの手順をたどり、手順そのものを変える', 3],
       ['チェックする人を、1人増やす', 2],
@@ -196,6 +240,8 @@ export const ITEM_POOL: Question[] = [
     id: 'solve-2',
     skill: 'solve',
     text: 'プロジェクトが遅れている。原因は5つありそうだ。',
+    ask: 'プロジェクトが遅れている。原因は5つありそうだ。',
+    two: ['いちばん効く|1つに集中', '全員の時間を|増やす'],
     options: [
       ['いちばん遅れに効いている1つを見つけ、そこに集中する', 3],
       ['5つそれぞれに担当を決めて、対策を打つ', 2],
@@ -206,6 +252,7 @@ export const ITEM_POOL: Question[] = [
     id: 'solve-3',
     skill: 'solve',
     text: 'チームの残業が、なかなか減らない。',
+    two: ['1週間、時間を|記録する', '各自に工夫|してもらう'],
     options: [
       ['何に時間がかかっているかを1週間記録し、いちばん長い作業を見直す', 3],
       ['定時で帰る曜日を決めて、全員で守る', 2],
@@ -216,6 +263,8 @@ export const ITEM_POOL: Question[] = [
     id: 'solve-4',
     skill: 'solve',
     text: 'お客様からのクレームに、対応し終えた。そのあと。',
+    ask: 'クレームの対応が、終わった。そのあと。',
+    two: ['やり方を|1か所変える', 'お客様に|もう一度連絡'],
     options: [
       ['起きた流れを最初からたどり、やり方を1か所変える', 3],
       ['経緯をまとめてチームに共有し、注意を呼びかける', 2],
@@ -227,6 +276,7 @@ export const ITEM_POOL: Question[] = [
     id: 'comm-1',
     skill: 'comm',
     text: '部長に「で、結論は?」と言われた。',
+    two: ['結論と理由を|言い直す', '背景から短く|説明する'],
     options: [
       ['「結論はAです。理由は2つあります」と言い直す', 3],
       ['要点を3つに絞って、もう一度説明する', 2],
@@ -237,6 +287,7 @@ export const ITEM_POOL: Question[] = [
     id: 'comm-2',
     skill: 'comm',
     text: '自分の案に、先輩が反対してきた。',
+    two: ['気になる点を|聞く', '根拠を足して|説明する'],
     options: [
       ['「どこが気になりますか」と聞き、懸念を先に確かめる', 3],
       ['反対された点を持ち帰り、案を直して出し直す', 2],
@@ -249,6 +300,7 @@ export const ITEM_POOL: Question[] = [
     id: 'comm-3',
     skill: 'comm',
     text: '後輩が「この仕事、難しいです」と言ってきた。',
+    two: ['どの場面でか|聞く', '自分の経験を|話す'],
     options: [
       ['「例えば、どの場面で?」と、具体的なところを聞く', 3],
       ['進め方を、手順に分けて説明し直す', 2],
@@ -259,6 +311,8 @@ export const ITEM_POOL: Question[] = [
     id: 'comm-4',
     skill: 'comm',
     text: '忙しい上司に、5分だけ時間をもらえた。相談したいことは3つある。',
+    ask: '忙しい上司に、5分もらえた。相談は3つある。',
+    two: ['1つだけ|最初に言う', '3つを手短に|話す'],
     options: [
       ['いちばん決めてほしい1つを最初に言い、残りは資料で渡す', 3],
       ['経緯を1分で伝えてから、相談に入る', 2],
@@ -306,20 +360,8 @@ export function buildForm(seen: string[] = [], random: () => number = Math.rando
     queues.set(skill, [...own.filter((item) => !seen.includes(item.id)), ...own.filter((item) => seen.includes(item.id))]);
   }
   const picked = FORM_SKILLS.map((skill) => queues.get(skill)!.shift()!);
-  // 冗談を出す問い(用意のある問いから、上限の数まで)
-  const withJoke = new Set(
-    shuffled(
-      picked.filter((question) => question.joke),
-      random,
-    )
-      .slice(0, JOKES_PER_FORM)
-      .map((question) => question.id),
-  );
-  return picked.map((question) => {
-    const indexes = question.options.map((_, index) => index);
-    if (withJoke.has(question.id)) indexes.push(JOKE_INDEX);
-    return { id: question.id, order: shuffled(indexes, random) };
-  });
+  // 2択。左右の並びを、問いごとに入れ替える(order は twoOptions の添字)
+  return picked.map((question) => ({ id: question.id, order: shuffled([0, 1], random) }));
 }
 
 /** 出題として成り立っているか(端末に残した途中の記録を読むときに確かめる) */
@@ -330,13 +372,11 @@ export function isValidForm(form: unknown): form is FormItem[] {
     const { id, order } = item as FormItem;
     const question = typeof id === 'string' ? itemById(id) : undefined;
     if (!question || question.skill !== FORM_SKILLS[index] || !Array.isArray(order)) return false;
-    const base = question.options.map((_, i) => i).join();
-    const sorted = [...order].sort().join();
-    return sorted === base || (!!question.joke && sorted === `${base},${JOKE_INDEX}`);
+    return [...order].sort().join() === '0,1';
   });
 }
 
-/** 1つの力は2問・各3〜1点。合計2〜6点を、40〜100の点数に直す(5つで500点満点) */
+/** 1つの力は2問・各3〜1点。合計2〜6点を、40〜100の点数に直す(5つで500点満点)。2択の版では、合計は2・4・6点(40・70・100点) */
 export function toPower(raw: number): number {
   return 40 + (Math.min(6, Math.max(2, raw)) - 2) * 15;
 }
@@ -357,11 +397,11 @@ export function powersOf(answers: number[]): Record<SkillId, number> {
 }
 
 /**
- * 前回との差を、どう読むか。1つの力は2問なので、15点は1問ぶんの差で、問いが変わっただけでも動く。
- * 30点以上(2段階)の差を、変化の目安にする
+ * 前回との差を、どう読むか。1つの力は2問・2択なので、30点は1問ぶんの差で、問いが変わっただけでも動く。
+ * 60点(2問とも変わった)の差を、変化の目安にする。2択にする前(2026年12月23日まで)は、15点と30点だった
  */
-export const STEP = 15;
-export const CHANGE_THRESHOLD = 30;
+export const STEP = 30;
+export const CHANGE_THRESHOLD = 60;
 
 /*
  * ===== 長い版(受講する方の測定。2026年12月12日) =====

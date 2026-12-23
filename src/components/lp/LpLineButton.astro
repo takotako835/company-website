@@ -18,11 +18,12 @@ const { href, label, note, loc, class: className } = Astro.props;
   rel="noopener"
   data-track="cta_line_click"
   data-loc={loc}
-  class:list={[
-    'block rounded-full bg-line-green px-6 py-4 text-center font-bold text-lp-ink shadow-[0_1px_10px_rgba(6,199,85,0.28)] transition-opacity duration-200 hover:opacity-90',
-    className,
-  ]}
+  class:list={['lp-line-btn', className]}
 >
-  {label}
-  {note && <span class="mt-0.5 block text-xs font-bold">{note}</span>}
+  <Fragment set:html={`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.6 1.6 4.9 4 6.3-.2.9-.7 2.3-1.5 3.2 1.9-.2 3.6-1 4.8-1.9.9.2 1.8.3 2.7.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg>`} />
+  <span>
+    {label}
+    {note && <small>{note}</small>}
+  </span>
+  <Fragment set:html={`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`} />
 </a>

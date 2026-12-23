@@ -108,6 +108,21 @@ export function keepShortQuotes(parts: string[]): string[] {
     .split('\u0000');
 }
 
+/**
+ * 離れてはいけない所を、つなぎの文字(U+2060)で留める(2026年12月23日)。
+ * iPhone(Safari)は、半角の記号のまわりで、勝手に折り返すことがある。
+ *   「今期の成果は?/」と聞かれたら」(閉じかっこが行の頭に来る)/「差額(40,/000円)」(金額の途中で折れる)
+ * 留めるのは、半角の記号がからむ所だけ(全部の句読点に入れると、ページの中を検索しにくくなる)。何度かけても同じ結果になる
+ */
+export function glue(text: string): string {
+  return text
+    .replace(/([?!\uFF1F\uFF01)\uFF09])(?=[\u300D\u300F)\uFF09\u3001\u3002])/g, '$1\u2060') // 「…は?」「…(税込)。」
+    .replace(/([\u3002\u3001])(?=[\u300D\u300F])/g, '$1\u2060') // 「…しましょう。」
+    .replace(/([0-9][,.])(?=[0-9])/g, '$1\u2060') // 40,000 / 1.5
+    .replace(/([(\uFF08])(?=[^\u2060\s])/g, '$1\u2060') // 開く丸かっこのあと
+    .replace(/([^\u2060\s(\uFF08\u300C\u300E])(?=[)\uFF09])/g, '$1\u2060'); // 閉じる丸かっこの前
+}
+
 /** 文を、折り返してよい位置で区切る */
 export function phrases(text: string): string[] {
   const segs = words(text);
@@ -150,7 +165,7 @@ export function phraseHtml(html: string, opts: { keepQuotes?: boolean } = {}): s
     }
     if (!token.trim()) continue;
     const split = JA.test(token) ? phrases(token) : [token];
-    const parts = opts.keepQuotes ? keepShortQuotes(split) : split;
+    const parts = (opts.keepQuotes ? keepShortQuotes(split) : split).map(glue);
     let lead = '';
     if (tail && !/\s$/.test(tail) && !/^\s/.test(token)) {
       // タグの前後で文が続いているとき: つなげて区切り、つなぎ目が切れ目なら <wbr> を置く
@@ -192,8 +207,11 @@ export function applyPhrases(root: HTMLElement): void {
       const joined = phrases(last + text.data);
       if (joined.length > 1 && joined[0] === last) text.before(document.createElement('wbr'));
     }
-    const parts = JA.test(text.data) ? phrases(text.data) : [text.data];
-    if (parts.length < 2) continue;
+    const parts = (JA.test(text.data) ? phrases(text.data) : [text.data]).map(glue);
+    if (parts.length < 2) {
+      if (parts[0] !== text.data) text.data = parts[0]!;
+      continue;
+    }
     const fragment = document.createDocumentFragment();
     parts.forEach((part, index) => {
       if (index > 0) fragment.appendChild(document.createElement('wbr'));

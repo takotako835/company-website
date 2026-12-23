@@ -12,27 +12,75 @@ interface Props {
   quiet?: boolean;
   /** PC幅で、2〜3列に組む章。内側の幅を広げる(スマホでは変わらない) */
   wide?: boolean;
+  /** たたんで置く章(2026年12月23日)。見出しだけ見せて、押すと開く。文は消さない。hint は、開く前に見せる1行 */
+  fold?: boolean;
+  hint?: string;
 }
 
-const { tone = 'cream', labelledby, no, label, quiet = false, wide = false } = Astro.props;
+const { tone = 'cream', labelledby, no, label, quiet = false, wide = false, fold = false, hint } = Astro.props;
 const surface = { cream: 'bg-lp-cream', white: 'bg-white', chalk: 'bg-lp-chalk' }[tone];
 ---
 
 <section aria-labelledby={labelledby} class:list={[quiet ? 'py-12 text-lp-carbon md:py-20' : 'py-16 text-lp-carbon md:py-28', surface]}>
   <div class:list={['mx-auto max-w-[800px] px-5 lg:px-10', wide && 'lg:max-w-[1120px]']}>
-    {no && <LpSectionNo no={no} label={label} />}
-    <h2
-      id={labelledby}
-      class:list={[
-        'scroll-mt-24',
-        quiet
-          ? 'mb-6 text-2xl leading-[1.5] font-bold md:mb-8 md:text-[32px] md:leading-[1.4]'
-          : 'mb-8 text-2xl leading-[1.45] font-bold md:mb-10 md:text-[32px] md:leading-[1.4]',
-        no && 'mt-6 md:mt-8',
-      ]}
-    >
-      <slot name="title" />
-    </h2>
-    <slot />
+    {
+      fold ? (
+        <details class="lp-fold group">
+          <summary class="block cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            {no && <LpSectionNo no={no} label={label} />}
+            <h2 id={labelledby} class:list={['scroll-mt-24 text-2xl leading-[1.5] font-bold md:text-[32px] md:leading-[1.4]', no && 'mt-6 md:mt-8']}>
+              <slot name="title" />
+            </h2>
+            <span class="mt-5 flex min-h-14 items-center justify-between gap-3 border-y border-lp-carbon/20 py-3 text-sm font-bold">
+              <span>
+                <span class="group-open:hidden">開いて読む</span>
+                <span class="hidden group-open:inline">閉じる</span>
+                {hint && <span class="mt-0.5 block text-xs text-lp-muted">{hint}</span>}
+              </span>
+              <span class="flex-none text-xl font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
+            </span>
+          </summary>
+          <div class="pt-8">
+            <slot />
+          </div>
+        </details>
+      ) : (
+        <Fragment>
+          {no && <LpSectionNo no={no} label={label} />}
+          <h2
+            id={labelledby}
+            class:list={[
+              'scroll-mt-24',
+              quiet
+                ? 'mb-6 text-2xl leading-[1.5] font-bold md:mb-8 md:text-[32px] md:leading-[1.4]'
+                : 'mb-8 text-2xl leading-[1.45] font-bold md:mb-10 md:text-[32px] md:leading-[1.4]',
+              no && 'mt-6 md:mt-8',
+            ]}
+          >
+            <slot name="title" />
+          </h2>
+          <slot />
+        </Fragment>
+      )
+    }
   </div>
 </section>
+
+<script>
+  // たたんだ章の中へ飛ぶリンク(#…)は、先に開いてから移る。アドレスに # が付いて開かれたときも同じ
+  const openFor = (id: string): void => {
+    if (!id) return;
+    const fold = document.getElementById(id)?.closest<HTMLDetailsElement>('details.lp-fold');
+    if (fold && !fold.open) fold.open = true;
+  };
+  document.addEventListener(
+    'click',
+    (event) => {
+      const link = (event.target as Element | null)?.closest?.('a[href^="#"]');
+      // 見出し(summary)の中のリンクではなく、ほかの場所から飛んでくるリンクだけ
+      if (link && !link.closest('summary')) openFor(link.getAttribute('href')!.slice(1));
+    },
+    true,
+  );
+  openFor(decodeURIComponent(location.hash.slice(1)));
+</script>
