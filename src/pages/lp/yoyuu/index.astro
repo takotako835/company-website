@@ -61,6 +61,10 @@ const leads: Record<string, string> = {
 // 仕事の成長は、何で分かるか → 測る。読みものの章(症状・余裕の正体・変化・声・講座の中身・動画)は出さない。
 // まんなかの2章(こんな方へ・めざす状態)は、部品 LpSlimSections.astro
 const slim = Astro.url.searchParams.get('v') === '2';
+// HPから来た方(?v=2&from=hp。2026年12月24日)。HPでは、ジムは「やり方のたとえ」で、相手は仕事で詰まる人全般。
+// このLPは、広告で筋トレをしている方に絞ったページなので、HPから来た方には、相手を絞る言い方(外見を磨いてきた方へ、など)だけを言い換える。
+// 診断・コース・料金・計測は、同じ。広告とレンタルサーバーの版には、関係しない
+const fromHp = slim && Astro.url.searchParams.get('from') === 'hp';
 
 // ファーストビューに置く「結果の見本」。測ると何が出るのかを、測る前に見せる。
 // 形は見本で、点数は「?」にしてある(実在の誰かの結果に見えないようにするため)
@@ -178,7 +182,7 @@ const beforeAfter = [
       <div class="max-lg:contents">
       <p class="mt-8 flex items-center gap-2.5 text-xs font-bold tracking-[0.2em] text-lp-muted max-lg:justify-center md:mt-14">
         <span class="h-1.5 w-1.5 flex-none bg-brand-orange" aria-hidden="true"></span>
-        自分磨きの、最後の種目。
+        {fromHp ? '中身の、パーソナルジム。' : '自分磨きの、最後の種目。'}
       </p>
       <!-- 1行目は前置きとして一段弱く、あとの行を白で強く見せる(色を足さずに、文字の強弱だけでつける)。
            1列で見せる幅(スマホ・タブレット)では、まん中にそろえる(2026年12月24日。短い行を左にそろえると、右半分が空いて、かたよって見えたため) -->
@@ -548,7 +552,7 @@ const beforeAfter = [
   {
     slim && (
       <Fragment>
-        <LpSlimSections kind="yoyuu" plans={PLANS} total={totalQuestions} />
+        <LpSlimSections kind="yoyuu" plans={PLANS} total={totalQuestions} general={fromHp} />
       </Fragment>
     )
   }
@@ -857,7 +861,7 @@ const beforeAfter = [
     <div id="lp-plans" data-shot class="mt-8">
       <p class="mb-3 max-w-[42em] text-sm">{WHY_ONE_ON_ONE}</p>
       <p class="mb-5 font-bold text-lp-carbon">{PRICE_BASIS}</p>
-      <PlanCards plans={PLANS} />
+      <PlanCards plans={PLANS} site={fromHp} />
 
       <p class="mt-6 text-sm">
         {COURSE_TIME}{PER_MONTH_NOTE}
@@ -966,7 +970,7 @@ const beforeAfter = [
       <div class="lp-ruler mb-10 md:mb-14" aria-hidden="true"></div>
       <p class="font-jp-display text-xl font-black text-lp-accent md:text-2xl">{slim ? '仕事の成長にも、鏡を。' : '余裕は、鍛えられる。'}</p>
       <h2 id="lp-final-heading" class="font-jp-display mt-3 text-[32px] leading-[1.25] font-black md:text-[56px] md:leading-[1.2]">
-        外見の次は、<span class="block">中身の番です。</span>
+        {fromHp ? '体の次は、' : '外見の次は、'}<span class="block">中身の番です。</span>
       </h2>
       <p class="mt-6 opacity-95">体重計に乗るのと同じです。まずは、測るところから。</p>
       {!slim && (

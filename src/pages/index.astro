@@ -14,7 +14,9 @@ import { PLANS, formatYen } from '../lib/lp/yoyuuPlans';
 import tamaoka from '../assets/tamaoka.jpg';
 
 // 2026年12月9日 作り直し(ユーザー決定): HPの主な相手を「筋トレ・美容など、自分磨きをしている人・興味がある人」にした。
-// 2026年12月24日(ユーザー決定): 美容版をやめた。主な相手は「筋トレで体を鍛えている人」。扉は1つ(下の door)
+// 2026年12月24日(ユーザー決定): 美容版をやめた。扉は1つ(下の door)
+// 2026年12月24日(同日・ユーザー決定): ジムは「やり方のたとえ」。HPの相手は、仕事で詰まる人全般(筋トレをしている人に絞るのは、広告LPだけ)。
+//   HPの文に、「体を鍛えてきた方が」のように相手を絞る言い方を書かない
 //   名乗りは「中身の、パーソナルジム。」。サービスをジムの言葉(測定・フォームチェック・パーソナルトレーニング)で言う
 //   冒頭の入口は、扉が1つ。広告LP(筋トレ版・絞った版)へ進む
 //   法人・新任リーダーの方は、下の「チームで通いたい方へ」から、これまでのページへ
@@ -33,7 +35,8 @@ const consult = `${CONSULT.minutes}分・${CONSULT.normal}`;
 const door = {
   key: 'yoyuu',
   lines: [['体の成長は、', '鏡で分かる。'], ['仕事の成長は、', '何で分かりますか。']],
-  href: '/lp/yoyuu/?v=2',
+  // from=hp: LPの中の、相手を絞る言い方(外見を磨いてきた方へ)を、HPから来た方には言い換えて見せる
+  href: '/lp/yoyuu/?v=2&from=hp',
   cta: '仕事の戦闘力を、測ってみる',
 };
 
@@ -75,7 +78,7 @@ const lpVoices = VOICES.filter((voice) => voice.id === 't');
 const faqs = [
   {
     q: '「中身の、パーソナルジム」とは何ですか',
-    a: `筋トレで体を鍛えてきた方が、仕事で使う「考え方の型」を1対1で鍛える場です。${SITE.companyName}が運営しています。トレーニングジムの施設ではありません。`,
+    a: `仕事で使う「考え方の型」を、1対1で鍛える場です。体のパーソナルジムと同じやり方(測る・見てもらう・続ける)で進めるので、この名前にしました。${SITE.companyName}が運営しています。運動の施設ではありません。`,
   },
   {
     q: '何を鍛えるのですか',
@@ -126,7 +129,7 @@ const serviceLd = {
   '@type': 'ProfessionalService',
   name: SITE.serviceName,
   alternateName: '中身のパーソナルジム',
-  description: `${SITE.serviceLine}サービス。筋トレで体を鍛えてきた方が、仕事で使う考え方の型を、診断と1対1の伴走で身につける。`,
+  description: `${SITE.serviceLine}サービス。体のジムと同じやり方で、仕事で使う考え方の型を、診断と1対1の伴走で身につける。`,
   provider: { '@type': 'Organization', name: SITE.companyName },
   url: Astro.site?.toString(),
   founder: { '@type': 'Person', name: SITE.representative },
@@ -221,7 +224,7 @@ const diagButton =
           スマホ: 鏡の絵 → 鏡の真下に問いを半分ずつ → ボタン。パソコン: 左に鏡の絵、右に問いとボタン(左右の高さのまん中をそろえる)。
           鏡の図: 左の鏡には映る(体は、成長が見える)。右の鏡には映らない(仕事は「?」のまま)。見出しの問いを、そのまま絵にする */}
       <p class:list={[groupLabel, 'mt-10']}>個人で通う方は、まず測るところから</p>
-      <p class="font-jp-display mt-3 text-xl leading-[1.5] font-black md:text-2xl"><span class="mr-[0.28em] inline-block">体は、鍛えた。</span><span class="inline-block">次は、中身。</span></p>
+      <p class="font-jp-display mt-3 text-xl leading-[1.5] font-black md:text-2xl"><span class="mr-[0.28em] inline-block">体には、ジムがある。</span><span class="inline-block">次は、中身。</span></p>
       <div id="home-doors" class="@container mt-5 scroll-mt-24 border-t border-lp-carbon pt-6 md:grid md:grid-cols-2 md:items-center md:gap-12 md:pt-10">
         <svg class="h-auto w-full" viewBox="0 0 300 150" fill="none" role="img" aria-label="鏡が2枚。左の鏡には「体」が映り、成長が見える。右の鏡には「仕事」が映らず、「?」のまま">
           {/* 左: 映る鏡。映るものは、積み上がる棒(成長) */}

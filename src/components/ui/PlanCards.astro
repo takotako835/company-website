@@ -10,9 +10,11 @@ interface Props {
   plans: Plan[];
   /** 見出しの段(料金表を h2 の下に置くなら 3、h3 の下なら 4) */
   level?: 3 | 4;
+  /** HPで使うとき(「こういう方に」を、HP用の言い換えで出す。広告LPでは付けない) */
+  site?: boolean;
 }
 
-const { plans, level = 3 } = Astro.props;
+const { plans, level = 3, site = false } = Astro.props;
 const Heading = `h${level}` as 'h3' | 'h4';
 ---
 
@@ -66,7 +68,7 @@ const Heading = `h${level}` as 'h3' | 'h4';
         <div class="mt-4">
           <p class="text-xs font-bold text-lp-muted">こういう方に</p>
           <ul class="mt-1.5 grid gap-1.5 text-sm">
-            {plan.forWhom.map((line) => (
+            {((site && plan.forWhomSite) || plan.forWhom).map((line) => (
               <li class="flex gap-2.5">
                 <span class="mt-[0.75em] h-px w-3 flex-none bg-brand-orange" aria-hidden="true" />
                 <span>{line}</span>

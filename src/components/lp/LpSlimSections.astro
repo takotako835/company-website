@@ -17,9 +17,11 @@ interface Props {
   total: number;
   /** 診断ボタンの文言(渡さなければ、いつもの文言) */
   label?: string;
+  /** HPから来た方に見せるとき(相手を、外見を磨いてきた方に絞らない言い方にする) */
+  general?: boolean;
 }
 
-const { kind, plans, total, label } = Astro.props;
+const { kind, plans, total, label, general = false } = Astro.props;
 const fitPoints = [
   '仕事で成長できているのか、自分では分からない',
   '周りと比べて、理由の見えない焦りがある',
@@ -37,7 +39,7 @@ const cases = [woman, man];
 ---
 
 <LpSection labelledby="lp-fit-heading" no="01" label="こんな方へ">
-  <Fragment slot="title">外見は、自分で<span class="whitespace-nowrap">磨いてきた方へ</span></Fragment>
+  <Fragment slot="title">{general ? <Fragment>仕事の成長を、<span class="whitespace-nowrap">確かめたい方へ</span></Fragment> : <Fragment>外見は、自分で<span class="whitespace-nowrap">磨いてきた方へ</span></Fragment>}</Fragment>
   <ul class="grid gap-3 text-lg leading-[1.6] font-bold">
     {
       fitPoints.map((line) => (
