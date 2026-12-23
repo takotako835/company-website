@@ -32,6 +32,9 @@ const doors = [
   {
     key: 'yoyuu',
     to: '鍛えている人へ',
+    // 鏡の図に入れる字と、見出しの言葉(筋トレ版は「成長」、美容版は「変化」)
+    mirror: '体',
+    word: '成長',
     // (2026年12月23日)絞った版(?v=2)へ送る。見出しも、その版の冒頭と同じ文にする。いまの版に戻すときは、このコミットを取り消す
     lines: ['体の成長は、鏡で分かる。', '仕事の成長は、', '何で分かりますか。'],
     // 診断の枠へ直接は送らない。冒頭の題字(体の成長は、鏡で分かる。)から読んでもらう(2026年12月23日 ユーザー指示)
@@ -41,6 +44,8 @@ const doors = [
   {
     key: 'suhada',
     to: '整えている人へ',
+    mirror: '肌',
+    word: '変化',
     lines: ['肌の変化は、鏡で分かる。', '仕事の変化は、', '何で分かりますか。'],
     href: '/lp/suhada/?v=2',
     cta: '仕事の素肌力を、測ってみる',
@@ -231,38 +236,44 @@ const diagButton =
         {doors.map((door) => (
           <li class="flex flex-col border-t border-lp-carbon pt-6">
             <p class={groupLabel}>{door.to}</p>
-            {door.key === 'yoyuu' ? (
-              <svg class="order-2 mt-6 h-auto w-full max-w-[300px]" viewBox="0 0 300 96" fill="none" aria-hidden="true">
-                <rect x="6" y="45" width="288" height="6" rx="3" fill="#2f2a26" />
-                <rect x="0" y="40" width="12" height="16" rx="2" fill="#2f2a26" />
-                <rect x="288" y="40" width="12" height="16" rx="2" fill="#2f2a26" />
-                <rect x="34" y="24" width="8" height="48" rx="3" fill="#f39800" />
-                <rect x="46" y="14" width="10" height="68" rx="3" fill="#2f2a26" />
-                <rect x="60" y="6" width="12" height="84" rx="3" fill="#f39800" />
-                <rect x="228" y="6" width="12" height="84" rx="3" fill="#f39800" />
-                <rect x="244" y="14" width="10" height="68" rx="3" fill="#2f2a26" />
-                <rect x="258" y="24" width="8" height="48" rx="3" fill="#f39800" />
-                <rect x="84" y="8" width="132" height="38" rx="8" fill="#2f2a26" />
-                <path d="M142 46h16l-8 9z" fill="#2f2a26" />
-                <text x="150" y="33" text-anchor="middle" font-size="17" font-weight="900" fill="#ffffff" class="font-jp-display">「で、結論は?」</text>
-              </svg>
-            ) : (
-              <div class="order-2 mt-6 grid max-w-[300px] grid-cols-2 gap-3" aria-hidden="true">
-                <div class="rounded-md border border-lp-carbon/20 p-3">
-                  <p class="text-xs font-bold text-lp-muted">美容液</p>
-                  <p class="mt-2 border-t border-lp-carbon/20 pt-2 text-xs text-lp-muted">成分</p>
-                  <p class="text-sm font-bold">すぐ言える</p>
-                </div>
-                <div class="rounded-md border border-lp-carbon p-3">
-                  <p class="text-xs font-bold text-lp-muted">自分</p>
-                  <p class="mt-2 border-t border-lp-carbon/20 pt-2 text-xs text-lp-muted">今期の成果</p>
-                  <p class="mt-3 h-0.5 w-full bg-brand-orange"></p>
-                </div>
-              </div>
-            )}
+            {/* 鏡の図(2026年12月24日): 左の鏡には映る(体・肌は、変化が見える)。右の鏡には映らない(仕事は「?」のまま)。
+                見出しの問いを、そのまま絵にする。前のダンベル・美容液の札は、前の見出しに合わせた絵だったので外した */}
+            <svg
+              class="order-2 mt-6 h-auto w-full max-w-[300px]"
+              viewBox="0 0 300 150"
+              fill="none"
+              role="img"
+              aria-label={`鏡が2枚。左の鏡には「${door.mirror}」が映り、${door.word}が見える。右の鏡には「仕事」が映らず、「?」のまま`}
+            >
+              {/* 左: 映る鏡 */}
+              <path d="M1 127V66a65 65 0 0 1 130 0v61z" fill="#ffffff" stroke="#2f2a26" stroke-opacity="0.35" stroke-width="2" />
+              <path d="M20 58l16-20M28 70l26-33" stroke="#2f2a26" stroke-opacity="0.16" stroke-width="3" stroke-linecap="round" />
+              <text x="66" y="52" text-anchor="middle" font-size="22" font-weight="900" fill="#2f2a26" class="font-jp-display">{door.mirror}</text>
+              {/* 映るもの: 筋トレ版は、積み上がる棒(成長)。美容版は、大きくなる光(変化)。扉ごとに、絵を変える */}
+              {door.key === 'yoyuu' ? (
+                <g fill="#f39800">
+                  <rect x="36" y="100" width="16" height="18" rx="2" fill-opacity="0.45" />
+                  <rect x="58" y="86" width="16" height="32" rx="2" fill-opacity="0.7" />
+                  <rect x="80" y="70" width="16" height="48" rx="2" />
+                </g>
+              ) : (
+                <g fill="#f39800">
+                  <path d="M40 100Q40 108 48 108Q40 108 40 116Q40 108 32 108Q40 108 40 100z" fill-opacity="0.45" />
+                  <path d="M62 86Q62 98 74 98Q62 98 62 110Q62 98 50 98Q62 98 62 86z" fill-opacity="0.7" />
+                  <path d="M90 70Q90 88 108 88Q90 88 90 106Q90 88 72 88Q90 88 90 70z" />
+                </g>
+              )}
+              <text x="66" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#6a625a">鏡に、映る</text>
+              {/* 右: 映らない鏡 */}
+              <path d="M169 127V66a65 65 0 0 1 130 0v61z" fill="#2f2a26" />
+              <text x="234" y="52" text-anchor="middle" font-size="22" font-weight="900" fill="#ffffff" class="font-jp-display">仕事</text>
+              <text x="234" y="112" text-anchor="middle" font-size="46" fill="#f39800" class="font-display lp-blink">?</text>
+              <text x="234" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#6a625a">鏡に、映らない</text>
+            </svg>
+            {/* 1行目は前置きとして一段弱く、問いの行を強く(広告LPの題字と同じ見せ方) */}
             <h2 class="font-jp-display order-2 mt-5 flex-1 text-xl leading-[1.45] font-black md:text-2xl">
-              {door.lines.map((line) => (
-                <span class="block">{line}</span>
+              {door.lines.map((line, index) => (
+                <span class:list={['block', index === 0 && 'text-lp-carbon/55']}>{line}</span>
               ))}
             </h2>
             <a href={door.href} data-track="home_shindan_cta" data-loc={`door_${door.key}`} class:list={[diagButton, 'order-1 mt-4']}>
