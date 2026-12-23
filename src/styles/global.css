@@ -309,7 +309,7 @@ body[data-lp-phrase] :is(p, li, dd):not(.whitespace-nowrap) {
    行頭に「。」「、」が来ないこと(line-break: strict)と、最後の行に1〜2文字だけ残さないことは守る。
    見出し・ボタン・太字の短い言い切り・まん中ぞろえの文は、これまでどおり文節で折る */
 @media (max-width: 767px) {
-  body[data-lp-phrase] :is(p, li, dd):not(.whitespace-nowrap, .palt, .font-jp-display, .font-bold, .font-black, .text-center) {
+  body[data-lp-phrase] :is(p, li, dd):not(.whitespace-nowrap, .palt, .font-jp-display, .font-bold, .font-black, .text-center, .max-lg\:text-center) {
     word-break: normal;
     text-wrap: pretty;
   }

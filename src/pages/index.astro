@@ -36,7 +36,7 @@ const doors = [
     mirror: '体',
     word: '成長',
     // (2026年12月23日)絞った版(?v=2)へ送る。見出しも、その版の冒頭と同じ文にする。いまの版に戻すときは、このコミットを取り消す
-    lines: ['体の成長は、鏡で分かる。', '仕事の成長は、', '何で分かりますか。'],
+    lines: [['体の成長は、', '鏡で分かる。'], ['仕事の成長は、', '何で分かりますか。']],
     // 診断の枠へ直接は送らない。冒頭の題字(体の成長は、鏡で分かる。)から読んでもらう(2026年12月23日 ユーザー指示)
     href: '/lp/yoyuu/?v=2',
     cta: '仕事の戦闘力を、測ってみる',
@@ -46,7 +46,7 @@ const doors = [
     to: '整えている人へ',
     mirror: '肌',
     word: '変化',
-    lines: ['肌の変化は、鏡で分かる。', '仕事の変化は、', '何で分かりますか。'],
+    lines: [['肌の変化は、', '鏡で分かる。'], ['仕事の変化は、', '何で分かりますか。']],
     href: '/lp/suhada/?v=2',
     cta: '仕事の素肌力を、測ってみる',
   },
@@ -234,12 +234,13 @@ const diagButton =
       <p class="font-jp-display mt-3 text-xl leading-[1.5] font-black md:text-2xl"><span class="mr-[0.28em] inline-block">体は、鍛えた。肌も、整えた。</span><span class="inline-block">次は、中身。</span></p>
       <ul id="home-doors" class="mt-5 grid scroll-mt-24 gap-12 md:grid-cols-2 md:gap-12">
         {doors.map((door) => (
-          <li class="flex flex-col border-t border-lp-carbon pt-6">
+          <li class="@container flex flex-col border-t border-lp-carbon pt-6">
             <p class={groupLabel}>{door.to}</p>
             {/* 鏡の図(2026年12月24日): 左の鏡には映る(体・肌は、変化が見える)。右の鏡には映らない(仕事は「?」のまま)。
-                見出しの問いを、そのまま絵にする。前のダンベル・美容液の札は、前の見出しに合わせた絵だったので外した */}
+                見出しの問いを、そのまま絵にする。前のダンベル・美容液の札は、前の見出しに合わせた絵だったので外した。
+                大きさ(2026年12月24日): どの幅でも、扉の幅いっぱいに置く。上のボタンと左右の端がそろう(300pxで止めると、絵だけが左に寄って、右が空いて見えたため) */}
             <svg
-              class="order-2 mt-6 h-auto w-full md:max-w-[300px]"
+              class="order-2 mt-6 h-auto w-full"
               viewBox="0 0 300 150"
               fill="none"
               role="img"
@@ -270,10 +271,16 @@ const diagButton =
               <text x="234" y="112" text-anchor="middle" font-size="46" fill="#f39800" class="font-display lp-blink">?</text>
               <text x="234" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#6a625a">鏡に、映らない</text>
             </svg>
-            {/* 1行目は前置きとして一段弱く、問いの行を強く(広告LPの題字と同じ見せ方) */}
-            <h2 class="font-jp-display order-2 mt-5 flex-1 text-xl leading-[1.45] font-black md:text-2xl">
-              {door.lines.map((line, index) => (
-                <span class:list={['block', index === 0 && 'text-lp-carbon/55']}>{line}</span>
+            {/* 見出しは、2枚の鏡の真下に、半分ずつ置く(2026年12月24日)。左の鏡の下に「…は、鏡で分かる。」(前置き。一段弱く)、
+                右の鏡の下に「仕事の…は、何で分かりますか。」(問い。強く)。3行を左にそろえて置くと、右半分が空いて、かたよって見えたため。
+                列の幅は、絵の中の鏡の幅(131:38:131)と同じ。字の大きさは、扉の幅に合わせて変わる(鏡の幅から、はみ出さない) */}
+            <h2 class="font-jp-display order-2 mt-3 grid flex-1 grid-cols-[131fr_38fr_131fr] text-center text-[4.8cqw] leading-[1.5] font-black">
+              {door.lines.map((half, index) => (
+                <span class:list={[index === 0 ? 'text-lp-muted' : 'col-start-3']}>
+                  {half.map((line) => (
+                    <span class="block whitespace-nowrap">{line}</span>
+                  ))}
+                </span>
               ))}
             </h2>
             <a href={door.href} data-track="home_shindan_cta" data-loc={`door_${door.key}`} class:list={[diagButton, 'order-1 mt-4']}>

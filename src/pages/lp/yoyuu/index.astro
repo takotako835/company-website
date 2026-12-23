@@ -176,12 +176,13 @@ const beforeAfter = [
            つかみの絵を2画面目に落とさないため、左右の箱をほどいて(contents)順番を入れ替える。PCは左右2列のまま -->
       <div class="max-lg:flex max-lg:flex-col lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-16">
       <div class="max-lg:contents">
-      <p class="mt-8 flex items-center gap-2.5 text-xs font-bold tracking-[0.2em] text-lp-muted md:mt-14">
+      <p class="mt-8 flex items-center gap-2.5 text-xs font-bold tracking-[0.2em] text-lp-muted max-lg:justify-center md:mt-14">
         <span class="h-1.5 w-1.5 flex-none bg-brand-orange" aria-hidden="true"></span>
         自分磨きの、最後の種目。
       </p>
-      <!-- 1行目は前置きとして一段弱く、あとの行を白で強く見せる(色を足さずに、文字の強弱だけでつける) -->
-      <h1 id="lp-hero-heading" class="font-jp-display mt-5 text-[clamp(26px,8.2vw,32px)] leading-[1.28] font-black md:text-[56px] md:leading-[1.25] lg:text-[44px]">
+      <!-- 1行目は前置きとして一段弱く、あとの行を白で強く見せる(色を足さずに、文字の強弱だけでつける)。
+           1列で見せる幅(スマホ・タブレット)では、まん中にそろえる(2026年12月24日。短い行を左にそろえると、右半分が空いて、かたよって見えたため) -->
+      <h1 id="lp-hero-heading" class="font-jp-display mt-5 max-lg:text-center text-[clamp(26px,8.2vw,32px)] leading-[1.28] font-black md:text-[56px] md:leading-[1.25] lg:text-[44px]">
         {
           slim ? (
             headlines.k.map((line, index) => <span class:list={['block', index === 0 && 'text-lp-carbon/55']}>{line}</span>)
@@ -247,7 +248,7 @@ const beforeAfter = [
         <!-- 読むのが大変な方のための入口。診断のボタンのすぐ下に、再生の印つきで置く(ひと目で動画だと分かるように) -->
         {
           slim ? (
-            <p class="mt-3 text-sm text-lp-muted">測った方に、LINEで「7日間メニュー」(PDF)をお届けします。</p>
+            <p class="mt-3 text-sm text-lp-muted max-lg:text-center">測った方に、LINEで「7日間メニュー」(PDF)をお届けします。</p>
           ) : (
             <div class="mt-3">
               <LpMovieLink loc="lp_yoyuu_hero" seconds={MOVIE_SECONDS} />
@@ -452,7 +453,7 @@ const beforeAfter = [
             </Fragment>
           )
         }
-        {slim && <p class="mt-4 text-sm text-lp-muted">結果は、名前と結びつかない形で、集計にだけ使います。</p>}
+        {slim && <p class="mt-4 text-center text-sm text-lp-muted">結果は、名前と結びつかない形で、集計にだけ使います。</p>}
         <div id="lp-answer-result" class="mt-6" aria-live="polite" hidden>
           <p class="js-lp-reply font-bold text-lp-carbon"></p>
           <button
