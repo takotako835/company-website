@@ -22,7 +22,7 @@ export interface ItemStat {
   share: [number, number, number];
   /** 答えるまでの時間の中央値(秒) */
   medianSec: number | null;
-  /** いちばん上に出たときに、いちばん上を選んだ割合 −(1/選択肢の数)。大きいと「上にあるから選ばれた」 */
+  /** 先頭(いちばん上・いちばん左)に出た選択肢を選んだ割合 −(1/選択肢の数)。大きいと「先頭にあるから選ばれた」 */
   topBias: number | null;
   /** 3点を選んだ人と、選ばなかった人の、合計点の差。小さい(または負)と、その問いは力を見分けていない */
   gap: number | null;
@@ -31,7 +31,12 @@ export interface ItemStat {
   flag: string;
 }
 
-export function itemStats(results: ResultRow[]): ItemStat[] {
+/**
+ * choices は、1問の選択肢の数。偶然に先頭が選ばれる割合(1/choices)を引くのに使う。
+ * 広告LPの診断は、版3(2026年12月23日)から2択。受講する方の20問と、法人向けは3択
+ */
+export function itemStats(results: ResultRow[], choices = 3): ItemStat[] {
+  const chance = 1 / choices;
   const byId = new Map<string, { picks: number[]; ms: number[]; top: number[]; totalsHi: number[]; totalsLo: number[]; chg: number[] }>();
   for (const row of results) {
     for (const item of row.items ?? []) {
@@ -58,7 +63,7 @@ export function itemStats(results: ResultRow[]): ItemStat[] {
     if (n >= ENOUGH) {
       if (Math.max(...share) >= 80) flags.push('答えが1つに集まっている');
       if (gap !== null && gap < 10) flags.push('力を見分けていない');
-      if (top !== null && top - 1 / 3 > 0.12) flags.push('上にあると選ばれやすい');
+      if (top !== null && top - chance > 0.12) flags.push('先頭にあると選ばれやすい');
     }
     out.push({
       id,
@@ -67,7 +72,7 @@ export function itemStats(results: ResultRow[]): ItemStat[] {
       n,
       share,
       medianSec: sorted.length ? Math.round(sorted[Math.floor(sorted.length / 2)]! / 100) / 10 : null,
-      topBias: top === null ? null : top - 1 / 3,
+      topBias: top === null ? null : top - chance,
       gap,
       changed: bucket.chg.length ? Math.round((mean(bucket.chg) ?? 0) * 100) : null,
       flag: n < ENOUGH ? '' : flags.join('・'),

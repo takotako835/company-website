@@ -33,21 +33,30 @@ const [results, sessions, ratings, followups] =
       ])
     : [[], [], [], []];
 
-// 版をまたいで足し合わせない: 問いの集計は、個人向け(同じ20問)の、いちばん新しい版だけ
-const pool = results.filter((row) => row.source !== 'houjin');
+// 版をまたいで足し合わせない: 問いの集計は、入口ごとに、いちばん新しい版だけ。
+// 2026年12月23日: 広告LPの診断(筋トレ版・美容版)が2択になったので、受講する方の20問(3択)と分けた。それまでは、同じ3択なので一緒に数えていた
+const pool = results.filter((row) => row.source === 'yoyuu' || row.source === 'suhada');
 const poolVer = pool.map((row) => row.ver).sort((a, b) => Number(b) - Number(a))[0];
 const poolNow = pool.filter((row) => row.ver === poolVer);
+const poolChoices = Number(poolVer) >= 3 ? 2 : 3;
+const member = results.filter((row) => row.source === 'member');
+const memberVer = member.map((row) => row.ver).sort((a, b) => Number(b) - Number(a))[0];
+const memberNow = member.filter((row) => row.ver === memberVer);
 const houjin = results.filter((row) => row.source === 'houjin');
 const houjinVer = houjin.map((row) => row.ver).sort().reverse()[0];
 const houjinNow = houjin.filter((row) => row.ver === houjinVer);
 
 const SOURCES: Record<string, string> = { yoyuu: '筋トレ版', suhada: '美容版', houjin: '法人向け', member: '受講する方(20問)' };
 const INDS: Record<string, string> = { common: '選ばない', maker: '製造・建設', shop: '小売・飲食', service: 'サービス・士業・医療介護', it: 'IT・Web' };
-const bySource = groupMeans(results, 'source');
+// 入口ごとの平均も、いちばん新しい版だけで出す(3択の記録と2択の記録を、足し合わせない)
+const current = [...poolNow, ...houjinNow, ...memberNow];
+const olderCount = results.length - current.length;
+const bySource = groupMeans(current, 'source');
 const byJob = groupMeans(poolNow, 'job');
 const byYears = groupMeans(poolNow, 'years');
 const byInd = groupMeans(houjinNow, 'ind');
-const items = itemStats(poolNow);
+const items = itemStats(poolNow, poolChoices);
+const memberItems = itemStats(memberNow);
 const houjinItems = itemStats(houjinNow);
 const effects = skillEffects(results, sessions);
 const gaps = selfVsTrainer(results, ratings);
@@ -86,6 +95,7 @@ const few = (n: number): string => (n < ENOUGH ? 'text-muted' : '');
         <>
           <section aria-labelledby="src-h" class={card}>
             <h2 id="src-h" class="text-lg font-bold">どこで、何件たまったか</h2>
+            <p class="mt-1 text-sm text-muted">入口ごとに、いちばん新しい版の記録だけを数えています(設問の形が違う記録を、足し合わせないため)。{olderCount > 0 && `前の版の記録 ${olderCount}件は、ここには入れていません。CSVには、すべて入っています。`}</p>
             <div class={tableWrap}>
               <table class="w-full min-w-[640px] text-sm">
                 <thead>
@@ -228,14 +238,15 @@ const few = (n: number): string => (n < ENOUGH ? 'text-muted' : '');
 
           {(
             [
-              ['items-h', `問いごとの選ばれ方(個人向け・版 ${poolVer ?? '—'}・${poolNow.length}件)`, items],
+              ['items-h', `問いごとの選ばれ方(筋トレ版・美容版・${poolChoices}択・版 ${poolVer ?? '—'}・${poolNow.length}件)`, items],
+              ['mitems-h', `問いごとの選ばれ方(受講する方の20問・3択・版 ${memberVer ?? '—'}・${memberNow.length}件)`, memberItems],
               ['hitems-h', `問いごとの選ばれ方(法人向け・版 ${houjinVer ?? '—'}・${houjinNow.length}件)`, houjinItems],
             ] as [string, string, typeof items][]
           ).map(([id, title, list]) => (
             <section aria-labelledby={id} class={card}>
               <h2 id={id} class="text-lg font-bold">{title}</h2>
               <p class="mt-1 text-sm text-muted">
-                「見分け」は、3点を選んだ方と、選ばなかった方の、合計点の差です。小さい問いは、力を見分けていません。「上の偏り」は、いちばん上に出た選択肢が選ばれた割合から、偶然の分を引いたものです。
+                「見分け」は、3点を選んだ方と、選ばなかった方の、合計点の差です。小さい問いは、力を見分けていません。「先頭の偏り」は、先頭(いちばん上。2択では、いちばん左)に出た選択肢が選ばれた割合から、偶然の分を引いたものです。2択の問いには2点の答えがないので、2点は0%になります。
               </p>
               <div class={tableWrap}>
                 <table class="w-full min-w-[820px] text-sm">
@@ -247,7 +258,7 @@ const few = (n: number): string => (n < ENOUGH ? 'text-muted' : '');
                       <th scope="col" class={th}>時間(中央)</th>
                       <th scope="col" class={th}>選び直し</th>
                       <th scope="col" class={th}>見分け</th>
-                      <th scope="col" class={th}>上の偏り</th>
+                      <th scope="col" class={th}>先頭の偏り</th>
                       <th scope="col" class={th}>気になる点</th>
                     </tr>
                   </thead>
