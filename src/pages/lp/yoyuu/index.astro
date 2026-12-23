@@ -8,6 +8,7 @@ import LpFooter from '../../../components/lp/LpFooter.astro';
 import LpMovie from '../../../components/lp/LpMovie.astro';
 import LpMovieLink from '../../../components/lp/LpMovieLink.astro';
 import LpSection from '../../../components/lp/LpSection.astro';
+import LpSlimSections from '../../../components/lp/LpSlimSections.astro';
 import LpSectionNo from '../../../components/lp/LpSectionNo.astro';
 import LpVoice from '../../../components/lp/LpVoice.astro';
 import PowerFlow from '../../../components/ui/PowerFlow.astro';
@@ -58,19 +59,8 @@ const leads: Record<string, string> = {
 
 // 絞った版(?v=2・2026年12月23日 試作)。「戦略とは、捨てること」。言うことを1つにする:
 // 仕事の成長は、何で分かるか → 測る。読みものの章(症状・余裕の正体・変化・声・講座の中身・動画)は出さない。
-// 受講後の姿は、代表が決めた言葉(誰に/講座のあと/1on1のあと)。期間と回数は yoyuuPlans.ts から読む
+// まんなかの2章(こんな方へ・めざす姿)は、美容版と共用の部品 LpSlimSections.astro
 const slim = Astro.url.searchParams.get('v') === '2';
-const fitPoints = ['仕事で成長できているのか、自分では分からない', '周りと比べて、理由の見えない焦りがある', 'その不安を、社内では話しにくい'];
-const goalSteps = [
-  { step: '測る', span: '約2分・無料', goal: '次に鍛える1か所が、分かる' },
-  { step: PLANS[0].name, span: PLANS[0].stage, goal: '目的・目標を、1文で書ける。次の一手が、決まっている' },
-  { step: PLANS[1].name, span: PLANS[1].stage, goal: '型を、自分の仕事で使える。同僚や部下に、伝えられる' },
-];
-// 受講した方の例(ご本人の同意済み・匿名で載せる。2026年12月23日 代表に確認)。個人の例で、結果の約束ではない
-const cases = [
-  { who: '30代・女性', before: '家庭も仕事も大事にしたい。でも、どう抜け出せばいいか、分からない。', after: '転職し、家庭と仕事を両立。' },
-  { who: '30代・男性', before: '転職したばかり。どう動けばいいか分からず、焦っていた。', after: '強みと次の一手がはっきりし、周りから頼られるように。' },
-];
 
 // ファーストビューに置く「結果の見本」。測ると何が出るのかを、測る前に見せる。
 // 形は見本で、点数は「?」にしてある(実在の誰かの結果に見えないようにするため)
@@ -159,7 +149,7 @@ const beforeAfter = [
 
 <Base
   title="仕事の戦闘力診断"
-  description="ベンチプレスは100kg挙がる。部長の「で、結論は?」は、まだ挙がらない。11問・約2分で、仕事の5つの力の現在地がわかる診断です。"
+  description={slim ? '体の成長は、鏡で分かる。仕事の成長は、何で分かりますか。11問・約2分で、仕事の5つの力の現在地がわかる診断です。' : 'ベンチプレスは100kg挙がる。部長の「で、結論は?」は、まだ挙がらない。11問・約2分で、仕事の5つの力の現在地がわかる診断です。'}
   noindex
   bare
 >
@@ -236,7 +226,7 @@ const beforeAfter = [
       {
         slim ? (
           <p id="lp-hero-lead" class="mt-6 max-w-[36em] text-base opacity-95">
-            同じ場面で、前と違う動き方ができたか。その土台になる5つの力を、まず映します。<strong>約2分の「仕事の戦闘力診断」が、最初の鏡です。</strong>
+            同じ場面で、前と違う動き方ができたか。動き方の土台になる5つの力を、まず映します。<strong>約2分の「仕事の戦闘力診断」が、最初の鏡です。</strong>
           </p>
         ) : (
           <p id="lp-hero-lead" class="mt-6 max-w-[36em] text-base opacity-95">
@@ -557,43 +547,7 @@ const beforeAfter = [
   {
     slim && (
       <Fragment>
-        <LpSection labelledby="lp-fit-heading" no="01" label="こんな方へ">
-          <Fragment slot="title">外見は、自分で<span class="whitespace-nowrap">磨いてきた方へ</span></Fragment>
-          <ul class="grid gap-3 text-lg leading-[1.6] font-bold">
-            {fitPoints.map((line) => (
-              <li class="flex gap-3"><span class="mt-[0.62em] h-2 w-2 flex-none bg-brand-orange" aria-hidden="true" /><span>{line}</span></li>
-            ))}
-          </ul>
-          <p class="mt-6 text-sm text-lp-muted">知るだけで、動かない方には、向いていません。</p>
-        </LpSection>
-
-        <LpSection tone="white" labelledby="lp-goal-heading" no="02" label="めざす姿">
-          <Fragment slot="title">受けると、<span class="whitespace-nowrap">どうなるか</span></Fragment>
-          <ol class="border-t border-lp-carbon/20">
-            {goalSteps.map((item, index) => (
-              <li class="grid grid-cols-[2.25rem_1fr] gap-x-3 border-b border-lp-carbon/20 py-5 md:grid-cols-[3rem_11rem_1fr] md:items-baseline md:gap-x-6">
-                <span class="font-display text-2xl leading-none text-lp-muted" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                <p class="text-sm font-bold text-lp-muted">{item.step}<span class="ml-2 text-xs md:ml-0 md:block">{item.span}</span></p>
-                <p class="col-start-2 mt-1 text-lg leading-[1.6] font-bold md:col-start-3 md:mt-0">{item.goal}</p>
-              </li>
-            ))}
-          </ol>
-          <h3 class="mt-12 text-lg font-bold">受講した方の例</h3>
-          <ul class="mt-4 grid gap-3 md:grid-cols-2">
-            {cases.map((item) => (
-              <li class="rounded-md border border-lp-carbon/20 bg-lp-cream p-5">
-                <p class="text-xs font-bold text-lp-muted">{item.who}|受ける前</p>
-                <p class="mt-1 text-lp-muted">{item.before}</p>
-                <p class="mt-4 border-t border-lp-carbon/20 pt-4 text-xs font-bold text-lp-muted">受けたあと</p>
-                <p class="mt-1 font-bold">{item.after}</p>
-              </li>
-            ))}
-          </ul>
-          <p class="mt-3 text-xs text-lp-muted">※めざす姿と、個人の例です。同じ変化を、お約束するものではありません。</p>
-          <div class="mx-auto mt-10 max-w-[420px]">
-            <LpDiagCta loc="lp_yoyuu_goal" total={totalQuestions} />
-          </div>
-        </LpSection>
+        <LpSlimSections kind="yoyuu" plans={PLANS} total={totalQuestions} />
       </Fragment>
     )
   }
