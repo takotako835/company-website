@@ -304,11 +304,33 @@ body[data-lp-phrase] {
 body[data-lp-phrase] :is(p, li, dd):not(.whitespace-nowrap) {
   text-wrap: balance;
 }
+/* スマホでは、本文だけ、文節で折らずに幅いっぱいまで使う(2026年12月24日)。
+   幅がせまいと、文節で折った行の右側が3〜10文字ぶん空き、文のかたまりが左に寄って見えるため。
+   行頭に「。」「、」が来ないこと(line-break: strict)と、最後の行に1〜2文字だけ残さないことは守る。
+   見出し・ボタン・太字の短い言い切り・まん中ぞろえの文は、これまでどおり文節で折る */
+@media (max-width: 767px) {
+  body[data-lp-phrase] :is(p, li, dd):not(.whitespace-nowrap, .palt, .font-jp-display, .font-bold, .font-black, .text-center) {
+    word-break: normal;
+    text-wrap: pretty;
+  }
+  body[data-lp-phrase] :is(p, li, dd) :is(button, a:is(.flex, .inline-flex, .block, .grid), .font-bold, .font-black, .font-jp-display, .palt),
+  body[data-lp-phrase] .text-center :is(p, li, dd) {
+    word-break: keep-all;
+  }
+  body[data-lp-phrase] .text-center :is(p, li, dd):not(.whitespace-nowrap) {
+    text-wrap: balance;
+  }
+}
 /* HPの読みもの(記事・物語など、文が長く続くところ)は、行の長さをそろえない。段落ごとに幅が変わって見えるため。
    最後の行に1〜2文字だけ残さないことだけを守る(2026年12月22日。HPにも文節の折り返しを広げたときに足した) */
 body[data-lp-phrase] .news-body :is(p, li),
 body[data-lp-phrase] .read :is(p, li) {
   text-wrap: pretty;
+}
+/* カタカナの語を、途中で折らない(phrase.ts が入れる印)。箱は作らないので、flex の中の文字の並びは変わらない */
+.nb {
+  display: contents;
+  white-space: nowrap;
 }
 /* 折り返さないと決めた語句の中では、<wbr> を効かせない */
 body[data-lp-phrase] .whitespace-nowrap wbr {

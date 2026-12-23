@@ -120,7 +120,11 @@ export function glue(text: string): string {
     .replace(/([\u3002\u3001])(?=[\u300D\u300F])/g, '$1\u2060') // 「…しましょう。」
     .replace(/([0-9][,.])(?=[0-9])/g, '$1\u2060') // 40,000 / 1.5
     .replace(/([(\uFF08])(?=[^\u2060\s])/g, '$1\u2060') // 開く丸かっこのあと
-    .replace(/([^\u2060\s(\uFF08\u300C\u300E])(?=[)\uFF09])/g, '$1\u2060'); // 閉じる丸かっこの前
+    .replace(/([^\u2060\s(\uFF08\u300C\u300E])(?=[)\uFF09])/g, '$1\u2060') // 閉じる丸かっこの前
+    // 数字と単位を離さない(2026年12月24日。スマホの本文は文節で折らないので、「約2/分」「1/か所」と折れるのを防ぐ)
+    .replace(/([0-9])(?=[\u3041-\u3096\u30A1-\u30FA\u4E00-\u9FFF])/g, '$1\u2060') // 2分・32名・3つ
+    .replace(/([0-9]\u2060[\u304B\u30F6\u30B1])(?=[\u6240\u6708\u56FD])/g, '$1\u2060') // 1か所・2か月
+    .replace(/([\u7D04\u5168\u7B2C\u5BFE])(?=[0-9])/g, '$1\u2060'); // 約2分・全11問・第1回・1対1
 }
 
 /** 文を、折り返してよい位置で区切る */
@@ -143,6 +147,9 @@ export function phrases(text: string): string[] {
   }
   return out;
 }
+
+/** カタカナの語(2〜12字)。スマホの本文は文節で折らないので、「ト/レーナー」と語の途中で折れないよう、ひとかたまりにする(global.css の .nb) */
+const KATA_WORD = /(?<![ァ-ヺー])[ァ-ヺー]{2,12}(?![ァ-ヺー])/g; // 13字からは、せまい枠からはみ出すので、かたまりにしない
 
 const INLINE = /^<\/?(strong|span|a|b|em|small|wbr)[\s>/]/i;
 const SKIP = /^<(script|style|svg|title|canvas|textarea|noscript)[\s>]/i;
@@ -174,7 +181,9 @@ export function phraseHtml(html: string, opts: { keepQuotes?: boolean } = {}): s
       if (joined.length > 1 && joined[0] === last) lead = '<wbr>';
     }
     // HPでは、行の途中の「。」のあとに、空の印を置く。字間を詰めた言い切りの行(.palt・題字)で、文と文のあいだを少し空けるため(global.css の .sg)
-    tokens[i] = lead + (opts.keepQuotes ? parts.map((part, n) => (n < parts.length - 1 && part.endsWith('。') ? part + '<span class="sg"></span>' : part)) : parts).join('<wbr>');
+    tokens[i] = lead + (opts.keepQuotes ? parts.map((part, n) => (n < parts.length - 1 && part.endsWith('。') ? part + '<span class="sg"></span>' : part)) : parts)
+      .map((part) => part.replace(KATA_WORD, '<span class="nb">$&</span>'))
+      .join('<wbr>');
     tail = token;
   }
   return head + tokens.join('').replace('<body', '<body data-lp-phrase');
@@ -196,6 +205,7 @@ export function applyPhrases(root: HTMLElement): void {
     // 太字などのタグをまたいで文が続いているとき: つなぎ目が切れ目なら <wbr> を置く
     const before = prev;
     prev = text;
+    if (text.parentElement?.classList.contains('nb')) continue; // もう、ひとかたまりにしてある
     if (
       before &&
       text.previousSibling?.nodeName !== 'WBR' &&
@@ -208,14 +218,24 @@ export function applyPhrases(root: HTMLElement): void {
       if (joined.length > 1 && joined[0] === last) text.before(document.createElement('wbr'));
     }
     const parts = (JA.test(text.data) ? phrases(text.data) : [text.data]).map(glue);
-    if (parts.length < 2) {
+    if (parts.length < 2 && !parts[0]!.match(KATA_WORD)) {
       if (parts[0] !== text.data) text.data = parts[0]!;
       continue;
     }
     const fragment = document.createDocumentFragment();
     parts.forEach((part, index) => {
       if (index > 0) fragment.appendChild(document.createElement('wbr'));
-      fragment.appendChild(document.createTextNode(part));
+      // カタカナの語は、途中で折れないよう、ひとかたまりにする
+      let at = 0;
+      for (const m of part.matchAll(KATA_WORD)) {
+        if (m.index > at) fragment.appendChild(document.createTextNode(part.slice(at, m.index)));
+        const nb = document.createElement('span');
+        nb.className = 'nb';
+        nb.textContent = m[0];
+        fragment.appendChild(nb);
+        at = m.index + m[0].length;
+      }
+      if (at < part.length) fragment.appendChild(document.createTextNode(part.slice(at)));
     });
     text.replaceWith(fragment);
   }
