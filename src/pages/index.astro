@@ -14,43 +14,28 @@ import { PLANS, formatYen } from '../lib/lp/yoyuuPlans';
 import tamaoka from '../assets/tamaoka.jpg';
 
 // 2026年12月9日 作り直し(ユーザー決定): HPの主な相手を「筋トレ・美容など、自分磨きをしている人・興味がある人」にした。
+// 2026年12月24日(ユーザー決定): 美容版をやめた。主な相手は「筋トレで体を鍛えている人」。扉は1つ(下の door)
 //   名乗りは「中身の、パーソナルジム。」。サービスをジムの言葉(測定・フォームチェック・パーソナルトレーニング)で言う
-//   冒頭の入口は、扉が2つ(鍛えている人へ/整えている人へ)。どちらも、広告LPの診断へ進む
+//   冒頭の入口は、扉が1つ。広告LP(筋トレ版・絞った版)へ進む
 //   法人・新任リーダーの方は、下の「チームで通いたい方へ」から、これまでのページへ
 //   文章は、広告LPで承認済みのものを主に使っている。新しく書いた文は docs/content/home.md §0 に一覧がある
 // 2026年12月12日(ユーザー決定): 最初の画面で「個人で通うか、会社で通うか」を選べるようにした。2つの入口は、同じ大きさ。
 //   先へ進めなくする形(選ぶまで読めない画面)にはしない。押さずに読み進めても、下の中身はそのまま読める
-//   個人 → すぐ下の扉2つへ。会社 → 法人向けのページ(HOUJIN_LP_URL)へ。原稿は docs/content/home.md §0
+//   個人 → すぐ下の扉へ。会社 → 法人向けのページ(HOUJIN_LP_URL)へ。原稿は docs/content/home.md §0
 //   検索とAIの回答のために: h1 は1つ/「何の会社か」を文で言い切る/よくある質問を FAQPage の構造化データでも出す
 
 // 診断の問いの数(最初の1タップの問い+10問)。広告LPと同じ数え方
 const totalQuestions = FORM_LENGTH + 1;
 const consult = `${CONSULT.minutes}分・${CONSULT.normal}`;
 
-// 扉は2つ。見出しは、それぞれの広告LPの冒頭と同じ文
-const doors = [
-  {
-    key: 'yoyuu',
-    to: '鍛えている人へ',
-    // 鏡の図に入れる字と、見出しの言葉(筋トレ版は「成長」、美容版は「変化」)
-    mirror: '体',
-    word: '成長',
-    // (2026年12月23日)絞った版(?v=2)へ送る。見出しも、その版の冒頭と同じ文にする。いまの版に戻すときは、このコミットを取り消す
-    lines: [['体の成長は、', '鏡で分かる。'], ['仕事の成長は、', '何で分かりますか。']],
-    // 診断の枠へ直接は送らない。冒頭の題字(体の成長は、鏡で分かる。)から読んでもらう(2026年12月23日 ユーザー指示)
-    href: '/lp/yoyuu/?v=2',
-    cta: '仕事の戦闘力を、測ってみる',
-  },
-  {
-    key: 'suhada',
-    to: '整えている人へ',
-    mirror: '肌',
-    word: '変化',
-    lines: [['肌の変化は、', '鏡で分かる。'], ['仕事の変化は、', '何で分かりますか。']],
-    href: '/lp/suhada/?v=2',
-    cta: '仕事の素肌力を、測ってみる',
-  },
-];
+// 扉は1つ(2026年12月24日 ユーザー決定: 美容版の広告LPをやめ、筋トレ版だけにした)。見出しは、広告LPの冒頭と同じ文。
+// 絞った版(?v=2)へ送る。診断の枠へ直接は送らず、冒頭の題字から読んでもらう(2026年12月23日 ユーザー指示)
+const door = {
+  key: 'yoyuu',
+  lines: [['体の成長は、', '鏡で分かる。'], ['仕事の成長は、', '何で分かりますか。']],
+  href: '/lp/yoyuu/?v=2',
+  cta: '仕事の戦闘力を、測ってみる',
+};
 
 // 症状(広告LPと同じ3つ)
 const scenes = [
@@ -88,7 +73,7 @@ const lpVoices = VOICES.filter((voice) => voice.id === 't');
 const faqs = [
   {
     q: '「中身の、パーソナルジム」とは何ですか',
-    a: `筋トレや美容で外見を磨いてきた方が、仕事で使う「考え方の型」を1対1で鍛える場です。${SITE.companyName}が運営しています。トレーニングジムやエステの施設ではありません。`,
+    a: `筋トレで体を鍛えてきた方が、仕事で使う「考え方の型」を1対1で鍛える場です。${SITE.companyName}が運営しています。トレーニングジムの施設ではありません。`,
   },
   {
     q: '何を鍛えるのですか',
@@ -99,8 +84,8 @@ const faqs = [
     a: `無料です。全${totalQuestions}問・約2分で、登録は要りません。500点満点の点数と、5つの力のうち次に鍛える1か所が、その場で表示されます。`,
   },
   {
-    q: '筋トレや美容をしていなくても、利用できますか',
-    a: '利用できます。筋トレや美容は、たとえとして使っています。扱うのは、仕事での考え方と伝え方です。',
+    q: '筋トレをしていなくても、利用できますか',
+    a: '利用できます。筋トレは、たとえとして使っています。扱うのは、仕事での考え方と伝え方です。',
   },
   {
     q: 'コーチングや研修とは、何が違いますか',
@@ -139,7 +124,7 @@ const serviceLd = {
   '@type': 'ProfessionalService',
   name: SITE.serviceName,
   alternateName: '中身のパーソナルジム',
-  description: `${SITE.serviceLine}サービス。筋トレや美容で外見を磨いてきた方が、仕事で使う考え方の型を、診断と1対1の伴走で身につける。`,
+  description: `${SITE.serviceLine}サービス。筋トレで体を鍛えてきた方が、仕事で使う考え方の型を、診断と1対1の伴走で身につける。`,
   provider: { '@type': 'Organization', name: SITE.companyName },
   url: Astro.site?.toString(),
   founder: { '@type': 'Person', name: SITE.representative },
@@ -159,7 +144,7 @@ const diagButton =
   warm
   stickyDiag
 >
-  <!-- 冒頭。言い切りを1つ、扉を2つ。ほかは置かない。題字は、会社の「なぜ」(2026年12月22日 変更。前は「体は、鍛えた。肌も、整えた。次は、中身。」で、いまは診断の扉の上に置いている。02の濃い帯は、題字と重なるので外した) -->
+  <!-- 冒頭。言い切りを1つ、扉を1つ。ほかは置かない。題字は、会社の「なぜ」(2026年12月22日 変更。前は「体は、鍛えた。肌も、整えた。次は、中身。」で、いまは診断の扉の上に置いている。02の濃い帯は、題字と重なるので外した) -->
   <div class="bg-lp-cream text-lp-carbon">
     <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-16 md:pt-16 md:pb-24 lg:px-10">
       {/* PC幅では、右に「結果の見本」を置く(右半分が空いて見えたため。2026年12月12日)。スマホでは出さない(最初の画面に、入口を残すため) */}
@@ -230,76 +215,54 @@ const diagButton =
       </a>
 
 
+      {/* 扉(2026年12月24日 組み直し): 美容版をやめて、扉は1つ。2つ並べて選ばせる場面から、問いを1つ見せる場面に変えた。
+          スマホ: 鏡の絵 → 鏡の真下に問いを半分ずつ → ボタン。パソコン: 左に鏡の絵、右に問いとボタン(左右の高さのまん中をそろえる)。
+          鏡の図: 左の鏡には映る(体は、成長が見える)。右の鏡には映らない(仕事は「?」のまま)。見出しの問いを、そのまま絵にする */}
       <p class:list={[groupLabel, 'mt-10']}>個人で通う方は、まず測るところから</p>
-      <p class="font-jp-display mt-3 text-xl leading-[1.5] font-black md:text-2xl"><span class="mr-[0.28em] inline-block">体は、鍛えた。肌も、整えた。</span><span class="inline-block">次は、中身。</span></p>
-      <ul id="home-doors" class="mt-5 grid scroll-mt-24 gap-12 md:grid-cols-2 md:gap-12">
-        {doors.map((door) => (
-          <li class="@container flex flex-col border-t border-lp-carbon pt-6">
-            <p class={groupLabel}>{door.to}</p>
-            {/* 鏡の図(2026年12月24日): 左の鏡には映る(体・肌は、変化が見える)。右の鏡には映らない(仕事は「?」のまま)。
-                見出しの問いを、そのまま絵にする。前のダンベル・美容液の札は、前の見出しに合わせた絵だったので外した。
-                大きさ(2026年12月24日): どの幅でも、扉の幅いっぱいに置く。上のボタンと左右の端がそろう(300pxで止めると、絵だけが左に寄って、右が空いて見えたため) */}
-            <svg
-              class="order-2 mt-6 h-auto w-full"
-              viewBox="0 0 300 150"
-              fill="none"
-              role="img"
-              aria-label={`鏡が2枚。左の鏡には「${door.mirror}」が映り、${door.word}が見える。右の鏡には「仕事」が映らず、「?」のまま`}
-            >
-              {/* 左: 映る鏡 */}
-              <path d="M1 127V66a65 65 0 0 1 130 0v61z" fill="#ffffff" stroke="#2f2a26" stroke-opacity="0.35" stroke-width="2" />
-              <path d="M20 58l16-20M28 70l26-33" stroke="#2f2a26" stroke-opacity="0.16" stroke-width="3" stroke-linecap="round" />
-              <text x="66" y="52" text-anchor="middle" font-size="22" font-weight="900" fill="#2f2a26" class="font-jp-display">{door.mirror}</text>
-              {/* 映るもの: 筋トレ版は、積み上がる棒(成長)。美容版は、大きくなる光(変化)。扉ごとに、絵を変える */}
-              {door.key === 'yoyuu' ? (
-                <g fill="#f39800">
-                  <rect x="36" y="100" width="16" height="18" rx="2" fill-opacity="0.45" />
-                  <rect x="58" y="86" width="16" height="32" rx="2" fill-opacity="0.7" />
-                  <rect x="80" y="70" width="16" height="48" rx="2" />
-                </g>
-              ) : (
-                <g fill="#f39800">
-                  <path d="M40 100Q40 108 48 108Q40 108 40 116Q40 108 32 108Q40 108 40 100z" fill-opacity="0.45" />
-                  <path d="M62 86Q62 98 74 98Q62 98 62 110Q62 98 50 98Q62 98 62 86z" fill-opacity="0.7" />
-                  <path d="M90 70Q90 88 108 88Q90 88 90 106Q90 88 72 88Q90 88 90 70z" />
-                </g>
-              )}
-              <text x="66" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#6a625a">鏡に、映る</text>
-              {/* 右: 映らない鏡 */}
-              <path d="M169 127V66a65 65 0 0 1 130 0v61z" fill="#2f2a26" />
-              <text x="234" y="52" text-anchor="middle" font-size="22" font-weight="900" fill="#ffffff" class="font-jp-display">仕事</text>
-              <text x="234" y="112" text-anchor="middle" font-size="46" fill="#f39800" class="font-display lp-blink">?</text>
-              <text x="234" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#6a625a">鏡に、映らない</text>
-            </svg>
-            {/* 見出しは、2枚の鏡の真下に、半分ずつ置く(2026年12月24日)。左の鏡の下に「…は、鏡で分かる。」(前置き。一段弱く)、
-                右の鏡の下に「仕事の…は、何で分かりますか。」(問い。強く)。3行を左にそろえて置くと、右半分が空いて、かたよって見えたため。
-                列の幅は、絵の中の鏡の幅(131:38:131)と同じ。字の大きさは、扉の幅に合わせて変わる(鏡の幅から、はみ出さない) */}
-            <h2 class="font-jp-display order-2 mt-3 grid flex-1 grid-cols-[131fr_38fr_131fr] text-center text-[4.8cqw] leading-[1.5] font-black">
-              {door.lines.map((half, index) => (
-                <span class:list={[index === 0 ? 'text-lp-muted' : 'col-start-3']}>
-                  {half.map((line) => (
-                    <span class="block whitespace-nowrap">{line}</span>
-                  ))}
-                </span>
-              ))}
-            </h2>
-            <a href={door.href} data-track="home_shindan_cta" data-loc={`door_${door.key}`} class:list={[diagButton, 'order-1 mt-4']}>
-              <span>
-                {door.cta}
-                <span class="mt-0.5 block text-xs font-bold text-lp-ink/80">無料・登録不要・約2分・全{totalQuestions}問</span>
+      <p class="font-jp-display mt-3 text-xl leading-[1.5] font-black md:text-2xl"><span class="mr-[0.28em] inline-block">体は、鍛えた。</span><span class="inline-block">次は、中身。</span></p>
+      <div id="home-doors" class="@container mt-5 scroll-mt-24 border-t border-lp-carbon pt-6 md:grid md:grid-cols-2 md:items-center md:gap-12 md:pt-10">
+        <svg class="h-auto w-full" viewBox="0 0 300 150" fill="none" role="img" aria-label="鏡が2枚。左の鏡には「体」が映り、成長が見える。右の鏡には「仕事」が映らず、「?」のまま">
+          {/* 左: 映る鏡。映るものは、積み上がる棒(成長) */}
+          <path d="M1 127V66a65 65 0 0 1 130 0v61z" fill="#ffffff" stroke="#2f2a26" stroke-opacity="0.35" stroke-width="2" />
+          <path d="M20 58l16-20M28 70l26-33" stroke="#2f2a26" stroke-opacity="0.16" stroke-width="3" stroke-linecap="round" />
+          <text x="66" y="52" text-anchor="middle" font-size="22" font-weight="900" fill="#2f2a26" class="font-jp-display">体</text>
+          <g fill="#f39800">
+            <rect x="36" y="100" width="16" height="18" rx="2" fill-opacity="0.45" />
+            <rect x="58" y="86" width="16" height="32" rx="2" fill-opacity="0.7" />
+            <rect x="80" y="70" width="16" height="48" rx="2" />
+          </g>
+          <text x="66" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#6a625a">鏡に、映る</text>
+          {/* 右: 映らない鏡 */}
+          <path d="M169 127V66a65 65 0 0 1 130 0v61z" fill="#2f2a26" />
+          <text x="234" y="52" text-anchor="middle" font-size="22" font-weight="900" fill="#ffffff" class="font-jp-display">仕事</text>
+          <text x="234" y="112" text-anchor="middle" font-size="46" fill="#f39800" class="font-display lp-blink">?</text>
+          <text x="234" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#6a625a">鏡に、映らない</text>
+        </svg>
+        <div>
+          {/* スマホ: 2枚の鏡の真下に、半分ずつ(列の幅は、絵の中の鏡の幅 131:38:131 と同じ。字の大きさは、扉の幅に合わせて変わる)。
+              パソコン: 右の列に、左ぞろえで大きく。1行目は前置きとして一段弱く、問いの行を強く(広告LPの題字と同じ見せ方) */}
+          <h2 class="font-jp-display mt-3 grid grid-cols-[131fr_38fr_131fr] text-center text-[4.8cqw] leading-[1.5] font-black md:mt-0 md:block md:text-left md:text-[26px] md:leading-[1.35] lg:text-[38px]">
+            {door.lines.map((half, index) => (
+              <span class:list={['md:block', index === 0 ? 'text-lp-muted' : 'col-start-3']}>
+                {half.map((line) => (
+                  <span class:list={['whitespace-nowrap', index === 0 ? 'block md:inline' : 'block']}>{line}</span>
+                ))}
               </span>
-              <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lp-ink text-white" aria-hidden="true">
+            ))}
+          </h2>
+          <a href={door.href} data-track="home_shindan_cta" data-loc={`door_${door.key}`} class:list={[diagButton, 'mt-6 md:mt-8 md:max-w-[440px]']}>
+            <span>
+              {door.cta}
+              <span class="mt-0.5 block text-xs font-bold text-lp-ink/80">無料・登録不要・約2分・全{totalQuestions}問</span>
+            </span>
+            <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lp-ink text-white" aria-hidden="true">
                 <svg class="transition-transform duration-200 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M5 12h14M13 6l6 6-6 6"></path>
                 </svg>
               </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <p class="mt-5 text-base/[1.8] text-lp-muted">
-        どちらの扉も、測るものは同じ5つの力です。
-      </p>
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -429,23 +392,17 @@ const diagButton =
       <div class="mt-10 grid gap-12 md:grid-cols-2 md:gap-12">
         <div class="border-t border-lp-carbon pt-6">
           <p class={groupLabel}>個人で通う</p>
-          <ul class="mt-4 grid gap-3">
-            {doors.map((door) => (
-              <li>
-                <a href={door.href} data-track="home_shindan_cta" data-loc={`close_${door.key}`} class={diagButton}>
-                  <span>
-                    {door.cta}
-                    <span class="mt-0.5 block text-xs font-bold text-lp-ink/80">{door.to}・無料・約2分・全{totalQuestions}問</span>
-                  </span>
-                  <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lp-ink text-white" aria-hidden="true">
-                    <svg class="transition-transform duration-200 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M5 12h14M13 6l6 6-6 6"></path>
-                    </svg>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <a href={door.href} data-track="home_shindan_cta" data-loc={`close_${door.key}`} class:list={[diagButton, 'mt-4']}>
+            <span>
+              {door.cta}
+              <span class="mt-0.5 block text-xs font-bold text-lp-ink/80">無料・登録不要・約2分・全{totalQuestions}問</span>
+            </span>
+            <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lp-ink text-white" aria-hidden="true">
+                <svg class="transition-transform duration-200 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14M13 6l6 6-6 6"></path>
+                </svg>
+              </span>
+          </a>
         </div>
         <div class="border-t border-lp-carbon pt-6">
           <p class={groupLabel}>会社で通う</p>

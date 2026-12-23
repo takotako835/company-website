@@ -3,11 +3,10 @@
 // 使い方:
 //   node scripts/ad-video/build.mjs            … SNS広告用(15秒・縦型 1080×1920)
 //   node scripts/ad-video/build.mjs explain         … LPに置くサービス説明・筋トレ版(約45秒・1080×1350)。public/movie/ にも置く
-//   node scripts/ad-video/build.mjs explain-suhada  … 同じく美容版
 //   node scripts/ad-video/build.mjs hp              … HPに置く、サービスと会社の説明(52秒・1080×1350)。public/movie/ にも置く
 //   どれも、後ろに --no-video を付けると、プレビューHTMLと止め絵だけを書き出す
 //
-// 代表の語り(音声)を合わせるとき(explain / explain-suhada だけ):
+// 代表の語り(音声)を合わせるとき(explain だけ):
 //   node scripts/ad-video/build.mjs explain --audio <音声ファイル> --cuts 7.0,13.5,16.5,25,33,44,50,57
 //   --audio … 語りの音声(m4a・mp3・wav)。動画の頭から重ねる
 //   --cuts  … 8つの場面がそれぞれ終わる時刻(秒)。語りの切れ目に合わせる。最後の値が動画の長さ
@@ -62,21 +61,6 @@ const VIDEOS = {
     // LPで使うファイル(public/ の中の置き場所)。poster は、再生前に見せる絵にする止め絵の番号(0始まり)
     site: { video: 'public/movie/yoyuu-explain.mp4', poster: 'public/movie/yoyuu-explain.webp', posterStill: 2 },
   },
-  'explain-suhada': {
-    entry: 'entry-explain-suhada.ts',
-    sources: ['lpExplain.ts', 'yoyuuAd15.ts'],
-    width: 1080,
-    height: 1350,
-    duration: 45,
-    bitsPerSecond: 2_500_000,
-    stillPrefix: '止め絵_',
-    label: 'サービス説明の動画。内容は、LPの「動画の内容を、文字で読む」に書いてあります。',
-    outDir: 'output/納品_20261207_美容版LP/05_サービス説明動画',
-    name: 'サービス説明_美容版_1080x1350',
-    title: 'サービス説明の動画のプレビュー(美容版・約45秒)',
-    stillNames: ['1_語れない', '2_5つの力', '3_流れは3つ', '4_測る', '5_受け取る', '6_相談する', '7_コース', '8_余裕は育てられる'],
-    site: { video: 'public/movie/suhada-explain.mp4', poster: 'public/movie/suhada-explain.webp', posterStill: 2 },
-  },
   hp: {
     entry: 'entry-hp.ts',
     // lpExplain.ts の文(5つの問い)も、この動画に出る。書体に入れる字を数えるために、ここに挙げる
@@ -113,7 +97,7 @@ const noVideo = process.argv.includes('--no-video');
 const option = (name) => { const at = process.argv.indexOf(name); return at >= 0 ? process.argv[at + 1] : null; };
 const audioFile = option('--audio') ? path.resolve(option('--audio')) : null;
 const cuts = option('--cuts') ? option('--cuts').split(',').map(Number) : null;
-if ((audioFile || cuts) && !key.startsWith('explain')) { console.error('--audio と --cuts は、explain / explain-suhada だけで使えます'); process.exit(1); }
+if ((audioFile || cuts) && !key.startsWith('explain')) { console.error('--audio と --cuts は、explain だけで使えます'); process.exit(1); }
 if (audioFile && !fs.existsSync(audioFile)) { console.error('音声ファイルがありません: ' + audioFile); process.exit(1); }
 if (cuts) V.duration = cuts[cuts.length - 1];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

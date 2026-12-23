@@ -1,7 +1,7 @@
-// 筋トレ版・美容版の広告LPを、レンタルサーバー用の静的ファイルに書き出す(1コマンド)。
+// 広告LP(筋トレ版。美容版は2026年12月24日にやめた)を、レンタルサーバー用の静的ファイルに書き出す(1コマンド)。
 // 使い方: npm run lp:export
 //   1. 本番ビルド(astro build) 2. 手元でサーバーを立てる 3. 2本のLPを書き出す 4. サーバーを止める
-// 書き出し先は output/納品_20261130_Segment3LP/…/yoyuu と output/納品_20261207_美容版LP/…/suhada(これまでと同じ)。
+// 書き出し先は output/納品_20261130_Segment3LP/…/yoyuu と …/yoyuu2(絞った版)。
 // サーバーへのアップロードは、手で行う(FTPの情報を、このリポジトリに置かないため)
 import { spawn, spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -29,14 +29,12 @@ try {
     ['yoyuu.cjs', 'output/納品_20261130_Segment3LP/01_サーバーにアップ/yoyuu'],
     // 絞った版(別のフォルダ。広告のリンク先を /yoyuu2/ にすると出る。/yoyuu/ は、いまの版のまま残す)
     ['yoyuu.cjs', 'output/納品_20261130_Segment3LP/01_サーバーにアップ/yoyuu2', 'v2'],
-    ['suhada.cjs', 'output/納品_20261207_美容版LP/01_サーバーにアップ/suhada'],
-    ['suhada.cjs', 'output/納品_20261207_美容版LP/01_サーバーにアップ/suhada2', 'v2'],
   ];
   for (const [tool, out, variant] of targets) {
     const r = spawnSync(process.execPath, [path.join(repo, 'scripts/lp-static', tool), repo, path.join(repo, out), ...(variant ? [variant] : [])], { stdio: 'inherit' });
     if (r.status !== 0) throw new Error(`${tool} が失敗しました`);
   }
-  console.log('書き出しました。4つのフォルダ(yoyuu・yoyuu2・suhada・suhada2)を、レンタルサーバーへ上げてください。');
+  console.log('書き出しました。2つのフォルダ(yoyuu・yoyuu2)を、レンタルサーバーへ上げてください。');
 } finally {
   server.kill();
 }

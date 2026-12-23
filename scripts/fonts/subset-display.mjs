@@ -7,14 +7,11 @@ let text = read('src/lib/lp/barbellAnim.ts');
 const diag = read('src/lib/lp/yoyuuDiag.ts');
 // タイプ名(type)と力の名前(name)。結果画面の見出しに、題字の書体で出る
 for (const m of diag.matchAll(/(?:type|name): '([^']+)'/g)) text += m[1];
-for (const m of read('src/lib/lp/suhadaDiag.ts').matchAll(/(?:type|name): '([^']+)'/g)) text += m[1];
-const suhada = read('src/pages/lp/suhada/index.astro');
-text += suhada.slice(suhada.indexOf('const headlines'), suhada.indexOf('---', suhada.indexOf('const headlines')));
 const index = read('src/pages/lp/yoyuu/index.astro');
 text += index.slice(index.indexOf('const headlines'), index.indexOf('// ファーストビューに置く'));
 // コーポレートサイトのトップと、肩書の部品も見る(2026年12月8日: HPもLPと同じ見出し書体にした)
 let lines = index.split(String.fromCharCode(10)).concat(read('src/pages/lp/yoyuu/column.astro').split(String.fromCharCode(10)));
-for (const f of ["src/pages/lp/suhada/index.astro","src/pages/index.astro","src/components/ui/RepTitle.astro"]) lines = lines.concat(read(f).split(String.fromCharCode(10)));
+for (const f of ["src/components/lp/LpSlimSections.astro","src/pages/index.astro","src/components/ui/RepTitle.astro"]) lines = lines.concat(read(f).split(String.fromCharCode(10)));
 lines.forEach((line, i) => { if (line.includes('font-jp-display')) text += lines.slice(i, i + 16).join(''); });
 text += 'あなたはあなたのタイプは、まだ決まっていません5つを偏りなく使えるタイプ余裕は、育てられる。仕事の素肌力診断自分磨きの、最後のステップ。美容液の成分は秒で語れる。自分の成果は、語れない。あなたの数字は問・約分・無料株式会社';
 text += '余裕は、鍛えられる。だから、測る。仕事の戦闘力診断あなたの中身は「」です?!・|0123456789';

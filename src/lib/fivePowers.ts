@@ -3,7 +3,7 @@
  *
  * 5つは能力の一覧ではなく、仕事1件が進む順番(2026年12月8日 代表に確認済み)。
  * 1つ抜けると次へ進めないので、5つになる。
- * id と名前は、診断(src/lib/lp/yoyuuDiag.ts・suhadaDiag.ts)の SKILLS と同じ。名前を変えるときは3か所とも直す
+ * id と名前は、診断(src/lib/lp/yoyuuDiag.ts)の SKILLS と同じ。名前を変えるときは2か所とも直す
  */
 export interface PowerStep {
   id: 'goal' | 'analysis' | 'strategy' | 'solve' | 'comm';

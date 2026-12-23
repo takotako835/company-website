@@ -7,7 +7,7 @@ import LpSection from '../../components/lp/LpSection.astro';
 import { CHANGE_THRESHOLD, FORM_LENGTH, ITEM_POOL, STEP, type SkillId } from '../../lib/lp/diagItems';
 import { SKILLS } from '../../lib/lp/yoyuuDiag';
 
-// 診断の作り方(筋トレ版・美容版の広告LPの診断。2026年12月12日 作成)。
+// 診断の作り方(広告LPの診断。2026年12月12日 作成。2026年12月24日: 美容版をやめたので、筋トレ版だけの説明にした)。
 // 法人向けLPの「診断の作り方」(/houjin/method.html)と同じ考え方で、個人向けの診断についても、作り方と限界を公開する。
 // 設問と力の対応は diagItems.ts から読む(設問を直せば、このページも変わる)。どの答えが何点かは、載せない。
 // 「検証済み」「科学的」とは書かない(統計での検証は、まだ行っていない)。原稿: docs/content/lp-yoyuu.md 末尾
@@ -75,9 +75,6 @@ const honest = [
       </h1>
       <p class="mt-5 max-w-[42em]">
         測った数字を信じてよいかどうかは、作り方を見ないと決められません。何を測っているか、点数をどう出しているか、まだ確かめていないことは何かを、そのまま書きます。
-      </p>
-      <p class="mt-3 max-w-[42em] text-sm text-lp-muted">
-        筋トレ版と美容版の診断は、同じ問いを使っています(言い回しの一部だけが違います)。
       </p>
     </div>
   </div>
@@ -182,14 +179,9 @@ const honest = [
       }
     </dl>
     <p class="mt-8 text-xs font-bold tracking-[0.2em] text-lp-muted">診断に戻る</p>
-    <ul class="mt-2 flex flex-wrap gap-x-8">
-      <li>
-        <a href="/lp/yoyuu/?v=2#lp-diag" class="inline-flex min-h-11 items-center font-bold underline underline-offset-4">筋トレ版の診断へ</a>
-      </li>
-      <li>
-        <a href="/lp/suhada/?v=2#lp-diag" class="inline-flex min-h-11 items-center font-bold underline underline-offset-4">美容版の診断へ</a>
-      </li>
-    </ul>
+    <p class="mt-2">
+      <a href="/lp/yoyuu/?v=2#lp-diag" class="inline-flex min-h-11 items-center font-bold underline underline-offset-4">診断へ</a>
+    </p>
   </LpSection>
 
   <LpFooter />

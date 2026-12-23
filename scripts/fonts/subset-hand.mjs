@@ -3,8 +3,8 @@ import fs from 'fs';
 // 使い方: node scripts/fonts/subset-hand.mjs(リポジトリの直下で実行。Google Fonts から取得する)
 const repo = process.argv[2] ?? '.';
 const read = (rel) => fs.readFileSync(repo + '/' + rel, 'utf8');
-let text = read('src/lib/lp/yoyuuHand.ts') + read('src/lib/lp/suhadaHand.ts');
-for (const f of ['src/pages/lp/yoyuu/index.astro', 'src/pages/lp/suhada/index.astro', 'src/pages/lp/yoyuu/column.astro']) {
+let text = read('src/lib/lp/yoyuuHand.ts');
+for (const f of ['src/pages/lp/yoyuu/index.astro', 'src/pages/lp/yoyuu/column.astro']) {
   const lines = read(f).split('\n');
   lines.forEach((line, i) => { if (line.includes('font-hand')) text += lines.slice(i, i + 5).join(''); });
 }

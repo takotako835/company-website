@@ -1,5 +1,5 @@
 ---
-// 絞った版(?v=2)の、まんなかの2章: 「01 こんな方へ」「02 めざす状態」。筋トレ版と美容版で共用する(2026年12月23日)。
+// 絞った版(?v=2)の、まんなかの2章: 「01 こんな方へ」「02 めざす状態」。はじめは筋トレ版と美容版で共用していた(2026年12月23日)。美容版は2026年12月24日にやめたので、いまは筋トレ版だけが使う。
 // コースごとの文は、コースの章・HPのサービスのページと同じ「めざす状態」(yoyuuPlans.ts の goal)を読む。
 // 同じページの中で言い方が2つにならないように、ここでは別の文を持たない(2026年12月23日 ユーザー決定「めざす状態に統一」)。約束する書き方にしない。
 // 「組織の成果にもつながる」は、法人向けの資料だけに書く(ここには入れない)。原稿: docs/content/lp-yoyuu.md の末尾
@@ -10,24 +10,23 @@ import type { Plan } from '../../lib/lp/yoyuuPlans';
 import tamaoka from '../../assets/tamaoka.jpg';
 
 interface Props {
-  /** yoyuu=筋トレ版(鍛える・成長)。suhada=美容版(整える・変化) */
-  kind: 'yoyuu' | 'suhada';
+  /** 計測の印(data-loc)に使う名前 */
+  kind: 'yoyuu';
   /** コース(期間・回数・めざす状態を読む)。料金は、ここには出さない */
   plans: Plan[];
   total: number;
-  /** 診断ボタンの文言(美容版だけ渡す) */
+  /** 診断ボタンの文言(渡さなければ、いつもの文言) */
   label?: string;
 }
 
 const { kind, plans, total, label } = Astro.props;
-const beauty = kind === 'suhada';
 const fitPoints = [
-  beauty ? '仕事でも変われているのか、自分では分からない' : '仕事で成長できているのか、自分では分からない',
+  '仕事で成長できているのか、自分では分からない',
   '周りと比べて、理由の見えない焦りがある',
-  beauty ? '変われているかの不安を、社内では話しにくい' : '成長できているかの不安を、社内では話しにくい',
+  '成長できているかの不安を、社内では話しにくい',
 ];
 const goalSteps = [
-  { step: '測る', span: '約2分・無料', goal: beauty ? '次に整える1か所が、分かる' : '次に鍛える1か所が、分かる' },
+  { step: '測る', span: '約2分・無料', goal: '次に鍛える1か所が、分かる' },
   { step: plans[0].name, span: plans[0].stage, goal: plans[0].goal },
   { step: plans[1].name, span: plans[1].stage, goal: plans[1].goal },
 ];
@@ -38,7 +37,7 @@ const cases = [woman, man];
 ---
 
 <LpSection labelledby="lp-fit-heading" no="01" label="こんな方へ">
-  <Fragment slot="title">外見は、自分で<span class="whitespace-nowrap">{beauty ? '整えてきた方へ' : '磨いてきた方へ'}</span></Fragment>
+  <Fragment slot="title">外見は、自分で<span class="whitespace-nowrap">磨いてきた方へ</span></Fragment>
   <ul class="grid gap-3 text-lg leading-[1.6] font-bold">
     {
       fitPoints.map((line) => (

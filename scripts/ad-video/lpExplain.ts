@@ -19,8 +19,8 @@
  *
  * 決まり: 「!」・成果の約束・期限は入れない。コースの料金は入れない(LPの本文で見せる)。点数は「???」のまま。
  * 個別相談の料金(60分・3,000円)は src/lib/site.ts の CONSULT と同じ。そちらを変えたら、ここも直して書き出し直す。
- * 文を変えたら、LP(src/pages/lp/yoyuu・suhada の movieScript)も直す。
- * 書き出し: node scripts/ad-video/build.mjs explain / node scripts/ad-video/build.mjs explain-suhada
+ * 文を変えたら、LP(src/pages/lp/yoyuu の movieScript)も直す。
+ * 書き出し: node scripts/ad-video/build.mjs explain
  */
 import { barbell, bubble, roundRect } from '../../src/lib/lp/barbellAnim';
 import { ACCENT, BG, CREAM, DEEP, FLOOR, INK, JP, NUM, ORANGE, POWERS, brandLockup, clamp, easeInOut, easeOut, span, text } from './yoyuuAd15';
