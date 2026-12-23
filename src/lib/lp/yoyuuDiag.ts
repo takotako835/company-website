@@ -157,7 +157,7 @@ export interface DiagResult {
   total: number;
   /** いちばんの武器(同点のときは SKILLS の並び順で先のもの) */
   best: Skill;
-  /** 伸びしろ(同点のときは SKILLS の並び順で後ろのもの。best と重ならないようにする) */
+  /** 伸びしろ(同点のときは SKILLS の並び順で先のもの=仕事が進む順で手前の力。best と重ならないようにする) */
   grow: Skill;
 }
 
@@ -168,10 +168,13 @@ export function resultFromPowers(powers: Record<SkillId, number>): DiagResult {
   for (const skill of SKILLS) {
     if (powers[skill.id] > powers[best.id]) best = skill;
   }
-  for (const skill of [...SKILLS].reverse()) {
-    if (skill.id !== best.id && powers[skill.id] < powers[grow.id]) grow = skill;
+  // 同じ点で並んだら、仕事が進む順(目標 → 現状 → 戦略 → 解決 → 伝える)で、手前の力を出す(2026年12月24日。
+  // 前は、あとの力を出していて、コミュニケーション力に偏っていた。手前が抜けると先へ進めない、という考え方に合わせる。/m/ と同じ)
+  const rest = SKILLS.filter((skill) => skill.id !== best.id);
+  grow = rest[0]!;
+  for (const skill of rest) {
+    if (powers[skill.id] < powers[grow.id]) grow = skill;
   }
-  if (grow.id === best.id) grow = SKILLS.find((skill) => skill.id !== best.id)!;
   return { powers, total: SKILLS.reduce((sum, skill) => sum + powers[skill.id], 0), best, grow };
 }
 
@@ -274,9 +277,9 @@ export function resultWords(result: DiagResult): ResultWords {
     growScenes: growHigh ? [] : grow.growScenes,
     growReassure: growHigh ? '' : '弱点ではありません。負荷のかけ方を、まだ教わっていないだけです。',
     tieNote: allEqual
-      ? '5つとも同じ点数でした。下の「次に鍛えるなら」は、話す場面でいちばん先に出る力を選んでいます。'
+      ? '5つとも同じ点数でした。下の「次に鍛えるなら」は、仕事が進む順で、いちばん手前の力を選んでいます。'
       : tie
-        ? '同じ点数の力が、複数あります。上の2つは、その中から1つずつ選んだものです。'
+        ? '同じ点数の力が、複数あります。上の2つは、その中から、仕事が進む順で手前の力を選んだものです。'
         : '',
   };
 }

@@ -3,9 +3,11 @@
 // コースごとの文は、コースの章・HPのサービスのページと同じ「めざす状態」(yoyuuPlans.ts の goal)を読む。
 // 同じページの中で言い方が2つにならないように、ここでは別の文を持たない(2026年12月23日 ユーザー決定「めざす状態に統一」)。約束する書き方にしない。
 // 「組織の成果にもつながる」は、法人向けの資料だけに書く(ここには入れない)。原稿: docs/content/lp-yoyuu.md の末尾
+import { Image } from 'astro:assets';
 import LpDiagCta from './LpDiagCta.astro';
 import LpSection from './LpSection.astro';
 import type { Plan } from '../../lib/lp/yoyuuPlans';
+import tamaoka from '../../assets/tamaoka.jpg';
 
 interface Props {
   /** yoyuu=筋トレ版(鍛える・成長)。suhada=美容版(整える・変化) */
@@ -80,6 +82,17 @@ const cases = [woman, man];
     }
   </ul>
   <p class="mt-3 text-xs text-lp-muted">※めざす状態と、個人の例です。同じ変化を、お約束するものではありません。</p>
+  <!-- 誰が見るのかと、これまでの数を、ここで1度だけ見せる(顔と数字が、たたんだ中にしか無かったため。2026年12月24日)。
+       数字は brief §6 のもの。母数を必ず添える -->
+  <div class="mt-8 flex items-center gap-4 border-t border-lp-carbon/20 pt-6">
+    <Image src={tamaoka} alt="代表取締役 玉岡諒太の写真" width={144} height={144} class="h-[72px] w-[72px] flex-none rounded-md object-cover" loading="lazy" />
+    <div class="text-sm">
+      <p class="font-bold">
+        見るのは、代表ひとりです。<a href="#lp-author-heading" class="whitespace-nowrap underline underline-offset-4">玉岡 諒太のこと</a>
+      </p>
+      <p class="mt-1 text-lp-muted">これまでの受講は32名(2026年10月時点)。アンケートに答えた30名中30名が、「価値があった」以上と回答しています。</p>
+    </div>
+  </div>
   <div class="mx-auto mt-10 max-w-[420px]">
     <LpDiagCta loc={`lp_${kind}_goal`} total={total} label={label} />
   </div>

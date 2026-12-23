@@ -1147,6 +1147,17 @@ const beforeAfter = [
           if (button.dataset.url) link.href = withSrc(button.dataset.url);
         });
         track('lp_question', { answer: button.dataset.answer ?? '' });
+        // 答えたら、そのまま2問目へ進む(2026年12月24日。「続けて測る」をもう1度押す手間をなくす)。
+        // 選んだ答えが見えてから移る。1問目に戻ったときのために、「続けて測る」のボタンは残してある
+        setTimeout(
+          () => {
+            if (!intro.hidden) {
+              startQuiz();
+              track('lp_diag_start');
+            }
+          },
+          reduced ? 0 : 320,
+        );
       });
     });
 
@@ -1480,7 +1491,7 @@ const beforeAfter = [
             </tbody>
           </table>
           <p class="mt-3 text-xs text-lp-muted">図の点線が、前回(${esc(formatDay(previous.date))})です。1つの力は2問で測っているので、30点の差は1問ぶんで、誤差の範囲です。60点の差に、印をつけています。</p>
-          <p class="mt-1 text-xs text-lp-muted">${previous.v < FORM_VERSION ? '前回は、以前の設問(3択)での結果です。いまは2択で、点数の刻みが違います(40・70・100点)。差は、目安として見てください。' : '設問は、毎回入れ替わります。今回も、前回と違う問いを出しました。答えを覚えていても、点が上がらないようにするためです。'}</p>
+          <p class="mt-1 text-xs text-lp-muted">${previous.v < 3 ? '前回は、以前の設問(3択)での結果です。いまは2択で、点数の刻みが違います(40・70・100点)。差は、目安として見てください。' : previous.v < FORM_VERSION ? '前回は、選択肢を直す前の設問での結果です。差は、目安として見てください。' : '設問は、毎回入れ替わります。今回も、前回と違う問いを出しました。答えを覚えていても、点が上がらないようにするためです。'}</p>
         </div>`
         : restored
           ? ''
@@ -1745,21 +1756,24 @@ const beforeAfter = [
         </div>
         ${words.typeBasis ? `<p class="mt-4 text-sm text-lp-muted">${esc(words.typeBasis)}</p>` : ''}
         <div class="mt-6 lp-dark rounded-md bg-lp-deep p-6 text-center text-lp-carbon">
-          <p class="text-xs font-bold tracking-[0.24em] text-lp-muted">仕事の素肌力</p>
-          <p class="mt-2 font-bold"><span id="lp-diag-total" class="font-display font-normal tracking-wide text-7xl leading-none text-lp-accent tabular-nums">${result.total}</span><span class="font-display font-normal tracking-wide ml-2 text-2xl opacity-80">/ 500</span></p>
+          <p class="text-xs font-bold tracking-[0.24em] text-lp-muted">次に整える1か所</p>
+          <p class="font-jp-display mt-2 text-[28px] leading-[1.3] font-black md:text-[36px]">${esc(grow.name)}</p>
+          <p class="mt-5 border-t border-lp-carbon/20 pt-4 text-xs font-bold tracking-[0.24em] text-lp-muted">仕事の素肌力</p>
+          <p class="mt-1 font-bold"><span id="lp-diag-total" class="font-display font-normal tracking-wide text-5xl leading-none text-lp-accent tabular-nums">${result.total}</span><span class="font-display font-normal tracking-wide ml-2 text-xl opacity-80">/ 500</span></p>
           <p class="mt-3 text-sm">${esc(verdict(result.total))}</p>
           ${compare}
         </div>
-        ${points}
         <div class="mx-auto mt-5 max-w-[420px]">
           <a href="${lineUrl}" target="_blank" rel="noopener" data-track="cta_line_click" data-loc="lp_suhada_result_top" class="js-result-line ${lineClass}">
             ${lineIcon}<span>伸ばし方を、LINEで受け取る<small>無料・7日間メニューのPDFつき</small></span>${lineChev}
           </a>
         </div>
         ${lineSteps}
+        ${points}
+        <p class="mt-6 text-sm text-lp-muted">「${esc(grow.name)}」が、仕事のどの場面で出ているかは、回答からは分かりません。個別相談(${consult})で、一緒に特定します。<a href="#lp-consult-heading" class="font-bold whitespace-nowrap text-lp-carbon underline underline-offset-4">個別相談のこと</a></p>
 
         <details id="lp-r-more" class="group mt-6 border-y border-lp-carbon/20">
-          <summary data-track="lp_diag_more" class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 font-bold text-lp-carbon [&::-webkit-details-marker]:hidden"><span>くわしい結果を見る<span class="mt-0.5 block text-xs font-bold text-lp-muted">5つの力の図・よいところ・伸ばし方</span></span><span class="flex-none text-xl font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span></summary>
+          <summary data-track="lp_diag_more" class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 font-bold text-lp-carbon [&::-webkit-details-marker]:hidden"><span>くわしい結果を見る<span class="mt-0.5 block text-xs font-bold text-lp-muted">5つの力の図・よいところ・伸ばし方・個別相談</span></span><span class="flex-none text-xl font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span></summary>
           <div class="pb-8">
         <div class="mt-4">${radar}</div>
         <ul class="mt-4 grid gap-2">${legend}</ul>
@@ -1784,7 +1798,7 @@ const beforeAfter = [
           ${words.growQuip ? `<p class="mt-2 text-sm font-bold text-lp-muted">${esc(words.growQuip)}</p>` : ''}
           <p class="mt-3">${esc(words.growBody)}</p>
           ${words.growScenes.length ? sceneList(words.growScenes) : ''}
-          ${words.growReassure ? `<p class="mt-3"><strong>${esc(words.growReassure)}</strong></p>` : ''}
+          ${words.growReassure ? `<p class="mt-3"><strong>${esc(words.growReassure)}</strong></p><p class="mt-2 text-sm text-lp-muted">低く出たのは、別の動き方を選んだ、という意味です。場面によっては、選んだ動き方のほうが合うこともあります。</p>` : ''}
           <p class="mt-6 text-xs font-bold text-lp-muted">整えたあとに、目指す姿</p>
           <p class="mt-1">${esc(grow.after)}</p>
           <p class="mt-6 text-xs font-bold text-lp-muted">伸ばし方 1 / 3|明日からの一歩</p>
@@ -1835,7 +1849,7 @@ const beforeAfter = [
 
       // 「くわしい結果」の中へ飛ぶリンクは、先に開いてから移る
       const more = resultBox.querySelector<HTMLDetailsElement>('#lp-r-more');
-      resultBox.querySelectorAll<HTMLAnchorElement>('a[href="#lp-r-grow"]').forEach((link) =>
+      resultBox.querySelectorAll<HTMLAnchorElement>('a[href="#lp-r-grow"], a[href="#lp-consult-heading"]').forEach((link) =>
         link.addEventListener('click', () => {
           if (more) more.open = true;
         }),
