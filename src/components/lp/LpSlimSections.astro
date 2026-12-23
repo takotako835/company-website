@@ -1,6 +1,7 @@
 ---
-// 絞った版(?v=2)の、まんなかの2章: 「01 こんな方へ」「02 めざす姿」。筋トレ版と美容版で共用する(2026年12月23日)。
-// 受講後の姿は、代表が決めた言葉(誰に/講座のあと/1on1のあと)。「めざす姿」として書き、約束する書き方にしない。
+// 絞った版(?v=2)の、まんなかの2章: 「01 こんな方へ」「02 めざす状態」。筋トレ版と美容版で共用する(2026年12月23日)。
+// コースごとの文は、コースの章・HPのサービスのページと同じ「めざす状態」(yoyuuPlans.ts の goal)を読む。
+// 同じページの中で言い方が2つにならないように、ここでは別の文を持たない(2026年12月23日 ユーザー決定「めざす状態に統一」)。約束する書き方にしない。
 // 「組織の成果にもつながる」は、法人向けの資料だけに書く(ここには入れない)。原稿: docs/content/lp-yoyuu.md の末尾
 import LpDiagCta from './LpDiagCta.astro';
 import LpSection from './LpSection.astro';
@@ -9,7 +10,7 @@ import type { Plan } from '../../lib/lp/yoyuuPlans';
 interface Props {
   /** yoyuu=筋トレ版(鍛える・成長)。suhada=美容版(整える・変化) */
   kind: 'yoyuu' | 'suhada';
-  /** コース(期間と回数を読む)。料金は、ここには出さない */
+  /** コース(期間・回数・めざす状態を読む)。料金は、ここには出さない */
   plans: Plan[];
   total: number;
   /** 診断ボタンの文言(美容版だけ渡す) */
@@ -25,8 +26,8 @@ const fitPoints = [
 ];
 const goalSteps = [
   { step: '測る', span: '約2分・無料', goal: beauty ? '次に整える1か所が、分かる' : '次に鍛える1か所が、分かる' },
-  { step: plans[0].name, span: plans[0].stage, goal: '目的・目標を、1文で書ける。次の一手が、決まっている' },
-  { step: plans[1].name, span: plans[1].stage, goal: '型を、自分の仕事で使える。同僚や部下に、伝えられる' },
+  { step: plans[0].name, span: plans[0].stage, goal: plans[0].goal },
+  { step: plans[1].name, span: plans[1].stage, goal: plans[1].goal },
 ];
 // 受講した方の例(ご本人の同意済み・匿名で載せる。2026年12月23日 代表に確認)。個人の例で、結果の約束ではない
 const woman = { who: '30代・女性', before: '家庭も仕事も大事にしたい。でも、どう抜け出せばいいか、分からない。', after: '転職し、家庭と仕事を両立。' };
@@ -49,7 +50,7 @@ const cases = [woman, man];
   <p class="mt-6 text-sm text-lp-muted">知るだけで、動かない方には、向いていません。</p>
 </LpSection>
 
-<LpSection tone="white" labelledby="lp-goal-heading" no="02" label="めざす姿">
+<LpSection tone="white" labelledby="lp-goal-heading" no="02" label="めざす状態">
   <Fragment slot="title">受けると、<span class="whitespace-nowrap">どうなるか</span></Fragment>
   <ol class="border-t border-lp-carbon/20">
     {
@@ -78,7 +79,7 @@ const cases = [woman, man];
       ))
     }
   </ul>
-  <p class="mt-3 text-xs text-lp-muted">※めざす姿と、個人の例です。同じ変化を、お約束するものではありません。</p>
+  <p class="mt-3 text-xs text-lp-muted">※めざす状態と、個人の例です。同じ変化を、お約束するものではありません。</p>
   <div class="mx-auto mt-10 max-w-[420px]">
     <LpDiagCta loc={`lp_${kind}_goal`} total={total} label={label} />
   </div>
