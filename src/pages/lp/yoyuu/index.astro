@@ -47,7 +47,30 @@ const headlines: Record<string, string[]> = {
   f: ['プロテインの成分は30秒で語れる。', '自分の成果は、', '30秒で語れない。'],
   // 美容の言葉で始まる見出しは、美容版(/lp/suhada/)に移した。h は、筋トレと美容の両方をしている方向け
   h: ['ジムもスキンケアも、続いている。', '会議での発言は、', 'まだ鍛えていない。'],
+  // (試作・2026年12月23日)外見磨きの方へ、「中身の成長が、見えるようになること」を入口にする案。k は鏡
+  k: ['体の成長は、鏡で分かる。', '仕事の成長は、', '何で分かりますか。'],
 };
+
+// (試作)見出しの案に合わせて、すぐ下の文も替える。キーは headlines と同じ。ここに無い案は、元の文のまま
+const leads: Record<string, string> = {
+  k: '同じ場面で、前と違う動き方ができたか、で分かります。それを、5つの力に分けて測ります。<strong>11問・約2分で点数にして、次に鍛える1か所を、その場でお見せします。</strong>',
+};
+
+// 絞った版(?v=2・2026年12月23日 試作)。「戦略とは、捨てること」。言うことを1つにする:
+// 仕事の成長は、何で分かるか → 測る。読みものの章(症状・余裕の正体・変化・声・講座の中身・動画)は出さない。
+// 受講後の姿は、代表が決めた言葉(誰に/講座のあと/1on1のあと)。期間と回数は yoyuuPlans.ts から読む
+const slim = Astro.url.searchParams.get('v') === '2';
+const fitPoints = ['仕事で成長できているのか、自分では分からない', '周りと比べて、理由の見えない焦りがある', 'その不安を、社内では話しにくい'];
+const goalSteps = [
+  { step: '測る', span: '約2分・無料', goal: '次に鍛える1か所が、分かる' },
+  { step: PLANS[0].name, span: PLANS[0].stage, goal: '目的・目標を、1文で書ける。次の一手が、決まっている' },
+  { step: PLANS[1].name, span: PLANS[1].stage, goal: '型を、自分の仕事で使える。同僚や部下に、伝えられる' },
+];
+// 受講した方の例(ご本人の同意済み・匿名で載せる。2026年12月23日 代表に確認)。個人の例で、結果の約束ではない
+const cases = [
+  { who: '30代・女性', before: '家庭も仕事も大事にしたい。でも、どう抜け出せばいいか、分からない。', after: '転職し、家庭と仕事を両立。' },
+  { who: '30代・男性', before: '転職したばかり。どう動けばいいか分からず、焦っていた。', after: '強みと次の一手がはっきりし、周りから頼られるように。' },
+];
 
 // ファーストビューに置く「結果の見本」。測ると何が出るのかを、測る前に見せる。
 // 形は見本で、点数は「?」にしてある(実在の誰かの結果に見えないようにするため)
@@ -169,17 +192,26 @@ const beforeAfter = [
       </p>
       <!-- 1行目は前置きとして一段弱く、あとの行を白で強く見せる(色を足さずに、文字の強弱だけでつける) -->
       <h1 id="lp-hero-heading" class="font-jp-display mt-5 text-[clamp(26px,8.2vw,32px)] leading-[1.28] font-black md:text-[56px] md:leading-[1.25] lg:text-[44px]">
-        <span class="block text-lp-carbon/55">ベンチプレスは<span class="font-display font-normal tracking-wide">100kg</span>挙がる。</span>
-        <span class="block">部長の<span class="whitespace-nowrap">「で、結論は?」は、</span></span>
-        <span class="block">まだ挙がらない。</span>
+        {
+          slim ? (
+            headlines.k.map((line, index) => <span class:list={['block', index === 0 && 'text-lp-carbon/55']}>{line}</span>)
+          ) : (
+            <Fragment>
+              <span class="block text-lp-carbon/55">ベンチプレスは<span class="font-display font-normal tracking-wide">100kg</span>挙がる。</span>
+              <span class="block">部長の<span class="whitespace-nowrap">「で、結論は?」は、</span></span>
+              <span class="block">まだ挙がらない。</span>
+            </Fragment>
+          )
+        }
       </h1>
       <!-- 広告の言葉とLPの見出しをそろえる。広告のリンクに ?h=b のように付けると、見出しがその案に替わる。
            指定がなければ上の見出しのまま。案の一覧は docs/content/lp-yoyuu.md §20 -->
-      <script is:inline define:vars={{ headlines }}>
+      <script is:inline define:vars={{ headlines, slim }}>
         (function () {
           var key = new URLSearchParams(location.search).get('h');
           var lines = key && Object.prototype.hasOwnProperty.call(headlines, key) ? headlines[key] : null;
           var h1 = document.getElementById('lp-hero-heading');
+          if (slim && !lines) document.body.dataset.abLpHeadline = 'v2';
           if (!lines || !h1) return;
           h1.textContent = '';
           lines.forEach(function (line, index) {
@@ -201,17 +233,40 @@ const beforeAfter = [
           document.body.dataset.abLpHeadline = key;
         })();
       </script>
-      <p class="mt-6 max-w-[36em] text-base opacity-95">
-        結論から話せないのは、性格ではありません。鍛えれば変わる5つの力のうち、どこが弱いかの問題です。<strong>11問・約2分で点数にして、次に鍛える1か所を、その場でお見せします。</strong>
-      </p>
+      {
+        slim ? (
+          <p id="lp-hero-lead" class="mt-6 max-w-[36em] text-base opacity-95">
+            同じ場面で、前と違う動き方ができたか。その土台になる5つの力を、まず映します。<strong>約2分の「仕事の戦闘力診断」が、最初の鏡です。</strong>
+          </p>
+        ) : (
+          <p id="lp-hero-lead" class="mt-6 max-w-[36em] text-base opacity-95">
+            結論から話せないのは、性格ではありません。鍛えれば変わる5つの力のうち、どこが弱いかの問題です。<strong>11問・約2分で点数にして、次に鍛える1か所を、その場でお見せします。</strong>
+          </p>
+        )
+      }
+      <script is:inline define:vars={{ leads }}>
+        (function () {
+          var key = document.body.dataset.abLpHeadline;
+          var lead = document.getElementById('lp-hero-lead');
+          if (lead && key && Object.prototype.hasOwnProperty.call(leads, key)) lead.innerHTML = leads[key];
+        })();
+      </script>
 
       <div class="mt-6 w-full max-w-[420px]">
         <LpDiagCta loc="lp_yoyuu_hero" total={totalQuestions} />
         <!-- 読むのが大変な方のための入口。診断のボタンのすぐ下に、再生の印つきで置く(ひと目で動画だと分かるように) -->
-        <div class="mt-3">
-          <LpMovieLink loc="lp_yoyuu_hero" seconds={MOVIE_SECONDS} />
-        </div>
+        {
+          slim ? (
+            <p class="mt-3 text-sm text-lp-muted">測った方に、LINEで「7日間メニュー」(PDF)をお届けします。</p>
+          ) : (
+            <div class="mt-3">
+              <LpMovieLink loc="lp_yoyuu_hero" seconds={MOVIE_SECONDS} />
+            </div>
+          )
+        }
       </div>
+      {
+        !slim && (
       <div class="w-full max-w-[420px] max-lg:order-2">
         <!-- 測ると何が受け取れるのかを、冒頭で言い切る -->
         <p class="mt-5 grid grid-cols-[auto_1fr] items-start gap-3 text-sm">
@@ -224,12 +279,17 @@ const beforeAfter = [
         <!-- 診断をしない人のための入口。冒頭では、文字のリンクに一段下げる(ボタンは、診断カード・最後の案内・固定ボタンに残す) -->
         <p class="mt-2"><LpColumnCta href={lineUrl} loc="lp_yoyuu_hero_column" text /></p>
       </div>
+        )
+      }
       </div>
 
       <div class="max-w-[480px] max-lg:contents lg:mt-14">
       <!-- アニメーション「まだ挙がらない」。見出しをそのまま絵にしたもの。
            飾りではなく内容なので、読み上げ用の説明をつける。動きを減らす設定では止まった絵を出す。
            箱で囲まず、図版として置く(図の番号と題を下に添える) -->
+      {
+        !slim && (
+          <Fragment>
       <canvas
         id="lp-anim"
         class="block aspect-[19/12] w-full rounded-md max-lg:order-1 max-lg:mt-4 max-lg:max-w-[480px]"
@@ -242,12 +302,15 @@ const beforeAfter = [
         <span class="font-display text-sm font-normal tracking-wider text-lp-carbon">FIG.1</span>
         挙がるもの、まだ挙がらないもの
       </p>
+          </Fragment>
+        )
+      }
 
       <!-- 結果の見本: 測ると何が出るのかを、先に見せる -->
       <div class="mt-8 w-full border-t border-lp-carbon/20 pt-4 max-lg:order-3 max-lg:max-w-[480px]">
         <p class="flex items-center justify-between gap-3">
           <span class="flex items-baseline gap-3 text-xs font-bold text-lp-muted">
-            <span class="font-display text-sm font-normal tracking-wider text-lp-carbon" aria-hidden="true">FIG.2</span>
+            {!slim && <span class="font-display text-sm font-normal tracking-wider text-lp-carbon" aria-hidden="true">FIG.2</span>}
             測ると、こう出ます
           </span>
           <span class="rounded-sm border border-lp-carbon/20 px-2 text-xs leading-6 font-bold text-lp-carbon">見本</span>
@@ -352,7 +415,13 @@ const beforeAfter = [
         </div>
         <p class="text-xs font-bold tracking-[0.08em] text-lp-muted">まずはウォームアップ|1タップで答える</p>
         <h2 id="lp-question-heading" class="mt-3 text-2xl font-bold md:text-[32px]">
-          「で、結論は?」と聞かれる前に、<span class="whitespace-nowrap">結論から話せますか。</span>
+          {
+            slim ? (
+              <Fragment>この1年の、仕事の成長を、<span class="whitespace-nowrap">ひとことで言えますか。</span></Fragment>
+            ) : (
+              <Fragment>「で、結論は?」と聞かれる前に、<span class="whitespace-nowrap">結論から話せますか。</span></Fragment>
+            )
+          }
         </h2>
         <div class="mt-6 grid gap-4 sm:grid-cols-2" role="group" aria-labelledby="lp-question-heading">
           {
@@ -365,11 +434,14 @@ const beforeAfter = [
                 data-url={lineMessageUrl(answer.message)}
                 data-reply={answer.reply}
               >
-                {answer.label}
+                {slim && answer.id === 'yes' ? '言える' : answer.label}
               </button>
             ))
           }
         </div>
+        {
+          !slim && (
+            <Fragment>
         <div class="mt-5 border-l-2 border-brand-orange pl-4">
           <p class="font-bold text-lp-carbon">Before / After を、測れます</p>
           <p class="mt-1 text-sm text-lp-muted">
@@ -387,6 +459,10 @@ const beforeAfter = [
             <span class="font-bold underline underline-offset-4">代表 玉岡 諒太</span>
           </span>
         </a>
+            </Fragment>
+          )
+        }
+        {slim && <p class="mt-4 text-sm text-lp-muted">結果は、名前と結びつかない形で、集計にだけ使います。</p>}
         <div id="lp-answer-result" class="mt-6" aria-live="polite" hidden>
           <p class="js-lp-reply font-bold text-lp-carbon"></p>
           <button
@@ -403,6 +479,8 @@ const beforeAfter = [
           </p>
         </div>
         <!-- 診断が面倒な人へ。1問目に答えなくても、いつでも見える -->
+        {
+          !slim && (
         <div class="mt-8 border-t border-lp-carbon/20 pt-6">
           <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">診断は面倒、という方へ</p>
           <p class="mt-2 text-lg leading-[1.5] font-bold text-lp-carbon">特別コラムだけ、先に読めます</p>
@@ -413,6 +491,8 @@ const beforeAfter = [
             <LpColumnCta href={lineUrl} loc="lp_yoyuu_skip" compact />
           </div>
         </div>
+          )
+        }
       </div>
 
       <!-- 2問目以降 -->
@@ -474,6 +554,53 @@ const beforeAfter = [
     </div>
   </section>
 
+  {
+    slim && (
+      <Fragment>
+        <LpSection labelledby="lp-fit-heading" no="01" label="こんな方へ">
+          <Fragment slot="title">外見は、自分で<span class="whitespace-nowrap">磨いてきた方へ</span></Fragment>
+          <ul class="grid gap-3 text-lg leading-[1.6] font-bold">
+            {fitPoints.map((line) => (
+              <li class="flex gap-3"><span class="mt-[0.62em] h-2 w-2 flex-none bg-brand-orange" aria-hidden="true" /><span>{line}</span></li>
+            ))}
+          </ul>
+          <p class="mt-6 text-sm text-lp-muted">知るだけで、動かない方には、向いていません。</p>
+        </LpSection>
+
+        <LpSection tone="white" labelledby="lp-goal-heading" no="02" label="めざす姿">
+          <Fragment slot="title">受けると、<span class="whitespace-nowrap">どうなるか</span></Fragment>
+          <ol class="border-t border-lp-carbon/20">
+            {goalSteps.map((item, index) => (
+              <li class="grid grid-cols-[2.25rem_1fr] gap-x-3 border-b border-lp-carbon/20 py-5 md:grid-cols-[3rem_11rem_1fr] md:items-baseline md:gap-x-6">
+                <span class="font-display text-2xl leading-none text-lp-muted" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <p class="text-sm font-bold text-lp-muted">{item.step}<span class="ml-2 text-xs md:ml-0 md:block">{item.span}</span></p>
+                <p class="col-start-2 mt-1 text-lg leading-[1.6] font-bold md:col-start-3 md:mt-0">{item.goal}</p>
+              </li>
+            ))}
+          </ol>
+          <h3 class="mt-12 text-lg font-bold">受講した方の例</h3>
+          <ul class="mt-4 grid gap-3 md:grid-cols-2">
+            {cases.map((item) => (
+              <li class="rounded-md border border-lp-carbon/20 bg-lp-cream p-5">
+                <p class="text-xs font-bold text-lp-muted">{item.who}|受ける前</p>
+                <p class="mt-1 text-lp-muted">{item.before}</p>
+                <p class="mt-4 border-t border-lp-carbon/20 pt-4 text-xs font-bold text-lp-muted">受けたあと</p>
+                <p class="mt-1 font-bold">{item.after}</p>
+              </li>
+            ))}
+          </ul>
+          <p class="mt-3 text-xs text-lp-muted">※めざす姿と、個人の例です。同じ変化を、お約束するものではありません。</p>
+          <div class="mx-auto mt-10 max-w-[420px]">
+            <LpDiagCta loc="lp_yoyuu_goal" total={totalQuestions} />
+          </div>
+        </LpSection>
+      </Fragment>
+    )
+  }
+
+  {
+    !slim && (
+      <Fragment>
   <!-- サービス説明の動画(診断のすぐ下)。冒頭と、補足の帯の入口から、ここへ移って再生が始まる -->
   <LpMovie file="yoyuu-explain" seconds={MOVIE_SECONDS} script={movieScript} loc="lp_yoyuu_movie" total={totalQuestions} />
 
@@ -756,8 +883,12 @@ const beforeAfter = [
     </div>
   </LpSection>
 
+      </Fragment>
+    )
+  }
+
   <!-- コース(3つ)と料金(補足)。お勧めの1つだけを箱で強く、ほかの2つは罫線の行で静かに。申込ボタンは付けない -->
-  <LpSection quiet wide fold hint={`${PLANS.map((plan) => `${plan.name.replace('コース', '')} ${formatYen(plan.price)}円`).join('・')}(税込)`} tone="chalk" labelledby="lp-plans-heading" no="06" label="コース">
+  <LpSection quiet wide fold hint={`${PLANS.map((plan) => `${plan.name.replace('コース', '')} ${formatYen(plan.price)}円`).join('・')}(税込)`} tone="chalk" labelledby="lp-plans-heading" no={slim ? '03' : '06'} label="コース">
     <Fragment slot="title">鍛え方は、<span class="whitespace-nowrap">3つから選べます</span></Fragment>
     <p>
       順番は、診断 → 個別相談({consultPriceLabel()}・体験)→ 続けたい方だけ、コース。すべて1対1で、グループはありません。人前では出しにくい話を、そのまま材料にするためです。
@@ -806,8 +937,16 @@ const beforeAfter = [
   </LpSection>
 
   <!-- 書いている人。箱で囲まず、写真を大きく、名前を題字のように置く -->
-  <LpSection quiet tone="white" labelledby="lp-author-heading" no="07" label="担当する人">
-    <Fragment slot="title">全員が4番なら、<span class="whitespace-nowrap">試合になりません</span></Fragment>
+  <LpSection quiet tone="white" labelledby="lp-author-heading" no={slim ? '04' : '07'} label="担当する人" fold={slim} hint="代表・玉岡 諒太の経歴と、考え方">
+    <Fragment slot="title">
+      {
+        slim ? (
+          <Fragment>担当するのは、<span class="whitespace-nowrap">代表ひとりです</span></Fragment>
+        ) : (
+          <Fragment>全員が4番なら、<span class="whitespace-nowrap">試合になりません</span></Fragment>
+        )
+      }
+    </Fragment>
     <div class="md:grid md:grid-cols-[220px_1fr] md:items-start md:gap-10">
       <div class="flex items-end gap-5 md:block">
         <Image
@@ -870,15 +1009,20 @@ const beforeAfter = [
   <section aria-labelledby="lp-final-heading" class="lp-dark relative overflow-hidden bg-lp-deep pt-16 pb-16 text-lp-carbon md:pt-28 md:pb-24" id="lp-final">
     <div class="relative mx-auto max-w-[800px] px-5 text-center lg:px-10">
       <div class="lp-ruler mb-10 md:mb-14" aria-hidden="true"></div>
-      <p class="font-jp-display text-xl font-black text-lp-accent md:text-2xl">余裕は、鍛えられる。</p>
+      <p class="font-jp-display text-xl font-black text-lp-accent md:text-2xl">{slim ? '仕事の成長にも、鏡を。' : '余裕は、鍛えられる。'}</p>
       <h2 id="lp-final-heading" class="font-jp-display mt-3 text-[32px] leading-[1.25] font-black md:text-[56px] md:leading-[1.2]">
         外見の次は、<span class="block">中身の番です。</span>
       </h2>
       <p class="mt-6 opacity-95">体重計に乗るのと同じです。まずは、測るところから。</p>
+      {!slim && (
       <p class="mt-3 font-bold">下のボタンから、11問に答えるだけです。すでに強いところと、次に鍛える1か所が、その場で分かります。</p>
+      )}
       <div class="mx-auto mt-8 max-w-[420px]">
         <LpDiagCta loc="lp_yoyuu_final" total={totalQuestions} />
       </div>
+      {
+        !slim && (
+          <Fragment>
       <div class="mx-auto mt-3 max-w-[420px]">
         <LpColumnCta href={lineUrl} loc="lp_yoyuu_final" />
       </div>
@@ -890,6 +1034,9 @@ const beforeAfter = [
         </p>
         <p class="mt-3 text-right text-xs text-lp-muted">{SITE.companyName} 代表取締役 玉岡 諒太</p>
       </div>
+          </Fragment>
+        )
+      }
     </div>
   </section>
 

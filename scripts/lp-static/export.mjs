@@ -27,13 +27,15 @@ try {
   if (!up) throw new Error('手元のサーバーが立ち上がりませんでした(4399番がほかで使われていないか、確かめてください)');
   const targets = [
     ['yoyuu.cjs', 'output/納品_20261130_Segment3LP/01_サーバーにアップ/yoyuu'],
+    // 絞った版(別のフォルダ。広告のリンク先を /yoyuu2/ にすると出る。/yoyuu/ は、いまの版のまま残す)
+    ['yoyuu.cjs', 'output/納品_20261130_Segment3LP/01_サーバーにアップ/yoyuu2', 'v2'],
     ['suhada.cjs', 'output/納品_20261207_美容版LP/01_サーバーにアップ/suhada'],
   ];
-  for (const [tool, out] of targets) {
-    const r = spawnSync(process.execPath, [path.join(repo, 'scripts/lp-static', tool), repo, path.join(repo, out)], { stdio: 'inherit' });
+  for (const [tool, out, variant] of targets) {
+    const r = spawnSync(process.execPath, [path.join(repo, 'scripts/lp-static', tool), repo, path.join(repo, out), ...(variant ? [variant] : [])], { stdio: 'inherit' });
     if (r.status !== 0) throw new Error(`${tool} が失敗しました`);
   }
-  console.log('書き出しました。2つのフォルダを、レンタルサーバーへ上げてください。');
+  console.log('書き出しました。3つのフォルダ(yoyuu・yoyuu2・suhada)を、レンタルサーバーへ上げてください。');
 } finally {
   server.kill();
 }

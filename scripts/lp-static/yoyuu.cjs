@@ -2,9 +2,11 @@
 // 使い方: (ビルド済みのサーバーを 127.0.0.1:4399 で起動してから) node static.cjs <repo> <出力先 yoyuu フォルダ>
 const fs = require('fs');
 const path = require('path');
-const [, , repo, outDir] = process.argv;
+// 4つ目に v2 を付けると、絞った版(/lp/yoyuu/?v=2)を、別のフォルダ /yoyuu2/ 用に書き出す(2026年12月23日)
+const [, , repo, outDir, variant] = process.argv;
+const V2 = variant === 'v2';
 const ORIGIN = 'http://127.0.0.1:4399';
-const PUBLIC = 'https://ywc-maido-okini.com/yoyuu/';
+const PUBLIC = V2 ? 'https://ywc-maido-okini.com/yoyuu2/' : 'https://ywc-maido-okini.com/yoyuu/';
 
 const cssFile = fs.readdirSync(path.join(repo, 'dist/client/_astro')).find((f) => f.endsWith('.css'));
 // 書体ファイルは、このフォルダの fonts/ から読む
@@ -75,7 +77,7 @@ async function convert(srcPath, file) {
 
 (async () => {
   fs.mkdirSync(path.join(outDir, 'img'), { recursive: true });
-  await convert('/lp/yoyuu/', 'index.html');
+  await convert(V2 ? '/lp/yoyuu/?v=2' : '/lp/yoyuu/', 'index.html');
   await convert('/lp/yoyuu/column/', 'column.html');
   const old = path.join(repo, 'output/OLD/納品_20261016/01_サーバーにアップ/apply');
   for (const f of ['favicon.png', 'symbol.png', 'logo_full.png']) {
@@ -95,7 +97,7 @@ async function convert(srcPath, file) {
   fs.copyFileSync(ogp, path.join(outDir, 'img', 'ogp.png'));
   fs.writeFileSync(
     path.join(outDir, '.htaccess'),
-    fs.readFileSync(path.join(old, '.htaccess'), 'utf8').replace('/apply/', '/yoyuu/'),
+    fs.readFileSync(path.join(old, '.htaccess'), 'utf8').replace('/apply/', V2 ? '/yoyuu2/' : '/yoyuu/'),
   );
 })().catch((e) => {
   console.error(e.message);
