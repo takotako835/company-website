@@ -6,7 +6,7 @@ import ResultSample from '../components/home/ResultSample.astro';
 import RepTitle from '../components/ui/RepTitle.astro';
 import PowerFlow from '../components/ui/PowerFlow.astro';
 import SiteMovie from '../components/ui/SiteMovie.astro';
-import { CONSULT, HOUJIN_LP_URL, consultPriceLabel, SITE } from '../lib/site';
+import { CONSULT, DIAG_URL, HOUJIN_LP_URL, consultPriceLabel, SITE } from '../lib/site';
 import { SKILLS } from '../lib/lp/yoyuuDiag';
 import { FORM_LENGTH } from '../lib/lp/diagItems';
 import { VOICES, VOICES_NOTE } from '../lib/lp/yoyuuVoices';
@@ -28,7 +28,7 @@ import tamaoka from '../assets/tamaoka.jpg';
 
 // 診断の問いの数(最初の1タップの問い+10問)。広告LPと同じ数え方
 const totalQuestions = FORM_LENGTH + 1;
-const consult = `${CONSULT.minutes}分・${CONSULT.normal}`;
+const consult = `${CONSULT.minutes}分・${CONSULT.normal}(税込)`;
 
 // 扉は1つ(2026年12月24日 ユーザー決定: 美容版の広告LPをやめ、筋トレ版だけにした)。見出しは、広告LPの冒頭と同じ文。
 // 絞った版(?v=2)へ送る。診断の枠へ直接は送らず、冒頭の題字から読んでもらう(2026年12月23日 ユーザー指示)
@@ -36,7 +36,7 @@ const door = {
   key: 'yoyuu',
   lines: [['体の成長は、', '鏡で分かる。'], ['仕事の成長は、', '何で分かりますか。']],
   // from=hp: LPの中の、相手を絞る言い方(外見を磨いてきた方へ)を、HPから来た方には言い換えて見せる
-  href: '/lp/yoyuu/?v=2&from=hp',
+  href: DIAG_URL,
   cta: '仕事の戦闘力を、測ってみる',
 };
 
@@ -64,7 +64,7 @@ const menu = [
   {
     gym: 'パーソナルトレーニング',
     name: '1対1のコース',
-    meta: '講座 全4回+隔週の1on1',
+    meta: '講座 全4回+隔週の1on1(1on1は、実践コースから)',
     body: '題材は、あなたの実際の仕事です。続けたい方だけが進みます。コースは、3つです。',
     // コース3つの違いを、1行ずつ見せる(2026年12月24日 ユーザー決定)。名前・期間・めざす状態だけ。料金は、ここには出さない
     plans: true,
@@ -102,7 +102,7 @@ const faqs = [
   },
   {
     q: '料金はいくらですか',
-    a: `個別相談は${consult}(オンライン)です。1対1のコースは、${PLANS.map((plan) => `${plan.name} ${formatYen(plan.price)}円`).join('、')}(いずれも税込)です。会社名義でお申し込みの場合(法人会員)の料金は、法人向けのページに載せています。チーム研修と伴走支援は、状況を伺ったうえで個別にお見積りします。`,
+    a: `個別相談は、オンラインで${consult}です。1対1のコースは、${PLANS.map((plan) => `${plan.name} ${formatYen(plan.price)}円`).join('、')}(いずれも税込)です。会社名義でお申し込みの場合(法人会員)の料金は、法人向けのページに載せています。チーム研修と伴走支援は、状況を伺ったうえで個別にお見積りします。`,
   },
   {
     q: '売り込まれませんか',
@@ -319,6 +319,7 @@ const diagButton =
                   </li>
                 ))}
               </ul>
+              <p class="mt-4 text-sm/[1.7] text-lp-muted">1回目の講座を受けて、合わないと感じたら、コースの料金はいただきません。</p>
               <p class="mt-2">
                 <a href="/services/#plans" class={textLink}>料金と、くわしい内容を見る</a>
               </p>

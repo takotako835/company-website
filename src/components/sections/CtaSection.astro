@@ -1,6 +1,6 @@
 ---
 import LineButton from '../ui/LineButton.astro';
-import { HOUJIN_LP_URL, consultPriceLabel } from '../../lib/site';
+import { DIAG_URL, HOUJIN_LP_URL, consultPriceLabel } from '../../lib/site';
 
 // 全ページ末尾の問い合わせ誘導。相談内容を具体化した2つの導線に分ける
 // (個人=LINEが最短 / 法人=フォーム)。文言は既存3ページのCTAブロックを踏襲
@@ -44,7 +44,7 @@ const { heading = 'まず、話してみませんか' } = Astro.props;
         <LineButton loc="cta_section" />
         <p class="mt-3 text-center text-xs opacity-85">
           その前に、
-          <a href="/#home-doors" class="inline-block py-3 font-bold underline underline-offset-4">無料の2分の診断</a>
+          <a href={DIAG_URL} class="inline-block py-3 font-bold underline underline-offset-4">無料の2分の診断</a>
           で現状を確かめることもできます。
         </p>
       </div>

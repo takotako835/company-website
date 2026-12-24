@@ -70,6 +70,12 @@ export const CONSULT_PROMISE =
  * 期限を過ぎると、ページはリクエスト時の日付で自動的に通常価格だけの表記に戻る(SSR)。
  * 11月1日以降、必要なら campaign 関連の3行を消すだけでよい。
  */
+/**
+ * HPから診断へ送る先(広告LPの絞った版。from=hp で、相手を絞る言い方だけを言い換えて見せる)。
+ * 2026年12月24日: トップの扉(/#home-doors)を経由させず、直接送る(診断までの手数を減らすため)
+ */
+export const DIAG_URL = '/lp/yoyuu/?v=2&from=hp';
+
 export const CONSULT = {
   minutes: 60,
   normal: '3,000円',
