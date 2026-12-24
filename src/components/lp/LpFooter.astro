@@ -3,7 +3,8 @@ import { LEGAL_NAV, SITE } from '../../lib/site';
 import BrandMark from '../ui/BrandMark.astro';
 import ServiceName from '../ui/ServiceName.astro';
 
-// 広告LP専用の最小フッター。回遊させないため、運営者情報と法的表記だけを置く
+// 広告LP専用の最小フッター。運営者情報と法的表記だけを置く。
+// 2026年12月24日(ユーザー指示): トップページへ戻る道を足した(先頭の「トップページ」)。レンタルサーバー版では、書き出しの道具が本番のHPへ向け直す
 interface Props {
   /** 画面下の固定CTAと重ならないよう、モバイルで下に余白を足す */
   stickySpace?: boolean;
@@ -23,6 +24,9 @@ const { stickySpace = false } = Astro.props;
       {SITE.address.split(" ").map((part) => <span class="inline-block whitespace-nowrap">{part}&nbsp;</span>)}
     </address>
     <ul class="mt-4 flex flex-wrap justify-center gap-x-6 text-xs">
+      <li>
+        <a href="/" data-track="lp_to_top" data-loc="footer" class="inline-flex min-h-11 items-center text-lp-muted underline-offset-4 transition-colors duration-200 hover:text-lp-carbon hover:underline">トップページ</a>
+      </li>
       <li>
         <a
           href="/about/"

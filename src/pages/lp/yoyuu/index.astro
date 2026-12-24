@@ -166,13 +166,14 @@ const beforeAfter = [
     <div class="mx-auto max-w-[800px] px-5 pt-4 pb-0 md:pt-6 lg:max-w-[1120px] lg:px-10">
       <!-- 題字: 左に社名、右に何のページか。下に細い罫線(雑誌の柱の組み方) -->
       <div class="flex items-center justify-between gap-3 border-b border-lp-carbon/20 pb-3">
-        <div class="flex items-center gap-2.5">
+        {/* 題字の印と名前は、トップページへ戻る道(2026年12月24日 ユーザー指示) */}
+        <a href="/" data-track="lp_to_top" data-loc="header" aria-label={`${SITE.serviceName} トップページへ`} class="flex min-h-11 items-center gap-2.5">
           <BrandMark class="h-8 w-8 flex-none" />
-          <p class="leading-tight">
+          <span class="block leading-tight">
             <span class="block text-sm font-bold whitespace-nowrap"><ServiceName /></span>
             <span class="block text-xs whitespace-nowrap text-lp-muted">{SITE.companyName}</span>
-          </p>
-        </div>
+          </span>
+        </a>
         <p class="hidden text-xs font-bold tracking-[0.2em] text-lp-muted sm:block">仕事の戦闘力診断</p>
       </div>
 
