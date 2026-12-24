@@ -1,0 +1,432 @@
+---
+import Base from '../../../layouts/Base.astro';
+import AdminNav from '../../../components/admin/AdminNav.astro';
+import { isAuthenticated } from '../../../lib/analytics/auth';
+import { db, rows, str } from '../../../lib/diag/server';
+import { connectWebhook, runChecks } from '../../../lib/linebot/check';
+import { readLineConfig, sendText } from '../../../lib/linebot/line';
+import { passStarted } from '../../../lib/linebot/texts';
+import { FREE_LIMIT, KEEP_DAYS, PAID_LIMIT, TRIAL_DAYS, addMessages, botTablesReady, eraseUser, isPaused, jpDate, patchUser, purgeOld, remaining, setPaused, startPass, todayUse, userCode, type BotFeedback, type BotMessage, type BotUser } from '../../../lib/linebot/store';
+
+// LINEのAIチャット(テスト中・2026年12月24日)。会話を読む・1通の原価を見る・プランを手で切り替える
+if (!isAuthenticated(Astro.request.headers.get('cookie'))) return Astro.redirect('/admin/');
+const config = db();
+const ready = config ? await botTablesReady(config) : false;
+const lineConfig = readLineConfig();
+// 受け口のアドレス(公開しているサイトのアドレス + 受け口の道)
+const hookUrl = new URL('/api/line/webhook', Astro.site ?? Astro.url.origin).toString();
+
+// 設定の点検のボタン: 受け口のアドレスを入れて、検証する(置き場所がまだ無くても押せる)
+let hookRedirect = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.clone().formData().catch(() => null);
+  if (form?.get('act') === 'hook') {
+    const result = lineConfig ? await connectWebhook(lineConfig, hookUrl) : { ok: false, message: 'LINEの鍵が、まだ入っていません。' };
+    hookRedirect = `/admin/linebot/?hook=${result.ok ? 'ok' : 'ng'}&msg=${encodeURIComponent(result.message)}`;
+  }
+}
+if (hookRedirect) return Astro.redirect(hookRedirect, 303);
+
+if (config && ready && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData().catch(() => null);
+  const userId = str(form?.get('user'), 64);
+  const act = form?.get('act');
+  if (userId && act === 'add') {
+    // 回数を10通足す(上限に届いた方から、連絡が来たとき)
+    const found = await rows<BotUser>(config, `line_bot_users?select=*&line_user_id=eq.${encodeURIComponent(userId)}`);
+    if (found[0]) await addMessages(config, found[0], 10);
+  } else if (userId && act === 'pass') {
+    // 支払いを確かめたあと: 有料の1か月を始めて、利用者に知らせる(こちらから送る1通。LINEの月の通数に数えられる)
+    const until = await startPass(config, userId);
+    const line = readLineConfig();
+    if (until && line) await sendText(line, { userId }, passStarted(until));
+  } else if (userId && act === 'free') {
+    await patchUser(config, userId, { plan: 'free' });
+  } else if (userId && act === 'block') {
+    // この方の利用を止める(禁止事項にあたる利用など)。命に関わる言葉への決まった文だけは、止めたあとも返す
+    await patchUser(config, userId, { blocked_at: new Date().toISOString() });
+  } else if (userId && act === 'unblock') {
+    await patchUser(config, userId, { blocked_at: null });
+  } else if (userId && act === 'erase') {
+    // この方の会話の文・評価の理由を、すぐに消す(消してほしいと連絡が来たとき。数字は残る)
+    await eraseUser(config, userId);
+  } else if (act === 'pause' || act === 'resume') {
+    // AIの返事を、全員ぶん止める/戻す(おかしな返事が出たとき・原価が思わぬ増え方をしたとき)
+    await setPaused(config, act === 'pause');
+  }
+  return Astro.redirect('/admin/linebot/', 303);
+}
+
+if (config && ready) await purgeOld(config);
+const checks = await runChecks(lineConfig, config, hookUrl);
+const paused = config && ready ? await isPaused(config) : false;
+const today = config && ready ? await todayUse(config) : null;
+const hookState = Astro.url.searchParams.get('hook');
+const hookMsg = (Astro.url.searchParams.get('msg') ?? '').slice(0, 300);
+const picked = Astro.url.searchParams.get('u') ?? '';
+const users = config && ready ? await rows<BotUser>(config, 'line_bot_users?select=*&order=created_at.desc') : [];
+const messages =
+  config && ready
+    ? await rows<BotMessage>(
+        config,
+        picked
+          ? `line_bot_messages?select=*&line_user_id=eq.${encodeURIComponent(picked)}&order=ts.asc,id.asc`
+          : 'line_bot_messages?select=*&order=ts.asc,id.asc',
+      )
+    : [];
+
+const feedback =
+  config && ready
+    ? await rows<BotFeedback>(config, picked ? `line_bot_feedback?select=*&line_user_id=eq.${encodeURIComponent(picked)}&order=ts.asc,id.asc` : 'line_bot_feedback?select=*&order=ts.asc,id.asc')
+    : [];
+
+// 原価は、AIが答えた行だけに入っている。円は、1ドル=150円で換算した目安
+const YEN = 150;
+const answers = messages.filter((row) => row.role === 'assistant' && row.cost_usd !== null);
+const totalUsd = answers.reduce((sum, row) => sum + Number(row.cost_usd), 0);
+const avgYen = answers.length ? (totalUsd / answers.length) * YEN : 0;
+const maxYen = answers.length ? Math.max(...answers.map((row) => Number(row.cost_usd))) * YEN : 0;
+const avgSec = answers.length ? answers.reduce((sum, row) => sum + (row.ms ?? 0), 0) / answers.length / 1000 : 0;
+const cached = answers.filter((row) => (row.cache_read_tok ?? 0) > 0).length;
+// 設定ごとの比べ(AIの種類|考える深さ|資料を覚えておく時間)。設定を切り替えたときに、原価と満足度を見比べる
+const EFFORT_NAME: Record<string, string> = { low: '浅い', medium: 'ふつう', high: '深い' };
+const settingName = (raw: string | null): string => {
+  const [model, eff, ttl] = (raw ?? '').split('|');
+  if (!model) return '記録なし';
+  return eff ? `${model}/考える深さ: ${EFFORT_NAME[eff] ?? eff}/覚えておく時間: ${ttl === '1h' ? '1時間' : '5分'}` : `${model}(設定の記録なし)`;
+};
+const bySetting = [...new Set(answers.map((row) => row.model ?? ''))].map((key) => {
+  const list = answers.filter((row) => (row.model ?? '') === key);
+  const usd = list.reduce((sum, row) => sum + Number(row.cost_usd), 0);
+  return { key, name: settingName(key), count: list.length, avg: (usd / list.length) * YEN, hit: list.filter((row) => (row.cache_read_tok ?? 0) > 0).length, rids: new Set(list.map((row) => row.rid ?? '')) };
+});
+const perUser = new Map<string, number>();
+for (const row of answers) perUser.set(row.line_user_id, (perUser.get(row.line_user_id) ?? 0) + 1);
+
+const yen = (value: number): string => `${value.toFixed(1)}円`;
+const when = (iso: string): string =>
+  new Date(new Date(iso).getTime() + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' ');
+// 利用者が連絡のときに伝える番号と、同じもの
+const short = (id: string): string => userCode(id);
+// 会話として見せるのは、AIとのやりとりだけ(ボタンの決まった文などの記録の行は、文を持たない)
+const talk = messages.filter((row) => row.kind === 'ai');
+const shown = picked ? talk : talk.slice(-60);
+
+// 満足度(返事ごとの評価と、やりとりの終わりの評価)。同じ返事を2回押した方は、あとの1回を数える
+const STEP_NAME: Record<number, string> = { 0: 'あいさつ・案内', 1: '聞く', 2: '型を渡す', 3: '見る', 4: '決まった', 9: 'お受けできない相談' };
+const POWER_NAME: Record<number, string> = { 0: '分からない・当てはまらない', 1: '目標設定力', 2: '現状分析力', 3: '戦略思考力', 4: '問題解決力', 5: 'コミュニケーション力' };
+const lastByRid = new Map<string, BotFeedback>();
+for (const row of feedback) if (row.scope === 'reply' && row.rid) lastByRid.set(row.rid, row);
+const replyFb = [...lastByRid.values()];
+const sessionFb = feedback.filter((row) => row.scope === 'session');
+interface Tally { good: number; bad: number }
+const tally = (list: BotFeedback[]): Tally => ({ good: list.filter((r) => r.rating === 'good').length, bad: list.filter((r) => r.rating === 'bad').length });
+const pct = (t: Tally): string => (t.good + t.bad ? `${Math.round((t.good / (t.good + t.bad)) * 100)}%` : '—');
+const replyTally = tally(replyFb);
+const sessionTally = tally(sessionFb);
+const rated = answers.filter((row) => row.rid && lastByRid.has(row.rid)).length;
+const groupBy = (list: BotFeedback[], key: (r: BotFeedback) => string): [string, Tally][] => {
+  const map = new Map<string, BotFeedback[]>();
+  for (const r of list) map.set(key(r), [...(map.get(key(r)) ?? []), r]);
+  return [...map.entries()].map(([k, v]): [string, Tally] => [k, tally(v)]).sort((a, b) => b[1].good + b[1].bad - (a[1].good + a[1].bad));
+};
+const byStep = groupBy(replyFb, (r) => STEP_NAME[r.step ?? -1] ?? '記録なし');
+const byKata = groupBy(replyFb.filter((r) => r.kata), (r) => r.kata ?? '');
+const reasons = feedback.filter((r) => r.reason).slice(-20).reverse();
+// 相談の中身(AIが答えた通の、力と歩み)
+const countBy = (key: (row: BotMessage) => string): [string, number][] => {
+  const map = new Map<string, number>();
+  for (const row of answers) map.set(key(row), (map.get(key(row)) ?? 0) + 1);
+  return [...map.entries()].sort((a, b) => b[1] - a[1]);
+};
+const byPower = countBy((row) => (row.power === null ? '記録なし' : (POWER_NAME[row.power] ?? '記録なし')));
+const byStepAll = countBy((row) => (row.step === null ? '記録なし' : (STEP_NAME[row.step] ?? '記録なし')));
+const withIssues = answers.filter((row) => row.issues).length;
+const others = messages.filter((row) => row.kind === 'system' && row.route);
+const crisisCount = others.filter((row) => row.route === 'crisis').length;
+const th = 'px-3 py-2 text-left text-xs font-bold text-muted';
+const td = 'px-3 py-3 border-t border-edge align-top';
+---
+
+<Base title="LINEのAIチャット|管理画面" description="LINEのAIチャットの、会話と原価です。" noindex>
+  <div class="mx-auto max-w-[1120px] px-5 py-10 lg:px-10">
+    <AdminNav current="linebot" />
+    <h1 class="text-2xl font-bold">LINEのAIチャット(テスト中)</h1>
+    <p class="mt-1 text-sm text-muted">
+      会話を読む画面です。利用者の名前は持たず、LINEの利用者IDの一部だけを出します。会話の文は、{KEEP_DAYS}日で消えます(通数と原価の数字は残ります)。円は、1ドル={YEN}円で換算した目安です。
+    </p>
+
+    <section aria-labelledby="check-h" class="mt-8 rounded-lg border border-edge bg-white p-5">
+      <h2 id="check-h" class="text-lg font-bold">設定の点検{checks.allOk ? '(すべて、そろっています)' : '(まだ、そろっていないものがあります)'}</h2>
+      <p class="mt-1 text-xs text-muted">この画面を開くたびに、実際に確かめています。×のものは、右の案内のとおりに直して、開き直してください。</p>
+      {hookState && (
+        <p class:list={['mt-3 rounded-md border p-3 text-sm', hookState === 'ok' ? 'border-edge bg-paper' : 'border-2 border-error bg-white']} role="status">
+          {hookMsg}
+        </p>
+      )}
+      <ul class="mt-4 divide-y divide-edge border-t border-b border-edge text-sm">
+        {checks.items.map((item) => (
+          <li class="grid gap-1 py-3 md:grid-cols-[2.5rem_18rem_1fr] md:items-baseline">
+            <span class:list={['font-bold', item.ok ? '' : 'text-error']}>
+              <span aria-hidden="true">{item.ok ? '○' : '×'}</span>
+              <span class="sr-only">{item.ok ? 'よい' : '直すところ'}</span>
+            </span>
+            <span class="font-bold">{item.label}</span>
+            <span class:list={['break-all', item.ok ? 'text-muted' : '']}>{item.note}</span>
+          </li>
+        ))}
+      </ul>
+      {checks.needConnect && (
+        <form method="POST" class="mt-4">
+          <input type="hidden" name="act" value="hook" />
+          <button type="submit" class="min-h-12 rounded-md bg-primary-700 px-6 font-bold text-white">受け口をつなぐ(アドレスを入れて、検証する)</button>
+          <p class="mt-2 text-xs text-muted">入れるアドレス: {hookUrl}</p>
+        </form>
+      )}
+      {checks.friendUrl && (
+        <p class="mt-4 text-sm">
+          友だち追加のリンク(社内の方に渡す用):
+          <a href={checks.friendUrl} class="font-bold break-all underline underline-offset-4" rel="noopener">{checks.friendUrl}</a>
+        </p>
+      )}
+      <p class="mt-3 text-xs text-muted">ここで確かめられないもの: あいさつメッセージ・応答メッセージがオフか(LINEの画面)、AIの残高(Anthropic の画面)。</p>
+    </section>
+
+    {today && (
+      <section aria-labelledby="guard-h" class:list={['mt-6 rounded-lg bg-white p-5', paused ? 'border-2 border-error' : 'border border-edge']}>
+        <h2 id="guard-h" class="text-lg font-bold">歯止め{paused ? '(いま、AIの返事を止めています)' : ''}</h2>
+        <p class="mt-1 text-xs text-muted">
+          原価が思わぬ大きさにならないための上限と、すぐに止めるためのボタンです。上限は、日本時間の0時に数え直します。変えるときは、Render の LINE_BOT_DAILY_MAX・LINE_BOT_DAILY_NEW に数字を入れます。
+        </p>
+        <dl class="mt-4 grid gap-3 text-sm md:grid-cols-2">
+          <div class="rounded-md border border-edge p-3">
+            <dt class="text-xs font-bold text-muted">きょう、AIが答えた数(全員の合計)</dt>
+            <dd class="mt-1 font-bold">{today.ai >= today.aiMax ? `上限の${today.aiMax}通に届きました(きょうは、もう答えません)` : `${today.ai} / ${today.aiMax}通`}</dd>
+          </div>
+          <div class="rounded-md border border-edge p-3">
+            <dt class="text-xs font-bold text-muted">きょう、新しく始めた方</dt>
+            <dd class="mt-1 font-bold">{today.fresh >= today.freshMax ? `上限の${today.freshMax}名に届きました(きょうは、新しい方を受け付けません)` : `${today.fresh} / ${today.freshMax}名`}</dd>
+          </div>
+        </dl>
+        <form method="POST" class="mt-4">
+          <button type="submit" name="act" value={paused ? 'resume' : 'pause'} class:list={['min-h-12 rounded-md px-6 font-bold', paused ? 'bg-primary-700 text-white' : 'border border-edge bg-white']}>
+            {paused ? 'AIの返事を、もう一度動かす' : 'AIの返事を、全員ぶん止める'}
+          </button>
+          <p class="mt-2 text-xs text-muted">
+            止めているあいだは、相談に「ただいま、AIの返事を止めています」と返します(回数には数えません)。新しい方の受け付けも止まります。命に関わる言葉への決まった文と、同意・注意の文は、止めていても返します。押してから、20秒ほどで切り替わります。
+          </p>
+        </form>
+      </section>
+    )}
+
+    {
+      !config ? (
+        <p class="mt-6 rounded-lg border border-edge bg-white p-5 text-sm text-muted">Supabase が未設定です。</p>
+      ) : !ready ? (
+        <p class="mt-6 rounded-lg border-2 border-error bg-white p-5 text-sm">
+          置き場所が、まだありません。Supabase の SQL Editor で、<code>supabase/linebot.sql</code> の中身を貼り付けて実行してください。
+        </p>
+      ) : (
+        <>
+          <section aria-labelledby="cost-h" class="mt-8 rounded-lg border border-edge bg-white p-5">
+            <h2 id="cost-h" class="text-lg font-bold">{picked ? 'この方の原価' : '原価(全体)'}</h2>
+            <dl class="mt-4 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-5">
+              <div><dt class="text-xs text-muted">AIが答えた通数</dt><dd class="text-xl font-bold">{answers.length}</dd></div>
+              <div><dt class="text-xs text-muted">1通の原価(平均)</dt><dd class="text-xl font-bold">{yen(avgYen)}</dd></div>
+              <div><dt class="text-xs text-muted">1通の原価(最大)</dt><dd class="text-xl font-bold">{yen(maxYen)}</dd></div>
+              <div><dt class="text-xs text-muted">原価の合計</dt><dd class="text-xl font-bold">{yen(totalUsd * YEN)}</dd></div>
+              <div><dt class="text-xs text-muted">返事までの時間(平均)</dt><dd class="text-xl font-bold">{avgSec.toFixed(1)}秒</dd></div>
+            </dl>
+            <p class="mt-3 text-xs text-muted">
+              資料の使い回しが効いた通数: {cached} / {answers.length}。有料の{PAID_LIMIT}通を使い切ったときの原価の目安: {yen(avgYen * PAID_LIMIT)}(平均から)。
+            </p>
+            {bySetting.length > 0 && (
+              <div class="mt-5 overflow-x-auto">
+                <h3 class="text-sm font-bold">設定ごとの比べ</h3>
+                <p class="mt-1 text-xs text-muted">Render の LINE_BOT_EFFORT・LINE_BOT_CACHE_TTL・LINE_BOT_MODEL を切り替えると、行が分かれます。通数が少ないうちは、差を決め手にしません。</p>
+                <table class="mt-2 w-full min-w-[640px] text-sm">
+                  <thead>
+                    <tr><th class={th} scope="col">設定</th><th class={th} scope="col">通数</th><th class={th} scope="col">1通の原価(平均)</th><th class={th} scope="col">使い回しが効いた</th><th class={th} scope="col">役に立った/いまひとつ</th></tr>
+                  </thead>
+                  <tbody>
+                    {bySetting.map((row) => {
+                      const fb = tally(replyFb.filter((r) => r.rid && row.rids.has(r.rid)));
+                      return (
+                        <tr>
+                          <td class={td}>{row.name}</td>
+                          <td class={td}>{row.count}</td>
+                          <td class={td}>{yen(row.avg)}</td>
+                          <td class={td}>{row.hit} / {row.count}</td>
+                          <td class={td}>{fb.good} / {fb.bad}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <section aria-labelledby="fb-h" class="mt-8 rounded-lg border border-edge bg-white p-5">
+            <h2 id="fb-h" class="text-lg font-bold">{picked ? 'この方の満足度' : '満足度(全体)'}</h2>
+            <p class="mt-1 text-xs text-muted">
+              AIの返事の下のボタン(役に立った/いまひとつ)と、「今日はここまで」のあとの問いの答えです。押すかどうかは、利用者の自由です。件数が少ないうちは、割合ではなく、1件ずつの理由を見てください。
+            </p>
+            <dl class="mt-4 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+              <div><dt class="text-xs text-muted">返事ごと: 役に立った</dt><dd class="text-xl font-bold">{replyTally.good}<span class="ml-2 text-sm font-normal text-muted">({pct(replyTally)})</span></dd></div>
+              <div><dt class="text-xs text-muted">返事ごと: いまひとつ</dt><dd class="text-xl font-bold">{replyTally.bad}</dd></div>
+              <div><dt class="text-xs text-muted">評価がついた返事</dt><dd class="text-xl font-bold">{rated} / {answers.length}</dd></div>
+              <div><dt class="text-xs text-muted">やりとりの終わり: 役に立った/いまひとつ</dt><dd class="text-xl font-bold">{sessionTally.good} / {sessionTally.bad}</dd></div>
+            </dl>
+            {replyFb.length > 0 && (
+              <div class="mt-5 grid gap-6 lg:grid-cols-2">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm">
+                    <caption class="pb-2 text-left text-xs font-bold text-muted">歩みごと(どの段階の返事が、合わなかったか)</caption>
+                    <thead><tr><th scope="col" class={th}>歩み</th><th scope="col" class={th}>役に立った</th><th scope="col" class={th}>いまひとつ</th></tr></thead>
+                    <tbody>{byStep.map(([name, t]) => <tr><td class={td}>{name}</td><td class={td}>{t.good}</td><td class={td}>{t.bad}</td></tr>)}</tbody>
+                  </table>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm">
+                    <caption class="pb-2 text-left text-xs font-bold text-muted">型ごと(どの型が、伝わりにくいか)</caption>
+                    <thead><tr><th scope="col" class={th}>型</th><th scope="col" class={th}>役に立った</th><th scope="col" class={th}>いまひとつ</th></tr></thead>
+                    <tbody>{byKata.map(([name, t]) => <tr><td class={td}>{name}</td><td class={td}>{t.good}</td><td class={td}>{t.bad}</td></tr>)}</tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+            <h3 class="mt-5 text-sm font-bold">「いまひとつ」の理由(新しい20件。{KEEP_DAYS}日で消えます)</h3>
+            {reasons.length === 0 ? (
+              <p class="mt-2 text-sm text-muted">まだ、ありません。</p>
+            ) : (
+              <ul class="mt-2 space-y-2 text-sm">
+                {reasons.map((r) => (
+                  <li class="rounded border border-edge p-3">
+                    <span class="text-xs text-muted">{when(r.ts)}・{short(r.line_user_id)}・{r.scope === 'reply' ? `返事ごと(${STEP_NAME[r.step ?? -1] ?? '記録なし'}${r.kata ? `・${r.kata}` : ''})` : 'やりとりの終わり'}</span>
+                    <p class="mt-1 whitespace-pre-wrap">{r.reason}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section aria-labelledby="mix-h" class="mt-8 rounded-lg border border-edge bg-white p-5">
+            <h2 id="mix-h" class="text-lg font-bold">相談の中身(AIが答えた {answers.length} 通)</h2>
+            <div class="mt-4 grid gap-6 text-sm lg:grid-cols-2">
+              <div>
+                <h3 class="text-xs font-bold text-muted">どの力の相談が多いか</h3>
+                <ul class="mt-2 space-y-1">{byPower.map(([name, n]) => <li>{name}: {n}</li>)}</ul>
+              </div>
+              <div>
+                <h3 class="text-xs font-bold text-muted">どの歩みの返事が多いか(「決まった」まで届いているか)</h3>
+                <ul class="mt-2 space-y-1">{byStepAll.map(([name, n]) => <li>{name}: {n}</li>)}</ul>
+              </div>
+            </div>
+            <p class="mt-3 text-xs text-muted">
+              送る前の点検で直した・気になる点があった返事: {withIssues} / {answers.length}。命に関わる言葉に、決まった文を返した回数: {crisisCount}。
+            </p>
+          </section>
+
+          <section aria-labelledby="users-h" class="mt-10">
+            <h2 id="users-h" class="text-lg font-bold">利用者({users.length})</h2>
+            {users.length === 0 ? (
+              <p class="mt-3 text-sm text-muted">まだ、利用者がいません。</p>
+            ) : (
+              <div class="mt-3 overflow-x-auto rounded-lg border border-edge bg-white">
+                <table class="w-full min-w-[720px] text-sm">
+                  <thead>
+                    <tr>
+                      <th scope="col" class={th}>番号</th>
+                      <th scope="col" class={th}>始めた日</th>
+                      <th scope="col" class={th}>同意</th>
+                      <th scope="col" class={th}>プラン</th>
+                      <th scope="col" class={th}>残り</th>
+                      <th scope="col" class={th}>支払いを確かめたあと・回数を足す</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {users.map((user) => {
+                      const quota = remaining(user);
+                      return (
+                        <tr>
+                          <td class={td}>
+                            <a href={`/admin/linebot/?u=${encodeURIComponent(user.line_user_id)}`} class="font-bold underline underline-offset-4">
+                              {short(user.line_user_id)}
+                            </a>
+                          </td>
+                          <td class={td}>{when(user.created_at)}</td>
+                          <td class={td}>{user.blocked_at ? <span class="font-bold text-error">利用を止めています</span> : user.consent_at ? 'あり' : 'なし(止めている)'}</td>
+                          <td class={td}>
+                            {user.plan === 'paid' ? `有料(1か月・${PAID_LIMIT}通)` : `お試し(${TRIAL_DAYS}日間・${FREE_LIMIT}通)`}
+                            {quota.until && <span class="block text-xs text-muted">{jpDate(quota.until)}まで</span>}
+                          </td>
+                          <td class={td}>
+                            {quota.left} / {quota.limit}
+                            {quota.state !== 'ok' && <span class="block text-xs text-muted">{quota.state === 'paid_used' ? '使い切り' : '期間が終わり'}</span>}
+                          </td>
+                          <td class={td}>
+                            <form method="POST" class="flex flex-wrap gap-2">
+                              <input type="hidden" name="user" value={user.line_user_id} />
+                              <button type="submit" name="act" value="pass" class="min-h-11 rounded-md border border-edge bg-white px-3 text-xs font-bold">
+                                有料の1か月を始める(お知らせを送る)
+                              </button>
+                              <button type="submit" name="act" value="add" class="min-h-11 rounded-md border border-edge bg-white px-3 text-xs font-bold">10通足す</button>
+                              {user.plan === 'paid' && (
+                                <button type="submit" name="act" value="free" class="min-h-11 rounded-md border border-edge bg-white px-3 text-xs font-bold">お試しに戻す</button>
+                              )}
+                              <button type="submit" name="act" value={user.blocked_at ? 'unblock' : 'block'} class="min-h-11 rounded-md border border-edge bg-white px-3 text-xs font-bold">
+                                {user.blocked_at ? '利用を、もう一度使えるようにする' : 'この方の利用を止める'}
+                              </button>
+                              <button type="submit" name="act" value="erase" class="min-h-11 rounded-md border border-edge bg-white px-3 text-xs font-bold">会話の文を、いま消す</button>
+                            </form>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <section aria-labelledby="talk-h" class="mt-10">
+            <h2 id="talk-h" class="text-lg font-bold">{picked ? `会話(${short(picked)})` : '会話(新しい60通)'}</h2>
+            {picked && (
+              <p class="mt-1 text-sm">
+                <a href="/admin/linebot/" class="underline underline-offset-4">全体に戻る</a>
+              </p>
+            )}
+            {shown.length === 0 ? (
+              <p class="mt-3 text-sm text-muted">まだ、会話がありません。</p>
+            ) : (
+              <ol class="mt-3 space-y-3">
+                {shown.map((row) => (
+                  <li class={`rounded-lg border border-edge p-4 text-sm ${row.role === 'user' ? 'bg-white' : 'bg-paper'}`}>
+                    <p class="text-xs text-muted">
+                      {row.role === 'user' ? '利用者' : 'AI'}・{short(row.line_user_id)}・{when(row.ts)}
+                      {row.role === 'assistant' && row.cost_usd !== null && (
+                        <>
+                          ・{yen(Number(row.cost_usd) * YEN)}・{((row.ms ?? 0) / 1000).toFixed(1)}秒・{row.model}
+                        </>
+                      )}
+                    </p>
+                    {row.role === 'assistant' && (row.step !== null || row.issues || (row.rid && lastByRid.has(row.rid))) && (
+                      <p class="mt-1 text-xs text-muted">
+                        {row.step !== null && <>歩み: {STEP_NAME[row.step] ?? row.step}</>}
+                        {row.kata && <>・型: {row.kata}</>}
+                        {row.rid && lastByRid.has(row.rid) && <>・評価: <strong class="text-ink">{lastByRid.get(row.rid)?.rating === 'good' ? '役に立った' : 'いまひとつ'}</strong></>}
+                        {row.issues && <>・点検: {row.issues}</>}
+                      </p>
+                    )}
+                    <p class="mt-2 whitespace-pre-wrap leading-relaxed">{row.body || `(${KEEP_DAYS}日を過ぎたので、文は消しました)`}</p>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        </>
+      )
+    }
+  </div>
+</Base>

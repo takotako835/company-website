@@ -1,7 +1,7 @@
 ---
-// 管理画面の中の行き来(計測・受講する方・診断のデータ・会社と部署)
+// 管理画面の中の行き来(計測・受講する方・診断のデータ・会社と部署・LINEのAI)
 interface Props {
-  current: 'home' | 'members' | 'diag' | 'teams';
+  current: 'home' | 'members' | 'diag' | 'teams' | 'linebot';
 }
 const { current } = Astro.props;
 const items: [Props['current'], string, string][] = [
@@ -9,6 +9,7 @@ const items: [Props['current'], string, string][] = [
   ['members', '/admin/members/', '受講する方'],
   ['diag', '/admin/diag/', '診断のデータ'],
   ['teams', '/admin/teams/', '会社・部署'],
+  ['linebot', '/admin/linebot/', 'LINEのAI'],
 ];
 ---
 

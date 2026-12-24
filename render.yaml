@@ -68,3 +68,13 @@ services:
       # 週次レポートの宛先(未設定なら CONTACT_TO と同じ宛先に送る)
       - key: REPORT_TO
         sync: false
+
+      # ── LINEのAIチャット(テスト中。docs/content/line-bot.md)。Render の画面で入力 ──
+      # 2つがそろうまで、受け口(/api/line/webhook)は何もしない。★どちらも秘密
+      - key: LINE_BOT_CHANNEL_SECRET
+        sync: false
+      - key: LINE_BOT_ACCESS_TOKEN
+        sync: false
+      # Stripe の支払いリンク(秘密ではない)。未設定のあいだは、支払いの案内を出さない
+      - key: LINE_BOT_PAY_URL
+        sync: false

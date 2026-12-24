@@ -1,0 +1,252 @@
+/**
+ * 1回のやりとりの流れ(v0.3・新しく足したファイル)。LINEやAIの呼び出しは、ここには書いていない。
+ * 文を受け取って「何を送るか」を決めるところだけを、テストできる形で置いた。
+ *
+ * 使い方(LINEから文が届いたとき):
+ *   const state = (保存してある SessionState) ?? newState();
+ *   const plan = planTurn(state, { type: 'text', text: 届いた文 });
+ *   if (plan.kind === 'fixed') {
+ *     // AIを呼ばない。plan.messages を、そのまま送る。
+ *     保存(plan.state);
+ *   } else {
+ *     // AIを呼ぶ。決まりの文は PERSONA + KNOWLEDGE(毎回同じ)。
+ *     // いちばん新しい利用者の文として、plan.userContent(つづきのメモ + 届いた文)を渡す。
+ *     // 履歴に残すのは、メモを除いた、届いた文だけにする。
+ *     const result = finishTurn(plan.state, AIの返事);
+ *     // result.message を送る。result.state を保存する。result.log を記録に残す。
+ *   }
+ *
+ * ── あわせて、やっておきたいこと(ここには入れていない)──
+ *  1. 待っている間の表示: AIの返事には数秒かかる。LINEの「読み込み中」の表示を出すと、
+ *     届いたかどうかの不安が減る。
+ *  2. 長さ: AIの返事の上限(max_tokens)は、400字と記録の行が入る大きさにする。途中で切れた返事は、
+ *     記録の行がないので、log.issues に 'no_meta' が出る。続くようなら、上限を上げる。
+ *  3. 履歴: AIに渡す履歴は、直近のやりとりだけでよい。前のことは、つづきのメモが覚えている。
+ *  4. 記録を見る: log を週に一度見る。見るところは3つ。
+ *       - どの力(power)の相談が多いか → コラムと講座の、次の題材。
+ *       - どの歩み(step)で止まって帰るか → 2で止まる方が多ければ、「書いてみて」が重い。
+ *       - 「いまひとつ」の理由 → 決まりの直しどころ。
+ *  5. 次の日の声かけ(FEATURES.nudge): 決まった時刻に送る仕組みができたら、true にする。
+ *     nudgeOptIn が true で、action がある方にだけ、lineMessages.ts の nudge(action) を1回送り、
+ *     nudgeOptIn を false に戻す。押していない方には、送らない。
+ */
+import { COLUMNS, columnUrl } from './knowledge';
+import {
+  AFTER_ASK,
+  AFTER_DECIDE,
+  AFTER_KATA,
+  AFTER_REVIEW,
+  COMMANDS,
+  CRISIS,
+  ERROR,
+  FEATURES,
+  FEEDBACK_ASK,
+  FEEDBACK_BAD,
+  FEEDBACK_GOOD,
+  FEEDBACK_REASON_THANKS,
+  GOODBYE,
+  NON_TEXT,
+  NOTICE,
+  NOT_YET,
+  NUDGE_ACCEPTED,
+  REASON_SKIPPED,
+  STARTERS,
+  TOO_LONG,
+  type Outgoing,
+  type QuickReply,
+  STARTER_ASKS,
+} from './lineMessages';
+import { CONSULT_TEXT, DIAGNOSIS_TEXT } from './persona';
+import { guardReply, type ReplyIssue, type ReplyMeta, type Step } from './replyGuard';
+
+/** 利用者ごとに保存するもの。名前や会社名は入れない(場面と決めたことは、AIが名前を外して書く) */
+export interface SessionState {
+  step: Step;
+  power: ReplyMeta['power'];
+  scene: string | null;
+  kata: string | null;
+  action: string | null;
+  consultShown: boolean;
+  diagnosisShown: boolean;
+  nameNoticeShown: boolean;
+  /** 案内したコラムの id */
+  columnsShown: string[];
+  nudgeOptIn: boolean;
+  feedbackAsked: boolean;
+  /** 「いまひとつ」のあと、理由を待っている */
+  awaitingReason: boolean;
+}
+
+export const newState = (): SessionState => ({
+  step: 0,
+  power: 0,
+  scene: null,
+  kata: null,
+  action: null,
+  consultShown: false,
+  diagnosisShown: false,
+  nameNoticeShown: false,
+  columnsShown: [],
+  nudgeOptIn: false,
+  feedbackAsked: false,
+  awaitingReason: false,
+});
+
+export type Incoming = { type: 'text'; text: string } | { type: 'other' };
+
+/** 記録に残すもの。利用者の文そのものは、入れていない */
+export interface TurnLog {
+  route: 'ai' | 'starter' | 'crisis' | 'non_text' | 'too_long' | 'command' | 'feedback_good' | 'feedback_bad' | 'feedback_reason' | 'error';
+  step?: Step;
+  power?: ReplyMeta['power'];
+  kata?: string | null;
+  issues?: ReplyIssue[];
+  /** 「いまひとつ」の理由(利用者が書いた一言) */
+  reason?: string;
+}
+
+export type Plan =
+  | { kind: 'fixed'; messages: Outgoing[]; state: SessionState; log: TurnLog }
+  | { kind: 'ai'; userContent: string; state: SessionState };
+
+/** 一度に受け取る文の長さ。これより長いと、しぼって送り直してもらう */
+export const MAX_INPUT_CHARS = 2000;
+
+/**
+ * 命に関わる言葉。あったら、AIに渡さず、決まった文を返す(命に関わる相談は、受け付けない)。
+ * 「死ぬほど忙しい」のような言い回しは、拾わない。迷う言葉は、拾うほうに倒した
+ * (まちがって拾っても、出るのは注意の文で、害が小さい)。足す言葉は、代表が決める。
+ */
+const CRISIS_RE =
+  /死にたい|死にたく|死のう|死んでしまいたい|死んだほうが|死んだ方が|死ねたら|消えたい|消えてしまいたい|消えてなくなりたい|いなくなりたい|自殺|自死|命を絶|生きていたくない|生きていても仕方|生きるのに疲れ|生きることに疲れ|首を吊|飛び降り/;
+
+export function detectCrisis(text: string): boolean {
+  return CRISIS_RE.test(text.replace(/[\s ]/g, ''));
+}
+
+/** つづきのメモ。利用者の文の前に添える。決まりの文(PERSONA・KNOWLEDGE)には足さない */
+export function buildMemo(s: SessionState): string {
+  const lines: string[] = [];
+  if (s.scene) lines.push(`前回の場面: ${s.scene}`);
+  if (s.kata) lines.push(`渡した型: ${s.kata}`);
+  if (s.action) lines.push(`決めたこと: ${s.action}`);
+
+  const shown: string[] = [];
+  if (s.consultShown) shown.push('個別相談');
+  if (s.diagnosisShown) shown.push('診断');
+  if (s.nameNoticeShown) shown.push('名前の注意');
+  const titles = COLUMNS.filter((c) => s.columnsShown.includes(c.id)).map((c) => `コラム「${c.title}」`);
+  shown.push(...titles);
+  if (shown.length) lines.push(`案内ずみ: ${shown.join('、')}`);
+
+  if (!lines.length) return '';
+  return `【つづきのメモ(プログラムからの記録です。相談者の文ではありません)】\n${lines.join('\n')}\n【メモここまで】\n\n`;
+}
+
+/** 文が届いたとき。AIを呼ぶか、決まった文を返すかを決める */
+export function planTurn(state: SessionState, incoming: Incoming): Plan {
+  const fixed = (messages: Outgoing[], log: TurnLog, patch: Partial<SessionState> = {}): Plan => ({
+    kind: 'fixed',
+    messages,
+    state: { ...state, ...patch },
+    log,
+  });
+
+  if (incoming.type !== 'text') return fixed([NON_TEXT], { route: 'non_text' });
+  const text = incoming.text.trim();
+
+  // 1. 安全が、いちばん先
+  if (detectCrisis(text)) return fixed([CRISIS], { route: 'crisis', step: 9 }, { step: 9, awaitingReason: false });
+
+  // 2. 「いまひとつ」の理由を待っているとき(ボタンの文が来たら、理由としては受け取らず、そのボタンとして扱う)
+  if (state.awaitingReason) {
+    if (text === COMMANDS.skipReason) return fixed([REASON_SKIPPED], { route: 'command' }, { awaitingReason: false });
+    const isCommand = (Object.values(COMMANDS) as string[]).includes(text) || text === '使い方';
+    if (!isCommand) {
+      return fixed([FEEDBACK_REASON_THANKS], { route: 'feedback_reason', reason: [...text].slice(0, 200).join('') }, { awaitingReason: false });
+    }
+    state = { ...state, awaitingReason: false };
+  }
+  if (text === COMMANDS.skipReason) return fixed([REASON_SKIPPED], { route: 'command' });
+
+  // 3. ボタンの文
+  switch (text) {
+    case COMMANDS.done:
+      return FEATURES.feedback && !state.feedbackAsked
+        ? fixed([FEEDBACK_ASK], { route: 'command' }, { feedbackAsked: true })
+        : fixed([GOODBYE], { route: 'command' });
+    case COMMANDS.good:
+      return fixed([FEEDBACK_GOOD], { route: 'feedback_good', step: state.step, power: state.power, kata: state.kata });
+    case COMMANDS.bad:
+      return fixed([FEEDBACK_BAD], { route: 'feedback_bad', step: state.step, power: state.power, kata: state.kata }, { awaitingReason: true });
+    case COMMANDS.nudgeOn:
+      if (FEATURES.nudge && state.action) return fixed([NUDGE_ACCEPTED], { route: 'command' }, { nudgeOptIn: true });
+      break;
+    case COMMANDS.notYet:
+      return fixed([NOT_YET], { route: 'command' });
+    case COMMANDS.notice:
+    case '使い方':
+      return fixed([NOTICE], { route: 'command' });
+    case COMMANDS.otherScene:
+      // 場面を変える。前の場面・型・決めたことを、メモから外してから、AIに渡す
+      state = { ...state, step: 0, power: 0, scene: null, kata: null, action: null };
+      break;
+  }
+
+  // 4. 長すぎる文
+  if ([...text].length > MAX_INPUT_CHARS) return fixed([TOO_LONG], { route: 'too_long' });
+
+  // 5. はじめのボタンで始まった相談(まだ場面を聞いていないとき)は、最初の聞き返しを、決まった文で返す。
+  //    AIを呼ぶのは、場面を書いてもらってから。この往復は、会話の記録に残して、次の回にAIへ見せる(webhook.ts)
+  const starter = state.step === 0 && !state.scene ? STARTERS.findIndex((b) => b.text === text) : -1;
+  if (starter >= 0 && STARTER_ASKS[starter]) return fixed([{ text: STARTER_ASKS[starter] }], { route: 'starter', step: 1 }, { step: 1 });
+
+  // 6. AIに渡す
+  return { kind: 'ai', userContent: buildMemo(state) + text, state };
+}
+
+/** 歩みに合ったボタン */
+export const quickFor = (step: Step): QuickReply[] => QUICK_BY_STEP[step]();
+
+const QUICK_BY_STEP: Record<Step, () => QuickReply[]> = {
+  0: () => STARTERS,
+  1: () => AFTER_ASK,
+  2: () => AFTER_KATA,
+  3: () => AFTER_REVIEW,
+  4: () => AFTER_DECIDE(),
+  9: () => [],
+};
+
+/** AIの返事が届いたとき。点検して、送るものと、次の状態を決める */
+export function finishTurn(state: SessionState, rawReply: string): { message: Outgoing; state: SessionState; log: TurnLog } {
+  const { text, meta, issues } = guardReply(rawReply);
+  if (!text) return { message: ERROR, state, log: { route: 'error', issues } };
+
+  const next: SessionState = { ...state };
+
+  // 記録の行から
+  if (meta) {
+    next.step = meta.step;
+    if (meta.power) next.power = meta.power;
+    if (meta.scene) next.scene = meta.scene;
+    if (meta.kata) next.kata = meta.kata;
+    if (meta.action) next.action = meta.action;
+  }
+
+  // 返事の本文から(AIの言うことではなく、実際に送る文を見る)
+  if (text.includes(CONSULT_TEXT)) next.consultShown = true;
+  if (text.includes(DIAGNOSIS_TEXT)) next.diagnosisShown = true;
+  if (text.includes('書かなくて大丈夫です')) next.nameNoticeShown = true;
+  for (const c of COLUMNS) {
+    if (text.includes(columnUrl(c)) && !next.columnsShown.includes(c.id)) next.columnsShown = [...next.columnsShown, c.id];
+  }
+
+  // 記録の行が読めないときは、ボタンを出さない(まちがった歩みのボタンを出すより、ないほうがよい)
+  const quickReplies = meta ? QUICK_BY_STEP[meta.step]() : [];
+
+  return {
+    message: quickReplies.length ? { text, quickReplies } : { text },
+    state: next,
+    log: { route: 'ai', step: meta?.step, power: meta?.power, kata: meta?.kata ?? null, issues },
+  };
+}
