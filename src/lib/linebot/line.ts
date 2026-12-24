@@ -103,6 +103,8 @@ export async function sendText(
 /** まとめの札(数字を大きく、項目を少なく。余白を広く取る)。出せないときは、plain の文を送る */
 export interface LineSheet {
   title: string;
+  /** あるときは、title を小さな見出しにして、この1文を大きく置く(いちばん見せたいもの。1枚に1つ) */
+  headline?: string;
   /** 横に並べる数字(3つまで) */
   stats: { value: string; label: string }[];
   /** 見出しと、その下の行 */
@@ -169,7 +171,13 @@ const BRAND_BLACK = '#231816';
 
 function sheetMessage(card: LineCard, buttons?: LineButton[]): Record<string, unknown> {
   const sheet = card.sheet as LineSheet;
-  const body: Record<string, unknown>[] = [{ type: 'text', text: sheet.title, weight: 'bold', size: 'md', color: INK, wrap: true }];
+  // 文字は、LINEの「文字の大きさ」の設定に合わせて大きくなる(scaling。公式の説明で確かめた)
+  const body: Record<string, unknown>[] = sheet.headline
+    ? [
+        { type: 'text', text: sheet.title, size: 'xs', color: MUTED, wrap: true, scaling: true },
+        { type: 'text', text: sheet.headline, weight: 'bold', size: 'xl', color: INK, wrap: true, margin: 'md', scaling: true },
+      ]
+    : [{ type: 'text', text: sheet.title, weight: 'bold', size: 'md', color: INK, wrap: true, scaling: true }];
   if (sheet.stats.length) {
     body.push({
       type: 'box',
@@ -180,16 +188,16 @@ function sheetMessage(card: LineCard, buttons?: LineButton[]): Record<string, un
         layout: 'vertical',
         flex: 1,
         contents: [
-          { type: 'text', text: s.value, weight: 'bold', size: 'xxl', color: INK, align: 'center' },
-          { type: 'text', text: s.label, size: 'xs', color: MUTED, align: 'center', wrap: true, margin: 'sm' },
+          { type: 'text', text: s.value, weight: 'bold', size: 'xxl', color: INK, align: 'center', scaling: true },
+          { type: 'text', text: s.label, size: 'xs', color: MUTED, align: 'center', wrap: true, margin: 'sm', scaling: true },
         ],
       })),
     });
   }
   for (const g of sheet.groups.filter((x) => x.lines.length)) {
     body.push({ type: 'separator', margin: 'xl', color: EDGE });
-    body.push({ type: 'text', text: g.label, size: 'xs', color: MUTED, margin: 'xl' });
-    for (const line of g.lines) body.push({ type: 'text', text: line, size: 'sm', color: INK, wrap: true, margin: 'sm' });
+    body.push({ type: 'text', text: g.label, size: 'xs', color: MUTED, margin: 'xl', scaling: true });
+    for (const line of g.lines) body.push({ type: 'text', text: line, size: 'sm', color: INK, wrap: true, margin: 'sm', scaling: true });
   }
   const bubble: Record<string, unknown> = { type: 'bubble', body: { type: 'box', layout: 'vertical', paddingAll: '20px', contents: body } };
   if (sheet.button) {
@@ -197,10 +205,10 @@ function sheetMessage(card: LineCard, buttons?: LineButton[]): Record<string, un
       type: 'box',
       layout: 'vertical',
       paddingAll: '16px',
-      contents: [{ type: 'button', style: 'primary', color: BRAND_BLACK, height: 'sm', action: { type: 'uri', label: [...sheet.button.label].slice(0, 40).join(''), uri: sheet.button.url } }],
+      contents: [{ type: 'button', style: 'primary', color: BRAND_BLACK, height: 'sm', scaling: true, action: { type: 'uri', label: [...sheet.button.label].slice(0, 40).join(''), uri: sheet.button.url } }],
     };
   }
-  const message: Record<string, unknown> = { type: 'flex', altText: card.alt, contents: bubble };
+  const message: Record<string, unknown> = { type: 'flex', altText: [...card.alt].slice(0, 380).join(''), contents: bubble };
   const q = quick(buttons);
   if (q) message.quickReply = q;
   return message;
@@ -224,6 +232,9 @@ function build(outs: LineOut[], plain: boolean): Record<string, unknown>[] {
   }
   return messages.slice(0, 5);
 }
+
+/** 札を使った形の、送る中身(管理画面の「札の点検」で、LINEに形を確かめてもらうため) */
+export const previewMessages = (outs: LineOut[]): Record<string, unknown>[] => build(outs, false);
 
 /**
  * いくつかの文を、1回の返信でまとめて送る(5つまで。ボタンは、最後の文につけたものだけが出る)。

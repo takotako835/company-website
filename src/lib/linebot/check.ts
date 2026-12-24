@@ -8,7 +8,9 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { sbFetch, type AnalyticsConfig } from '../analytics/db';
 import { botModel } from './ai';
-import type { LineConfig } from './line';
+import { previewMessages, type LineCard, type LineConfig } from './line';
+import { RATE_CARD, decidedCard, notebookText, trialRecapCard } from './lineMessages';
+import { LINKS } from './persona';
 
 export interface CheckItem {
   label: string;
@@ -103,6 +105,24 @@ export async function runChecks(line: LineConfig | null, db: AnalyticsConfig | n
         label: '「Webhookの利用」が、オン',
         ok: active,
         note: active ? 'オンです' : 'LINE Developers の［Messaging API設定］タブで、［Webhookの利用］をオンにしてください(ステップ9)',
+      });
+      // 札(絵や数字を並べた吹き出し)の形を、LINEに確かめてもらう(送らない。公式の「メッセージの検証」)。×のときは、文で届く
+      const sample = { katas: [{ name: '結論・理由・確認', date: '12月25日' }], decided: 1, did: 1, action: '朝の報告で、最初の1文を「結論から言うと」で始める' };
+      const cards: [string, LineCard][] = [
+        ['型の手帳', notebookText(sample).card as LineCard],
+        ['お試しのまとめ', trialRecapCard(sample, LINKS.consultBook) as LineCard],
+        ['明日やること', decidedCard({ action: sample.action, scene: '課長への進み具合の報告', kata: '結論・理由・確認' }, '') as LineCard],
+        ['終わりの評価', RATE_CARD as LineCard],
+      ];
+      const bad: string[] = [];
+      for (const [name, card] of cards) {
+        const res = await lineApi(line, 'POST', 'message/validate/reply', { messages: previewMessages([{ text: card.sheet ? '' : '確かめ', card }]) });
+        if (res.status !== 200) bad.push(`${name}(${typeof res.json.message === 'string' ? res.json.message : res.status || 'つながらない'})`);
+      }
+      items.push({
+        label: '札(数字や絵の吹き出し)が、LINEで出せる形になっている',
+        ok: bad.length === 0,
+        note: bad.length === 0 ? `${cards.map(([name]) => name).join('・')}の4つを、LINEが受け付けました` : `LINEが受け付けなかった札: ${bad.join('、')}。この札は、同じ中身の文で届きます(相談は止まりません)`,
       });
       // チャットがオンだと、手で返す画面にも相談が届く(AIの返事は変わらない)。知らせるだけで、×にはしない
       if (info.json.chatMode === 'chat') {

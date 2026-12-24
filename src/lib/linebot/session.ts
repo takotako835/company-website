@@ -66,6 +66,7 @@ import {
   RATE_CARD,
   PRACTICE_NONE,
   PRACTICE_DONE,
+  decidedCard,
 } from './lineMessages';
 import { jstDayStart } from './limits';
 import { CONSULT_TEXT, DIAGNOSIS_TEXT, LINKS } from './persona';
@@ -317,7 +318,7 @@ export function finishTurn(
   state: SessionState,
   rawReply: string,
   info: { leftLine?: string } = {},
-): { message: Outgoing; state: SessionState; log: TurnLog } {
+): { message: Outgoing; state: SessionState; log: TurnLog; /** あるときは、message の代わりに、この順で送る(札 → 締めの文) */ parts?: Outgoing[] } {
   const guarded = guardReply(rawReply);
   const { meta, issues } = guarded;
   let text = guarded.text;
@@ -355,7 +356,15 @@ export function finishTurn(
     next.maidoSaid = true;
   }
   // 明日やることが決まった: 相談は、ここで終わり。「maido! おおきに!」と残りを添え、次は新しい相談として始める
+  let parts: Outgoing[] | undefined;
   if (meta?.step === 4) {
+    // 決めたことを、1枚の札にする(決めた1文が、いちばん大きい)。そのあとに、締めの文と、評価の札
+    if (meta.action) {
+      parts = [
+        { text: '', card: decidedCard({ action: meta.action, scene: next.scene, kata: next.kata }, text) },
+        { text: closingNote(info.leftLine ?? ''), quickReplies, card: RATE_CARD },
+      ];
+    }
     text = `${text}\n\n${closingNote(info.leftLine ?? '')}`;
     next.step = 0;
     next.maidoSaid = false;
@@ -370,5 +379,6 @@ export function finishTurn(
     message: { text, ...(quickReplies.length ? { quickReplies } : {}), ...(meta?.step === 4 ? { card: RATE_CARD } : {}) },
     state: next,
     log: { route: 'ai', step: meta?.step, power: meta?.power, kata: meta?.kata ?? null, issues },
+    ...(parts ? { parts } : {}),
   };
 }

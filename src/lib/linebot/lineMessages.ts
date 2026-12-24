@@ -37,6 +37,7 @@ export interface Outgoing {
     /** まとめの札(型の手帳・お試しのまとめ)。札 → 文の順に出る */
     sheet?: {
       title: string;
+      headline?: string;
       stats: { value: string; label: string }[];
       groups: { label: string; lines: string[] }[];
       button?: { label: string; url: string };
@@ -599,7 +600,7 @@ export const notebookText = (n: Notebook): Outgoing => {
   }
   return {
     text: '',
-    card: { alt: 'これまでの記録', sheet: recordSheet('これまでの記録', n) },
+    card: { alt: recordAlt('これまでの記録', n), sheet: recordSheet('これまでの記録', n) },
     // 型があれば、そのまま練習に進める(押すのは1回)
     quickReplies: n.katas.length ? [NAV_PRACTICE, NAV_NEW] : [NAV_NEW],
   };
@@ -635,9 +636,31 @@ export function recordSheet(title: string, n: Notebook, button?: { label: string
   };
 }
 
+/** 札が見えない画面(通知・読み上げ)に出る文。札の中身が、文だけで伝わるように書く */
+const recordAlt = (title: string, n: Notebook): string =>
+  `${title}。受け取った型 ${n.katas.length}つ、決めたこと ${n.decided}回、やってみた ${n.did}回。`;
+
+/**
+ * 明日やることが決まったときの札。決めた1文を、いちばん大きく置く(画面を残して、見返せるように)。
+ * 中身は、AIが書いた記録の行(場面・型・明日やること)から作る。札が送れないときは、AIの文(plain)をそのまま送る
+ */
+export const decidedCard = (d: { action: string; scene?: string | null; kata?: string | null }, plain: string): NonNullable<Outgoing['card']> => ({
+  alt: `明日やること: ${d.action}`,
+  sheet: {
+    title: '明日やること',
+    headline: d.action,
+    stats: [],
+    groups: [
+      { label: '場面', lines: d.scene ? [d.scene] : [] },
+      { label: '型', lines: d.kata ? [d.kata] : [] },
+    ],
+    plain,
+  },
+});
+
 /** お試しが終わったときに、1回だけ出す、まとめの札。下に、個別相談の予約ページを開くボタンを1つだけ置く */
 export const trialRecapCard = (n: Notebook, bookUrl: string): NonNullable<Outgoing['card']> => ({
-  alt: 'お試しのまとめ',
+  alt: recordAlt('お試しのまとめ', n),
   sheet: recordSheet('お試しのまとめ', n, { label: '個別相談を予約する', url: bookUrl }),
 });
 

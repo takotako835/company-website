@@ -332,7 +332,10 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
   const untilLabel = quota.until ? `${jpDate(quota.until)}の${new Date(quota.until.getTime() + 9 * 3600000).getUTCHours()}時` : '';
   if (endSoon) done.state.endSoonShown = true;
   const tail = (step === 4 ? '' : free ? FREE_NOTE : leftNote(leftAfter, quota.plan)) + (endSoon ? endSoonNote(untilLabel) : '');
-  const sent = await send(line, target, { text: done.message.text + tail, quickReplies: buttons, card: done.message.card });
+  // 明日やることが決まった返事は、札 → 締めの文 → 評価の札、の順に送る(記録に残す文は、これまでと同じ)
+  const sent = done.parts
+    ? await sendAll(line, target, done.parts.map((p, i, all) => (i === all.length - 1 ? { ...p, text: p.text + tail } : p)))
+    : await send(line, target, { text: done.message.text + tail, quickReplies: buttons, card: done.message.card });
   if (sent === 'failed') return;
 
   if (!free) await countOne(db, user);
