@@ -310,7 +310,7 @@ export const COMMANDS = {
   notYet: 'まだ、これからです',
   good: '役に立ちました',
   bad: 'いまひとつでした',
-  skipReason: '理由は書かずに、続けます',
+  skipReason: '書かずに、続けます',
   notice: '注意',
 } as const;
 
@@ -332,6 +332,7 @@ export const AFTER_REVIEW: QuickReply[] = [{ label: '明日やることを決め
 
 /** 明日やることが決まった(4歩目)あと。相談は、ここで終わり。次は、新しい相談 */
 export const AFTER_DECIDE = (): QuickReply[] => [
+  ...RATE_BUTTONS,
   ...(FEATURES.nudge ? [{ label: '明日、声をかけてほしい', text: COMMANDS.nudgeOn }] : []),
   NAV_NEW,
 ];
@@ -363,9 +364,52 @@ export const consultGuide = (url: string): Outgoing => ({
 ${url}`,
 });
 
+// ── 相談の終わりの評価(2026年12月24日 夜 代表の指示) ──────────────────
+// 終えるたびに、ボタン1回で評価してもらう。評価も感想も、代表が1つずつ読む、と伝える。
+// 感想(自由に書く欄)を書いてくださった方には、代表が内容を確かめたあと、管理画面から、お礼に通数を足す
+// (同日 代表の指示: 意味のない文字を入れられても足さないように、自動では足さない)。
+/** 感想のお礼に足す通数 */
+export const FEEDBACK_BONUS = 3;
+/** 評価のあと、次の文を「感想」として受け取る時間(分)。過ぎたら、ふつうの相談として受ける */
+export const FEEDBACK_WAIT_MIN = 30;
+
+/** 相談の終わりに添える、評価のお願い */
+export const RATE_ASK = `最後に1つだけ。今回の相談は、役に立ちましたか。下のボタンを1回押すだけです。
+いただいた評価は、代表の玉岡が、1つずつ読みます。`;
+
+/** 終わりの評価のボタン */
+export const RATE_BUTTONS: QuickReply[] = [
+  { label: '役に立った', text: COMMANDS.good },
+  { label: 'いまひとつ', text: COMMANDS.bad },
+];
+
+/** 評価を押してくれたとき。「おおきに!」と返し、感想(自由に書く欄)をお願いする */
+export const ratedThanks = (rating: 'good' | 'bad'): Outgoing => ({
+  text: `おおきに!
+評価を受け取りました。
+
+よければ、感想をひとこと書いて、このまま送ってください。${rating === 'good' ? '良かったところ・もっとこうしてほしいところ' : 'どこが合わなかったか'}を、思ったままで大丈夫です。代表の玉岡が、1つずつ読みます。
+
+書いてくださった方には、代表が内容を確かめたあと、お礼に${FEEDBACK_BONUS}通をお送りします。
+
+次に送る文を、感想として受け取ります。書かないときは、下のボタンを押してください。`,
+  quickReplies: [{ label: '書かずに終える', text: COMMANDS.skipReason }, NAV_NEW],
+});
+
+/** 感想を書いてくれたとき */
+export const FEEDBACK_WRITTEN: Outgoing = {
+  text: `おおきに!
+感想を受け取りました。代表の玉岡が読みます。内容を確かめたあと、お礼の${FEEDBACK_BONUS}通を、このトークでお知らせします。`,
+  quickReplies: [NAV_NEW],
+};
+
+/** 代表が感想を読んで、お礼の通数を足したときに、送る文(管理画面から。こちらから送る1通) */
+export const bonusSent = (leftLine: string): string =>
+  `おおきに!\n感想を読みました。お礼に、${FEEDBACK_BONUS}通を足しました。${leftLine ? `\n${leftLine}` : ''}`;
+
 /** 明日やることが決まった返事の後ろに、足す文(相談の終わり) */
 export const closingNote = (leftLine: string): string =>
-  `${OOKINI}\nこの相談は、ここまでです。${leftLine ? `\n${leftLine}` : ''}\n次の相談は、「新しい相談をする」を押すか、そのまま場面を書いてください。`;
+  `${OOKINI}\nこの相談は、ここまでです。${leftLine ? `\n${leftLine}` : ''}\n\n${RATE_ASK}`;
 
 /** 「この相談を終える」を押したとき。使った型と決めたことを添えて、役に立ったかを聞く */
 export const endMessage = (recap: { kata?: string | null; action?: string | null }, leftLine: string): Outgoing => ({
@@ -377,13 +421,9 @@ export const endMessage = (recap: { kata?: string | null; action?: string | null
     ...(recap.action ? [`決めたこと: ${recap.action}`] : []),
     ...(leftLine ? ['', leftLine] : []),
     '',
-    '最後に1つだけ。今回のやりとりは、役に立ちましたか。',
+    RATE_ASK,
   ].join('\n'),
-  quickReplies: [
-    { label: '役に立った', text: COMMANDS.good },
-    { label: 'いまひとつ', text: COMMANDS.bad },
-    NAV_NEW,
-  ],
+  quickReplies: [...RATE_BUTTONS, NAV_NEW],
 });
 
 // ── 返事ごとの評価(2026年12月24日 代表が決定: やりとりごとの満足度を取り、サービスの改善に使う) ──
@@ -421,20 +461,6 @@ export const REASON_SKIPPED: Outgoing = {
 // ── 終わりと、次の日 ─────────────────────────────────────
 
 // 相談の終わりの文は、上の endMessage(「この相談を終える」)と closingNote(明日やることが決まったとき)
-
-export const FEEDBACK_GOOD: Outgoing = {
-  text: `ありがとうございます。
-
-やってみたら、どうだったかを一言送ってください。うまくいかなかったときも、歓迎です。次の相談は、下のボタンか、そのまま場面を書いてください。`,
-  quickReplies: [NAV_NEW],
-};
-
-export const FEEDBACK_BAD: Outgoing = {
-  text: `教えてくださって、ありがとうございます。
-
-どこが合わなかったかを、一言で書いてもらえますか。直すための材料にします。書かずに終えるときは、下のボタンを押してください。`,
-  quickReplies: [{ label: '書かずに続ける', text: COMMANDS.skipReason }],
-};
 
 export const FEEDBACK_REASON_THANKS: Outgoing = {
   text: `ありがとうございます。受け取りました。

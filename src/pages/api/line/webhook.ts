@@ -233,6 +233,7 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
     } else if (log.route === 'feedback_reason' && log.reason) {
       await addFeedbackReason(db, userId, log.reason);
     }
+    const outs = plan.messages;
     if (log.route === 'starter') {
       // はじめのボタンと、決まった聞き返し: 会話として残す(次の回に、AIが読む)。AIは呼んでいないので、原価も回数もない
       await saveMessage(db, { line_user_id: userId, role: 'user', kind: 'ai', body: text, route: 'starter' });
@@ -240,7 +241,7 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
     } else {
       await saveMessage(db, { line_user_id: userId, role: 'assistant', kind: 'system', body: '', route: log.route, step: log.step ?? null });
     }
-    await sendAll(line, target, share ? [...plan.messages, shareNote(shareUrl)] : plan.messages);
+    await sendAll(line, target, share ? [...outs, shareNote(shareUrl)] : outs);
     return;
   }
 
@@ -287,7 +288,8 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
   const rid = randomBytes(9).toString('base64url');
   const step = done.log.step;
   // お受けできない相談(9)と、記録の行が読めなかった返事には、評価のボタンをつけない
-  const buttons = step === undefined || step === 9 ? [] : [...(done.message.quickReplies ?? []), ...rateButtons(rid)];
+  // 明日やることが決まった返事(4)は、相談の終わりの評価のボタンを出すので、返事ごとの評価のボタンは重ねない
+  const buttons = step === undefined || step === 9 ? [] : step === 4 ? (done.message.quickReplies ?? []) : [...(done.message.quickReplies ?? []), ...rateButtons(rid)];
   const sent = await sendText(line, target, done.message.text + (step === 4 ? '' : leftNote(quota.left - 1, quota.plan)), buttons);
   if (sent === 'failed') return;
 

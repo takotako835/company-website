@@ -69,7 +69,7 @@ export interface BotFeedback {
   step: number | null;
   power: number | null;
   kata: string | null;
-  /** 「いまひとつ」の理由(利用者が書いた一言)。14日で消す */
+  /** 「いまひとつ」の理由・相談の終わりの感想(利用者が書いた文)。14日で消す */
   reason: string | null;
 }
 
@@ -230,9 +230,9 @@ export async function saveFeedback(config: AnalyticsConfig, row: Omit<Partial<Bo
   return result.ok;
 }
 
-/** いちばん新しい「いまひとつ」に、理由を書き足す */
+/** いちばん新しい評価(まだ文がついていないもの)に、理由・感想を書き足す */
 export async function addFeedbackReason(config: AnalyticsConfig, userId: string, reason: string): Promise<boolean> {
-  const found = await sbFetch(config, `line_bot_feedback?select=id&line_user_id=eq.${enc(userId)}&rating=eq.bad&reason=is.null&order=ts.desc,id.desc&limit=1`);
+  const found = await sbFetch(config, `line_bot_feedback?select=id&line_user_id=eq.${enc(userId)}&reason=is.null&order=ts.desc,id.desc&limit=1`);
   const id = found.ok ? (found.rows[0] as { id?: number } | undefined)?.id : undefined;
   if (!id) return false;
   const result = await sbFetch(config, `line_bot_feedback?id=eq.${id}`, { method: 'PATCH', body: { reason } });

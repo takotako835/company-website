@@ -40,8 +40,6 @@ import {
   CRISIS,
   ERROR,
   FEATURES,
-  FEEDBACK_BAD,
-  FEEDBACK_GOOD,
   FEEDBACK_REASON_THANKS,
   NON_TEXT,
   NOTICE,
@@ -60,6 +58,10 @@ import {
   endMessage,
   consultGuide,
   nothingToEnd,
+  FEEDBACK_WAIT_MIN,
+  FEEDBACK_WRITTEN,
+  ratedThanks,
+  NAV_NEW,
 } from './lineMessages';
 import { CONSULT_TEXT, DIAGNOSIS_TEXT, LINKS } from './persona';
 import { guardReply, type ReplyIssue, type ReplyMeta, type Step } from './replyGuard';
@@ -84,6 +86,10 @@ export interface SessionState {
   shareShown?: boolean;
   /** この相談で、もう「maido!」と言ったか(新しい相談の最初に、1回だけ言う) */
   maidoSaid?: boolean;
+  /** 相談の終わりの評価のあと、感想を待っている(次の文を、感想として受け取る) */
+  awaitingComment?: boolean;
+  /** 感想をお願いした時刻。FEEDBACK_WAIT_MIN 分を過ぎたら、ふつうの相談として受ける */
+  commentAskedAt?: string | null;
 }
 
 export const newState = (): SessionState => ({
@@ -112,6 +118,8 @@ export interface TurnLog {
   issues?: ReplyIssue[];
   /** 「いまひとつ」の理由(利用者が書いた一言) */
   reason?: string;
+  /** 相談の終わりの感想か(返事ごとの「いまひとつ」の理由と分ける) */
+  comment?: boolean;
 }
 
 export type Plan =
@@ -168,9 +176,22 @@ export function planTurn(state: SessionState, incoming: Incoming, info: { leftLi
   if (detectCrisis(text)) return fixed([CRISIS], { route: 'crisis', step: 9 }, { step: 9, awaitingReason: false });
 
   // 2. 「いまひとつ」の理由を待っているとき(ボタンの文が来たら、理由としては受け取らず、そのボタンとして扱う)
+  const isCommand = (Object.values(COMMANDS) as string[]).includes(text);
+  // 2a. 相談の終わりの評価のあと、感想を待っているとき(時間がたっていたら、ふつうの相談として受ける)
+  if (state.awaitingComment) {
+    const asked = state.commentAskedAt ? new Date(state.commentAskedAt).getTime() : 0;
+    const fresh = Date.now() - asked < FEEDBACK_WAIT_MIN * 60000;
+    const cleared = { awaitingComment: false, commentAskedAt: null };
+    if (text === COMMANDS.skipReason) return fixed([{ text: '分かりました。次の相談は、下のボタンか、そのまま場面を書いてください。', quickReplies: [NAV_NEW] }], { route: 'command' }, cleared);
+    if (fresh && !isCommand) {
+      // お礼の通数は、ここでは足さない。代表が内容を確かめたあと、管理画面から足す
+      return fixed([FEEDBACK_WRITTEN], { route: 'feedback_reason', reason: [...text].slice(0, 400).join(''), comment: true }, cleared);
+    }
+    state = { ...state, ...cleared };
+  }
+  // 2b. 返事ごとの「いまひとつ」の理由を待っているとき(ボタンの文が来たら、理由としては受け取らず、そのボタンとして扱う)
   if (state.awaitingReason) {
     if (text === COMMANDS.skipReason) return fixed([REASON_SKIPPED], { route: 'command' }, { awaitingReason: false });
-    const isCommand = (Object.values(COMMANDS) as string[]).includes(text);
     if (!isCommand) {
       return fixed([FEEDBACK_REASON_THANKS], { route: 'feedback_reason', reason: [...text].slice(0, 200).join('') }, { awaitingReason: false });
     }
@@ -190,9 +211,15 @@ export function planTurn(state: SessionState, incoming: Incoming, info: { leftLi
         { step: 0, maidoSaid: false, feedbackAsked: true },
       );
     case COMMANDS.good:
-      return fixed([FEEDBACK_GOOD], { route: 'feedback_good', step: state.step, power: state.power, kata: state.kata });
-    case COMMANDS.bad:
-      return fixed([FEEDBACK_BAD], { route: 'feedback_bad', step: state.step, power: state.power, kata: state.kata }, { awaitingReason: true });
+    case COMMANDS.bad: {
+      // 相談の終わりの評価: 「おおきに!」と返し、感想(自由に書く欄)をお願いする
+      const rating = text === COMMANDS.good ? 'good' : 'bad';
+      return fixed(
+        [ratedThanks(rating)],
+        { route: rating === 'good' ? 'feedback_good' : 'feedback_bad', step: state.step, power: state.power, kata: state.kata },
+        { awaitingComment: true, commentAskedAt: new Date().toISOString(), awaitingReason: false },
+      );
+    }
     case COMMANDS.nudgeOn:
       if (FEATURES.nudge && state.action) return fixed([NUDGE_ACCEPTED], { route: 'command' }, { nudgeOptIn: true });
       break;
