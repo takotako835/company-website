@@ -4,7 +4,7 @@
  * ★下書き。料金・期間を変えるときは、下の PASS_PRICE と docs/content/line-bot.md を直す
  */
 import { FREE_LIMIT, PAID_LIMIT, TRIAL_DAYS, jpDate } from './limits';
-import { CONSULT_TEXT } from './persona';
+import { CONSULT_TEXT, LINKS } from './persona';
 
 /** 個別相談の案内(persona.ts の決まった文と同じ) */
 const CONSULT_GUIDE = CONSULT_TEXT.replace('ここから先は、人が見たほうが早いと思います。', '人に見てもらいたいときは、個別相談があります。');
@@ -49,6 +49,10 @@ export const trialOver = (code: string, recap?: { kata?: string | null; action?:
     ...payBlock(code),
     '',
     CONSULT_GUIDE,
+    '',
+    // このサービスは、個別相談と講座への入口(2026年12月25日 代表が決定)。お試しの終わりに、続け方を2つ示す
+    `講座やコースのことは、ホームページに載せています。`,
+    LINKS.services,
   ].join('\n');
 
 /** 有料の1か月が終わったとき */

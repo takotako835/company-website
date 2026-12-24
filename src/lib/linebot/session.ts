@@ -62,9 +62,8 @@ import {
   FEEDBACK_WRITTEN,
   ratedThanks,
   actionCheck,
+  afterRating,
   RATE_CARD,
-  NAV_BOOK,
-  NAV_NEW,
 } from './lineMessages';
 import { jstDayStart } from './limits';
 import { CONSULT_TEXT, DIAGNOSIS_TEXT, LINKS } from './persona';
@@ -188,15 +187,17 @@ export function planTurn(state: SessionState, incoming: Incoming, info: { leftLi
 
   // 2. 「いまひとつ」の理由を待っているとき(ボタンの文が来たら、理由としては受け取らず、そのボタンとして扱う)
   const isCommand = (Object.values(COMMANDS) as string[]).includes(text);
+  // 「明日、声をかけてほしい」を出せるか(決めたことがあり、まだ確かめておらず、まだ頼まれていない)
+  const canNudge = Boolean(state.lastAction && state.checkPending && !state.nudgeOptIn);
   // 2a. 相談の終わりの評価のあと、感想を待っているとき(時間がたっていたら、ふつうの相談として受ける)
   if (state.awaitingComment) {
     const asked = state.commentAskedAt ? new Date(state.commentAskedAt).getTime() : 0;
     const fresh = Date.now() - asked < FEEDBACK_WAIT_MIN * 60000;
     const cleared = { awaitingComment: false, commentAskedAt: null };
-    if (text === COMMANDS.skipReason) return fixed([{ text: '分かりました。次の相談は、下のボタンか、そのまま場面を書いてください。', quickReplies: [NAV_NEW, NAV_BOOK] }], { route: 'command' }, cleared);
+    if (text === COMMANDS.skipReason) return fixed([{ text: '分かりました。次の相談は、下のボタンか、そのまま場面を書いてください。', quickReplies: afterRating(canNudge) }], { route: 'command' }, cleared);
     if (fresh && !isCommand) {
       // お礼の通数は、ここでは足さない。代表が内容を確かめたあと、管理画面から足す
-      return fixed([FEEDBACK_WRITTEN], { route: 'feedback_reason', reason: [...text].slice(0, 400).join(''), comment: true }, cleared);
+      return fixed([{ ...FEEDBACK_WRITTEN, quickReplies: afterRating(canNudge) }], { route: 'feedback_reason', reason: [...text].slice(0, 400).join(''), comment: true }, cleared);
     }
     state = { ...state, ...cleared };
   }
@@ -226,7 +227,7 @@ export function planTurn(state: SessionState, incoming: Incoming, info: { leftLi
       // 相談の終わりの評価: 「おおきに!」と返し、感想(自由に書く欄)をお願いする
       const rating = text === COMMANDS.good ? 'good' : 'bad';
       return fixed(
-        [ratedThanks(rating)],
+        [ratedThanks(rating, canNudge)],
         { route: rating === 'good' ? 'feedback_good' : 'feedback_bad', step: state.step, power: state.power, kata: state.kata },
         { awaitingComment: true, commentAskedAt: new Date().toISOString(), awaitingReason: false },
       );

@@ -23,6 +23,7 @@ import {
   TERMS,
   TERMS_UPDATED,
   TERMS_VERSION,
+  FEATURES,
   COMMANDS,
   notebookText,
   resolveAlias,
@@ -306,7 +307,7 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
   const step = done.log.step;
   // お受けできない相談(9)と、記録の行が読めなかった返事には、評価のボタンをつけない
   // 明日やることが決まった返事(4)は、相談の終わりの評価のボタンを出すので、返事ごとの評価のボタンは重ねない
-  const buttons = step === undefined || step === 9 ? [] : step === 4 ? (done.message.quickReplies ?? []) : [...(done.message.quickReplies ?? []), ...rateButtons(rid)];
+  const buttons = step === undefined || step === 9 ? [] : step === 4 ? (done.message.quickReplies ?? []) : [...(done.message.quickReplies ?? []), ...(FEATURES.replyRating ? rateButtons(rid) : [])];
   // お試しの終わりまで24時間を切ったら、1回だけ知らせる(通数が残っているのに、急に使えなくなった、とならないように)
   const msLeft = quota.plan === 'free' && quota.until ? quota.until.getTime() - Date.now() : Infinity;
   const endSoon = msLeft < 86400000 && !done.state.endSoonShown && quota.until !== null;

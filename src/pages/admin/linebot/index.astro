@@ -143,6 +143,29 @@ const feedback =
 const nudgeDue = users.filter((u) => isNudgeDue(u)).length;
 startNudgeTimer();
 
+// 入口としての流れ(2026年12月25日 代表が決定: このサービスは、個別相談と講座への入口)。どの段で離れるかを、1つの表で見る
+const flowRows = config && ready ? await rows<{ line_user_id: string; ts: string; route: string | null; step: number | null; kata: string | null }>(config, 'line_bot_messages?select=line_user_id,ts,route,step,kata&role=eq.assistant&route=in.(ai,starter,did,consult)') : [];
+const flowFb = config && ready ? await rows<{ line_user_id: string; scope: string; reason: string | null }>(config, 'line_bot_feedback?select=line_user_id,scope,reason&scope=eq.session') : [];
+const who = (pick: (r: (typeof flowRows)[number]) => boolean) => new Set(flowRows.filter(pick).map((r) => r.line_user_id));
+const jstDay = (iso: string) => new Date(new Date(iso).getTime() + 9 * 3600000).toISOString().slice(0, 10);
+const daysBy = new Map<string, Set<string>>();
+for (const r of flowRows) {
+  if (r.route !== 'ai') continue;
+  if (!daysBy.has(r.line_user_id)) daysBy.set(r.line_user_id, new Set());
+  daysBy.get(r.line_user_id)?.add(jstDay(r.ts));
+}
+const FLOW: { name: string; count: number; note: string }[] = [
+  { name: '友だちに追加', count: users.length, note: '登録した方' },
+  { name: '同意した', count: users.filter((u) => u.consent_at).length, note: 'ここで減るなら、最初の案内とお願いの文が重い' },
+  { name: '最初の相談を送った', count: who((r) => r.route === 'ai' || r.route === 'starter').size, note: 'ここで減るなら、何を送ればよいかが伝わっていない' },
+  { name: '型を受け取った', count: who((r) => r.route === 'ai' && Boolean(r.kata)).size, note: 'ここで減るなら、聞き返しが長い' },
+  { name: '明日やることを決めた', count: who((r) => r.route === 'ai' && r.step === 4).size, note: '成功の物差し(1つ目)' },
+  { name: 'やってみた、と答えた', count: who((r) => r.route === 'did').size, note: '成功の物差し(2つ目)' },
+  { name: '別の日にも相談した', count: [...daysBy.values()].filter((d) => d.size >= 2).length, note: '続けて使われているか' },
+  { name: '終わりの評価を押した', count: new Set(flowFb.map((r) => r.line_user_id)).size, note: '' },
+  { name: '個別相談の案内を開いた', count: who((r) => r.route === 'consult').size, note: '入口としての物差し(メニューの「個別相談」)' },
+];
+
 // お礼の通数を、もう足した感想(同じ感想に、2回足さないための印)
 const bonusDone = new Set(config && ready ? (await rows<{ rid: string | null }>(config, 'line_bot_messages?select=rid&route=eq.bonus')).map((r) => r.rid ?? '') : []);
 
@@ -345,6 +368,30 @@ const td = 'px-3 py-3 border-t border-edge align-top';
         </p>
       ) : (
         <>
+          {!picked && (
+            <section aria-labelledby="flow-h" class="mt-8 rounded-lg border border-edge bg-white p-5">
+              <h2 id="flow-h" class="text-lg font-bold">入口としての流れ(どこで離れるか)</h2>
+              <p class="mt-1 text-xs text-muted">
+                このサービスの役割は、個別相談と講座への入口です。上から順に、そこまで進んだ方の人数です。30名に届かないうちは、割合で決めず、1人ずつの会話と感想を読んで判断します。HPを開いた数は、ここでは数えられません。
+              </p>
+              <div class="mt-3 overflow-x-auto">
+                <table class="w-full min-w-[560px] text-sm">
+                  <thead>
+                    <tr><th scope="col" class={th}>段</th><th scope="col" class={th}>人数</th><th scope="col" class={th}>見るところ</th></tr>
+                  </thead>
+                  <tbody>
+                    {FLOW.map((f) => (
+                      <tr>
+                        <th scope="row" class:list={[td, 'text-left font-bold']}>{f.name}</th>
+                        <td class={td}>{f.count}名</td>
+                        <td class:list={[td, 'text-xs text-muted']}>{f.note}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
           <section aria-labelledby="cost-h" class="mt-8 rounded-lg border border-edge bg-white p-5">
             <h2 id="cost-h" class="text-lg font-bold">{picked ? 'この方の原価' : '原価(全体)'}</h2>
             <dl class="mt-4 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-5">

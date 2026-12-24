@@ -40,6 +40,11 @@ export const FEATURES = {
   nudge: true,
   /** やりとりの終わりに、「役に立ちましたか」を聞く */
   feedback: true,
+  /**
+   * 返事ごとの評価のボタン(役に立った/いまひとつ)。2026年12月25日 外した: 返事の下のボタンが5つ前後になり、
+   * 相談の終わりの評価と重なるため。評価は、相談の終わりの1回にまとめる。true に戻すと、また出る
+   */
+  replyRating: false,
 } as const;
 
 // ── あいさつ(2026年12月24日 代表が決定: 大阪の文化を、あいさつで表す) ──────────────
@@ -141,24 +146,21 @@ export const isConsentWord = (text: string): boolean => CONSENT_WORDS.map(normal
  * 2026年12月24日 見直し: 最初に届くのが長い決まりの文だけだと、何が得られるかが伝わる前に、壁になる。
  * 1つ目で「何ができるか・どう使うか」を短く伝え、2つ目で、お願いの全文を見せる(同意は、全文を見せたうえで取る)。
  */
+// 2026年12月25日 見直し: 価値を感じる前に読む量を、減らす(約340字 → 約230字)。
+// 残したもの: あいさつ・何をするAIか(答えを作るAIではない、を先に)・無料の範囲。使い方は、同意のあとの文と「使い方」で伝える
 export const WELCOME: Outgoing = {
   text: `${MAIDO}
 (大阪のあいさつ、「まいど」です)
 
-はじめまして。「中身の、パーソナルジム」のAI相談です。
-
-仕事で引っかかった場面を1つ送ると、考え方の型を1つお渡しして、書いたものを一緒に見ます。答えを代わりに書くのではなく、ご自身で書けるようになるための、練習の相手です。
+「中身の、パーソナルジム」のAI相談です。
+答えを代わりに作るAIではありません。仕事で引っかかった場面を1つ送ると、考え方の型を1つお渡しして、ご自身で書けるようになるまで、練習に付き合います。
 
 【無料で使える範囲】
 ・期間: 「${CONSENT_WORD}」を押した日から、${TRIAL_DAYS}日間
 ・回数: AIの返事 ${FREE_LIMIT}通まで
 ・どちらかに届くと、自動で終わります。お金は、かかりません
 
-【使い方】
-・まとまっていないままで、送って大丈夫です
-・1回に1歩ずつ進みます。4〜6通で、明日やることを1つ決めるところまで進みます
-
-続けて、ご利用の前のお願いをお送りします。読んで、よろしければ「${CONSENT_WORD}」を押してください。`,
+続けて、ご利用の前のお願いをお送りします。よろしければ「${CONSENT_WORD}」を押してください。`,
 };
 export const TERMS: Outgoing = {
   text: `ご利用の前のお願い(11のこと)です。禁止事項があります。
@@ -339,9 +341,17 @@ export const AFTER_REVIEW: QuickReply[] = [{ label: '明日やることを決め
 
 /** 明日やることが決まった(4歩目)あと。相談は、ここで終わり。次は、新しい相談 */
 export const AFTER_DECIDE = (): QuickReply[] => [
+  // 終わりの場面のお願いは、評価の1つだけにする。「明日、声をかけてほしい」は、評価のあとに出す(afterRating)
   ...RATE_BUTTONS,
-  ...(FEATURES.nudge ? [{ label: '明日、声をかけてほしい', text: COMMANDS.nudgeOn }] : []),
   NAV_NEW,
+];
+
+/** 評価・感想のあとに出すボタン。声かけは、決めたことがあり、まだ頼んでいない方にだけ */
+export const NAV_NUDGE: QuickReply = { label: '明日、声をかけてほしい', text: COMMANDS.nudgeOn };
+export const afterRating = (canNudge: boolean, withBook = true): QuickReply[] => [
+  ...(FEATURES.nudge && canNudge ? [NAV_NUDGE] : []),
+  NAV_NEW,
+  ...(withBook ? [NAV_BOOK] : []),
 ];
 
 /** 「新しい相談をする」を押したとき(AIを呼ばずに返す。回数に数えない) */
@@ -406,7 +416,7 @@ export const RATE_CARD: NonNullable<Outgoing['card']> = {
 };
 
 /** 評価を押してくれたとき。「おおきに!」と返し、感想(自由に書く欄)をお願いする */
-export const ratedThanks = (rating: 'good' | 'bad'): Outgoing => ({
+export const ratedThanks = (rating: 'good' | 'bad', canNudge = false): Outgoing => ({
   text: `おおきに!
 評価を受け取りました。
 
@@ -415,7 +425,7 @@ export const ratedThanks = (rating: 'good' | 'bad'): Outgoing => ({
 書いてくださった方には、代表が内容を確かめたうえで、お礼に${FEEDBACK_BONUS}通をお送りします(意味の読み取れない文には、お送りしません)。
 
 次に送る文を、感想として受け取ります。書かないときは、下のボタンを押してください。`,
-  quickReplies: [{ label: '書かずに終える', text: COMMANDS.skipReason }, NAV_NEW],
+  quickReplies: [{ label: '書かずに終える', text: COMMANDS.skipReason }, ...afterRating(canNudge, false)],
 });
 
 /** 感想を書いてくれたとき */
@@ -517,7 +527,7 @@ export const FEEDBACK_REASON_THANKS: Outgoing = {
 /** 「明日、声をかけてほしい」を押したとき */
 export const NUDGE_ACCEPTED: Outgoing = {
   text: `分かりました。明日以降に、こちらから一言お送りします。`,
-  quickReplies: [NAV_NEW],
+  quickReplies: [NAV_NEW, NAV_BOOK],
 };
 
 /**
