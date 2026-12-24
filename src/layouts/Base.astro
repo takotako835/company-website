@@ -99,6 +99,34 @@ const organizationLd = {
     ))}
   </head>
   <body class:list={[!bare && 'pb-20 md:pb-0', warm && !bare && 'theme-warm']} {...abDataAttrs}>
+    {/* リンクで着いたページは、いちばん上から見せる(2026年12月24日 ユーザー指示。LPからトップページへ戻ったとき、途中から始まらないように)。
+        「戻る」ボタンと再読み込みは、ブラウザが元の位置へ戻すので、さわらない。#つきのリンク(/#home-doors など)も、そのまま */}
+    <script is:inline>
+      (function () {
+        function top() {
+          try {
+            if (location.hash) return;
+            var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+            if (nav && nav.type !== 'navigate') return;
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+          } catch (e) {}
+        }
+        top();
+        window.addEventListener('pageshow', function (e) { if (!e.persisted) top(); });
+        // いま見ているページ自身へのリンク(ロゴなど)は、読み込み直さず、いちばん上へ
+        document.addEventListener('click', function (e) {
+          var a = e.target && e.target.closest && e.target.closest('a[href]');
+          if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+          var u = new URL(a.href, location.href);
+          if (u.origin !== location.origin || u.pathname !== location.pathname || u.search !== location.search || u.hash) return;
+          e.preventDefault();
+          if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+          window.scrollTo(0, 0);
+          var m = document.getElementById('main') || document.querySelector('main');
+          if (m) { m.setAttribute('tabindex', '-1'); m.focus({ preventScroll: true }); }
+        });
+      })();
+    </script>
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:bg-white focus:px-4 focus:py-2 focus:text-primary-700"
