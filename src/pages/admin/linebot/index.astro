@@ -7,6 +7,7 @@ import { connectWebhook, runChecks } from '../../../lib/linebot/check';
 import { readLineConfig, sendText } from '../../../lib/linebot/line';
 import { applyMenu, menuStatus, removeMenu } from '../../../lib/linebot/richmenu';
 import { FEEDBACK_BONUS, bonusSent } from '../../../lib/linebot/lineMessages';
+import { nudgeDue as isNudgeDue, sendDueNudges, startNudgeTimer } from '../../../lib/linebot/nudge';
 import { leftLine, passStarted } from '../../../lib/linebot/texts';
 import { FREE_LIMIT, KEEP_DAYS, PAID_LIMIT, TRIAL_DAYS, addMessages, botTablesReady, saveMessage, eraseUser, isPaused, jpDate, patchUser, purgeOld, remaining, setPaused, startPass, todayUse, userCode, type BotFeedback, type BotMessage, type BotUser } from '../../../lib/linebot/store';
 
@@ -96,6 +97,15 @@ if (config && ready && Astro.request.method === 'POST') {
     }
     return back(ok, ok ? `${userCode(userId)}: ${USER_ACTS[act]}` : `${userCode(userId)}: 変えられませんでした。少し待って、もう一度試してください。`);
   }
+  if (act === 'nudge') {
+    // 次の日の声かけ: 「明日、声をかけてほしい」を押した方のうち、日が変わった方に、決めたことを1通ずつ送る(こちらから送る文。LINEの月の通数に数えられる)
+    const back = (ok: boolean, msg: string) => Astro.redirect(`/admin/linebot/?op=${ok ? 'ok' : 'ng'}&msg=${encodeURIComponent(msg)}#nudge-h`, 303);
+    if (!checkPassword(str(form?.get('pw'), 200) ?? '')) return back(false, 'パスワードが違います。何も送っていません。');
+    const line = readLineConfig();
+    if (!line) return back(false, 'LINEの鍵が、まだ入っていません。');
+    const sent = await sendDueNudges(config, line);
+    return back(true, `${sent}名に、声かけを送りました。`);
+  }
   if (act === 'pause' || act === 'resume') {
     // AIの返事を、全員ぶん止める/戻す(おかしな返事が出たとき・原価が思わぬ増え方をしたとき)
     await setPaused(config, act === 'pause');
@@ -128,6 +138,10 @@ const feedback =
   config && ready
     ? await rows<BotFeedback>(config, picked ? `line_bot_feedback?select=*&line_user_id=eq.${encodeURIComponent(picked)}&order=ts.asc,id.asc` : 'line_bot_feedback?select=*&order=ts.asc,id.asc')
     : [];
+
+// 次の日の声かけを、送る相手の数
+const nudgeDue = users.filter((u) => isNudgeDue(u)).length;
+startNudgeTimer();
 
 // お礼の通数を、もう足した感想(同じ感想に、2回足さないための印)
 const bonusDone = new Set(config && ready ? (await rows<{ rid: string | null }>(config, 'line_bot_messages?select=rid&route=eq.bonus')).map((r) => r.rid ?? '') : []);
@@ -242,9 +256,9 @@ const td = 'px-3 py-3 border-t border-edge align-top';
             いま: <strong>{menu.on ? (menu.current ? '出ています(いまの版)' : '出ています(前の版、または、LINEの画面で作ったもの)') : '出ていません'}</strong>
           </p>
           <p class="mt-1 text-xs text-muted">
-            相談を始める・相談を終える・残りを見る・使い方・個別相談・ホームページの6つです。どれを押しても、AIの返事の回数には数えません。
+            相談を始める・相談を終える・残りを見る・これまでの型・使い方・個別相談・ホームページの7つです。どれを押しても、AIの返事の回数には数えません。
           </p>
-          <img src="/linebot/richmenu.png" alt="メニューの絵。上の段に、相談を始める・相談を終える。下の段に、残りを見る・使い方・個別相談・ホームページ" width="500" height="240" class="mt-3 w-full max-w-md rounded-md border border-edge" loading="lazy" />
+          <img src="/linebot/richmenu.png" alt="メニューの絵。上の段に、相談を始める・相談を終える。下の段に、残りを見る・これまでの型・使い方・個別相談・ホームページ" width="500" height="240" class="mt-3 w-full max-w-md rounded-md border border-edge" loading="lazy" />
           <div class="mt-3 flex flex-wrap gap-3">
             <form method="POST">
               <input type="hidden" name="act" value="menu" />
@@ -267,6 +281,27 @@ const td = 'px-3 py-3 border-t border-edge align-top';
       )}
       <p class="mt-3 text-xs text-muted">ここで確かめられないもの: あいさつメッセージ・応答メッセージがオフか(LINEの画面)、AIの残高(Anthropic の画面)。</p>
     </section>
+
+    {config && ready && (
+      <section aria-labelledby="nudge-h" class="mt-6 rounded-lg border border-edge bg-white p-5">
+        <h2 id="nudge-h" class="text-lg font-bold">次の日の声かけ(送る相手: {nudgeDue}名)</h2>
+        <p class="mt-1 text-xs text-muted">
+          明日やることを決めたあとに「明日、声をかけてほしい」を押した方のうち、日が変わった方です。押すと、決めたことを添えて「やってみましたか」と1通ずつ送ります。こちらから送る文なので、LINEの月の通数に、1名につき1通と数えられます。ふだんは、日本時間の8時〜20時のあいだに自動で送ります。ここに数が残っているときだけ、押してください。
+        </p>
+        <details class="mt-3">
+          <summary class="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-edge bg-white px-3 text-sm font-bold">声かけを送る</summary>
+          <form method="POST" class="mt-3 grid gap-3 rounded-md border border-edge bg-paper p-3">
+            <div>
+              <label for="nudge-pw" class="block text-xs font-bold">管理画面のパスワード(必須)</label>
+              <input id="nudge-pw" type="password" name="pw" required autocomplete="current-password" class="mt-1 min-h-11 w-full max-w-xs rounded-md border border-edge bg-white px-3" />
+            </div>
+            <div>
+              <button type="submit" name="act" value="nudge" class="min-h-11 rounded-md border border-edge bg-white px-3 text-sm font-bold">{nudgeDue}名に、声かけを送る</button>
+            </div>
+          </form>
+        </details>
+      </section>
+    )}
 
     {today && (
       <section aria-labelledby="guard-h" class:list={['mt-6 rounded-lg bg-white p-5', paused ? 'border-2 border-error' : 'border border-edge']}>

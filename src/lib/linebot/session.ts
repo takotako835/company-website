@@ -61,8 +61,11 @@ import {
   FEEDBACK_WAIT_MIN,
   FEEDBACK_WRITTEN,
   ratedThanks,
+  actionCheck,
+  NAV_BOOK,
   NAV_NEW,
 } from './lineMessages';
+import { jstDayStart } from './limits';
 import { CONSULT_TEXT, DIAGNOSIS_TEXT, LINKS } from './persona';
 import { guardReply, type ReplyIssue, type ReplyMeta, type Step } from './replyGuard';
 
@@ -86,6 +89,13 @@ export interface SessionState {
   shareShown?: boolean;
   /** この相談で、もう「maido!」と言ったか(新しい相談の最初に、1回だけ言う) */
   maidoSaid?: boolean;
+  /** いちばん新しく決めた「明日やること」と、決めた時刻。新しい相談を始めても、消さない(次の日の確かめ・声かけに使う) */
+  lastAction?: string | null;
+  actionAt?: string | null;
+  /** 決めたことを、やったかどうか、まだ確かめていない(次の日よりあとに「相談を始める」を押したとき、1回だけ聞く) */
+  checkPending?: boolean;
+  /** お試しの終わりが近い、と、もう伝えたか */
+  endSoonShown?: boolean;
   /** 相談の終わりの評価のあと、感想を待っている(次の文を、感想として受け取る) */
   awaitingComment?: boolean;
   /** 感想をお願いした時刻。FEEDBACK_WAIT_MIN 分を過ぎたら、ふつうの相談として受ける */
@@ -111,7 +121,7 @@ export type Incoming = { type: 'text'; text: string } | { type: 'other' };
 
 /** 記録に残すもの。利用者の文そのものは、入れていない */
 export interface TurnLog {
-  route: 'ai' | 'starter' | 'end' | 'new_scene' | 'consult' | 'crisis' | 'non_text' | 'too_long' | 'command' | 'feedback_good' | 'feedback_bad' | 'feedback_reason' | 'error';
+  route: 'ai' | 'starter' | 'end' | 'new_scene' | 'check' | 'consult' | 'crisis' | 'non_text' | 'too_long' | 'command' | 'feedback_good' | 'feedback_bad' | 'feedback_reason' | 'error';
   step?: Step;
   power?: ReplyMeta['power'];
   kata?: string | null;
@@ -182,7 +192,7 @@ export function planTurn(state: SessionState, incoming: Incoming, info: { leftLi
     const asked = state.commentAskedAt ? new Date(state.commentAskedAt).getTime() : 0;
     const fresh = Date.now() - asked < FEEDBACK_WAIT_MIN * 60000;
     const cleared = { awaitingComment: false, commentAskedAt: null };
-    if (text === COMMANDS.skipReason) return fixed([{ text: '分かりました。次の相談は、下のボタンか、そのまま場面を書いてください。', quickReplies: [NAV_NEW] }], { route: 'command' }, cleared);
+    if (text === COMMANDS.skipReason) return fixed([{ text: '分かりました。次の相談は、下のボタンか、そのまま場面を書いてください。', quickReplies: [NAV_NEW, NAV_BOOK] }], { route: 'command' }, cleared);
     if (fresh && !isCommand) {
       // お礼の通数は、ここでは足さない。代表が内容を確かめたあと、管理画面から足す
       return fixed([FEEDBACK_WRITTEN], { route: 'feedback_reason', reason: [...text].slice(0, 400).join(''), comment: true }, cleared);
@@ -221,10 +231,15 @@ export function planTurn(state: SessionState, incoming: Incoming, info: { leftLi
       );
     }
     case COMMANDS.nudgeOn:
-      if (FEATURES.nudge && state.action) return fixed([NUDGE_ACCEPTED], { route: 'command' }, { nudgeOptIn: true });
+      if (FEATURES.nudge && (state.lastAction || state.action)) return fixed([NUDGE_ACCEPTED], { route: 'command' }, { nudgeOptIn: true });
       break;
     case COMMANDS.notYet:
-      return fixed([NOT_YET], { route: 'command' });
+      return fixed([NOT_YET], { route: 'command' }, { checkPending: false });
+    case COMMANDS.did:
+    case COMMANDS.didNot:
+      // 答えは、AIが受けて、次の1歩につなげる。確かめは済んだことにする
+      state = { ...state, checkPending: false };
+      break;
     case COMMANDS.notice:
       return fixed([NOTICE], { route: 'command' });
     case COMMANDS.howto:
@@ -233,6 +248,10 @@ export function planTurn(state: SessionState, incoming: Incoming, info: { leftLi
       // 下のメニューの「個別相談」。案内ずみの印をつける(AIが、同じ案内をくり返さないように)
       return fixed([consultGuide(LINKS.consultLine)], { route: 'consult' }, { consultShown: true });
     case COMMANDS.otherScene:
+      // 前回決めたことがあり、日が変わっているときは、先に1回だけ「やってみましたか」と聞く
+      if (state.checkPending && state.lastAction && state.actionAt && state.actionAt < jstDayStart()) {
+        return fixed([actionCheck(state.lastAction)], { route: 'check' }, { checkPending: false, nudgeOptIn: false, maidoSaid: true });
+      }
       // 新しい相談: 前の場面・型・決めたことを、メモから外す。「maido!」と、場面を聞く文を、決まった文で返す(AIを呼ばない)
       return fixed([NEW_SCENE], { route: 'new_scene' }, { step: 0, power: 0, scene: null, kata: null, action: null, maidoSaid: true, feedbackAsked: false });
   }
@@ -309,6 +328,9 @@ export function finishTurn(
     next.step = 0;
     next.maidoSaid = false;
     next.feedbackAsked = false;
+    next.lastAction = next.action;
+    next.actionAt = new Date().toISOString();
+    next.checkPending = true;
   }
 
   return {

@@ -291,3 +291,24 @@ export async function todayUse(config: AnalyticsConfig, now: Date = new Date()):
   const all = await sbFetch(config, `line_bot_users?select=line_user_id&trial_started_at=not.is.null&limit=${(totalMax ?? 1000) + 1}`);
   return { ai: ai.ok ? ai.rows.length : 0, aiMax, fresh: fresh.ok ? fresh.rows.length : 0, freshMax, total: all.ok ? all.rows.length : 0, totalMax };
 }
+
+/**
+ * 型の手帳: 受け取った型(名前と、はじめての日)・明日やることを決めた回数・「やってみた」と答えた回数。
+ * 型の名前と回数は、会話の文ではないので、14日を過ぎても残る
+ */
+export async function loadNotebook(config: AnalyticsConfig, userId: string): Promise<{ katas: { name: string; date: string }[]; decided: number; did: number }> {
+  const id = enc(userId);
+  const got = await sbFetch(config, `line_bot_messages?select=ts,kata,step,route&line_user_id=eq.${id}&role=eq.assistant&route=in.(ai,did)&order=ts.asc,id.asc`);
+  const rows = got.ok ? (got.rows as { ts: string; kata: string | null; step: number | null; route: string | null }[]) : [];
+  const seen = new Map<string, string>();
+  let decided = 0;
+  let did = 0;
+  for (const r of rows) {
+    if (r.route === 'did') did += 1;
+    if (r.route !== 'ai') continue;
+    if (r.step === 4) decided += 1;
+    const name = (r.kata ?? '').trim();
+    if (name && !seen.has(name)) seen.set(name, jpDate(new Date(r.ts)));
+  }
+  return { katas: [...seen].map(([name, date]) => ({ name, date })), decided, did };
+}

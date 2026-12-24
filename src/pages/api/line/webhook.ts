@@ -23,6 +23,10 @@ import {
   TERMS,
   TERMS_UPDATED,
   TERMS_VERSION,
+  COMMANDS,
+  notebookText,
+  resolveAlias,
+  endSoonNote,
   consentThanks,
   isConsentWord,
   normalizeWord,
@@ -31,6 +35,7 @@ import {
   shareNote,
   type Outgoing,
 } from '../../../lib/linebot/lineMessages';
+import { startNudgeTimer } from '../../../lib/linebot/nudge';
 import { detectCrisis, finishTurn, newState, planTurn, quickFor, type SessionState } from '../../../lib/linebot/session';
 import {
   addFeedbackReason,
@@ -48,6 +53,7 @@ import {
   saveMessage,
   todayUse,
   jpDate,
+  loadNotebook,
   userCode,
   type BotUser,
 } from '../../../lib/linebot/store';
@@ -134,7 +140,7 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
 
   const isText = event.type === 'message' && event.message?.type === 'text' && typeof event.message.text === 'string';
   // メールアドレスと電話番号は、記録する前・AIに渡す前に伏せる(禁止事項)
-  const text = isText ? maskPrivate((event.message?.text ?? '').trim()) : '';
+  const text = isText ? resolveAlias(maskPrivate((event.message?.text ?? '').trim())) : '';
   const word = normalizeWord(text);
 
   // 命に関わる言葉は、同意の前でも、利用を止めている方でも、先に受ける
@@ -209,6 +215,17 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
       await sendText(line, target, leftStatus(q));
       return;
     }
+  }
+
+  // 型の手帳: 受け取った型と、決めた回数を返す(回数に数えない)
+  if (isText && text.trim() === COMMANDS.notebook) {
+    const book = await loadNotebook(db, userId);
+    await send(line, target, notebookText({ ...book, action: loadState(user).lastAction ?? null }));
+    return;
+  }
+  // 「やってみました」: 回数を数えるための印を残す(答えそのものは、このあとAIが受ける)
+  if (isText && text.trim() === COMMANDS.did) {
+    await saveMessage(db, { line_user_id: userId, role: 'assistant', kind: 'system', body: '', route: 'did' });
   }
 
   // 決まった文で返すか、AIに渡すかを決める(命に関わる言葉は、回数が残っていなくても、先に受ける)
@@ -290,7 +307,13 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
   // お受けできない相談(9)と、記録の行が読めなかった返事には、評価のボタンをつけない
   // 明日やることが決まった返事(4)は、相談の終わりの評価のボタンを出すので、返事ごとの評価のボタンは重ねない
   const buttons = step === undefined || step === 9 ? [] : step === 4 ? (done.message.quickReplies ?? []) : [...(done.message.quickReplies ?? []), ...rateButtons(rid)];
-  const sent = await sendText(line, target, done.message.text + (step === 4 ? '' : leftNote(quota.left - 1, quota.plan)), buttons);
+  // お試しの終わりまで24時間を切ったら、1回だけ知らせる(通数が残っているのに、急に使えなくなった、とならないように)
+  const msLeft = quota.plan === 'free' && quota.until ? quota.until.getTime() - Date.now() : Infinity;
+  const endSoon = msLeft < 86400000 && !done.state.endSoonShown && quota.until !== null;
+  const untilLabel = quota.until ? `${jpDate(quota.until)}の${new Date(quota.until.getTime() + 9 * 3600000).getUTCHours()}時` : '';
+  if (endSoon) done.state.endSoonShown = true;
+  const tail = (step === 4 ? '' : leftNote(quota.left - 1, quota.plan)) + (endSoon ? endSoonNote(untilLabel) : '');
+  const sent = await sendText(line, target, done.message.text + tail, buttons);
   if (sent === 'failed') return;
 
   await countOne(db, user);
@@ -325,6 +348,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (!line || !db || !process.env.ANTHROPIC_API_KEY) {
     return new Response(JSON.stringify({ error: 'not configured' }), { status: 503 });
   }
+  startNudgeTimer();
   const raw = await request.text();
   if (!verifySignature(raw, request.headers.get('x-line-signature'), line.secret)) {
     return new Response(JSON.stringify({ error: 'bad signature' }), { status: 401 });

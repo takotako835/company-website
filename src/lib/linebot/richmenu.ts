@@ -18,10 +18,10 @@ import { LINKS } from './persona';
 const W = 2500;
 const H = 1200;
 const TOP = 680;
-const COL = W / 4;
+const COL = W / 5;
 
 /** メニューの名前(利用者には見えない)。絵や押せる場所を変えたら、数字を上げる */
-export const MENU_NAME = 'ai-soudan-menu-v1';
+export const MENU_NAME = 'ai-soudan-menu-v2';
 const MENU_PREFIX = 'ai-soudan-menu';
 
 const say = (label: string, text: string) => ({ type: 'message', label, text });
@@ -31,9 +31,10 @@ const AREAS = [
   { bounds: { x: 0, y: 0, width: W / 2, height: TOP }, action: say('相談を始める', COMMANDS.otherScene) },
   { bounds: { x: W / 2, y: 0, width: W / 2, height: TOP }, action: say('相談を終える', COMMANDS.done) },
   { bounds: { x: 0, y: TOP, width: COL, height: H - TOP }, action: say('残りを見る', LEFT_WORDS[0] ?? '残り') },
-  { bounds: { x: COL, y: TOP, width: COL, height: H - TOP }, action: say('使い方', COMMANDS.howto) },
-  { bounds: { x: COL * 2, y: TOP, width: COL, height: H - TOP }, action: say('個別相談', COMMANDS.consult) },
-  { bounds: { x: COL * 3, y: TOP, width: COL, height: H - TOP }, action: { type: 'uri', label: 'ホームページ', uri: LINKS.home } },
+  { bounds: { x: COL, y: TOP, width: COL, height: H - TOP }, action: say('これまでの型', COMMANDS.notebook) },
+  { bounds: { x: COL * 2, y: TOP, width: COL, height: H - TOP }, action: say('使い方', COMMANDS.howto) },
+  { bounds: { x: COL * 3, y: TOP, width: COL, height: H - TOP }, action: say('個別相談', COMMANDS.consult) },
+  { bounds: { x: COL * 4, y: TOP, width: COL, height: H - TOP }, action: { type: 'uri', label: 'ホームページ', uri: LINKS.home } },
 ];
 
 const MENU = {

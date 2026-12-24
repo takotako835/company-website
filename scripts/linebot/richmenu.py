@@ -47,15 +47,23 @@ d.line(P(cx - 62, cy + 2, cx - 16, cy + 50, cx + 68, cy - 46), fill=CREAM, width
 label(1875, 430, '相談を終える', 112, CREAM)
 label(1875, 580, 'おおきに!', 52, CREAM)
 
-# ── 下の段: 4つ
-CW = W // 4
-for i in range(1, 4):
+# ── 下の段: 5つ
+CW = W // 5
+for i in range(1, 5):
     d.line(P(CW * i, TOP + 60, CW * i, H - 60), fill=LINE, width=4 * S)
 
 
 def icon_left(cx, cy):  # 残り: 目盛りのある輪
     d.arc(P(cx - 80, cy - 80, cx + 80, cy + 80), 0, 360, fill=LINE, width=20 * S)
     d.arc(P(cx - 80, cy - 80, cx + 80, cy + 80), -90, 150, fill=ORANGE, width=20 * S)
+
+
+def icon_book(cx, cy):  # これまでの型: 開いた手帳
+    d.rounded_rectangle(P(cx - 96, cy - 74, cx - 6, cy + 74), radius=12 * S, fill=INK)
+    d.rounded_rectangle(P(cx + 6, cy - 74, cx + 96, cy + 74), radius=12 * S, fill=INK)
+    for dy in (-34, 0, 34):
+        d.line(P(cx - 76, cy + dy, cx - 26, cy + dy), fill=CREAM, width=8 * S)
+        d.line(P(cx + 26, cy + dy, cx + 76, cy + dy), fill=ORANGE, width=8 * S)
 
 
 def icon_help(cx, cy):  # 使い方: 丸に「?」
@@ -75,13 +83,13 @@ def icon_home(cx, cy):  # ホームページ: 家
     d.rectangle(P(cx - 22, cy + 22, cx + 22, cy + 84), fill=CREAM)
 
 
-ITEMS = ((icon_left, '残りを見る', '回数に数えません'), (icon_help, '使い方', ''), (icon_person, '個別相談', '人に見てもらう'), (icon_home, 'ホームページ', ''))
+ITEMS = ((icon_left, '残りを見る', '回数に数えません'), (icon_book, 'これまでの型', '続けた記録'), (icon_help, '使い方', ''), (icon_person, '個別相談', '人に見てもらう'), (icon_home, 'ホームページ', ''))
 for i, (icon, name, sub) in enumerate(ITEMS):
     cx = CW * i + CW // 2
     icon(cx, TOP + 160)
-    label(cx, TOP + 290, name, 76, INK)
+    label(cx, TOP + 296, name, 60, INK)
     if sub:
-        label(cx, TOP + 400, sub, 44, MUTED)
+        label(cx, TOP + 390, sub, 40, MUTED)
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
 img.resize((W, H), Image.LANCZOS).save(OUT, optimize=True)

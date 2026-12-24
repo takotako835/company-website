@@ -35,7 +35,7 @@ export const FEATURES = {
    * 次の日の声かけ。利用者が「明日、声をかけてほしい」のボタンを押したときだけ、こちらから1通送る。
    * 決まった時刻に送る仕組み(プッシュ送信)ができるまでは、false のままにする。
    */
-  nudge: false,
+  nudge: true,
   /** やりとりの終わりに、「役に立ちましたか」を聞く */
   feedback: true,
 } as const;
@@ -211,13 +211,14 @@ export const HOWTO: Outgoing = {
 
 送ると使える言葉
 「残り」 あと何通使えるかが分かります
+「これまでの型を見る」 受け取った型と、決めた回数が分かります
 「注意」 ご利用の前のお願いを、もう一度読めます
 「${ERASE_WORD}」 会話の文を、すぐに消します
 「${STOP_WORD}」 AIの返事を止めます`,
 };
 
 /** 残りの通数を聞く言葉 */
-export const LEFT_WORDS: string[] = ['残り', '残りは', '残り回数', 'あと何通'];
+export const LEFT_WORDS: string[] = ['残り', '残りは', '残り回数', 'あと何通', 'のこり', '残り通数', '残数', '残りを見る', '残りを教えて'];
 
 /** 役に立った、と答えてくれた方に、1回だけ添える紹介の文(リンクが入っているときだけ。webhook.ts) */
 export const shareNote = (url: string): Outgoing => ({
@@ -305,6 +306,8 @@ export const COMMANDS = {
   howto: '使い方',
   consult: '個別相談を希望します',
   nudgeOn: '明日、声をかけてください',
+  /** これまでに受け取った型と、決めた回数を見る(型の手帳) */
+  notebook: 'これまでの型を見る',
   did: 'やってみました',
   didNot: 'できませんでした',
   notYet: 'まだ、これからです',
@@ -320,6 +323,8 @@ export const COMMANDS = {
  */
 export const NAV_NEW: QuickReply = { label: '新しい相談をする', text: COMMANDS.otherScene };
 export const NAV_END: QuickReply = { label: 'この相談を終える', text: COMMANDS.done };
+/** 型の手帳を見るボタン */
+export const NAV_BOOK: QuickReply = { label: 'これまでの型を見る', text: COMMANDS.notebook };
 
 /** 聞く(1歩目)のあと */
 export const AFTER_ASK: QuickReply[] = [{ label: 'うまく言えない', text: 'うまく言えません' }, NAV_NEW, NAV_END];
@@ -400,12 +405,34 @@ export const ratedThanks = (rating: 'good' | 'bad'): Outgoing => ({
 export const FEEDBACK_WRITTEN: Outgoing = {
   text: `おおきに!
 感想を受け取りました。代表の玉岡が読みます。内容を確かめたうえで、お礼の${FEEDBACK_BONUS}通をお送りするときは、このトークでお知らせします。`,
-  quickReplies: [NAV_NEW],
+  quickReplies: [NAV_NEW, NAV_BOOK],
 };
 
 /** 代表が感想を読んで、お礼の通数を足したときに、送る文(管理画面から。こちらから送る1通) */
 export const bonusSent = (leftLine: string): string =>
   `おおきに!\n感想を読みました。お礼に、${FEEDBACK_BONUS}通を足しました。${leftLine ? `\n${leftLine}` : ''}`;
+
+/**
+ * ボタンを使わず、文字で打ったときの言い方のゆれを、決まった言葉に読みかえる(2026年12月24日 夜)。
+ * 読みかえないと、AIが答えて1通に数えられ、利用者が損をする。文の全体が一致したときだけ読みかえる
+ */
+const ALIASES: Record<string, string[]> = {
+  [COMMANDS.howto]: ['つかいかた', '使いかた', 'ヘルプ', 'help', '使い方を教えて', '使い方を見る'],
+  [COMMANDS.done]: ['終わり', 'おわり', '終了', '終える', '相談を終える', 'この相談を終える', '今日はここまで', '今日はここまでにします'],
+  [COMMANDS.otherScene]: ['新しい相談', '新しい相談をする', '相談を始める', '別の相談', '別の相談をしたい'],
+  [COMMANDS.notebook]: ['これまでの型', '型の手帳', '手帳', '記録を見る', 'これまでの記録'],
+  [COMMANDS.consult]: ['個別相談', '個別相談したい', '個別相談を希望'],
+};
+export function resolveAlias(text: string): string {
+  const word = normalizeWord(text);
+  for (const [command, words] of Object.entries(ALIASES)) {
+    if (words.some((w) => normalizeWord(w) === word)) return command;
+  }
+  return text;
+}
+
+/** お試しの終わりが近いとき(24時間を切ったとき)に、返事の後ろに1回だけ添える */
+export const endSoonNote = (untilLabel: string): string => `\n\n(無料のお試しは、${untilLabel}ごろまでです)`;
 
 /** 明日やることが決まった返事の後ろに、足す文(相談の終わり) */
 export const closingNote = (leftLine: string): string =>
@@ -471,12 +498,65 @@ export const FEEDBACK_REASON_THANKS: Outgoing = {
 
 /** 「明日、声をかけてほしい」を押したとき */
 export const NUDGE_ACCEPTED: Outgoing = {
-  text: `分かりました。明日、こちらから一言お送りします。`,
+  text: `分かりました。明日以降に、こちらから一言お送りします。`,
+  quickReplies: [NAV_NEW],
+};
+
+/**
+ * 次の日よりあとに「相談を始める」を押した方へ、前回決めたことを、先に1回だけ確かめる(2026年12月24日 夜)。
+ * こちらから送る声かけ(nudge)と違い、利用者が来たときに返すので、LINEの月の通数に数えられない
+ */
+export const actionCheck = (action: string): Outgoing => ({
+  text: `${MAIDO}
+
+前回、「${action}」と決めていましたね。やってみましたか。
+うまくいかなかったときも、そのまま教えてください。新しい相談に進むときは、下のボタンを押してください。`,
+  quickReplies: [
+    { label: 'やってみた', text: COMMANDS.did },
+    { label: 'できなかった', text: COMMANDS.didNot },
+    { label: 'まだ、これから', text: COMMANDS.notYet },
+    NAV_NEW,
+  ],
+});
+
+// ── 型の手帳(2026年12月24日 夜。続けた分が、見えるように) ─────────────────
+
+export interface Notebook {
+  /** 受け取った型(名前と、はじめて受け取った日)。古い順 */
+  katas: { name: string; date: string }[];
+  /** 明日やることを、決めた回数 */
+  decided: number;
+  /** 「やってみた」と答えた回数 */
+  did: number;
+  /** いま決めていること */
+  action: string | null;
+}
+
+export const notebookText = (n: Notebook): Outgoing => {
+  if (n.katas.length === 0 && n.decided === 0) {
+    return {
+      text: `まだ、記録がありません。相談を1つ進めると、受け取った型が、ここにたまります。`,
+      quickReplies: [NAV_NEW],
+    };
+  }
+  return {
+    text: [
+      'これまでの記録です。',
+      '',
+      `【受け取った型】${n.katas.length}つ`,
+      ...n.katas.slice(-15).map((k) => `・${k.name}(${k.date})`),
+      '',
+      `【明日やることを決めた回数】${n.decided}回`,
+      `【やってみた、と答えた回数】${n.did}回`,
+      ...(n.action ? ['', `いま決めていること: ${n.action}`] : []),
+    ].join('\n'),
+    quickReplies: [NAV_NEW],
+  };
 };
 
 /** 次の日に、こちらから送る1通(押した方にだけ。1回だけ)。action は、相談者が決めた言葉のまま */
 export const nudge = (action: string): Outgoing => ({
-  text: `昨日決めた「${action}」、やってみましたか。
+  text: `先日決めた「${action}」、やってみましたか。
 
 うまくいかなかったときも、そのまま教えてください。`,
   quickReplies: [
