@@ -175,6 +175,9 @@ export const WELCOME: Outgoing = {
 ・回数: AIの返事 ${FREE_LIMIT}通まで
 ・どちらかに届くと、自動で終わります。お金は、かかりません
 
+使い方は、説明書にまとめています。
+${LINKS.guide}
+
 続けて、ご利用の前のお願いをお送りします。よろしければ「${CONSENT_WORD}」を押してください。`,
 };
 export const TERMS: Outgoing = {
@@ -234,7 +237,11 @@ export const HOWTO: Outgoing = {
 「今日の1問」 受け取った型を使う練習を、1日に1問出します(出題は、回数に数えません)
 「注意」 ご利用の前のお願いを、もう一度読めます
 「${ERASE_WORD}」 会話の文を、すぐに消します
-「${STOP_WORD}」 AIの返事を止めます`,
+「${STOP_WORD}」 AIの返事を止めます
+
+くわしい説明書は、下の「説明書を開く」か、こちらから開けます。
+${LINKS.guide}`,
+  quickReplies: [{ label: '説明書を開く', text: '', url: LINKS.guide }],
 };
 
 /** 残りの通数を聞く言葉 */

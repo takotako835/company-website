@@ -71,6 +71,8 @@ export const LINKS = {
   /** 個別相談の予約ページ(日時を選ぶだけ。2026年12月25日 代表の指示: 公式LINEを通さず、直接開く) */
   consultBook: 'https://timerex.net/s/r_t_203b/20ff2d84',
   crisis: 'https://www.mhlw.go.jp/mamorouyokokoro/',
+  /** サービス説明書(利用する方向け。src/pages/linebot/guide.astro)。「使い方」と、はじめの案内から開く */
+  guide: 'https://www.ywc-maido-okini.com/linebot/guide/',
 } as const;
 
 /** 個別相談の案内(一字も変えずに使う) */
