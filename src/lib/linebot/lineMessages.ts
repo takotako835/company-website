@@ -390,7 +390,7 @@ export const ratedThanks = (rating: 'good' | 'bad'): Outgoing => ({
 
 よければ、感想をひとこと書いて、このまま送ってください。${rating === 'good' ? '良かったところ・もっとこうしてほしいところ' : 'どこが合わなかったか'}を、思ったままで大丈夫です。代表の玉岡が、1つずつ読みます。
 
-書いてくださった方には、代表が内容を確かめたあと、お礼に${FEEDBACK_BONUS}通をお送りします。
+書いてくださった方には、代表が内容を確かめたうえで、お礼に${FEEDBACK_BONUS}通をお送りします(意味の読み取れない文には、お送りしません)。
 
 次に送る文を、感想として受け取ります。書かないときは、下のボタンを押してください。`,
   quickReplies: [{ label: '書かずに終える', text: COMMANDS.skipReason }, NAV_NEW],
@@ -399,7 +399,7 @@ export const ratedThanks = (rating: 'good' | 'bad'): Outgoing => ({
 /** 感想を書いてくれたとき */
 export const FEEDBACK_WRITTEN: Outgoing = {
   text: `おおきに!
-感想を受け取りました。代表の玉岡が読みます。内容を確かめたあと、お礼の${FEEDBACK_BONUS}通を、このトークでお知らせします。`,
+感想を受け取りました。代表の玉岡が読みます。内容を確かめたうえで、お礼の${FEEDBACK_BONUS}通をお送りするときは、このトークでお知らせします。`,
   quickReplies: [NAV_NEW],
 };
 
