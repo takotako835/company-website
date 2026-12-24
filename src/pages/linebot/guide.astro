@@ -25,72 +25,72 @@ const TOC = [
   { id: 'talk', label: '相談する' },
   { id: 'finish', label: '相談を終える' },
   { id: 'keep', label: '続けるための道具' },
-  { id: 'menu', label: 'メニューと、送ると使える言葉' },
+  { id: 'menu', label: 'メニューと、使える言葉' },
   { id: 'count', label: '回数の数え方' },
   { id: 'rules', label: '書かないでほしいこと' },
   { id: 'help', label: '困ったときは' },
-  { id: 'consult', label: '人に見てもらいたいときは' },
+  { id: 'consult', label: '人に相談したいときは' },
 ];
 
 const START = [
-  { head: '友だちに追加する', body: 'ご案内したリンクから、AI相談のアカウントを追加します。' },
-  { head: 'お願いを読む', body: 'あいさつと、ご利用の前のお願い(11のこと)が届きます。' },
-  { head: `「${CONSENT_WORD}」を押す`, body: '押した日から、お試しが始まります。そのまま、引っかかった場面を1つ送ってください。' },
+  { head: '友だちに追加する', body: 'ご案内したリンクから、AI相談のアカウントを友だちに追加します。' },
+  { head: 'ご利用の前のお願いを読む', body: 'あいさつと、ご利用の前のお願い(11項目)が届きます。' },
+  { head: `「${CONSENT_WORD}」を押す`, body: '押した日から、お試しが始まります。続けて、仕事で困った場面を1つ送ってください。' },
 ];
 
-const DOES = ['引っかかった場面を、1つに絞る', '場面に合う型を、1つだけ渡す', '書いた文の、良いところ1つ・直すところ1つを返す', '明日やることを1つ、一緒に決める'];
-const DOES_NOT = ['資料やメールの文を、丸ごと代わりに書く', '医療・法律・税務・労務の判断', '画像・スタンプ・音声を読む(文字だけです)'];
+const DOES = ['困った場面を、1つに絞る', 'その場面に合う型を、1つだけ渡す', '書いた文の良いところと直すところを、1つずつ伝える', '明日やることを1つ、一緒に決める'];
+const DOES_NOT = ['資料やメールの文を、丸ごと代わりに書く', '医療・法律・税務・労務の判断', '画像・スタンプ・音声の読み取り(文字だけに対応しています)'];
 
 const STEPS = [
-  { head: '聞く', body: '引っかかった場面を、1つ教えてください。まとまっていなくて大丈夫です。' },
+  { head: '場面を送る', body: '仕事で困った場面を、1つ送ってください。まとまっていなくても大丈夫です。' },
   { head: '型を受け取る', body: 'その場面に合う型が、1つ届きます。' },
-  { head: '書いて、見てもらう', body: '型に当てはめて書いた文を送ると、良いところと、直すところが返ります。' },
-  { head: '明日やることを決める', body: '15分でできることを1つ、ご自身の言葉で決めて、終わります。' },
+  { head: '書いて、見てもらう', body: '型に当てはめて書いた文を送ると、良いところと直すところが返ってきます。' },
+  { head: '明日やることを決める', body: '15分でできることを1つ、ご自身の言葉で決めて終わります。' },
 ];
 
 const CHAT: { who: 'u' | 'a'; text: string }[] = [
-  { who: 'u', text: '会議で進み具合を順番に説明していたら、上司に「で、結論は?」と言われて、詰まりました。' },
-  { who: 'a', text: 'maido!\n丁寧に説明しようとした分、結論が後ろに回ったのだと思います。\n型を1つ渡します。「結論・理由・確認」です。\n今日の報告の結論を、1文で書いてみてください。' },
+  { who: 'u', text: '会議で進み具合を順番に説明していたら、上司に「で、結論は?」と言われて、言葉に詰まりました。' },
+  { who: 'a', text: 'maido!\n丁寧に説明しようとした分、結論が後回しになったのだと思います。\n型を1つお渡しします。「結論・理由・確認」です。\n今日の報告の結論を、1文で書いてみてください。' },
   { who: 'u', text: '現時点の考えは、納期を1週間のばしたい、です。' },
-  { who: 'a', text: '良いところは、1文で言い切れていることです。\n直すところは1つ。「理由は2つあります」に続けて、書いてみてください。' },
+  { who: 'a', text: '良いところは、1文で言い切れていることです。\n直すところは1つです。「理由は2つあります」に続けて、書いてみてください。' },
 ];
 
 const FINISH = [
-  { head: '評価を、1回押す', body: '「役に立った」「いまひとつ」の絵を押すだけです。代表の玉岡が、1つずつ読みます。' },
-  { head: '感想は、書いても、書かなくても', body: `書いてくださった方には、代表が内容を確かめたうえで、お礼に${FEEDBACK_BONUS}通をお送りします(意味の読み取れない文には、お送りしません)。` },
-  { head: 'やってみたら、一言', body: 'うまくいかなかったときも、そのまま送ってください。次の1歩を、一緒に決めます。' },
+  { head: '評価を1回押す', body: '「役に立った」「いまひとつ」のどちらかを押すだけです。代表の玉岡が、1つずつ読みます。' },
+  { head: '感想を書く(書かなくても大丈夫です)', body: `書いてくださった方には、代表が内容を確認したうえで、お礼に${FEEDBACK_BONUS}通をお送りします(意味の読み取れない文には、お送りしません)。` },
+  { head: '試した結果を、一言送る', body: 'うまくいかなかったときも、そのまま送ってください。次の一歩を一緒に決めます。' },
 ];
 
 const TOOLS = [
-  { head: 'これまでの型', body: '受け取った型と、決めた回数・やってみた回数が、1枚で見えます。', where: '下のメニューの「これまでの型」' },
-  { head: COMMANDS.practice, body: '受け取った型を使う練習が、1問出ます。3分ほどです。1日に1問。', where: `「これまでの型」の下のボタン、または「${COMMANDS.practice}」と送る` },
-  { head: '別の言い方で聞く', body: '型の説明が分かりにくいとき、同じ型を、たとえや別の言い方で聞き直せます。', where: '型が届いた返事の下のボタン' },
+  { head: 'これまでの型', body: '受け取った型と、決めた回数・やってみた回数を、1枚のカードで確認できます。', where: '下のメニューの「これまでの型」を押す' },
+  { head: COMMANDS.practice, body: '受け取った型を使う練習問題が、1問届きます。3分ほどでできます。1日に1問です。', where: `「これまでの型」のカードの下のボタンを押す。または「${COMMANDS.practice}」と送る` },
+  { head: '別の言い方で聞く', body: '型の説明が分かりにくいときに、同じ型を、たとえや別の言い方で説明し直してもらえます。', where: '型が届いた返事の下のボタンを押す' },
 ];
 
 const MENU = [
   { name: '相談を始める', does: '新しい相談を始めます' },
-  { name: '相談を終える', does: '使った型と、決めたことを添えて、区切ります' },
+  { name: '相談を終える', does: '使った型と決めたことを確認して、相談を区切ります' },
   { name: '残りを見る', does: 'あと何通・いつまで使えるかが分かります' },
-  { name: 'これまでの型', does: '受け取った型と、回数が見えます' },
+  { name: 'これまでの型', does: '受け取った型と回数を確認できます' },
   { name: '使い方', does: '使い方と、この説明書を開けます' },
-  { name: '個別相談', does: '代表との個別相談の、予約ページを開けます' },
-  { name: 'ホームページ', does: '講座やコースのことを載せています' },
+  { name: '個別相談', does: '代表との個別相談の予約ページを開けます' },
+  { name: 'ホームページ', does: '講座やコースの案内を載せています' },
 ];
 
 const WORDS = [
-  { word: '残り', does: 'あと何通・いつまで使えるか' },
-  { word: COMMANDS.practice, does: '型の練習を、1問' },
-  { word: COMMANDS.notice, does: 'ご利用の前のお願いを、もう一度' },
-  { word: ERASE_WORD, does: '会話の文を、当社の記録からすぐに消す' },
-  { word: STOP_WORD, does: 'AIの返事を止める(やめたいときに)' },
+  { word: '残り', does: 'あと何通・いつまで使えるかが分かります' },
+  { word: COMMANDS.practice, does: '型の練習問題が、1問届きます' },
+  { word: COMMANDS.notice, does: 'ご利用の前のお願いを、もう一度読めます' },
+  { word: ERASE_WORD, does: '会話の文を、当社の記録からすぐに消します' },
+  { word: STOP_WORD, does: 'AIの返事を止めます(利用をやめたいとき)' },
 ];
 
 const NOT_COUNTED = [
   '下のメニューを押したとき',
-  `「${CONSENT_WORD}」、評価、感想`,
-  'はじめの場面のボタンへの、最初の聞き返し',
-  `${COMMANDS.practice}の、出題(答えへの返事は、数えます)`,
-  '「別の言い方で聞く」「例を2つ見て、選ぶ」の、相談ごとの最初の1回',
+  `「${CONSENT_WORD}」・評価・感想を送ったとき`,
+  '最初に場面のボタンを選んだときの、AIからの質問',
+  `「${COMMANDS.practice}」の出題(答えへの返事は数えます)`,
+  '「別の言い方で聞く」「例を2つ見て、選ぶ」(1回の相談につき、最初の1回)',
   'AIが返事をうまく作れなかったとき',
 ];
 
@@ -101,25 +101,25 @@ const SWAP = [
 ];
 
 const DONT = [
-  { head: '個人の情報', body: '氏名・住所・電話番号・メールアドレス・健康のこと・人事の評価など。ご自身のものも、ほかの方のものも。' },
-  { head: '会社の機密', body: '会社名や取引先の名前、公表前の数字、社内の資料やメールの文をそのまま貼ること、など。' },
-  { head: 'ほかの人が書いた文章', body: '本・記事・有料の教材などを、そのまま貼ること。' },
+  { head: '個人の情報', body: '氏名・住所・電話番号・メールアドレス・健康のこと・人事の評価など。ご自身のものも、ほかの方のものも書かないでください。' },
+  { head: '会社の機密', body: '会社名や取引先の名前、公表前の数字など。社内の資料やメールの文をそのまま貼ることも含みます。' },
+  { head: 'ほかの人が書いた文章', body: '本・記事・有料の教材などを、そのまま貼らないでください。' },
 ];
 
 const HELP = [
-  { when: '返事が届かない', todo: '少し時間をおいて、同じ文をもう一度送ってください。その1通は、数えていません。' },
-  { when: '「本日は、お受けできる数に届きました」と出た', todo: 'ご利用が集中した日は、その日の受け付けを止めることがあります。明日、もう一度送ってください。' },
-  { when: '別の相談をしたい', todo: '「相談を始める」を押すと、新しい相談として始まります。' },
+  { when: '返事が届かない', todo: '少し時間をおいて、同じ文をもう一度送ってください。届かなかった分は、回数に数えていません。' },
+  { when: '「本日は、お受けできる数に届きました」と表示された', todo: 'ご利用が集中した日は、その日の受け付けを止めることがあります。明日、もう一度送ってください。' },
+  { when: '別の相談をしたい', todo: '下のメニューの「相談を始める」を押すと、新しい相談が始まります。' },
   { when: '会話を消したい', todo: `「${ERASE_WORD}」と送ると、会話の文を、当社の記録からすぐに消します。回数などの数字は残ります。` },
-  { when: 'やめたい', todo: `「${STOP_WORD}」と送ると、AIの返事が止まります。` },
-  { when: 'AIの返事が、おかしい', todo: 'AIは、まちがうことがあります。考えるための参考としてお使いください。大事なことは、ご自身で確かめてください。' },
+  { when: '利用をやめたい', todo: `「${STOP_WORD}」と送ると、AIの返事が止まります。` },
+  { when: 'AIの返事がおかしいと感じた', todo: 'AIは、まちがえることがあります。考えるための参考としてお使いください。大事なことは、ご自身で確かめてください。' },
   { when: 'つらい気持ちや、体の不調がある', todo: 'このサービスでは、お受けできません。身近な方や、医療機関・公的な窓口にご相談ください。' },
 ];
 
 const BOOK = [
-  { head: '下のメニューの「個別相談」を押す', body: 'ご案内が届きます。' },
-  { head: '「日時を選んで予約する」を押す', body: '予約ページが開きます。日時を選ぶだけです。' },
-  { head: 'メールを待つ', body: 'お支払いのご案内は、予約のあとにメールで届きます。' },
+  { head: '下のメニューの「個別相談」を押す', body: '個別相談のご案内が届きます。' },
+  { head: '「日時を選んで予約する」を押す', body: '予約ページが開きます。ご都合のよい日時を選んでください。' },
+  { head: 'メールを確認する', body: 'お支払いのご案内は、予約のあとにメールで届きます。' },
 ];
 
 const h2 = 'text-[24px] leading-[1.4] font-bold md:text-[28px]';
@@ -151,13 +151,13 @@ const note = 'text-xs leading-relaxed text-lp-muted';
     <article class="mx-auto max-w-[640px] px-5 pt-10 pb-20">
       <h1 class="text-[32px] leading-[1.3] font-bold md:text-[40px]">LINEのAI相談<br />はじめての方へ</h1>
       <p class={lead}>
-        仕事で引っかかった場面を、LINEで送る。型を1つ受け取って、自分で書けるようになるまで、練習する。そのためのサービスです。
+        仕事で困った場面をLINEで送ると、考え方の「型」が1つ届きます。その型を使って、自分で書けるようになるまで練習するサービスです。
       </p>
 
       {/* 1. まず、ここだけ。ここだけ読めば、始められる */}
       <section id="start" aria-labelledby="start-h" class="mt-10 rounded-md bg-lp-carbon p-6 text-lp-cream md:p-8">
         <p class="text-xs font-bold tracking-[0.2em] text-brand-orange">まず、ここだけ</p>
-        <h2 id="start-h" class="mt-2 text-[24px] leading-[1.4] font-bold">はじめ方は、3つだけ</h2>
+        <h2 id="start-h" class="mt-2 text-[24px] leading-[1.4] font-bold">始め方は、3ステップ</h2>
         <ol class="mt-6 space-y-5">
           {START.map((s, i) => (
             <li class="flex gap-4">
@@ -182,14 +182,14 @@ const note = 'text-xs leading-relaxed text-lp-muted';
             </div>
           </dl>
           <p class="mt-5 text-base/[1.8]">
-            どちらかに届くと、自動で終わります。お金は、かかりません。「残り」と送ると、いつでも確かめられます。
+            どちらかに達すると、自動で終了します。お金はかかりません。「残り」と送ると、いつでも確認できます。
           </p>
         </div>
       </section>
 
       {/* 目次。知りたいことへ、1回で行ける */}
       <nav aria-labelledby="toc-h" class="mt-12">
-        <h2 id="toc-h" class="text-sm font-bold text-lp-muted">この説明書にあること</h2>
+        <h2 id="toc-h" class="text-sm font-bold text-lp-muted">目次</h2>
         <ol class="mt-3 border-t border-lp-carbon">
           {TOC.map((t, i) => (
             <li class="border-b border-lp-carbon/20">
@@ -205,10 +205,10 @@ const note = 'text-xs leading-relaxed text-lp-muted';
       <section id="about" aria-labelledby="about-h" class={sec}>
         <p class={kicker}><span class="font-display text-xl leading-none font-normal text-lp-accent" aria-hidden="true">01</span>{TOC[0].label}</p>
         <h2 id="about-h" class={h2}>答えを作るAIではなく、練習の相手です</h2>
-        <p class={lead}>考え方の「型」を1つお渡しして、ご自身で書けるようになるまで、練習に付き合います。</p>
+        <p class={lead}>考え方の「型」を1つお渡しして、ご自身で書けるようになるまで練習に付き合います。</p>
         <div class="mt-6 grid gap-6 md:grid-cols-2">
           <div>
-            <h3 class="border-b border-lp-carbon pb-2 text-sm font-bold">すること</h3>
+            <h3 class="border-b border-lp-carbon pb-2 text-sm font-bold">できること</h3>
             <ul class="mt-3 space-y-2">
               {DOES.map((s) => (
                 <li class="flex gap-3 text-base/[1.7]"><span class="mt-[0.7em] h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span>{s}</li>
@@ -216,7 +216,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
             </ul>
           </div>
           <div>
-            <h3 class="border-b border-lp-carbon pb-2 text-sm font-bold">しないこと</h3>
+            <h3 class="border-b border-lp-carbon pb-2 text-sm font-bold">できないこと</h3>
             <ul class="mt-3 space-y-2">
               {DOES_NOT.map((s) => (
                 <li class="flex gap-3 text-base/[1.7]"><span class="mt-[0.7em] h-1.5 w-1.5 flex-none rounded-full bg-lp-muted" aria-hidden="true"></span>{s}</li>
@@ -224,13 +224,13 @@ const note = 'text-xs leading-relaxed text-lp-muted';
             </ul>
           </div>
         </div>
-        <p class:list={[note, 'mt-6']}>返事をするのは、AIです。代表の玉岡の考え方をもとに答えますが、玉岡本人ではありません。</p>
+        <p class:list={[note, 'mt-6']}>返事をするのはAIです。代表の玉岡の考え方をもとに答えますが、玉岡本人ではありません。</p>
       </section>
 
       <section id="talk" aria-labelledby="talk-h" class={sec}>
         <p class={kicker}><span class="font-display text-xl leading-none font-normal text-lp-accent" aria-hidden="true">02</span>{TOC[1].label}</p>
         <h2 id="talk-h" class={h2}>相談する</h2>
-        <p class={lead}>1回の相談は、4歩で進みます。1回に1歩ずつ。4〜6通で、明日やることを1つ決めるところまで進みます。</p>
+        <p class={lead}>1回の相談は、4つのステップで進みます。1通ごとに1ステップずつ進み、4〜6通で、明日やることが1つ決まります。</p>
         <ol class="mt-6 border-t border-lp-carbon">
           {STEPS.map((s, i) => (
             <li class="flex gap-4 border-b border-lp-carbon/20 py-4">
@@ -243,10 +243,10 @@ const note = 'text-xs leading-relaxed text-lp-muted';
           ))}
         </ol>
         <p class="mt-5 rounded-md bg-lp-chalk p-4 text-base/[1.8]">
-          <span class="font-bold">ヒント</span> 思いつかないときは、返事の下のボタンから、近いものを選ぶだけでも始められます。
+          <span class="font-bold">ヒント</span> 何を送ればよいか思いつかないときは、返事の下のボタンから近いものを選ぶだけでも始められます。
         </p>
 
-        <h3 class="mt-10 text-lg font-bold">たとえば、こんなやりとり</h3>
+        <h3 class="mt-10 text-lg font-bold">やりとりの例</h3>
         <div class="mt-4 space-y-3" role="group" aria-label="会話の例">
           {CHAT.map((m) => (
             <p class:list={['max-w-[86%] rounded-md px-4 py-3 text-base/[1.7] whitespace-pre-line', m.who === 'u' ? 'ml-auto bg-lp-carbon text-lp-cream' : 'border border-lp-carbon/20 bg-white']}>
@@ -254,13 +254,13 @@ const note = 'text-xs leading-relaxed text-lp-muted';
             </p>
           ))}
         </div>
-        <p class:list={[note, 'mt-4']}>この説明書のために作った会話の例です。実際の返事は、相談の内容で変わります。</p>
+        <p class:list={[note, 'mt-4']}>この説明書のために作った例です。実際の返事は、相談の内容によって変わります。</p>
       </section>
 
       <section id="finish" aria-labelledby="finish-h" class={sec}>
         <p class={kicker}><span class="font-display text-xl leading-none font-normal text-lp-accent" aria-hidden="true">03</span>{TOC[2].label}</p>
         <h2 id="finish-h" class={h2}>相談を終える</h2>
-        <p class={lead}>明日やることが決まると、決めた1文が、1枚で届きます。画面を残して、見返せます。</p>
+        <p class={lead}>明日やることが決まると、決めた1文が、1枚のカードで届きます。スクリーンショットで残しておくと、あとで見返せます。</p>
         <figure class="mt-6">
           <div class="rounded-md border border-lp-carbon/20 bg-white p-6">
             <p class="text-xs text-lp-muted">明日やること</p>
@@ -289,13 +289,13 @@ const note = 'text-xs leading-relaxed text-lp-muted';
       <section id="keep" aria-labelledby="keep-h" class={sec}>
         <p class={kicker}><span class="font-display text-xl leading-none font-normal text-lp-accent" aria-hidden="true">04</span>{TOC[3].label}</p>
         <h2 id="keep-h" class={h2}>続けるための、3つの道具</h2>
-        <p class={lead}>どれも、押すのは1回です。</p>
+        <p class={lead}>どれも、1回押すだけで使えます。</p>
         <dl class="mt-6 border-t border-lp-carbon">
           {TOOLS.map((t) => (
             <div class="border-b border-lp-carbon/20 py-5">
               <dt class="text-xl font-bold">{t.head}</dt>
               <dd class="mt-2 text-base/[1.8]">{t.body}</dd>
-              <dd class="mt-2 text-sm"><span class="font-bold text-lp-accent">押す場所</span> {t.where}</dd>
+              <dd class="mt-2 text-sm"><span class="font-bold text-lp-accent">使い方</span> {t.where}</dd>
             </div>
           ))}
         </dl>
@@ -303,8 +303,8 @@ const note = 'text-xs leading-relaxed text-lp-muted';
 
       <section id="menu" aria-labelledby="menu-h" class={sec}>
         <p class={kicker}><span class="font-display text-xl leading-none font-normal text-lp-accent" aria-hidden="true">05</span>{TOC[4].label}</p>
-        <h2 id="menu-h" class={h2}>迷ったら、下のメニュー</h2>
-        <p class={lead}>トークの下に、いつでも出ています。どれを押しても、回数には数えません。</p>
+        <h2 id="menu-h" class={h2}>迷ったら、下のメニューから</h2>
+        <p class={lead}>トーク画面の下に、いつも表示されています。どれを押しても、回数には数えません。</p>
         <table class="mt-6 w-full border-t border-lp-carbon text-left">
           <caption class="sr-only">下のメニューのボタンと、押したときに起きること</caption>
           <thead class="sr-only"><tr><th scope="col">ボタン</th><th scope="col">押すと</th></tr></thead>
@@ -318,7 +318,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
           </tbody>
         </table>
 
-        <h3 class="mt-10 text-lg font-bold">文字で送っても、使えます</h3>
+        <h3 class="mt-10 text-lg font-bold">メッセージで送っても使えます</h3>
         <table class="mt-4 w-full border-t border-lp-carbon text-left">
           <caption class="sr-only">送ると使える言葉と、その動き</caption>
           <thead class="sr-only"><tr><th scope="col">送る言葉</th><th scope="col">起きること</th></tr></thead>
@@ -331,13 +331,13 @@ const note = 'text-xs leading-relaxed text-lp-muted';
             ))}
           </tbody>
         </table>
-        <p class:list={[note, 'mt-4']}>「終わり」「新しい相談」「個別相談」「練習」のように、近い言葉で送っても、同じ動きをします。</p>
+        <p class:list={[note, 'mt-4']}>「終わり」「新しい相談」「個別相談」「練習」のような近い言葉でも、同じように使えます。</p>
       </section>
 
       <section id="count" aria-labelledby="count-h" class={sec}>
         <p class={kicker}><span class="font-display text-xl leading-none font-normal text-lp-accent" aria-hidden="true">06</span>{TOC[5].label}</p>
         <h2 id="count-h" class={h2}>数えるのは、AIが答えた1通だけ</h2>
-        <p class={lead}>ご自身が送った数は、数えません。残りが3通になると、返事の後ろに「あと3通です」と出ます。</p>
+        <p class={lead}>ご自身が送った数は数えません。残りが3通になると、返事の最後に「あと3通です」と表示されます。</p>
         <h3 class="mt-6 border-b border-lp-carbon pb-2 text-sm font-bold">数えないもの</h3>
         <ul class="mt-3 space-y-2">
           {NOT_COUNTED.map((s) => (
@@ -351,7 +351,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
         <h2 id="rules-h" class={h2}>書かないでほしいこと</h2>
         <div class="mt-5 rounded-md border-l-4 border-brand-orange bg-lp-band p-5" role="note">
           <p class="text-sm font-bold">注意</p>
-          <p class="mt-1 text-base/[1.8]">名前や会社名は、言いかえて送ってください。会話は記録され、AIの提供会社へ送られます。</p>
+          <p class="mt-1 text-base/[1.8]">名前や会社名は、言いかえて送ってください。会話は記録され、AIの提供会社にも送られます。</p>
         </div>
         <h3 class="mt-8 text-lg font-bold">言いかえの例</h3>
         <ul class="mt-3 border-t border-lp-carbon">
@@ -372,15 +372,15 @@ const note = 'text-xs leading-relaxed text-lp-muted';
             </div>
           ))}
         </dl>
-        <h3 class="mt-10 text-lg font-bold">会話の扱い</h3>
+        <h3 class="mt-10 text-lg font-bold">会話の記録について</h3>
         <p class="mt-2 text-base/[1.8]">
-          会話は記録し、代表が読んで、サービスの改善に使います。会話の文は{KEEP_DAYS}日で消します(回数や評価などの数字は残します)。返事を作るために、会話の文を、AIの提供会社(Anthropic。米国の会社)へ送ります。
+          会話は記録します。代表が読み、サービスの改善に使います。会話の文は{KEEP_DAYS}日で消します(回数や評価などの数字は残ります)。返事を作るために、会話の文をAIの提供会社(Anthropic。米国の会社)へ送ります。
         </p>
         <p class="mt-3 text-base/[1.8]">
-          禁止事項にあたる、または、このサービスの目的に合わないと代表が判断したときは、予告なく、ご利用を止めることがあります。
+          禁止事項にあたる場合や、このサービスの目的に合わないと代表が判断した場合は、予告なくご利用を止めることがあります。
         </p>
         <p class:list={[note, 'mt-4']}>
-          ここに書いたのは、おもな点です。全文(11のこと)は、はじめにトークへ届きます。「{COMMANDS.notice}」と送ると、いつでも読み直せます。個人情報の扱いは、<a href={LINKS.policy} class="underline underline-offset-4">プライバシーポリシー</a>をご覧ください。
+          ここに書いたのは、おもな点です。全文(11項目)は、はじめにトークへ届きます。「{COMMANDS.notice}」と送ると、いつでも読み直せます。個人情報の取り扱いは、<a href={LINKS.policy} class="underline underline-offset-4">プライバシーポリシー</a>をご覧ください。
         </p>
       </section>
 
@@ -399,21 +399,21 @@ const note = 'text-xs leading-relaxed text-lp-muted';
 
       <section id="consult" aria-labelledby="consult-h" class={sec}>
         <p class={kicker}><span class="font-display text-xl leading-none font-normal text-lp-accent" aria-hidden="true">09</span>{TOC[8].label}</p>
-        <h2 id="consult-h" class={h2}>人に見てもらいたいときは</h2>
+        <h2 id="consult-h" class={h2}>人に相談したいときは</h2>
         <p class={lead}>代表の玉岡が、1対1でお話をうかがいます。</p>
         <dl class="mt-6 border-t border-lp-carbon">
           {[
             { k: '時間', v: '60分' },
             { k: '料金', v: '3,000円(税込)' },
-            { k: '形', v: 'オンライン' },
+            { k: '形式', v: 'オンライン' },
           ].map((r) => (
             <div class="flex items-baseline gap-4 border-b border-lp-carbon/20 py-3">
-              <dt class="w-12 flex-none text-sm text-lp-muted">{r.k}</dt>
+              <dt class="w-14 flex-none text-sm text-lp-muted">{r.k}</dt>
               <dd class="text-xl font-bold">{r.v}</dd>
             </div>
           ))}
         </dl>
-        <h3 class="mt-8 text-lg font-bold">予約のしかた</h3>
+        <h3 class="mt-8 text-lg font-bold">予約の手順</h3>
         <ol class="mt-3 border-t border-lp-carbon">
           {BOOK.map((s, i) => (
             <li class="flex gap-4 border-b border-lp-carbon/20 py-4">
@@ -427,7 +427,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
         </ol>
         <p class="mt-5 text-base/[1.8]">その場で申し込みを迫ることはありません。</p>
         <p class="mt-3 text-base/[1.8]">
-          講座やコースのことは、<a href={LINKS.services} class="font-bold underline underline-offset-4">ホームページ</a>に載せています。下のメニューの「ホームページ」からも開けます。
+          講座やコースについては、<a href={LINKS.services} class="font-bold underline underline-offset-4">ホームページ</a>に載せています。下のメニューの「ホームページ」からも開けます。
         </p>
       </section>
 

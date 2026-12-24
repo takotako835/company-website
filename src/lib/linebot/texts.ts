@@ -7,7 +7,7 @@ import { FREE_LIMIT, PAID_LIMIT, TRIAL_DAYS, jpDate } from './limits';
 import { CONSULT_TEXT, LINKS } from './persona';
 
 /** 個別相談の案内(persona.ts の決まった文と同じ) */
-const CONSULT_GUIDE = CONSULT_TEXT.replace('ここから先は、人が見たほうが早いと思います。', '人に見てもらいたいときは、個別相談があります。');
+const CONSULT_GUIDE = CONSULT_TEXT.replace('ここから先は、人が見たほうが早いと思います。', '人に相談したいときは、個別相談があります。');
 
 export const AI_ERROR = 'すみません。いま、うまく答えを作れませんでした。少し時間をおいて、もう一度送ってください。この1通は、回数に数えていません。';
 
@@ -72,7 +72,7 @@ export const paidUsed = (code: string, until: Date | null): string =>
 
 /** 支払いを確かめて、有料の1か月を始めたときのお知らせ */
 export const passStarted = (until: Date): string =>
-  `お支払いを確かめました。ありがとうございます。今日から${jpDate(until)}まで、${PAID_LIMIT}通使えます。いま引っかかっている場面を、1つ送ってください。`;
+  `お支払いを確かめました。ありがとうございます。今日から${jpDate(until)}まで、${PAID_LIMIT}通使えます。いま仕事で困っている場面を、1つ送ってください。`;
 
 /** 残りが少なくなったときに、答えの後ろに添える1行 */
 export function leftNote(left: number, plan: 'free' | 'paid'): string {
