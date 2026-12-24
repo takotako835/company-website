@@ -5,6 +5,7 @@ import { isAuthenticated } from '../../../lib/analytics/auth';
 import { db, rows, str } from '../../../lib/diag/server';
 import { connectWebhook, runChecks } from '../../../lib/linebot/check';
 import { readLineConfig, sendText } from '../../../lib/linebot/line';
+import { applyMenu, menuStatus, removeMenu } from '../../../lib/linebot/richmenu';
 import { passStarted } from '../../../lib/linebot/texts';
 import { FREE_LIMIT, KEEP_DAYS, PAID_LIMIT, TRIAL_DAYS, addMessages, botTablesReady, eraseUser, isPaused, jpDate, patchUser, purgeOld, remaining, setPaused, startPass, todayUse, userCode, type BotFeedback, type BotMessage, type BotUser } from '../../../lib/linebot/store';
 
@@ -22,6 +23,11 @@ if (Astro.request.method === 'POST') {
   const form = await Astro.request.clone().formData().catch(() => null);
   if (form?.get('act') === 'hook') {
     const result = lineConfig ? await connectWebhook(lineConfig, hookUrl) : { ok: false, message: 'LINEの鍵が、まだ入っていません。' };
+    hookRedirect = `/admin/linebot/?hook=${result.ok ? 'ok' : 'ng'}&msg=${encodeURIComponent(result.message)}`;
+  } else if (form?.get('act') === 'menu' || form?.get('act') === 'menu_off') {
+    // トークの下のメニュー(リッチメニュー)を出す・外す
+    const none = { ok: false, message: 'LINEの鍵が、まだ入っていません。' };
+    const result = !lineConfig ? none : form.get('act') === 'menu' ? await applyMenu(lineConfig, Astro.url.origin) : await removeMenu(lineConfig);
     hookRedirect = `/admin/linebot/?hook=${result.ok ? 'ok' : 'ng'}&msg=${encodeURIComponent(result.message)}`;
   }
 }
@@ -61,6 +67,7 @@ if (config && ready) await purgeOld(config);
 const checks = await runChecks(lineConfig, config, hookUrl);
 const paused = config && ready ? await isPaused(config) : false;
 const today = config && ready ? await todayUse(config) : null;
+const menu = lineConfig ? await menuStatus(lineConfig) : null;
 const hookState = Astro.url.searchParams.get('hook');
 const hookMsg = (Astro.url.searchParams.get('msg') ?? '').slice(0, 300);
 const picked = Astro.url.searchParams.get('u') ?? '';
@@ -182,6 +189,30 @@ const td = 'px-3 py-3 border-t border-edge align-top';
           <button type="submit" class="min-h-12 rounded-md bg-primary-700 px-6 font-bold text-white">受け口をつなぐ(アドレスを入れて、検証する)</button>
           <p class="mt-2 text-xs text-muted">入れるアドレス: {hookUrl}</p>
         </form>
+      )}
+      {menu && (
+        <div class="mt-6 border-t border-edge pt-4">
+          <h3 class="font-bold">トークの下のメニュー(リッチメニュー)</h3>
+          <p class="mt-1 text-sm">
+            いま: <strong>{menu.on ? (menu.current ? '出ています(いまの版)' : '出ています(前の版、または、LINEの画面で作ったもの)') : '出ていません'}</strong>
+          </p>
+          <p class="mt-1 text-xs text-muted">
+            相談を始める・相談を終える・残りを見る・使い方・個別相談・ホームページの6つです。どれを押しても、AIの返事の回数には数えません。
+          </p>
+          <img src="/linebot/richmenu.png" alt="メニューの絵。上の段に、相談を始める・相談を終える。下の段に、残りを見る・使い方・個別相談・ホームページ" width="500" height="240" class="mt-3 w-full max-w-md rounded-md border border-edge" loading="lazy" />
+          <div class="mt-3 flex flex-wrap gap-3">
+            <form method="POST">
+              <input type="hidden" name="act" value="menu" />
+              <button type="submit" class="min-h-12 rounded-md bg-primary-700 px-6 font-bold text-white">{menu.on && menu.current ? 'メニューを出し直す' : 'メニューを出す'}</button>
+            </form>
+            {menu.on && (
+              <form method="POST">
+                <input type="hidden" name="act" value="menu_off" />
+                <button type="submit" class="min-h-12 rounded-md border border-edge px-6 font-bold">メニューを外す</button>
+              </form>
+            )}
+          </div>
+        </div>
       )}
       {checks.friendUrl && (
         <p class="mt-4 text-sm">

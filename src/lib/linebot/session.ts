@@ -58,8 +58,10 @@ import {
   NEW_SCENE,
   closingNote,
   endMessage,
+  consultGuide,
+  nothingToEnd,
 } from './lineMessages';
-import { CONSULT_TEXT, DIAGNOSIS_TEXT } from './persona';
+import { CONSULT_TEXT, DIAGNOSIS_TEXT, LINKS } from './persona';
 import { guardReply, type ReplyIssue, type ReplyMeta, type Step } from './replyGuard';
 
 /** 利用者ごとに保存するもの。名前や会社名は入れない(場面と決めたことは、AIが名前を外して書く) */
@@ -103,7 +105,7 @@ export type Incoming = { type: 'text'; text: string } | { type: 'other' };
 
 /** 記録に残すもの。利用者の文そのものは、入れていない */
 export interface TurnLog {
-  route: 'ai' | 'starter' | 'end' | 'new_scene' | 'crisis' | 'non_text' | 'too_long' | 'command' | 'feedback_good' | 'feedback_bad' | 'feedback_reason' | 'error';
+  route: 'ai' | 'starter' | 'end' | 'new_scene' | 'consult' | 'crisis' | 'non_text' | 'too_long' | 'command' | 'feedback_good' | 'feedback_bad' | 'feedback_reason' | 'error';
   step?: Step;
   power?: ReplyMeta['power'];
   kata?: string | null;
@@ -168,7 +170,7 @@ export function planTurn(state: SessionState, incoming: Incoming, info: { leftLi
   // 2. 「いまひとつ」の理由を待っているとき(ボタンの文が来たら、理由としては受け取らず、そのボタンとして扱う)
   if (state.awaitingReason) {
     if (text === COMMANDS.skipReason) return fixed([REASON_SKIPPED], { route: 'command' }, { awaitingReason: false });
-    const isCommand = (Object.values(COMMANDS) as string[]).includes(text) || text === '使い方';
+    const isCommand = (Object.values(COMMANDS) as string[]).includes(text);
     if (!isCommand) {
       return fixed([FEEDBACK_REASON_THANKS], { route: 'feedback_reason', reason: [...text].slice(0, 200).join('') }, { awaitingReason: false });
     }
@@ -179,6 +181,8 @@ export function planTurn(state: SessionState, incoming: Incoming, info: { leftLi
   // 3. ボタンの文
   switch (text) {
     case COMMANDS.done:
+      // 進めている相談がない(始める前・終えたあと)ときは、終わりのあいさつを重ねない
+      if (state.step === 0) return fixed([nothingToEnd(info.leftLine ?? '')], { route: 'command' });
       // 相談を終える: 「maido! おおきに!」と、使った型・決めたこと・残りを返し、役に立ったかを聞く。次は、新しい相談として始まる
       return fixed(
         [endMessage({ kata: state.kata, action: state.action }, info.leftLine ?? '')],
@@ -196,8 +200,11 @@ export function planTurn(state: SessionState, incoming: Incoming, info: { leftLi
       return fixed([NOT_YET], { route: 'command' });
     case COMMANDS.notice:
       return fixed([NOTICE], { route: 'command' });
-    case '使い方':
+    case COMMANDS.howto:
       return fixed([HOWTO], { route: 'command' });
+    case COMMANDS.consult:
+      // 下のメニューの「個別相談」。案内ずみの印をつける(AIが、同じ案内をくり返さないように)
+      return fixed([consultGuide(LINKS.consultLine)], { route: 'consult' }, { consultShown: true });
     case COMMANDS.otherScene:
       // 新しい相談: 前の場面・型・決めたことを、メモから外す。「maido!」と、場面を聞く文を、決まった文で返す(AIを呼ばない)
       return fixed([NEW_SCENE], { route: 'new_scene' }, { step: 0, power: 0, scene: null, kata: null, action: null, maidoSaid: true, feedbackAsked: false });

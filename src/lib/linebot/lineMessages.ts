@@ -301,6 +301,9 @@ export const COMMANDS = {
   otherScene: '新しい相談をしたいです',
   decide: '明日やることを決めたいです',
   done: 'この相談を終えます',
+  /** 下のメニューから送られる文 */
+  howto: '使い方',
+  consult: '個別相談を希望します',
   nudgeOn: '明日、声をかけてください',
   did: 'やってみました',
   didNot: 'できませんでした',
@@ -340,6 +343,25 @@ export const NEW_SCENE: Outgoing = {
 新しい相談ですね。引っかかった場面を1つ、教えてください。まとまっていなくて大丈夫です。思いつかないときは、下のボタンから近いものを選んでください。`,
   quickReplies: STARTERS,
 };
+
+/** 進めている相談がないときに、「相談を終える」が押されたとき(下のメニューは、いつでも押せるので) */
+export const nothingToEnd = (leftLine: string): Outgoing => ({
+  text: `いまは、進めている相談がありません。${leftLine ? `\n${leftLine}` : ''}\n\n相談するときは、「新しい相談をする」を押すか、そのまま場面を書いてください。`,
+  quickReplies: [NAV_NEW],
+});
+
+/** 下のメニューの「個別相談」が押されたとき。このトークでは予約ができないので、何か・いくらか・どこからかを、先に伝える */
+export const consultGuide = (url: string): Outgoing => ({
+  text: `個別相談のご案内です。
+
+代表の玉岡が、1対1でお話をうかがいます。
+・時間: 60分
+・料金: 3,000円(税込)
+・形: オンライン
+
+このトークは、AI相談だけのトークです。予約は、下のアドレスから開く公式LINEで「個別相談」と送ると、案内が届きます。その場で申し込みを迫ることはありません。
+${url}`,
+});
 
 /** 明日やることが決まった返事の後ろに、足す文(相談の終わり) */
 export const closingNote = (leftLine: string): string =>
