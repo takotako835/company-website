@@ -9,7 +9,6 @@ import {
   BUSY_TODAY,
   CONSENT_GUIDE,
   CONSENT_REMIND,
-  CONSENT_THANKS,
   ERASED,
   ERASE_WORD,
   LEFT_WORDS,
@@ -24,6 +23,7 @@ import {
   TERMS,
   TERMS_UPDATED,
   TERMS_VERSION,
+  consentThanks,
   isConsentWord,
   normalizeWord,
   parseRateData,
@@ -47,10 +47,11 @@ import {
   saveFeedback,
   saveMessage,
   todayUse,
+  jpDate,
   userCode,
   type BotUser,
 } from '../../../lib/linebot/store';
-import { AI_DECLINED, AI_ERROR, leftNote, leftStatus, paidOver, paidUsed, trialOver } from '../../../lib/linebot/texts';
+import { AI_DECLINED, AI_ERROR, leftLine, leftNote, leftStatus, paidOver, paidUsed, trialOver } from '../../../lib/linebot/texts';
 
 // LINEのAIチャットの受け口(テスト中・2026年12月24日)。考え方: docs/content/line-bot.md
 // 流れ: 署名を確かめる → すぐ 200 を返す → 裏で、同意 → 決まった文か、AIか(session.ts)→ 回数 → 返信
@@ -174,7 +175,10 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
       // お試しの期間は、最初に同意したときから数える(止めて、また始めても、延びない)
       await patchUser(db, userId, { consent_at: nowIso, consent_ver: TERMS_VERSION, ...(user.trial_started_at ? {} : { trial_started_at: nowIso }) });
       await saveMessage(db, { line_user_id: userId, role: 'user', kind: 'system', body: '', route: `consent_v${TERMS_VERSION}` });
-      await send(line, target, CONSENT_THANKS);
+// いつまで・あと何通かを、日付で伝える。あいさつ(maido!)は、最初の案内で言ったので、ここでは言わない
+      const now = remaining({ ...user, consent_at: nowIso, trial_started_at: user.trial_started_at ?? nowIso });
+      await saveState(db, userId, { ...loadState(user), maidoSaid: false });
+      await send(line, target, consentThanks(now.until ? jpDate(now.until) : '', now.left));
     } else if (user.consent_ver && user.consent_ver !== TERMS_VERSION) {
       // お願いの文が新しくなった: ひとこと添えて、全文をもう一度
       await sendAll(line, target, [TERMS_UPDATED, TERMS]);
@@ -208,7 +212,9 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
   }
 
   // 決まった文で返すか、AIに渡すかを決める(命に関わる言葉は、回数が残っていなくても、先に受ける)
-  const plan = planTurn(loadState(user), isText ? { type: 'text', text } : { type: 'other' });
+  const quotaNow = remaining(user);
+  const leftInfo = { leftLine: quotaNow.state === 'ok' ? leftLine(quotaNow) : '' };
+  const plan = planTurn(loadState(user), isText ? { type: 'text', text } : { type: 'other' }, leftInfo);
   if (plan.kind === 'fixed') {
     const { log } = plan;
     // 役に立った、と答えてくれた方に、1回だけ、紹介のリンクを添える(LINE_BOT_SHARE_URL が入っているときだけ。社外に出すまでは入れない)
@@ -269,7 +275,8 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
     await sendText(line, target, reply.text || reply.outTok > 0 ? AI_DECLINED : AI_ERROR);
     return;
   }
-  const done = finishTurn(plan.state, reply.text);
+  // 相談の終わりに添える残りは、この1通を数えたあとの数
+  const done = finishTurn(plan.state, reply.text, { leftLine: leftLine({ ...quota, left: quota.left - 1 }) });
   // AIへの指示の文の目印が、返事に混ざっていたら、送らない(指示の文を外に出さない)
   const leaked = /【決まった文|【つづきのメモ|プログラムからの記録/.test(done.message.text);
   if (done.log.route === 'error' || leaked) {
@@ -281,7 +288,7 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
   const step = done.log.step;
   // お受けできない相談(9)と、記録の行が読めなかった返事には、評価のボタンをつけない
   const buttons = step === undefined || step === 9 ? [] : [...(done.message.quickReplies ?? []), ...rateButtons(rid)];
-  const sent = await sendText(line, target, done.message.text + leftNote(quota.left - 1, quota.plan), buttons);
+  const sent = await sendText(line, target, done.message.text + (step === 4 ? '' : leftNote(quota.left - 1, quota.plan)), buttons);
   if (sent === 'failed') return;
 
   await countOne(db, user);

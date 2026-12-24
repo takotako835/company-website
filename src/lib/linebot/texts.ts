@@ -83,3 +83,9 @@ export function leftStatus(quota: { left: number; plan: 'free' | 'paid'; until: 
   const name = quota.plan === 'free' ? '無料のお試し' : 'いまの期間';
   return `${name}は、あと${quota.left}通です${quota.until ? `(${jpDate(quota.until)}まで)` : ''}。回数に数えるのは、AIが答えた1通だけです。`;
 }
+
+/** 相談の終わりに添える、残りの1行 */
+export function leftLine(quota: { left: number; plan: 'free' | 'paid'; until: Date | null }): string {
+  const name = quota.plan === 'free' ? '無料のお試し' : 'いまの期間';
+  return `${name}は、あと${quota.left}通${quota.until ? `・${jpDate(quota.until)}まで` : ''}です。`;
+}

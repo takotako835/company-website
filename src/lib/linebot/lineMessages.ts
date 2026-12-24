@@ -40,6 +40,14 @@ export const FEATURES = {
   feedback: true,
 } as const;
 
+// ── あいさつ(2026年12月24日 代表が決定: 大阪の文化を、あいさつで表す) ──────────────
+// 表記の決まり(docs/04_copywriting-guide.md)では「!」を使わないが、この2つの言葉だけは例外にする。
+// AIには書かせず、プログラムが足す(replyGuard.ts は、AIの文の「!」を外すため)。
+/** 初めてのあいさつ・新しい相談の始まり */
+export const MAIDO = 'maido!';
+/** 相談の終わり */
+export const OOKINI = 'maido! おおきに!';
+
 // ── 最初の一通 ──────────────────────────────────────────
 
 /** はじめに選べる場面。5つの力の「よくある場面」(persona.ts)から、そのまま取った */
@@ -132,13 +140,21 @@ export const isConsentWord = (text: string): boolean => CONSENT_WORDS.map(normal
  * 1つ目で「何ができるか・どう使うか」を短く伝え、2つ目で、お願いの全文を見せる(同意は、全文を見せたうえで取る)。
  */
 export const WELCOME: Outgoing = {
-  text: `はじめまして。「中身の、パーソナルジム」のAI相談です。
+  text: `${MAIDO}
+(大阪のあいさつ、「まいど」です)
+
+はじめまして。「中身の、パーソナルジム」のAI相談です。
 
 仕事で引っかかった場面を1つ送ると、考え方の型を1つお渡しして、書いたものを一緒に見ます。答えを代わりに書くのではなく、ご自身で書けるようになるための、練習の相手です。
 
+【無料で使える範囲】
+・期間: 「${CONSENT_WORD}」を押した日から、${TRIAL_DAYS}日間
+・回数: AIの返事 ${FREE_LIMIT}通まで
+・どちらかに届くと、自動で終わります。お金は、かかりません
+
+【使い方】
 ・まとまっていないままで、送って大丈夫です
 ・1回に1歩ずつ進みます。4〜6通で、明日やることを1つ決めるところまで進みます
-・最初の${TRIAL_DAYS}日間は、無料です(${FREE_LIMIT}通まで)
 
 続けて、ご利用の前のお願いをお送りします。読んで、よろしければ「${CONSENT_WORD}」を押してください。`,
 };
@@ -166,15 +182,18 @@ export const CONSENT_REMIND: Outgoing = {
   quickReplies: [{ label: CONSENT_WORD, text: CONSENT_WORD }],
 };
 
-/** 同意してもらった直後 */
-export const CONSENT_THANKS: Outgoing = {
+/** 同意してもらった直後。いつまで・何通まで使えるかを、日付で伝える */
+export const consentThanks = (untilLabel: string, left: number): Outgoing => ({
   text: `ありがとうございます。では、始めましょう。
 
-最近、仕事で引っかかった場面を1つ、教えてください。まとまっていなくて大丈夫です。思いつかないときは、下のボタンから近いものを選んでください。
+【無料で使える範囲】
+・期間: ${untilLabel}まで
+・回数: AIの返事 あと${left}通
+(「残り」と送ると、いつでも確かめられます)
 
-使い方を見たいときは、「使い方」と送ってください。`,
+最近、仕事で引っかかった場面を1つ、教えてください。まとまっていなくて大丈夫です。思いつかないときは、下のボタンから近いものを選んでください。`,
   quickReplies: STARTERS,
-};
+});
 
 /** 「使い方」と送られたとき */
 export const HOWTO: Outgoing = {
@@ -183,7 +202,12 @@ export const HOWTO: Outgoing = {
 ・仕事で引っかかった場面を、1つ送ってください。まとまっていなくて大丈夫です
 ・1回に1歩ずつ進みます。4〜6通で、明日やることを1つ決めるところまで進みます
 ・返事の下のボタンで、次の1歩を選べます
-・回数に数えるのは、AIが答えた1通だけです
+・相談を変えたいときは「新しい相談をする」、終えるときは「この相談を終える」を押してください
+
+【無料で使える範囲】
+・期間: 始めた日から${TRIAL_DAYS}日間
+・回数: AIの返事 ${FREE_LIMIT}通まで(数えるのは、AIが答えた1通だけです)
+・どちらかに届くと、自動で終わります
 
 送ると使える言葉
 「残り」 あと何通使えるかが分かります
@@ -274,9 +298,9 @@ export const ERROR: Outgoing = {
 /** ボタンを押したときに送られる文。session.ts が、この文を見て決まった返事をする */
 export const COMMANDS = {
   examples: '書き出しの例を2つ見せてください。近いほうを選びます',
-  otherScene: '別の場面で相談したいです',
+  otherScene: '新しい相談をしたいです',
   decide: '明日やることを決めたいです',
-  done: '今日はここまでにします',
+  done: 'この相談を終えます',
   nudgeOn: '明日、声をかけてください',
   did: 'やってみました',
   didNot: 'できませんでした',
@@ -287,26 +311,58 @@ export const COMMANDS = {
   notice: '注意',
 } as const;
 
+/**
+ * どの歩みでも出す、2つのボタン(2026年12月24日 代表の指示: 相談を終えるか、新しい相談をするかを、選びやすく)。
+ * 前は、歩みによって出たり出なかったりした
+ */
+export const NAV_NEW: QuickReply = { label: '新しい相談をする', text: COMMANDS.otherScene };
+export const NAV_END: QuickReply = { label: 'この相談を終える', text: COMMANDS.done };
+
 /** 聞く(1歩目)のあと */
-export const AFTER_ASK: QuickReply[] = [{ label: 'うまく言えない', text: 'うまく言えません' }];
+export const AFTER_ASK: QuickReply[] = [{ label: 'うまく言えない', text: 'うまく言えません' }, NAV_NEW, NAV_END];
 
 /** 型を渡した(2歩目)のあと。書くのが重いときに、選ぶだけで進める */
-export const AFTER_KATA: QuickReply[] = [
-  { label: '例を2つ見て、選ぶ', text: COMMANDS.examples },
-  { label: '別の場面にする', text: COMMANDS.otherScene },
-];
+export const AFTER_KATA: QuickReply[] = [{ label: '例を2つ見て、選ぶ', text: COMMANDS.examples }, NAV_NEW, NAV_END];
 
 /** 見た(3歩目)のあと */
-export const AFTER_REVIEW: QuickReply[] = [
-  { label: '明日やることを決める', text: COMMANDS.decide },
-  { label: '今日はここまで', text: COMMANDS.done },
-];
+export const AFTER_REVIEW: QuickReply[] = [{ label: '明日やることを決める', text: COMMANDS.decide }, NAV_NEW, NAV_END];
 
-/** 明日やることが決まった(4歩目)あと */
+/** 明日やることが決まった(4歩目)あと。相談は、ここで終わり。次は、新しい相談 */
 export const AFTER_DECIDE = (): QuickReply[] => [
   ...(FEATURES.nudge ? [{ label: '明日、声をかけてほしい', text: COMMANDS.nudgeOn }] : []),
-  { label: '今日はここまで', text: COMMANDS.done },
+  NAV_NEW,
 ];
+
+/** 「新しい相談をする」を押したとき(AIを呼ばずに返す。回数に数えない) */
+export const NEW_SCENE: Outgoing = {
+  text: `${MAIDO}
+
+新しい相談ですね。引っかかった場面を1つ、教えてください。まとまっていなくて大丈夫です。思いつかないときは、下のボタンから近いものを選んでください。`,
+  quickReplies: STARTERS,
+};
+
+/** 明日やることが決まった返事の後ろに、足す文(相談の終わり) */
+export const closingNote = (leftLine: string): string =>
+  `${OOKINI}\nこの相談は、ここまでです。${leftLine ? `\n${leftLine}` : ''}\n次の相談は、「新しい相談をする」を押すか、そのまま場面を書いてください。`;
+
+/** 「この相談を終える」を押したとき。使った型と決めたことを添えて、役に立ったかを聞く */
+export const endMessage = (recap: { kata?: string | null; action?: string | null }, leftLine: string): Outgoing => ({
+  text: [
+    OOKINI,
+    '',
+    'この相談は、ここまでにします。',
+    ...(recap.kata ? [`使った型: ${recap.kata}`] : []),
+    ...(recap.action ? [`決めたこと: ${recap.action}`] : []),
+    ...(leftLine ? ['', leftLine] : []),
+    '',
+    '最後に1つだけ。今回のやりとりは、役に立ちましたか。',
+  ].join('\n'),
+  quickReplies: [
+    { label: '役に立った', text: COMMANDS.good },
+    { label: 'いまひとつ', text: COMMANDS.bad },
+    NAV_NEW,
+  ],
+});
 
 // ── 返事ごとの評価(2026年12月24日 代表が決定: やりとりごとの満足度を取り、サービスの改善に使う) ──
 
@@ -342,28 +398,13 @@ export const REASON_SKIPPED: Outgoing = {
 
 // ── 終わりと、次の日 ─────────────────────────────────────
 
-/** 「今日はここまで」のあと。役に立ったかを、1回だけ聞く */
-export const FEEDBACK_ASK: Outgoing = {
-  text: `おつかれさまでした。
-
-最後に1つだけ。今日のやりとりは、役に立ちましたか。`,
-  quickReplies: [
-    { label: '役に立った', text: COMMANDS.good },
-    { label: 'いまひとつ', text: COMMANDS.bad },
-  ],
-};
-
-/** 聞かないとき(FEATURES.feedback が false、または、もう聞いたあと)の終わりの文 */
-export const GOODBYE: Outgoing = {
-  text: `おつかれさまでした。
-
-続きは、いつでもここに書いてください。`,
-};
+// 相談の終わりの文は、上の endMessage(「この相談を終える」)と closingNote(明日やることが決まったとき)
 
 export const FEEDBACK_GOOD: Outgoing = {
   text: `ありがとうございます。
 
-やってみたら、どうだったかを一言送ってください。うまくいかなかったときも、歓迎です。`,
+やってみたら、どうだったかを一言送ってください。うまくいかなかったときも、歓迎です。次の相談は、下のボタンか、そのまま場面を書いてください。`,
+  quickReplies: [NAV_NEW],
 };
 
 export const FEEDBACK_BAD: Outgoing = {
@@ -376,7 +417,8 @@ export const FEEDBACK_BAD: Outgoing = {
 export const FEEDBACK_REASON_THANKS: Outgoing = {
   text: `ありがとうございます。受け取りました。
 
-続けて相談するときは、そのまま書いてください。`,
+次の相談は、下のボタンか、そのまま場面を書いてください。`,
+  quickReplies: [NAV_NEW],
 };
 
 /** 「明日、声をかけてほしい」を押したとき */

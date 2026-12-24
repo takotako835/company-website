@@ -40,11 +40,9 @@ import {
   CRISIS,
   ERROR,
   FEATURES,
-  FEEDBACK_ASK,
   FEEDBACK_BAD,
   FEEDBACK_GOOD,
   FEEDBACK_REASON_THANKS,
-  GOODBYE,
   NON_TEXT,
   NOTICE,
   NOT_YET,
@@ -56,6 +54,10 @@ import {
   type QuickReply,
   STARTER_ASKS,
   HOWTO,
+  MAIDO,
+  NEW_SCENE,
+  closingNote,
+  endMessage,
 } from './lineMessages';
 import { CONSULT_TEXT, DIAGNOSIS_TEXT } from './persona';
 import { guardReply, type ReplyIssue, type ReplyMeta, type Step } from './replyGuard';
@@ -78,6 +80,8 @@ export interface SessionState {
   awaitingReason: boolean;
   /** 紹介の文を、もう出したか(1回だけ) */
   shareShown?: boolean;
+  /** この相談で、もう「maido!」と言ったか(新しい相談の最初に、1回だけ言う) */
+  maidoSaid?: boolean;
 }
 
 export const newState = (): SessionState => ({
@@ -99,7 +103,7 @@ export type Incoming = { type: 'text'; text: string } | { type: 'other' };
 
 /** 記録に残すもの。利用者の文そのものは、入れていない */
 export interface TurnLog {
-  route: 'ai' | 'starter' | 'crisis' | 'non_text' | 'too_long' | 'command' | 'feedback_good' | 'feedback_bad' | 'feedback_reason' | 'error';
+  route: 'ai' | 'starter' | 'end' | 'new_scene' | 'crisis' | 'non_text' | 'too_long' | 'command' | 'feedback_good' | 'feedback_bad' | 'feedback_reason' | 'error';
   step?: Step;
   power?: ReplyMeta['power'];
   kata?: string | null;
@@ -147,7 +151,7 @@ export function buildMemo(s: SessionState): string {
 }
 
 /** 文が届いたとき。AIを呼ぶか、決まった文を返すかを決める */
-export function planTurn(state: SessionState, incoming: Incoming): Plan {
+export function planTurn(state: SessionState, incoming: Incoming, info: { leftLine?: string } = {}): Plan {
   const fixed = (messages: Outgoing[], log: TurnLog, patch: Partial<SessionState> = {}): Plan => ({
     kind: 'fixed',
     messages,
@@ -175,9 +179,12 @@ export function planTurn(state: SessionState, incoming: Incoming): Plan {
   // 3. ボタンの文
   switch (text) {
     case COMMANDS.done:
-      return FEATURES.feedback && !state.feedbackAsked
-        ? fixed([FEEDBACK_ASK], { route: 'command' }, { feedbackAsked: true })
-        : fixed([GOODBYE], { route: 'command' });
+      // 相談を終える: 「maido! おおきに!」と、使った型・決めたこと・残りを返し、役に立ったかを聞く。次は、新しい相談として始まる
+      return fixed(
+        [endMessage({ kata: state.kata, action: state.action }, info.leftLine ?? '')],
+        { route: 'end', step: state.step, power: state.power, kata: state.kata },
+        { step: 0, maidoSaid: false, feedbackAsked: true },
+      );
     case COMMANDS.good:
       return fixed([FEEDBACK_GOOD], { route: 'feedback_good', step: state.step, power: state.power, kata: state.kata });
     case COMMANDS.bad:
@@ -192,9 +199,8 @@ export function planTurn(state: SessionState, incoming: Incoming): Plan {
     case '使い方':
       return fixed([HOWTO], { route: 'command' });
     case COMMANDS.otherScene:
-      // 場面を変える。前の場面・型・決めたことを、メモから外してから、AIに渡す
-      state = { ...state, step: 0, power: 0, scene: null, kata: null, action: null };
-      break;
+      // 新しい相談: 前の場面・型・決めたことを、メモから外す。「maido!」と、場面を聞く文を、決まった文で返す(AIを呼ばない)
+      return fixed([NEW_SCENE], { route: 'new_scene' }, { step: 0, power: 0, scene: null, kata: null, action: null, maidoSaid: true, feedbackAsked: false });
   }
 
   // 4. 長すぎる文
@@ -202,8 +208,11 @@ export function planTurn(state: SessionState, incoming: Incoming): Plan {
 
   // 5. はじめのボタンで始まった相談(まだ場面を聞いていないとき)は、最初の聞き返しを、決まった文で返す。
   //    AIを呼ぶのは、場面を書いてもらってから。この往復は、会話の記録に残して、次の回にAIへ見せる(webhook.ts)
-  const starter = state.step === 0 && !state.scene ? STARTERS.findIndex((b) => b.text === text) : -1;
-  if (starter >= 0 && STARTER_ASKS[starter]) return fixed([{ text: STARTER_ASKS[starter] }], { route: 'starter', step: 1 }, { step: 1 });
+  const starter = state.step === 0 ? STARTERS.findIndex((b) => b.text === text) : -1;
+  if (starter >= 0 && STARTER_ASKS[starter]) {
+    const ask = state.maidoSaid ? STARTER_ASKS[starter] : `${MAIDO}\n\n${STARTER_ASKS[starter]}`;
+    return fixed([{ text: ask }], { route: 'starter', step: 1 }, { step: 1, maidoSaid: true });
+  }
 
   // 6. AIに渡す
   return { kind: 'ai', userContent: buildMemo(state) + text, state };
@@ -222,8 +231,14 @@ const QUICK_BY_STEP: Record<Step, () => QuickReply[]> = {
 };
 
 /** AIの返事が届いたとき。点検して、送るものと、次の状態を決める */
-export function finishTurn(state: SessionState, rawReply: string): { message: Outgoing; state: SessionState; log: TurnLog } {
-  const { text, meta, issues } = guardReply(rawReply);
+export function finishTurn(
+  state: SessionState,
+  rawReply: string,
+  info: { leftLine?: string } = {},
+): { message: Outgoing; state: SessionState; log: TurnLog } {
+  const guarded = guardReply(rawReply);
+  const { meta, issues } = guarded;
+  let text = guarded.text;
   if (!text) return { message: ERROR, state, log: { route: 'error', issues } };
 
   const next: SessionState = { ...state };
@@ -247,6 +262,20 @@ export function finishTurn(state: SessionState, rawReply: string): { message: Ou
 
   // 記録の行が読めないときは、ボタンを出さない(まちがった歩みのボタンを出すより、ないほうがよい)
   const quickReplies = meta ? QUICK_BY_STEP[meta.step]() : [];
+
+  // あいさつ(AIには書かせず、ここで足す)
+  // 新しい相談の、最初の返事: 「maido!」で始める(お受けできない相談の返事には、つけない)
+  if (meta && meta.step !== 9 && state.step === 0 && !state.maidoSaid) {
+    text = `${MAIDO}\n\n${text}`;
+    next.maidoSaid = true;
+  }
+  // 明日やることが決まった: 相談は、ここで終わり。「maido! おおきに!」と残りを添え、次は新しい相談として始める
+  if (meta?.step === 4) {
+    text = `${text}\n\n${closingNote(info.leftLine ?? '')}`;
+    next.step = 0;
+    next.maidoSaid = false;
+    next.feedbackAsked = false;
+  }
 
   return {
     message: quickReplies.length ? { text, quickReplies } : { text },
