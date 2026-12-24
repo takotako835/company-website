@@ -463,7 +463,7 @@ export const endSoonNote = (untilLabel: string): string => `\n\n(無料のお試
 
 /** 明日やることが決まった返事の後ろに、足す文(相談の終わり) */
 export const closingNote = (leftLine: string): string =>
-  `${OOKINI}\nこの相談は、ここまでです。${leftLine ? `\n${leftLine}` : ''}\n\n${RATE_ASK}`;
+  `${OOKINI}\nこの相談は、ここまでです。やってみたら、どうだったかを一言送ってください。${leftLine ? `\n${leftLine}` : ''}\n\n${RATE_ASK}`;
 
 /** 「この相談を終える」を押したとき。使った型と決めたことを添えて、役に立ったかを聞く */
 export const endMessage = (recap: { kata?: string | null; action?: string | null }, leftLine: string): Outgoing => ({
