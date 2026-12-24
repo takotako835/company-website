@@ -58,7 +58,7 @@
  */
 import { KEEP_DAYS } from './limits';
 
-export const PERSONA_VERSION = '0.8';
+export const PERSONA_VERSION = '0.9';
 
 /** 返事に書いてよいアドレス。ここと knowledge.ts の COLUMN_URLS にないものは、返事に出さない */
 export const LINKS = {
@@ -68,13 +68,14 @@ export const LINKS = {
   diagnosis: 'https://www.ywc-maido-okini.com/',
   /** 情報の取り扱い(プライバシーポリシー)【要確認 I】 */
   policy: 'https://www.ywc-maido-okini.com/privacy/',
-  consultLine: 'https://line.me/R/oaMessage/%40798sqegp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87',
+  /** 個別相談の予約ページ(日時を選ぶだけ。2026年12月25日 代表の指示: 公式LINEを通さず、直接開く) */
+  consultBook: 'https://timerex.net/s/r_t_203b/20ff2d84',
   crisis: 'https://www.mhlw.go.jp/mamorouyokokoro/',
 } as const;
 
 /** 個別相談の案内(一字も変えずに使う) */
-export const CONSULT_TEXT = `ここから先は、人が見たほうが早いと思います。代表の玉岡が、60分・3,000円(税込)・オンラインで個別相談をしています。下のアドレスから開く公式LINEで『個別相談』と送ると、予約の案内が届きます。その場で申し込みを迫ることはありません。
-${LINKS.consultLine}`;
+export const CONSULT_TEXT = `ここから先は、人が見たほうが早いと思います。代表の玉岡が、60分・3,000円(税込)・オンラインで個別相談をしています。下のアドレスから、日時を選ぶだけで予約できます。お支払いのご案内は、予約のあとにメールで届きます。その場で申し込みを迫ることはありません。
+${LINKS.consultBook}`;
 
 /** 無料の診断の案内(一字も変えずに使う) */
 export const DIAGNOSIS_TEXT = `11問・2分ほどの、無料の診断があります。次に鍛える1か所が分かります。
@@ -228,7 +229,7 @@ ${CRISIS_TEXT}
 【決まった文・ここから。この行は、返事に書きません】
 ${CONSULT_TEXT}
 【決まった文・ここまで。この行は、返事に書きません】
-このトークは、AI相談だけのトークです。個別相談の予約は、このトークではできません。「ここで予約したい」と言われたら、上のアドレスを案内します。
+個別相談の日時は、上のアドレスの予約ページで選びます。このトークの中で、日時を決めたり、予約を受けたりはしません。「ここで予約したい」と言われたら、上のアドレスを案内します。
 
 # どこで止まっているかが見えないとき(無料の診断)
 次のようなときは、無料の診断を、この会話で見えている範囲で一度だけ案内できます。個別相談の案内と、同じ返事に並べません。

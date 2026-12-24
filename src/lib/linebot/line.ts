@@ -67,13 +67,17 @@ export interface LineButton {
   text: string;
   /** あるときは、文として送らず、この印だけを受け口に届ける(ポストバック) */
   data?: string;
+  /** あるときは、押すとこのアドレスのページが開く */
+  url?: string;
 }
 
 function toMessage(text: string, buttons?: LineButton[]): Record<string, unknown> {
   const message: Record<string, unknown> = { type: 'text', text: clip(text) };
   const items = (buttons ?? []).slice(0, 13).map((b) => ({
     type: 'action',
-    action: b.data
+    action: b.url
+      ? { type: 'uri', label: [...b.label].slice(0, 20).join(''), uri: b.url }
+      : b.data
       ? { type: 'postback', label: [...b.label].slice(0, 20).join(''), data: b.data, displayText: b.text }
       : { type: 'message', label: [...b.label].slice(0, 20).join(''), text: b.text },
   }));

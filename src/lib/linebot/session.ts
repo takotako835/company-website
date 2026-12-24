@@ -248,7 +248,7 @@ export function planTurn(state: SessionState, incoming: Incoming, info: { leftLi
       return fixed([HOWTO], { route: 'command' });
     case COMMANDS.consult:
       // 下のメニューの「個別相談」。案内ずみの印をつける(AIが、同じ案内をくり返さないように)
-      return fixed([consultGuide(LINKS.consultLine)], { route: 'consult' }, { consultShown: true });
+      return fixed([consultGuide(LINKS.consultBook)], { route: 'consult' }, { consultShown: true });
     case COMMANDS.otherScene:
       // 前回決めたことがあり、日が変わっているときは、先に1回だけ「やってみましたか」と聞く
       if (state.checkPending && state.lastAction && state.actionAt && state.actionAt < jstDayStart()) {
