@@ -3,26 +3,32 @@ import { randomBytes } from 'node:crypto';
 import type { APIRoute } from 'astro';
 import { readAnalyticsConfig, type AnalyticsConfig } from '../../../lib/analytics/db';
 import { askAi, settingLabel, type Turn } from '../../../lib/linebot/ai';
-import { readLineConfig, sendText, showLoading, verifySignature, type LineConfig, type LineEvent } from '../../../lib/linebot/line';
+import { readLineConfig, sendMany, sendText, showLoading, verifySignature, type LineConfig, type LineEvent } from '../../../lib/linebot/line';
 import {
   BLOCKED,
   BUSY_TODAY,
   CONSENT_GUIDE,
+  CONSENT_REMIND,
   CONSENT_THANKS,
   ERASED,
   ERASE_WORD,
+  LEFT_WORDS,
   NEW_CLOSED,
+  NEW_FULL,
   PAUSED,
-  CONSENT_WORD,
   CRISIS,
   RATED_BAD,
   RATED_GOOD,
   STOPPED,
   STOP_WORD,
+  TERMS,
+  TERMS_UPDATED,
   TERMS_VERSION,
+  isConsentWord,
   normalizeWord,
   parseRateData,
   rateButtons,
+  shareNote,
   type Outgoing,
 } from '../../../lib/linebot/lineMessages';
 import { detectCrisis, finishTurn, newState, planTurn, quickFor, type SessionState } from '../../../lib/linebot/session';
@@ -44,7 +50,7 @@ import {
   userCode,
   type BotUser,
 } from '../../../lib/linebot/store';
-import { AI_DECLINED, AI_ERROR, leftNote, paidOver, paidUsed, trialOver } from '../../../lib/linebot/texts';
+import { AI_DECLINED, AI_ERROR, leftNote, leftStatus, paidOver, paidUsed, trialOver } from '../../../lib/linebot/texts';
 
 // LINEのAIチャットの受け口(テスト中・2026年12月24日)。考え方: docs/content/line-bot.md
 // 流れ: 署名を確かめる → すぐ 200 を返す → 裏で、同意 → 決まった文か、AIか(session.ts)→ 回数 → 返信
@@ -67,6 +73,10 @@ type Target = { replyToken?: string; userId: string };
 
 const send = (line: LineConfig, target: Target, out: Outgoing): Promise<'reply' | 'push' | 'failed'> =>
   sendText(line, target, out.text, out.quickReplies);
+
+/** いくつかの文を、1回の返信で続けて送る(2通目からが「こちらから送る」形にならないように) */
+const sendAll = (line: LineConfig, target: Target, outs: Outgoing[]): Promise<'reply' | 'push' | 'failed'> =>
+  sendMany(line, target, outs.map((o) => ({ text: o.text, buttons: o.quickReplies })));
 
 /** いまの版の文に、同意しているか */
 const consented = (user: BotUser): boolean => Boolean(user.consent_at) && user.consent_ver === TERMS_VERSION;
@@ -117,7 +127,7 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
 
   // 友だちに追加されたとき: 同意がまだの方に、ご利用の前の案内を返す
   if (event.type === 'follow') {
-    if (!consented(user)) await send(line, target, CONSENT_GUIDE);
+    if (!consented(user)) await sendAll(line, target, CONSENT_GUIDE);
     return;
   }
 
@@ -146,22 +156,35 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
 
   // 同意がまだなら、AIは答えない。何が届いても、ご利用の前の案内を返す(文の版が変わったときも、もう一度聞く)
   if (!consented(user)) {
-    if (isText && word === normalizeWord(CONSENT_WORD)) {
+    if (isText && isConsentWord(text)) {
       // 新しく始める方には、歯止めがある(AIを止めているあいだ・その日の人数の上限)
       if (!user.trial_started_at) {
         const use = await todayUse(db);
+        // 先着の人数に届いたあとは、新しい方を受け付けない
+        if (use.totalMax !== null && use.total >= use.totalMax) {
+          await send(line, target, NEW_FULL);
+          return;
+        }
         if ((await isPaused(db)) || use.fresh >= use.freshMax) {
           await send(line, target, NEW_CLOSED);
           return;
         }
       }
       const nowIso = new Date().toISOString();
-      // お試しの3日間は、最初に同意したときから数える(止めて、また始めても、延びない)
+      // お試しの期間は、最初に同意したときから数える(止めて、また始めても、延びない)
       await patchUser(db, userId, { consent_at: nowIso, consent_ver: TERMS_VERSION, ...(user.trial_started_at ? {} : { trial_started_at: nowIso }) });
       await saveMessage(db, { line_user_id: userId, role: 'user', kind: 'system', body: '', route: `consent_v${TERMS_VERSION}` });
       await send(line, target, CONSENT_THANKS);
+    } else if (user.consent_ver && user.consent_ver !== TERMS_VERSION) {
+      // お願いの文が新しくなった: ひとこと添えて、全文をもう一度
+      await sendAll(line, target, [TERMS_UPDATED, TERMS]);
+    } else if (isText && word === normalizeWord('注意')) {
+      await send(line, target, TERMS);
+    } else if (Date.now() - new Date(user.created_at).getTime() > 60000) {
+      // 2回目よりあと: 長い文をくり返さず、短く案内する
+      await send(line, target, CONSENT_REMIND);
     } else {
-      await send(line, target, CONSENT_GUIDE);
+      await sendAll(line, target, CONSENT_GUIDE);
     }
     return;
   }
@@ -175,11 +198,23 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
     return;
   }
 
+  // 「残り」: あと何通使えるかを返す(回数に数えない)
+  if (isText && LEFT_WORDS.map(normalizeWord).includes(word)) {
+    const q = remaining(user);
+    if (q.state === 'ok') {
+      await sendText(line, target, leftStatus(q));
+      return;
+    }
+  }
+
   // 決まった文で返すか、AIに渡すかを決める(命に関わる言葉は、回数が残っていなくても、先に受ける)
   const plan = planTurn(loadState(user), isText ? { type: 'text', text } : { type: 'other' });
   if (plan.kind === 'fixed') {
-    await saveState(db, userId, plan.state);
     const { log } = plan;
+    // 役に立った、と答えてくれた方に、1回だけ、紹介のリンクを添える(LINE_BOT_SHARE_URL が入っているときだけ。社外に出すまでは入れない)
+    const shareUrl = process.env.LINE_BOT_SHARE_URL?.trim() ?? '';
+    const share = log.route === 'feedback_good' && shareUrl !== '' && !plan.state.shareShown;
+    await saveState(db, userId, share ? { ...plan.state, shareShown: true } : plan.state);
     if (log.route === 'feedback_good' || log.route === 'feedback_bad') {
       await saveFeedback(db, {
         line_user_id: userId,
@@ -199,14 +234,14 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
     } else {
       await saveMessage(db, { line_user_id: userId, role: 'assistant', kind: 'system', body: '', route: log.route, step: log.step ?? null });
     }
-    for (const out of plan.messages) await send(line, target, out);
+    await sendAll(line, target, share ? [...plan.messages, shareNote(shareUrl)] : plan.messages);
     return;
   }
 
   const quota = remaining(user);
   if (quota.state !== 'ok') {
     const code = userCode(userId);
-    const notice = quota.state === 'trial_over' ? trialOver(code) : quota.state === 'paid_over' ? paidOver(code) : paidUsed(code, quota.until);
+    const notice = quota.state === 'trial_over' ? trialOver(code, loadState(user)) : quota.state === 'paid_over' ? paidOver(code) : paidUsed(code, quota.until);
     await sendText(line, target, notice);
     return;
   }

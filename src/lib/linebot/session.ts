@@ -55,6 +55,7 @@ import {
   type Outgoing,
   type QuickReply,
   STARTER_ASKS,
+  HOWTO,
 } from './lineMessages';
 import { CONSULT_TEXT, DIAGNOSIS_TEXT } from './persona';
 import { guardReply, type ReplyIssue, type ReplyMeta, type Step } from './replyGuard';
@@ -75,6 +76,8 @@ export interface SessionState {
   feedbackAsked: boolean;
   /** 「いまひとつ」のあと、理由を待っている */
   awaitingReason: boolean;
+  /** 紹介の文を、もう出したか(1回だけ) */
+  shareShown?: boolean;
 }
 
 export const newState = (): SessionState => ({
@@ -185,8 +188,9 @@ export function planTurn(state: SessionState, incoming: Incoming): Plan {
     case COMMANDS.notYet:
       return fixed([NOT_YET], { route: 'command' });
     case COMMANDS.notice:
-    case '使い方':
       return fixed([NOTICE], { route: 'command' });
+    case '使い方':
+      return fixed([HOWTO], { route: 'command' });
     case COMMANDS.otherScene:
       // 場面を変える。前の場面・型・決めたことを、メモから外してから、AIに渡す
       state = { ...state, step: 0, power: 0, scene: null, kata: null, action: null };
@@ -236,7 +240,7 @@ export function finishTurn(state: SessionState, rawReply: string): { message: Ou
   // 返事の本文から(AIの言うことではなく、実際に送る文を見る)
   if (text.includes(CONSULT_TEXT)) next.consultShown = true;
   if (text.includes(DIAGNOSIS_TEXT)) next.diagnosisShown = true;
-  if (text.includes('書かなくて大丈夫です')) next.nameNoticeShown = true;
+  if (text.includes('書かなくて大丈夫です') || text.includes('書かないでください')) next.nameNoticeShown = true;
   for (const c of COLUMNS) {
     if (text.includes(columnUrl(c)) && !next.columnsShown.includes(c.id)) next.columnsShown = [...next.columnsShown, c.id];
   }

@@ -196,9 +196,9 @@ const td = 'px-3 py-3 border-t border-edge align-top';
       <section aria-labelledby="guard-h" class:list={['mt-6 rounded-lg bg-white p-5', paused ? 'border-2 border-error' : 'border border-edge']}>
         <h2 id="guard-h" class="text-lg font-bold">歯止め{paused ? '(いま、AIの返事を止めています)' : ''}</h2>
         <p class="mt-1 text-xs text-muted">
-          原価が思わぬ大きさにならないための上限と、すぐに止めるためのボタンです。上限は、日本時間の0時に数え直します。変えるときは、Render の LINE_BOT_DAILY_MAX・LINE_BOT_DAILY_NEW に数字を入れます。
+          原価が思わぬ大きさにならないための上限と、すぐに止めるためのボタンです。上限は、日本時間の0時に数え直します。変えるときは、Render の LINE_BOT_DAILY_MAX・LINE_BOT_DAILY_NEW に数字を入れます。先着の人数は、LINE_BOT_TRIAL_TOTAL で変えられます。
         </p>
-        <dl class="mt-4 grid gap-3 text-sm md:grid-cols-2">
+        <dl class="mt-4 grid gap-3 text-sm md:grid-cols-3">
           <div class="rounded-md border border-edge p-3">
             <dt class="text-xs font-bold text-muted">きょう、AIが答えた数(全員の合計)</dt>
             <dd class="mt-1 font-bold">{today.ai >= today.aiMax ? `上限の${today.aiMax}通に届きました(きょうは、もう答えません)` : `${today.ai} / ${today.aiMax}通`}</dd>
@@ -206,6 +206,12 @@ const td = 'px-3 py-3 border-t border-edge align-top';
           <div class="rounded-md border border-edge p-3">
             <dt class="text-xs font-bold text-muted">きょう、新しく始めた方</dt>
             <dd class="mt-1 font-bold">{today.fresh >= today.freshMax ? `上限の${today.freshMax}名に届きました(きょうは、新しい方を受け付けません)` : `${today.fresh} / ${today.freshMax}名`}</dd>
+          </div>
+          <div class="rounded-md border border-edge p-3">
+            <dt class="text-xs font-bold text-muted">これまでに、お試しを始めた方(先着の人数)</dt>
+            <dd class="mt-1 font-bold">
+              {today.totalMax === null ? `${today.total}名(合計の上限は、なし)` : today.total >= today.totalMax ? `上限の${today.totalMax}名に届きました(新しい方を受け付けません)` : `${today.total} / ${today.totalMax}名`}
+            </dd>
           </div>
         </dl>
         <form method="POST" class="mt-4">

@@ -4,7 +4,7 @@
  */
 import { sbFetch, type AnalyticsConfig } from '../analytics/db';
 
-import { FREE_LIMIT, KEEP_DAYS, PAID_LIMIT, TRIAL_DAYS, dailyAiMax, dailyNewMax, jpDate, jstDayStart } from './limits';
+import { FREE_LIMIT, KEEP_DAYS, PAID_LIMIT, TRIAL_DAYS, dailyAiMax, dailyNewMax, jpDate, jstDayStart, trialTotalMax } from './limits';
 import type { SessionState } from './session';
 
 export { FREE_LIMIT, KEEP_DAYS, PAID_LIMIT, TRIAL_DAYS, jpDate };
@@ -276,6 +276,9 @@ export interface TodayUse {
   /** きょう、新しく始めた方の数と、その上限 */
   fresh: number;
   freshMax: number;
+  /** これまでにお試しを始めた方の数と、合計の上限(先着の人数。上限がなければ null) */
+  total: number;
+  totalMax: number | null;
 }
 /** きょうの使われ方。数えられないときは、0 として通す(止めるより、答えるほうを選ぶ。1名ごとの上限は別にある) */
 export async function todayUse(config: AnalyticsConfig, now: Date = new Date()): Promise<TodayUse> {
@@ -284,5 +287,7 @@ export async function todayUse(config: AnalyticsConfig, now: Date = new Date()):
   const freshMax = dailyNewMax();
   const ai = await sbFetch(config, `line_bot_messages?select=id&role=eq.assistant&kind=eq.ai&route=eq.ai&ts=gte.${from}&limit=${aiMax + 1}`);
   const fresh = await sbFetch(config, `line_bot_users?select=line_user_id&trial_started_at=gte.${from}&limit=${freshMax + 1}`);
-  return { ai: ai.ok ? ai.rows.length : 0, aiMax, fresh: fresh.ok ? fresh.rows.length : 0, freshMax };
+  const totalMax = trialTotalMax();
+  const all = await sbFetch(config, `line_bot_users?select=line_user_id&trial_started_at=not.is.null&limit=${(totalMax ?? 1000) + 1}`);
+  return { ai: ai.ok ? ai.rows.length : 0, aiMax, fresh: fresh.ok ? fresh.rows.length : 0, freshMax, total: all.ok ? all.rows.length : 0, totalMax };
 }

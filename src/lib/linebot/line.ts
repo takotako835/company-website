@@ -95,6 +95,20 @@ export async function sendText(
   return (await call(config, 'message/push', { to: target.userId, messages })) ? 'push' : 'failed';
 }
 
+/** いくつかの文を、1回の返信でまとめて送る(5つまで。ボタンは、最後の文につけたものだけが出る) */
+export async function sendMany(
+  config: LineConfig,
+  target: { replyToken?: string; userId: string },
+  outs: { text: string; buttons?: LineButton[] }[],
+): Promise<'reply' | 'push' | 'failed'> {
+  const messages = outs.slice(0, 5).map((o) => toMessage(o.text, o.buttons));
+  if (!messages.length) return 'failed';
+  if (target.replyToken && (await call(config, 'message/reply', { replyToken: target.replyToken, messages }))) {
+    return 'reply';
+  }
+  return (await call(config, 'message/push', { to: target.userId, messages })) ? 'push' : 'failed';
+}
+
 /** 「考えています」の動く印を出す(1対1のトークだけ。5〜60秒) */
 export function showLoading(config: LineConfig, userId: string, seconds = 60): Promise<boolean> {
   return call(config, 'chat/loading/start', { chatId: userId, loadingSeconds: seconds });

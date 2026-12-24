@@ -24,22 +24,28 @@ const contactUrl = (code: string): string =>
 export const PASS_PRICE = '500円(税込)';
 const PASS_LINE = `1か月・${PAID_LIMIT}通で、${PASS_PRICE}です。1か月たつと終わり、自動では続きません。`;
 
+/** 支払いのページが、入っているか。入るまでは、料金を書かない(特定商取引法の表記ができてから、料金と一緒に出す) */
+const payReady = (): boolean => Boolean(process.env.LINE_BOT_PAY_URL?.trim());
+
 /** 支払いのページ(Stripe の支払いリンク)。番号を付けて開き、誰の支払いかを見分ける。未設定のあいだは、連絡の案内だけを出す */
 function payBlock(code: string): string[] {
   const base = process.env.LINE_BOT_PAY_URL?.trim();
   if (!base) {
-    return ['お支払いのページは、いま準備をしています。続けたい方は、こちらの公式LINEからご連絡ください(用件と番号が、入力欄に入ります)。', contactUrl(code)];
+    return ['続けて使える形は、いま準備をしています。ご希望の方は、こちらの公式LINEからお知らせください(用件と番号が、入力欄に入ります)。準備ができたら、ご案内します。', contactUrl(code)];
   }
   const url = `${base}${base.includes('?') ? '&' : '?'}client_reference_id=${encodeURIComponent(code)}`;
   return ['お支払いは、こちらからできます。', url, 'お支払いを代表が確かめてから、使えるようにします。使えるようになったら、このトークでお知らせします。'];
 }
 
-/** お試しが終わったとき(3日たった、または10通を使い切った) */
-export const trialOver = (code: string): string =>
+/** お試しが終わったとき(1週間たった、または40通を使い切った) */
+export const trialOver = (code: string, recap?: { kata?: string | null; action?: string | null }): string =>
   [
-    `無料のお試し(${TRIAL_DAYS}日間・${FREE_LIMIT}通まで)は、ここまでです。ありがとうございます。`,
+    `無料のお試し(${TRIAL_DAYS}日間・${FREE_LIMIT}通まで)は、ここまでです。お使いいただき、ありがとうございます。`,
+    // ここまでに使った型と、決めたことを、ふり返れるように添える(あるときだけ)
+    ...(recap?.kata ? [`ここまでに使った型は、「${recap.kata}」です。`] : []),
+    ...(recap?.action ? [`決めたことは、「${recap.action}」でした。`] : []),
     '',
-    `続けて使う場合は、${PASS_LINE}`,
+    ...(payReady() ? [`続けて使う場合は、${PASS_LINE}`] : []),
     ...payBlock(code),
     '',
     CONSULT_GUIDE,
@@ -47,7 +53,7 @@ export const trialOver = (code: string): string =>
 
 /** 有料の1か月が終わったとき */
 export const paidOver = (code: string): string =>
-  ['1か月の期間が、終わりました。ここまで、ありがとうございます。', '', `もう1か月使う場合は、${PASS_LINE}`, ...payBlock(code), '', CONSULT_GUIDE].join('\n');
+  ['1か月の期間が、終わりました。ここまで、ありがとうございます。', '', ...(payReady() ? [`もう1か月使う場合は、${PASS_LINE}`] : []), ...payBlock(code), '', CONSULT_GUIDE].join('\n');
 
 /** 有料の期間の途中で、通数を使い切ったとき(追加は、個別に対応する) */
 export const paidUsed = (code: string, until: Date | null): string =>
@@ -70,4 +76,10 @@ export function leftNote(left: number, plan: 'free' | 'paid'): string {
   if (left === 0) return `\n\n(${name}は、この1通で終わりです)`;
   if (left <= 3) return `\n\n(${name}は、あと${left}通です)`;
   return '';
+}
+
+/** 「残り」と送られたとき */
+export function leftStatus(quota: { left: number; plan: 'free' | 'paid'; until: Date | null }): string {
+  const name = quota.plan === 'free' ? '無料のお試し' : 'いまの期間';
+  return `${name}は、あと${quota.left}通です${quota.until ? `(${jpDate(quota.until)}まで)` : ''}。回数に数えるのは、AIが答えた1通だけです。`;
 }
