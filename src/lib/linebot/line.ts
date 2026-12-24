@@ -100,10 +100,24 @@ export async function sendText(
 }
 
 /** 押して選ぶ札(絵を横に並べる。LINEの「Flex Message」)。文のすぐ下に、もう1つの吹き出しとして出る */
+/** まとめの札(数字を大きく、項目を少なく。余白を広く取る)。出せないときは、plain の文を送る */
+export interface LineSheet {
+  title: string;
+  /** 横に並べる数字(3つまで) */
+  stats: { value: string; label: string }[];
+  /** 見出しと、その下の行 */
+  groups: { label: string; lines: string[] }[];
+  /** いちばん下に置く、ただ1つのボタン(押すと、ページが開く) */
+  button?: { label: string; url: string };
+  plain: string;
+}
+
 export interface LineCard {
   /** 札が出せない画面(通知など)に出る文 */
   alt: string;
-  tiles: { image: string; label: string; text: string }[];
+  tiles?: { image: string; label: string; text: string }[];
+  /** あるときは、絵の札ではなく、まとめの札を出す(札 → 文の順) */
+  sheet?: LineSheet;
   /** 札を出すときは、下のボタンから外すもの(札と同じ選択肢が、2回出ないように)。押したときに送られる文で指定する */
   hides?: string[];
 }
@@ -131,7 +145,7 @@ function cardMessage(card: LineCard, buttons?: LineButton[]): Record<string, unk
         layout: 'horizontal',
         spacing: 'md',
         paddingAll: '12px',
-        contents: card.tiles.map((t) => ({
+        contents: (card.tiles ?? []).map((t) => ({
           type: 'image',
           url: t.image,
           size: 'full',
@@ -147,11 +161,61 @@ function cardMessage(card: LineCard, buttons?: LineButton[]): Record<string, unk
   return message;
 }
 
+// 札の色は、サイトの色(src/styles/global.css の ink・muted・edge・brand-black)と同じ
+const INK = '#1d1d1f';
+const MUTED = '#6e6e73';
+const EDGE = '#d2d2d7';
+const BRAND_BLACK = '#231816';
+
+function sheetMessage(card: LineCard, buttons?: LineButton[]): Record<string, unknown> {
+  const sheet = card.sheet as LineSheet;
+  const body: Record<string, unknown>[] = [{ type: 'text', text: sheet.title, weight: 'bold', size: 'md', color: INK, wrap: true }];
+  if (sheet.stats.length) {
+    body.push({
+      type: 'box',
+      layout: 'horizontal',
+      margin: 'xl',
+      contents: sheet.stats.slice(0, 3).map((s) => ({
+        type: 'box',
+        layout: 'vertical',
+        flex: 1,
+        contents: [
+          { type: 'text', text: s.value, weight: 'bold', size: 'xxl', color: INK, align: 'center' },
+          { type: 'text', text: s.label, size: 'xs', color: MUTED, align: 'center', wrap: true, margin: 'sm' },
+        ],
+      })),
+    });
+  }
+  for (const g of sheet.groups.filter((x) => x.lines.length)) {
+    body.push({ type: 'separator', margin: 'xl', color: EDGE });
+    body.push({ type: 'text', text: g.label, size: 'xs', color: MUTED, margin: 'xl' });
+    for (const line of g.lines) body.push({ type: 'text', text: line, size: 'sm', color: INK, wrap: true, margin: 'sm' });
+  }
+  const bubble: Record<string, unknown> = { type: 'bubble', body: { type: 'box', layout: 'vertical', paddingAll: '20px', contents: body } };
+  if (sheet.button) {
+    bubble.footer = {
+      type: 'box',
+      layout: 'vertical',
+      paddingAll: '16px',
+      contents: [{ type: 'button', style: 'primary', color: BRAND_BLACK, height: 'sm', action: { type: 'uri', label: [...sheet.button.label].slice(0, 40).join(''), uri: sheet.button.url } }],
+    };
+  }
+  const message: Record<string, unknown> = { type: 'flex', altText: card.alt, contents: bubble };
+  const q = quick(buttons);
+  if (q) message.quickReply = q;
+  return message;
+}
+
 /** 文と札を、LINEに送る形にする。札があるときは、文 → 札の順に2つ。plain なら、札を使わず、文とボタンだけ */
 function build(outs: LineOut[], plain: boolean): Record<string, unknown>[] {
   const messages: Record<string, unknown>[] = [];
   for (const o of outs) {
-    if (o.card && !plain) {
+    if (o.card?.sheet) {
+      // まとめの札: 札 → 文の順。文がなければ、札だけ(ボタンは、最後に出すものにつける)
+      if (plain) messages.push(toMessage([o.card.sheet.plain, o.text].filter(Boolean).join('\n\n'), o.buttons));
+      else if (o.text) messages.push(sheetMessage(o.card), toMessage(o.text, o.buttons));
+      else messages.push(sheetMessage(o.card, o.buttons));
+    } else if (o.card && !plain) {
       messages.push(toMessage(o.text));
       messages.push(cardMessage(o.card, o.buttons));
     } else {

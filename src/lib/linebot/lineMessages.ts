@@ -30,7 +30,19 @@ export interface Outgoing {
   text: string;
   quickReplies?: QuickReply[];
   /** 文の下に、押して選ぶ札(絵)を出す。いまは、相談の終わりの評価だけ */
-  card?: { alt: string; tiles: { image: string; label: string; text: string }[]; hides?: string[] };
+  card?: {
+    alt: string;
+    tiles?: { image: string; label: string; text: string }[];
+    hides?: string[];
+    /** まとめの札(型の手帳・お試しのまとめ)。札 → 文の順に出る */
+    sheet?: {
+      title: string;
+      stats: { value: string; label: string }[];
+      groups: { label: string; lines: string[] }[];
+      button?: { label: string; url: string };
+      plain: string;
+    };
+  };
 }
 
 /** 使うか使わないかを、切りかえるもの */
@@ -218,6 +230,7 @@ export const HOWTO: Outgoing = {
 送ると使える言葉
 「残り」 あと何通使えるかが分かります
 「これまでの型を見る」 受け取った型と、決めた回数が分かります
+「今日の1問」 受け取った型を使う練習を、1日に1問出します(出題は、回数に数えません)
 「注意」 ご利用の前のお願いを、もう一度読めます
 「${ERASE_WORD}」 会話の文を、すぐに消します
 「${STOP_WORD}」 AIの返事を止めます`,
@@ -305,6 +318,10 @@ export const ERROR: Outgoing = {
 /** ボタンを押したときに送られる文。session.ts が、この文を見て決まった返事をする */
 export const COMMANDS = {
   examples: '書き出しの例を2つ見せてください。近いほうを選びます',
+  /** 型の説明が分かりにくいとき、同じ型を、別の言い方で聞き直す(1回の相談につき、最初の1回は回数に数えない) */
+  rephrase: 'いまの型を、別の言い方で説明してください',
+  /** 受け取った型を使う、短い練習(1日に1問。出題は回数に数えない) */
+  practice: '今日の1問',
   otherScene: '新しい相談をしたいです',
   decide: '明日やることを決めたいです',
   done: 'この相談を終えます',
@@ -332,11 +349,19 @@ export const NAV_END: QuickReply = { label: 'この相談を終える', text: CO
 /** 型の手帳を見るボタン */
 export const NAV_BOOK: QuickReply = { label: 'これまでの型を見る', text: COMMANDS.notebook };
 
+/** 今日の1問を始めるボタン */
+export const NAV_PRACTICE: QuickReply = { label: '今日の1問', text: COMMANDS.practice };
+
 /** 聞く(1歩目)のあと */
 export const AFTER_ASK: QuickReply[] = [{ label: 'うまく言えない', text: 'うまく言えません' }, NAV_NEW, NAV_END];
 
 /** 型を渡した(2歩目)のあと。書くのが重いときに、選ぶだけで進める */
-export const AFTER_KATA: QuickReply[] = [{ label: '例を2つ見て、選ぶ', text: COMMANDS.examples }, NAV_NEW, NAV_END];
+export const AFTER_KATA: QuickReply[] = [
+  { label: '例を2つ見て、選ぶ', text: COMMANDS.examples },
+  { label: '別の言い方で聞く', text: COMMANDS.rephrase },
+  NAV_NEW,
+  NAV_END,
+];
 
 /** 見た(3歩目)のあと */
 export const AFTER_REVIEW: QuickReply[] = [{ label: '明日やることを決める', text: COMMANDS.decide }, NAV_NEW, NAV_END];
@@ -452,6 +477,8 @@ const ALIASES: Record<string, string[]> = {
   [COMMANDS.otherScene]: ['新しい相談', '新しい相談をする', '相談を始める', '別の相談', '別の相談をしたい'],
   [COMMANDS.notebook]: ['これまでの型', '型の手帳', '手帳', '記録を見る', 'これまでの記録'],
   [COMMANDS.consult]: ['個別相談', '個別相談したい', '個別相談を希望'],
+  [COMMANDS.practice]: ['今日の一問', '1問', '練習', '練習する', '練習したい'],
+  [COMMANDS.rephrase]: ['別の言い方で', '別の言い方で聞く', '別の言い方'],
 };
 export function resolveAlias(text: string): string {
   const word = normalizeWord(text);
@@ -571,8 +598,32 @@ export const notebookText = (n: Notebook): Outgoing => {
     };
   }
   return {
-    text: [
-      'これまでの記録です。',
+    text: '',
+    card: { alt: 'これまでの記録', sheet: recordSheet('これまでの記録', n) },
+    // 型があれば、そのまま練習に進める(押すのは1回)
+    quickReplies: n.katas.length ? [NAV_PRACTICE, NAV_NEW] : [NAV_NEW],
+  };
+};
+
+/** 記録を1枚にまとめる(型の手帳と、お試しのまとめで、同じ形を使う)。数字3つ・型の名前・いま決めていること、だけを置く */
+const SHEET_KATA_MAX = 6;
+export function recordSheet(title: string, n: Notebook, button?: { label: string; url: string }): NonNullable<NonNullable<Outgoing['card']>['sheet']> {
+  const shown = n.katas.slice(-SHEET_KATA_MAX);
+  const more = n.katas.length - shown.length;
+  return {
+    title,
+    stats: [
+      { value: String(n.katas.length), label: '受け取った型' },
+      { value: String(n.decided), label: '決めたこと' },
+      { value: String(n.did), label: 'やってみた' },
+    ],
+    groups: [
+      { label: '受け取った型', lines: [...shown.map((k) => k.name), ...(more > 0 ? [`ほか${more}つ`] : [])] },
+      { label: 'いま決めていること', lines: n.action ? [n.action] : [] },
+    ],
+    ...(button ? { button } : {}),
+    plain: [
+      `${title}です。`,
       '',
       `【受け取った型】${n.katas.length}つ`,
       ...n.katas.slice(-15).map((k) => `・${k.name}(${k.date})`),
@@ -581,9 +632,31 @@ export const notebookText = (n: Notebook): Outgoing => {
       `【やってみた、と答えた回数】${n.did}回`,
       ...(n.action ? ['', `いま決めていること: ${n.action}`] : []),
     ].join('\n'),
-    quickReplies: [NAV_NEW],
   };
+}
+
+/** お試しが終わったときに、1回だけ出す、まとめの札。下に、個別相談の予約ページを開くボタンを1つだけ置く */
+export const trialRecapCard = (n: Notebook, bookUrl: string): NonNullable<Outgoing['card']> => ({
+  alt: 'お試しのまとめ',
+  sheet: recordSheet('お試しのまとめ', n, { label: '個別相談を予約する', url: bookUrl }),
+});
+
+// ── 今日の1問(2026年12月25日。相談ごとがない日にも、3分で型を使えるように) ──────
+
+/** まだ型を受け取っていない方が、「今日の1問」を押したとき */
+export const PRACTICE_NONE: Outgoing = {
+  text: `今日の1問は、受け取った型を使う、3分ほどの練習です。相談を1つ進めて、型を受け取ると、ここで練習できます。`,
+  quickReplies: [NAV_NEW],
 };
+
+/** その日の1問を、もう出しているとき */
+export const PRACTICE_DONE: Outgoing = {
+  text: `今日の1問は、もう出しています。答えは、そのまま書いて送れます。次の1問は、明日です。`,
+  quickReplies: [NAV_NEW],
+};
+
+/** 回数に数えなかった返事の後ろに、添える1行 */
+export const FREE_NOTE = '\n\n(この1通は、回数に数えていません)';
 
 /** 次の日に、こちらから送る1通(押した方にだけ。1回だけ)。action は、相談者が決めた言葉のまま */
 export const nudge = (action: string): Outgoing => ({

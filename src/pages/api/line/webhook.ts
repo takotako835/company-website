@@ -35,7 +35,10 @@ import {
   rateButtons,
   shareNote,
   type Outgoing,
+  FREE_NOTE,
+  trialRecapCard,
 } from '../../../lib/linebot/lineMessages';
+import { LINKS } from '../../../lib/linebot/persona';
 import { startNudgeTimer } from '../../../lib/linebot/nudge';
 import { detectCrisis, finishTurn, newState, planTurn, quickFor, type SessionState } from '../../../lib/linebot/session';
 import {
@@ -266,8 +269,20 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
   const quota = remaining(user);
   if (quota.state !== 'ok') {
     const code = userCode(userId);
-    const notice = quota.state === 'trial_over' ? trialOver(code, loadState(user)) : quota.state === 'paid_over' ? paidOver(code) : paidUsed(code, quota.until);
-    await sendText(line, target, notice);
+    if (quota.state === 'trial_over') {
+      // お試しの終わり: はじめの1回だけ、まとめの札(受け取った型・決めたこと・やってみた)を先に出す。そのあとに、続け方の文
+      const st = loadState(user);
+      const book = st.recapShown ? null : await loadNotebook(db, userId);
+      if (book && (book.katas.length > 0 || book.decided > 0)) {
+        const card = trialRecapCard({ ...book, action: st.lastAction ?? null }, LINKS.consultBook);
+        const sent = await sendMany(line, target, [{ text: trialOver(code), card }]);
+        if (sent !== 'failed') await saveState(db, userId, { ...st, recapShown: true });
+        return;
+      }
+      await sendText(line, target, trialOver(code, st));
+      return;
+    }
+    await sendText(line, target, quota.state === 'paid_over' ? paidOver(code) : paidUsed(code, quota.until));
     return;
   }
 
@@ -295,7 +310,10 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
     return;
   }
   // 相談の終わりに添える残りは、この1通を数えたあとの数
-  const done = finishTurn(plan.state, reply.text, { leftLine: leftLine({ ...quota, left: quota.left - 1 }) });
+  // 回数に数えない返事(聞き直しの最初の1回・今日の1問の出題)は、残りを減らさない
+  const free = plan.free === true;
+  const leftAfter = quota.left - (free ? 0 : 1);
+  const done = finishTurn(plan.state, reply.text, { leftLine: leftLine({ ...quota, left: leftAfter }) });
   // AIへの指示の文の目印が、返事に混ざっていたら、送らない(指示の文を外に出さない)
   const leaked = /【決まった文|【つづきのメモ|プログラムからの記録/.test(done.message.text);
   if (done.log.route === 'error' || leaked) {
@@ -313,11 +331,11 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
   const endSoon = msLeft < 86400000 && !done.state.endSoonShown && quota.until !== null;
   const untilLabel = quota.until ? `${jpDate(quota.until)}の${new Date(quota.until.getTime() + 9 * 3600000).getUTCHours()}時` : '';
   if (endSoon) done.state.endSoonShown = true;
-  const tail = (step === 4 ? '' : leftNote(quota.left - 1, quota.plan)) + (endSoon ? endSoonNote(untilLabel) : '');
+  const tail = (step === 4 ? '' : free ? FREE_NOTE : leftNote(leftAfter, quota.plan)) + (endSoon ? endSoonNote(untilLabel) : '');
   const sent = await send(line, target, { text: done.message.text + tail, quickReplies: buttons, card: done.message.card });
   if (sent === 'failed') return;
 
-  await countOne(db, user);
+  if (!free) await countOne(db, user);
   await saveState(db, userId, done.state);
   await saveMessage(db, { line_user_id: userId, role: 'user', kind: 'ai', body: text });
   await saveMessage(db, {

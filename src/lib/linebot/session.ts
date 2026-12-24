@@ -64,6 +64,8 @@ import {
   actionCheck,
   afterRating,
   RATE_CARD,
+  PRACTICE_NONE,
+  PRACTICE_DONE,
 } from './lineMessages';
 import { jstDayStart } from './limits';
 import { CONSULT_TEXT, DIAGNOSIS_TEXT, LINKS } from './persona';
@@ -100,6 +102,14 @@ export interface SessionState {
   awaitingComment?: boolean;
   /** 感想をお願いした時刻。FEEDBACK_WAIT_MIN 分を過ぎたら、ふつうの相談として受ける */
   commentAskedAt?: string | null;
+  /** いちばん新しく受け取った型。新しい相談を始めても、消さない(今日の1問に使う) */
+  lastKata?: string | null;
+  /** この相談で、聞き直し(別の言い方・例を2つ)を、もう使ったか。最初の1回は、回数に数えない */
+  redoUsed?: boolean;
+  /** 今日の1問を出した日(日本時間の、その日の始まり)。1日に1問 */
+  practiceDay?: string | null;
+  /** お試しのまとめの札を、もう出したか(1回だけ) */
+  recapShown?: boolean;
 }
 
 export const newState = (): SessionState => ({
@@ -134,7 +144,7 @@ export interface TurnLog {
 
 export type Plan =
   | { kind: 'fixed'; messages: Outgoing[]; state: SessionState; log: TurnLog }
-  | { kind: 'ai'; userContent: string; state: SessionState };
+  | { kind: 'ai'; userContent: string; state: SessionState; /** 回数に数えない返事か(聞き直しの最初の1回・今日の1問の出題) */ free?: boolean };
 
 /** 一度に受け取る文の長さ。これより長いと、しぼって送り直してもらう */
 export const MAX_INPUT_CHARS = 2000;
@@ -220,7 +230,7 @@ export function planTurn(state: SessionState, incoming: Incoming, info: { leftLi
       return fixed(
         [endMessage({ kata: state.kata, action: state.action }, info.leftLine ?? '')],
         { route: 'end', step: state.step, power: state.power, kata: state.kata },
-        { step: 0, maidoSaid: false, feedbackAsked: true },
+        { step: 0, maidoSaid: false, feedbackAsked: true, redoUsed: false },
       );
     case COMMANDS.good:
     case COMMANDS.bad: {
@@ -255,7 +265,24 @@ export function planTurn(state: SessionState, incoming: Incoming, info: { leftLi
         return fixed([actionCheck(state.lastAction)], { route: 'check' }, { checkPending: false, nudgeOptIn: false, maidoSaid: true });
       }
       // 新しい相談: 前の場面・型・決めたことを、メモから外す。「maido!」と、場面を聞く文を、決まった文で返す(AIを呼ばない)
-      return fixed([NEW_SCENE], { route: 'new_scene' }, { step: 0, power: 0, scene: null, kata: null, action: null, maidoSaid: true, feedbackAsked: false });
+      return fixed([NEW_SCENE], { route: 'new_scene' }, { step: 0, power: 0, scene: null, kata: null, action: null, maidoSaid: true, feedbackAsked: false, redoUsed: false });
+    case COMMANDS.rephrase:
+    case COMMANDS.examples:
+      // 聞き直し: 型を渡したあとの、最初の1回は、回数に数えない(分かりにくかったのは、こちらの説明なので)
+      if (state.kata && state.step !== 0 && !state.redoUsed) {
+        return { kind: 'ai', userContent: buildMemo(state) + text, state: { ...state, redoUsed: true }, free: true };
+      }
+      break;
+    case COMMANDS.practice: {
+      // 今日の1問: 受け取った型を使う練習を、AIが1問出す。1日に1問。出題は、回数に数えない(答えへの返事は、数える)
+      const kata = state.lastKata ?? state.kata;
+      if (!kata) return fixed([PRACTICE_NONE], { route: 'command' });
+      const today = jstDayStart();
+      if (state.practiceDay === today) return fixed([PRACTICE_DONE], { route: 'command' });
+      const next: SessionState = { ...state, step: 0, power: 0, scene: null, kata, action: null, maidoSaid: false, feedbackAsked: false, redoUsed: false, practiceDay: today };
+      const ask = `【練習の頼み(プログラムからの記録です。相談者の文ではありません)】\n型「${kata}」を使う練習を、1問だけ出してください。\n【頼みここまで】\n\n`;
+      return { kind: 'ai', userContent: buildMemo(next) + ask + text, state: next, free: true };
+    }
   }
 
   // 4. 長すぎる文
@@ -303,7 +330,10 @@ export function finishTurn(
     next.step = meta.step;
     if (meta.power) next.power = meta.power;
     if (meta.scene) next.scene = meta.scene;
-    if (meta.kata) next.kata = meta.kata;
+    if (meta.kata) {
+      next.kata = meta.kata;
+      next.lastKata = meta.kata;
+    }
     if (meta.action) next.action = meta.action;
   }
 
@@ -330,6 +360,7 @@ export function finishTurn(
     next.step = 0;
     next.maidoSaid = false;
     next.feedbackAsked = false;
+    next.redoUsed = false;
     next.lastAction = next.action;
     next.actionAt = new Date().toISOString();
     next.checkPending = true;
