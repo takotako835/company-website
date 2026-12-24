@@ -252,7 +252,7 @@ export const QUIT_FEES = `講座は1回 ${formatYen(FIRST_SESSION_FEE)}円、1on
 export const planTerms = (consultFee: string): { title: string; body: string }[] => [
   {
     title: '相談料は、受講料に充てます',
-    body: `個別相談のあとにコースへ申し込まれた場合、個別相談でお支払いいただいた料金(通常 ${consultFee})を、受講料から差し引きます。`,
+    body: `個別相談のあとにコースへ申し込まれた場合、個別相談でお支払いいただいた料金(通常 ${consultFee}・税込)を、受講料から差し引きます。`,
   },
   {
     title: '1回目が合わなければ、料金はいただきません',

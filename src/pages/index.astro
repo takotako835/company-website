@@ -175,7 +175,8 @@ const diagButton =
         <ul class="mt-3 grid grid-cols-2 gap-3 md:gap-6">
           {
             [
-              { key: 'personal', href: '#home-doors', label: '個人で通う', sub: '無料の診断へ', down: true },
+              // 2026年12月24日(社外のレビューを受けて): 「個人で通う」は、下の扉を経由せず、診断のページへ直接送る(2つの入口は、同じ大きさのまま)
+              { key: 'personal', href: DIAG_URL, label: '個人で通う', sub: '無料の診断へ', down: false },
               { key: 'company', href: HOUJIN_LP_URL, label: '会社で通う', sub: '法人のページへ', down: false },
             ].map((item) => (
               <li>
