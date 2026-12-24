@@ -275,7 +275,8 @@ const diagButton =
   <SiteMovie home />
 
   <HomeSection tone="white" labelledby="home-scenes-heading" no="01" label="症状">
-    <Fragment slot="title">鏡の前では、仕上がっている。<span class="block">会議室では、こうなる。</span></Fragment>
+    {/* 2026年12月24日: 前は「鏡の前では、仕上がっている。」。体を鍛えている方に絞って読めるので、たとえの言い方に変えた(広告LPは前のまま) */}
+    <Fragment slot="title">ジムでは、やることが決まっている。<span class="block">会議室では、こうなる。</span></Fragment>
     <ul class="border-t border-lp-carbon">
       {scenes.map((scene) => (
         <li class="border-b border-lp-carbon/20 py-5 text-lg leading-[1.6] font-bold">{scene}</li>
@@ -384,6 +385,9 @@ const diagButton =
         </p>
         <p class="mt-4">
           会社や職種が変わっても通用したのは、専門知識ではなく<strong>考え方の型</strong>でした。生まれつきのものではありません。くり返し鍛えたものです。だから、人に渡せます。
+        </p>
+        <p class="mt-4">
+          いまの1対1のコースは、新しく始めたサービスです。前身の「社外メンターサービス」は、32名が受講しました(2026年10月時点)。
         </p>
         <p class="mt-4">
           診断を作ったのも、個別相談とコースを担当するのも、私ひとりです。最初の診断から卒業まで、同じ目で見たいので、同時にお受けする人数を決めています。先生の顔はしません。同じ側から、一緒に考えます。
