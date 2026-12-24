@@ -95,18 +95,85 @@ export async function sendText(
   return (await call(config, 'message/push', { to: target.userId, messages })) ? 'push' : 'failed';
 }
 
-/** いくつかの文を、1回の返信でまとめて送る(5つまで。ボタンは、最後の文につけたものだけが出る) */
+/** 押して選ぶ札(絵を横に並べる。LINEの「Flex Message」)。文のすぐ下に、もう1つの吹き出しとして出る */
+export interface LineCard {
+  /** 札が出せない画面(通知など)に出る文 */
+  alt: string;
+  tiles: { image: string; label: string; text: string }[];
+  /** 札を出すときは、下のボタンから外すもの(札と同じ選択肢が、2回出ないように)。押したときに送られる文で指定する */
+  hides?: string[];
+}
+
+export interface LineOut {
+  text: string;
+  buttons?: LineButton[];
+  card?: LineCard;
+}
+
+function quick(buttons?: LineButton[]): Record<string, unknown> | null {
+  const probe = toMessage('x', buttons);
+  return (probe.quickReply as Record<string, unknown> | undefined) ?? null;
+}
+
+function cardMessage(card: LineCard, buttons?: LineButton[]): Record<string, unknown> {
+  const rest = (buttons ?? []).filter((b) => !(card.hides ?? []).includes(b.text));
+  const message: Record<string, unknown> = {
+    type: 'flex',
+    altText: card.alt,
+    contents: {
+      type: 'bubble',
+      body: {
+        type: 'box',
+        layout: 'horizontal',
+        spacing: 'md',
+        paddingAll: '12px',
+        contents: card.tiles.map((t) => ({
+          type: 'image',
+          url: t.image,
+          size: 'full',
+          aspectRatio: '1:1',
+          aspectMode: 'cover',
+          action: { type: 'message', label: [...t.label].slice(0, 20).join(''), text: t.text },
+        })),
+      },
+    },
+  };
+  const q = quick(rest);
+  if (q) message.quickReply = q;
+  return message;
+}
+
+/** 文と札を、LINEに送る形にする。札があるときは、文 → 札の順に2つ。plain なら、札を使わず、文とボタンだけ */
+function build(outs: LineOut[], plain: boolean): Record<string, unknown>[] {
+  const messages: Record<string, unknown>[] = [];
+  for (const o of outs) {
+    if (o.card && !plain) {
+      messages.push(toMessage(o.text));
+      messages.push(cardMessage(o.card, o.buttons));
+    } else {
+      messages.push(toMessage(o.text, o.buttons));
+    }
+  }
+  return messages.slice(0, 5);
+}
+
+/**
+ * いくつかの文を、1回の返信でまとめて送る(5つまで。ボタンは、最後の文につけたものだけが出る)。
+ * 札が入っていて送れなかったときは、札を使わない形(文とボタン)で送り直す
+ */
 export async function sendMany(
   config: LineConfig,
   target: { replyToken?: string; userId: string },
-  outs: { text: string; buttons?: LineButton[] }[],
+  outs: LineOut[],
 ): Promise<'reply' | 'push' | 'failed'> {
-  const messages = outs.slice(0, 5).map((o) => toMessage(o.text, o.buttons));
-  if (!messages.length) return 'failed';
-  if (target.replyToken && (await call(config, 'message/reply', { replyToken: target.replyToken, messages }))) {
-    return 'reply';
+  const hasCard = outs.some((o) => o.card);
+  for (const plain of hasCard ? [false, true] : [true]) {
+    const messages = build(outs, plain);
+    if (!messages.length) return 'failed';
+    if (target.replyToken && (await call(config, 'message/reply', { replyToken: target.replyToken, messages }))) return 'reply';
+    if (await call(config, 'message/push', { to: target.userId, messages })) return 'push';
   }
-  return (await call(config, 'message/push', { to: target.userId, messages })) ? 'push' : 'failed';
+  return 'failed';
 }
 
 /** 「考えています」の動く印を出す(1対1のトークだけ。5〜60秒) */

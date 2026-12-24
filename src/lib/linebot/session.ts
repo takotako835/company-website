@@ -62,6 +62,7 @@ import {
   FEEDBACK_WRITTEN,
   ratedThanks,
   actionCheck,
+  RATE_CARD,
   NAV_BOOK,
   NAV_NEW,
 } from './lineMessages';
@@ -334,7 +335,7 @@ export function finishTurn(
   }
 
   return {
-    message: quickReplies.length ? { text, quickReplies } : { text },
+    message: { text, ...(quickReplies.length ? { quickReplies } : {}), ...(meta?.step === 4 ? { card: RATE_CARD } : {}) },
     state: next,
     log: { route: 'ai', step: meta?.step, power: meta?.power, kata: meta?.kata ?? null, issues },
   };

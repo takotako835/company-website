@@ -79,11 +79,11 @@ function inOrder(userId: string, job: () => Promise<void>): void {
 type Target = { replyToken?: string; userId: string };
 
 const send = (line: LineConfig, target: Target, out: Outgoing): Promise<'reply' | 'push' | 'failed'> =>
-  sendText(line, target, out.text, out.quickReplies);
+  out.card ? sendMany(line, target, [{ text: out.text, buttons: out.quickReplies, card: out.card }]) : sendText(line, target, out.text, out.quickReplies);
 
 /** いくつかの文を、1回の返信で続けて送る(2通目からが「こちらから送る」形にならないように) */
 const sendAll = (line: LineConfig, target: Target, outs: Outgoing[]): Promise<'reply' | 'push' | 'failed'> =>
-  sendMany(line, target, outs.map((o) => ({ text: o.text, buttons: o.quickReplies })));
+  sendMany(line, target, outs.map((o) => ({ text: o.text, buttons: o.quickReplies, card: o.card })));
 
 /** いまの版の文に、同意しているか */
 const consented = (user: BotUser): boolean => Boolean(user.consent_at) && user.consent_ver === TERMS_VERSION;
@@ -313,7 +313,7 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
   const untilLabel = quota.until ? `${jpDate(quota.until)}の${new Date(quota.until.getTime() + 9 * 3600000).getUTCHours()}時` : '';
   if (endSoon) done.state.endSoonShown = true;
   const tail = (step === 4 ? '' : leftNote(quota.left - 1, quota.plan)) + (endSoon ? endSoonNote(untilLabel) : '');
-  const sent = await sendText(line, target, done.message.text + tail, buttons);
+  const sent = await send(line, target, { text: done.message.text + tail, quickReplies: buttons, card: done.message.card });
   if (sent === 'failed') return;
 
   await countOne(db, user);

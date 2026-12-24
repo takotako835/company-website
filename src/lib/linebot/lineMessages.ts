@@ -27,6 +27,8 @@ export interface QuickReply {
 export interface Outgoing {
   text: string;
   quickReplies?: QuickReply[];
+  /** 文の下に、押して選ぶ札(絵)を出す。いまは、相談の終わりの評価だけ */
+  card?: { alt: string; tiles: { image: string; label: string; text: string }[]; hides?: string[] };
 }
 
 /** 使うか使わないかを、切りかえるもの */
@@ -379,7 +381,7 @@ export const FEEDBACK_BONUS = 3;
 export const FEEDBACK_WAIT_MIN = 30;
 
 /** 相談の終わりに添える、評価のお願い */
-export const RATE_ASK = `最後に1つだけ。今回の相談は、役に立ちましたか。下のボタンを1回押すだけです。
+export const RATE_ASK = `最後に1つだけ。今回の相談は、役に立ちましたか。下の絵を1回押すだけです。
 いただいた評価は、代表の玉岡が、1つずつ読みます。`;
 
 /** 終わりの評価のボタン */
@@ -387,6 +389,21 @@ export const RATE_BUTTONS: QuickReply[] = [
   { label: '役に立った', text: COMMANDS.good },
   { label: 'いまひとつ', text: COMMANDS.bad },
 ];
+
+/**
+ * 終わりの評価を、絵の札で選べるようにする(2026年12月24日 夜 代表の指示)。◎=役に立った、△=いまひとつ。
+ * 絵は public/linebot/rate-*.png(作るのは scripts/linebot/ratecard.py)。絵を変えたら、?v= の数字を上げる。
+ * 札が出せないときは、line.ts が、下のボタン(RATE_BUTTONS)で送り直す
+ */
+const RATE_IMG = 'https://www.ywc-maido-okini.com/linebot';
+export const RATE_CARD: NonNullable<Outgoing['card']> = {
+  alt: '今回の相談は、役に立ちましたか。',
+  tiles: [
+    { image: `${RATE_IMG}/rate-good.png?v=1`, label: '役に立った', text: COMMANDS.good },
+    { image: `${RATE_IMG}/rate-bad.png?v=1`, label: 'いまひとつ', text: COMMANDS.bad },
+  ],
+  hides: [COMMANDS.good, COMMANDS.bad],
+};
 
 /** 評価を押してくれたとき。「おおきに!」と返し、感想(自由に書く欄)をお願いする */
 export const ratedThanks = (rating: 'good' | 'bad'): Outgoing => ({
@@ -451,6 +468,7 @@ export const endMessage = (recap: { kata?: string | null; action?: string | null
     RATE_ASK,
   ].join('\n'),
   quickReplies: [...RATE_BUTTONS, NAV_NEW],
+  card: RATE_CARD,
 });
 
 // ── 返事ごとの評価(2026年12月24日 代表が決定: やりとりごとの満足度を取り、サービスの改善に使う) ──
