@@ -111,6 +111,14 @@ const FINISH = [
   { head: '試した結果を、一言送る', body: 'うまくいかなかったときも、そのまま送ってください。次の一歩を一緒に決めます。' },
 ];
 
+// 相談の途中で「相談を終える」を押したときの動き(session.ts の COMMANDS.done と同じ)
+const END_MID = [
+  'その時点で、相談を区切ります。そこまでに使った型と、決めたこと(あるとき)が届きます。',
+  '押しても、回数には数えません。',
+  '受け取った型は、「これまでの型」に残ります。',
+  '次に送る文からは、新しい相談として始まります。',
+];
+
 const TOOLS = [
   { head: 'これまでの型', body: '受け取った型と、決めた回数・やってみた回数を、1枚のカードで確認できます。', where: '下のメニューの「これまでの型」を押す' },
   { head: COMMANDS.practice, body: '受け取った型を使う練習問題が、1問届きます。3分ほどでできます。1日に1問です。', where: `「これまでの型」のカードの下のボタンを押す。または「${COMMANDS.practice}」と送る` },
@@ -180,7 +188,7 @@ const HELP = [
   { when: '「本日は、お受けできる数に届きました」と表示された', todo: 'ご利用が集中した日は、その日の受け付けを止めることがあります。明日、もう一度送ってください。' },
   { when: '別の相談をしたい', todo: '下のメニューの「相談を始める」を押すと、新しい相談が始まります。' },
   { when: '会話を消したい', todo: `「${ERASE_WORD}」と送ると、会話の文を、当社の記録からすぐに消します。回数などの数字は残ります。` },
-  { when: '利用をやめたい', todo: `「${STOP_WORD}」と送ると、AIの返事が止まります。` },
+  { when: '利用をやめたい', todo: `「${STOP_WORD}」と送ると、AIの返事が止まります。もう一度使うときは、「${CONSENT_WORD}」と送ってください。止めているあいだも、お試しの期間(${TRIAL_DAYS}日間)は進みます。使った回数は、そのまま残ります。止めても、会話の記録は消えません(会話の文は、${KEEP_DAYS}日で消えます)。すぐに消したいときは、「${ERASE_WORD}」と送ってください。` },
   { when: '受け取った型を、仕事や研修で使いたい', todo: 'ご自身の仕事や学びに使うこと、職場で同僚に伝えること、社内の無償の研修や勉強会で使うことは、かまいません。対価を得る目的で、ほかの人に提供すること(販売する、有料の講座や教材に使うなど)は、お控えください。使いたいときは、事前に当社へご相談ください。' },
   { when: 'AIの返事がおかしいと感じた', todo: 'AIは、まちがえることがあります。考えるための参考としてお使いください。大事なことは、ご自身で確かめてください。' },
   { when: 'つらい気持ちや、体の不調がある', todo: 'このサービスでは、お受けできません。身近な方や、医療機関・公的な窓口にご相談ください。' },
@@ -396,6 +404,9 @@ const note = 'text-xs leading-relaxed text-lp-muted';
         <p class="mt-5 rounded-md bg-lp-chalk p-4 text-base/[1.8]">
           <span class="font-bold">ヒント</span> 何を送ればよいか思いつかないときは、返事の下のボタンから近いものを選ぶだけでも始められます。
         </p>
+        <p class="mt-3 rounded-md bg-lp-chalk p-4 text-base/[1.8]">
+          <span class="font-bold">ヒント</span> 型を受け取ったあと、書き出しが思いつかないときは、返事の下の「例を2つ見て、選ぶ」を押してください。書き出しの例が2つ届きます。近いほうを選ぶだけで、先へ進めます。
+        </p>
 
         <h3 class="mt-10 text-lg font-bold">やりとりの例</h3>
         <div class="mt-4 space-y-3" role="group" aria-label="会話の例">
@@ -434,7 +445,13 @@ const note = 'text-xs leading-relaxed text-lp-muted';
             </li>
           ))}
         </ol>
-        <p class="mt-5 text-base/[1.8]">途中で終えたいときは、下のメニューの「相談を終える」を押してください。</p>
+        <h3 class="mt-10 text-lg font-bold">途中で終えたいとき</h3>
+        <p class="mt-2 text-base/[1.8]">下のメニューの「相談を終える」を押してください。押すと、次のようになります。</p>
+        <ul class="mt-3 space-y-2">
+          {END_MID.map((s) => (
+            <li class="flex gap-3 text-base/[1.7]"><span class="mt-[0.7em] h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span>{s}</li>
+          ))}
+        </ul>
       </section>
 
       <section id="keep" aria-labelledby="keep-h" class={sec}>
