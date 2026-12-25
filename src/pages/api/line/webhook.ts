@@ -209,7 +209,7 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
     } else if (user.consent_ver && user.consent_ver !== TERMS_VERSION) {
       // お願いの文が新しくなった: ひとこと添えて、全文をもう一度
       await sendAll(line, target, [TERMS_UPDATED, TERMS_SHORT]);
-    } else if (isText && word === normalizeWord('注意')) {
+    } else if (isText && [COMMANDS.notice, '注意'].map(normalizeWord).includes(word)) {
       await send(line, target, TERMS);
     } else if (Date.now() - new Date(user.created_at).getTime() > 60000) {
       // 2回目よりあと: 長い文をくり返さず、短く案内する

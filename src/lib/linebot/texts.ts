@@ -31,7 +31,7 @@ const payReady = (): boolean => Boolean(process.env.LINE_BOT_PAY_URL?.trim());
 function payBlock(code: string): string[] {
   const base = process.env.LINE_BOT_PAY_URL?.trim();
   if (!base) {
-    return ['続けて使える形は、いま準備をしています。ご希望の方は、こちらの公式LINEからお知らせください(用件と番号が、入力欄に入ります)。準備ができたら、ご案内します。', contactUrl(code)];
+    return ['続けて使える有料のプランは、いま準備をしています。ご希望の方は、下のリンクから、公式LINEでお知らせください(開くと、用件と番号が入力された状態になります)。準備ができたら、ご案内します。', contactUrl(code)];
   }
   const url = `${base}${base.includes('?') ? '&' : '?'}client_reference_id=${encodeURIComponent(code)}`;
   return ['お支払いは、こちらからできます。', url, 'お支払いを代表が確かめてから、使えるようにします。使えるようになったら、このトークでお知らせします。'];
@@ -64,7 +64,7 @@ export const paidUsed = (code: string, until: Date | null): string =>
   [
     `${PAID_LIMIT}通を、使い切りました。${until ? `いまの期間は、${jpDate(until)}までです。` : ''}`,
     '',
-    'もう少し使いたい方は、こちらの公式LINEからご連絡ください。代表の玉岡が、個別にお返事します(用件と番号が、入力欄に入ります)。',
+    'もう少し使いたい方は、下のリンクから、公式LINEでご連絡ください。代表の玉岡が、個別にお返事します(開くと、用件と番号が入力された状態になります)。',
     contactUrl(code),
     '',
     CONSULT_GUIDE,
