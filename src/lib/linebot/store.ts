@@ -177,7 +177,8 @@ export async function purgeOld(config: AnalyticsConfig, now: Date = new Date()):
   if (now.getTime() - lastPurge < 3600000) return;
   lastPurge = now.getTime();
   const cutoff = enc(keepCutoff(now));
-  await sbFetch(config, `line_bot_messages?ts=lt.${cutoff}&body=neq.`, {
+  // 紹介してよい、と本人が選んだ感想(route=voice)は、日数を過ぎても残す。本人が取り消すか、「記録を消す」と送ると消える
+  await sbFetch(config, `line_bot_messages?ts=lt.${cutoff}&body=neq.&or=(route.is.null,route.neq.voice)`, {
     method: 'PATCH',
     body: { body: '' },
     headers: { Prefer: 'return=minimal' },
@@ -255,6 +256,33 @@ export async function cancelHandoff(config: AnalyticsConfig, userId: string): Pr
   const result = await sbFetch(config, `line_bot_messages?line_user_id=eq.${enc(userId)}&route=eq.handoff`, {
     method: 'PATCH',
     body: { body: '', route: 'handoff_off' },
+    headers: { Prefer: 'return=minimal' },
+  });
+  return result.ok;
+}
+
+/** いちばん新しい、相談の終わりの感想(文が残っているもの) */
+export async function latestComment(config: AnalyticsConfig, userId: string): Promise<{ reason: string; rating: 'good' | 'bad' } | null> {
+  const result = await sbFetch(config, `line_bot_feedback?select=reason,rating&line_user_id=eq.${enc(userId)}&scope=eq.session&reason=not.is.null&order=ts.desc,id.desc&limit=1`);
+  const row = result.ok ? (result.rows[0] as { reason?: string | null; rating?: 'good' | 'bad' } | undefined) : undefined;
+  return row?.reason ? { reason: row.reason, rating: row.rating === 'bad' ? 'bad' : 'good' } : null;
+}
+
+/**
+ * 紹介してよい、と本人が選んだ感想を残す(会話の文とは別の印 route=voice。残す日数を過ぎても消さない)。
+ * 同じ文を2回押しても、1つだけ残す
+ */
+export async function saveVoice(config: AnalyticsConfig, userId: string, comment: { reason: string; rating: 'good' | 'bad' }): Promise<boolean> {
+  const had = await sbFetch(config, `line_bot_messages?select=body&line_user_id=eq.${enc(userId)}&route=eq.voice`);
+  if (had.ok && (had.rows as { body?: string }[]).some((row) => row.body === comment.reason)) return true;
+  return saveMessage(config, { line_user_id: userId, role: 'user', kind: 'system', body: comment.reason, route: 'voice' });
+}
+
+/** 感想の紹介を、取り消す(文を消す。印は、取り消した、に変える) */
+export async function cancelVoices(config: AnalyticsConfig, userId: string): Promise<boolean> {
+  const result = await sbFetch(config, `line_bot_messages?line_user_id=eq.${enc(userId)}&route=eq.voice`, {
+    method: 'PATCH',
+    body: { body: '', route: 'voice_off' },
     headers: { Prefer: 'return=minimal' },
   });
   return result.ok;

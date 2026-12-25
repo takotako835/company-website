@@ -58,6 +58,9 @@ import {
   endMessage,
   consultGuide,
   HANDOFF_OFF,
+  VOICE_OK,
+  VOICE_NO,
+  VOICE_OFF,
   nothingToEnd,
   FEEDBACK_WAIT_MIN,
   FEEDBACK_WRITTEN,
@@ -146,7 +149,7 @@ export type Incoming = { type: 'text'; text: string } | { type: 'other' };
 
 /** 記録に残すもの。利用者の文そのものは、入れていない */
 export interface TurnLog {
-  route: 'ai' | 'starter' | 'end' | 'new_scene' | 'check' | 'consult' | 'handoff' | 'handoff_off' | 'crisis' | 'non_text' | 'too_long' | 'command' | 'feedback_good' | 'feedback_bad' | 'feedback_reason' | 'error';
+  route: 'ai' | 'starter' | 'end' | 'new_scene' | 'check' | 'consult' | 'handoff' | 'handoff_off' | 'voice_ok' | 'voice_off' | 'crisis' | 'non_text' | 'too_long' | 'command' | 'feedback_good' | 'feedback_bad' | 'feedback_reason' | 'error';
   step?: Step;
   power?: ReplyMeta['power'];
   kata?: string | null;
@@ -236,7 +239,7 @@ export function planTurn(state: SessionState, incoming: Incoming, info: { leftLi
     if (text === COMMANDS.skipReason) return fixed([{ text: '分かりました。次の相談は、下のボタンか、そのまま場面を書いてください。', quickReplies: afterRating(canNudge) }], { route: 'command' }, cleared);
     if (fresh && !isCommand) {
       // お礼の通数は、ここでは足さない。代表が内容を確かめたあと、管理画面から足す
-      return fixed([{ ...FEEDBACK_WRITTEN, quickReplies: afterRating(canNudge) }], { route: 'feedback_reason', reason: [...text].slice(0, 400).join(''), comment: true }, cleared);
+      return fixed([{ ...FEEDBACK_WRITTEN, quickReplies: [...(FEEDBACK_WRITTEN.quickReplies ?? []).slice(0, 2), ...afterRating(canNudge, false)] }], { route: 'feedback_reason', reason: [...text].slice(0, 400).join(''), comment: true }, cleared);
     }
     state = { ...state, ...cleared };
   }
@@ -293,6 +296,13 @@ export function planTurn(state: SessionState, incoming: Incoming, info: { leftLi
       return fixed([], { route: 'handoff' }, { consultShown: true });
     case COMMANDS.handoffOff:
       return fixed([HANDOFF_OFF], { route: 'handoff_off' });
+    case COMMANDS.voiceOk:
+      // 感想の文は、受け口(webhook.ts)が記録から引く。残っていなければ、受け口が別の文を返す
+      return fixed([VOICE_OK], { route: 'voice_ok' });
+    case COMMANDS.voiceNo:
+      return fixed([VOICE_NO], { route: 'command' });
+    case COMMANDS.voiceOff:
+      return fixed([VOICE_OFF], { route: 'voice_off' });
     case COMMANDS.otherScene:
       // 前回決めたことがあり、日が変わっているときは、先に1回だけ「やってみましたか」と聞く
       if (state.checkPending && state.lastAction && state.actionAt && state.actionAt < jstDayStart()) {

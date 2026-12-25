@@ -166,6 +166,7 @@ const reviewAll = reviewQueue(buildConsultations(messages, feedback));
 const review = reviewAll.slice(0, 20);
 
 // 個別相談への引き継ぎ(本人が「内容を渡して、予約する」を押した分だけ)。予約のフォームに書かれた番号と、ここの番号を見比べる
+const voices = config && ready ? await rows<{ line_user_id: string; ts: string; body: string }>(config, 'line_bot_messages?select=line_user_id,ts,body&route=eq.voice&body=neq.&order=ts.desc&limit=100') : [];
 const handoffs = config && ready ? await rows<{ line_user_id: string; ts: string; body: string }>(config, 'line_bot_messages?select=line_user_id,ts,body&route=eq.handoff&order=ts.desc&limit=50') : [];
 
 // 次の日の声かけを、送る相手の数
@@ -537,6 +538,33 @@ const td = 'px-3 py-3 border-t border-edge align-top';
               </div>
             )}
           </section>
+
+          {!picked && (
+            <section aria-labelledby="voice-h" class="mt-8 rounded-lg border border-edge bg-white p-5">
+              <h2 id="voice-h" class="text-lg font-bold">紹介してよい感想({voices.length}件)</h2>
+              <p class="mt-1 text-xs text-muted">
+                相談の終わりの感想のうち、本人が「紹介してよい」を押したものです。載せるときの約束: 名前は出さず、「LINEのAI相談を使った方」とだけ書く。個人や会社が分かる言葉は外す。短くするときは、意味を変えない。言っていないことは足さない。本人が「紹介をやめる」または「記録を消す」と送ると、ここから消えます。消えた感想を、すでに載せていたら、外してください。
+              </p>
+              {voices.length === 0 ? (
+                <p class="mt-3 text-sm text-muted">いまは、ありません。</p>
+              ) : (
+                <ul class="mt-3 divide-y divide-edge border-t border-edge">
+                  {voices.map((v) => (
+                    <li class="py-3 text-sm">
+                      <p>
+                        <span class="font-bold">番号 {short(v.line_user_id)}</span>
+                        <span class="ml-2 text-xs text-muted">{when(v.ts)}</span>
+                      </p>
+                      <p class="mt-1 whitespace-pre-line">{v.body}</p>
+                      <p class="mt-1 text-xs">
+                        <a href={`/admin/linebot/?u=${encodeURIComponent(v.line_user_id)}#talk-h`} class="underline underline-offset-4">この方の会話と評価を見る</a>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
 
           {!picked && (
             <section aria-labelledby="handoff-h" class="mt-8 rounded-lg border border-edge bg-white p-5">

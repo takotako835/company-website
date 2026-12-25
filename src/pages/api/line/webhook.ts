@@ -11,6 +11,7 @@ import {
   TERMS_SHORT,
   handoffDone,
   handoffLines,
+  VOICE_NONE,
   CONSENT_REMIND,
   ERASED,
   ERASE_WORD,
@@ -47,6 +48,9 @@ import { detectCrisis, finishTurn, newState, planTurn, quickFor, type SessionSta
 import {
   addFeedbackReason,
   cancelHandoff,
+  cancelVoices,
+  latestComment,
+  saveVoice,
   countOne,
   eraseUser,
   findReply,
@@ -269,6 +273,18 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
     }
     if (log.route === 'handoff_off') {
       await cancelHandoff(db, userId);
+      await sendAll(line, target, outs);
+      return;
+    }
+    if (log.route === 'voice_ok') {
+      // 感想の紹介: 本人が押したときだけ。いちばん新しい感想の文を、紹介してよいものとして残す
+      const comment = await latestComment(db, userId);
+      const kept = comment ? await saveVoice(db, userId, comment) : false;
+      await sendAll(line, target, kept ? outs : [VOICE_NONE]);
+      return;
+    }
+    if (log.route === 'voice_off') {
+      await cancelVoices(db, userId);
       await sendAll(line, target, outs);
       return;
     }

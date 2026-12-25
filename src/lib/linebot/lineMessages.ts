@@ -388,6 +388,10 @@ export const COMMANDS = {
   /** 個別相談の前に、このトークの相談の内容を、代表に渡す(本人が選んだときだけ) */
   handoff: '相談の内容を、代表に渡します',
   handoffOff: '引き継ぎをやめます',
+  /** 相談の終わりの感想を、名前を出さずに、HPや資料で紹介してよいか(本人が選んだときだけ。2026年12月25日) */
+  voiceOk: '感想を紹介してかまいません',
+  voiceNo: '感想は紹介しないでください',
+  voiceOff: '感想の紹介をやめます',
   nudgeOn: '明日、声をかけてください',
   /** これまでに受け取った型と、決めた回数を見る(型の手帳) */
   notebook: 'これまでの型を見る',
@@ -550,11 +554,50 @@ export const ratedThanks = (rating: 'good' | 'bad', canNudge = false): Outgoing 
   quickReplies: [{ label: '書かずに終える', text: COMMANDS.skipReason }, ...afterRating(canNudge, false)],
 });
 
-/** 感想を書いてくれたとき */
+/**
+ * 感想を書いてくれたとき。続けて、感想を外に出してよいかを聞く(2026年12月25日 代表の指示: 使った方の声を、同意をもらって集める)。
+ * 同意は、感想1つごと。選ばなければ、紹介しない。お礼の通数とは、切り離す(同意を、通数で買わない)
+ */
+export const VOICE_WORD = '紹介をやめる';
 export const FEEDBACK_WRITTEN: Outgoing = {
   text: `おおきに!
-感想を受け取りました。代表の玉岡が読みます。内容を確かめたうえで、お礼の${FEEDBACK_BONUS}通をお送りするときは、このトークでお知らせします。`,
+感想を受け取りました。代表の玉岡が読みます。内容を確かめたうえで、お礼の${FEEDBACK_BONUS}通をお送りするときは、このトークでお知らせします。
+
+もう1つ、お願いです。いまの感想を、当社のホームページや資料で紹介してもよいでしょうか。
+
+・お名前は出しません。「LINEのAI相談を使った方」とだけ書きます。
+・個人や会社が分かる言葉は、外します。長いときは、意味を変えずに短くします。
+・紹介してよい感想は、${KEEP_DAYS}日を過ぎても残します。
+・あとから「${VOICE_WORD}」と送ると、取り消せます。
+
+どちらを選んでも、お礼の通数には関係ありません。選ばなければ、紹介しません。`,
+  quickReplies: [
+    { label: '紹介してよい', text: COMMANDS.voiceOk },
+    { label: '紹介しない', text: COMMANDS.voiceNo },
+    NAV_NEW,
+  ],
+};
+
+/** 感想の紹介に、同意してくれたとき */
+export const VOICE_OK: Outgoing = {
+  text: `おおきに!
+感想の紹介に、同意をいただきました。載せる前に、代表の玉岡が読みます。載せないこともあります。
+
+取り消したいときは、いつでも「${VOICE_WORD}」と送ってください。`,
   quickReplies: [NAV_NEW, NAV_BOOK],
+};
+export const VOICE_NO: Outgoing = {
+  text: '分かりました。感想は、紹介しません。代表が読むだけにします。',
+  quickReplies: [NAV_NEW, NAV_BOOK],
+};
+/** 同意のボタンが押されたが、感想の文が残っていないとき(消したあと・日数が過ぎたあと) */
+export const VOICE_NONE: Outgoing = {
+  text: '紹介できる感想が、当社の記録に残っていませんでした。次に感想を書いていただいたときに、あらためてお聞きします。',
+  quickReplies: [NAV_NEW],
+};
+export const VOICE_OFF: Outgoing = {
+  text: '感想の紹介を、取り消しました。これまでに同意いただいた感想は、当社の記録から消し、これからの紹介に使いません。すでに載せているものがあれば、外します。',
+  quickReplies: [NAV_NEW],
 };
 
 /** 代表が感想を読んで、お礼の通数を足したときに、送る文(管理画面から。こちらから送る1通) */
@@ -573,6 +616,9 @@ const ALIASES: Record<string, string[]> = {
   [COMMANDS.consult]: ['個別相談', '個別相談したい', '個別相談を希望'],
   [COMMANDS.handoff]: ['相談の内容を代表に渡す', '内容を渡す', '引き継ぐ'],
   [COMMANDS.handoffOff]: ['引き継ぎをやめる', '引継ぎをやめる', '引き継ぎをやめたい'],
+  [COMMANDS.voiceOk]: ['紹介してよい', '紹介してもよい', '紹介していい'],
+  [COMMANDS.voiceNo]: ['紹介しない', '紹介しないで'],
+  [COMMANDS.voiceOff]: ['紹介をやめる', '感想の紹介をやめる', '紹介をやめたい', '紹介を取り消す'],
   [COMMANDS.practice]: ['今日の一問', '1問', '練習', '練習する', '練習したい'],
   [COMMANDS.rephrase]: ['別の言い方で', '別の言い方で聞く', '別の言い方'],
 };
