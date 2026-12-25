@@ -4,7 +4,7 @@ import BrandMark from '../../components/ui/BrandMark.astro';
 import ServiceName from '../../components/ui/ServiceName.astro';
 import LpFooter from '../../components/lp/LpFooter.astro';
 import { FREE_LIMIT, KEEP_DAYS, TRIAL_DAYS } from '../../lib/linebot/limits';
-import { COMMANDS, CONSENT_WORD, ERASE_WORD, FEEDBACK_BONUS, STOP_WORD, TERMS_ITEMS } from '../../lib/linebot/lineMessages';
+import { COMMANDS, CONSENT_WORD, ERASE_WORD, FEEDBACK_BONUS, STOP_WORD, TERMS_ITEMS, VOICE_WORD } from '../../lib/linebot/lineMessages';
 import { LINKS } from '../../lib/linebot/persona';
 
 // LINEのAI相談の、サービス説明書(利用する方向け)。2026年12月25日 作成
@@ -18,7 +18,7 @@ import { LINKS } from '../../lib/linebot/persona';
 //   6. 困ったときは、「起きていること → すること」で引ける
 // 日数・通数・言葉は、プログラムと同じ場所から読み込む(ここに数字を直に書かない)。
 // 同じ中身のPDF: scripts/service-deck/linebot_manual.py → public/linebot/guide.pdf(変えたら、両方を直す)
-const UPDATED = '2026年12月25日';
+const UPDATED = '2026年12月26日';
 
 const TOC = [
   { id: 'about', label: 'どんなサービスか' },
@@ -29,6 +29,7 @@ const TOC = [
   { id: 'count', label: '回数の数え方' },
   { id: 'rules', label: '書かないでほしいこと' },
   { id: 'help', label: '困ったときは' },
+  { id: 'after', label: 'お試しが終わったら' },
   { id: 'consult', label: '人に相談したいときは' },
   { id: 'terms', label: '同意事項と免責事項(全文)' },
 ];
@@ -66,7 +67,23 @@ const START = [
 const DOES = ['困った場面を、1つに絞る', 'その場面に合う型を、1つだけ渡す', '書いた文の良いところと直すところを、1つずつ伝える', '明日やることを1つ、一緒に決める'];
 const DOES_NOT = ['資料やメールの文を、丸ごと代わりに書く', '医療・法律・税務・労務の判断', '画像・スタンプ・音声の読み取り(文字だけに対応しています)'];
 
+// どんな場面に、どんな型か(2026年12月26日。誰の・どんな悩みに向けたものかが、はじめに伝わるように)。
+// 場面は、はじめのボタン(lineMessages.ts の STARTERS)と、AIへの指示(persona.ts)の「よくある場面」から。型の名前は persona.ts と同じ
+const SCENES = [
+  { scene: '丁寧に説明したのに、「で、結論は?」と言われる', kata: '結論・理由・確認' },
+  { scene: '頑張って作ったのに、「そうじゃないんだよな」と言われる', kata: '合格ラインの3点セット' },
+  { scene: '「みんな困っています」と伝えたら、「それ、何件?」と聞かれる', kata: '数える・分ける・分けて話す' },
+  { scene: '一日中忙しいのに、いちばん大事な仕事が進まない', kata: '並べる・絞る・合意する' },
+  { scene: '対策を打ったのに、同じことがまた起きる', kata: 'さかのぼる・絞る・仕組みにする' },
+];
+
 // ChatGPT などとの違い。相手を下げずに、使い分けとして書く(docs/content/line-bot.md §1a-15)
+// 2026年12月26日 見直し: 「代わりに作らない」だけでは、指示すればほかのAIにもできる。ちがいの中心は、型・進め方・代表が読んで直すこと(§1a-21)
+const UNIQUE = [
+  { head: '代表が講座とコラムで伝えている型が、はじめから入っています', body: '指示の文を考えなくても、場面を送るだけで、その場面に合う型が1つ届きます。' },
+  { head: '進め方が、決まっています', body: '型を受け取る、書いて見てもらう、明日やることを1つ決める。何も指定しなくても、この順で進みます。' },
+  { head: '代表が読んで、直し続けます', body: '評価と感想は、代表の玉岡が1つずつ読み、AIへの指示と材料を直します。読むのは、サービスを直すためです。お名前は、取得しません。' },
+];
 const DIFF = [
   { k: '役', other: '頼んだものを、代わりに作る', ours: 'ご自身で書けるように、練習に付き合う' },
   { k: '返ってくるもの', other: '完成した文や、たくさんの案', ours: '型を1つと、次の1ステップ' },
@@ -137,6 +154,25 @@ const DONT = [
   { head: '個人の情報', body: '氏名・住所・電話番号・メールアドレス・健康のこと・人事の評価など。ご自身のものも、ほかの方のものも書かないでください。' },
   { head: '会社の機密', body: '会社名や取引先の名前、公表前の数字など。社内の資料やメールの文をそのまま貼ることも含みます。' },
   { head: 'ほかの人が書いた文章', body: '本・記事・有料の教材などを、そのまま貼らないでください。' },
+];
+
+// 書いてしまったときのために、当社の側でしていること(mask.ts・persona.ts・利用条件の10 と同じ中身)
+const SAFE = [
+  'メールアドレスと電話番号の形をした文字は、記録する前と、AIに送る前に、自動で伏せます。',
+  '名前や会社名は、自動では見分けられません。AIが気づいたときは、返事の中で「上司の方」「A社」のように言いかえ、書きかえをお願いします。相談は、そのまま続けられます。',
+  `書いてしまったときは、「${ERASE_WORD}」と送ると、会話の文を当社の記録からすぐに消せます。`,
+  'お名前は、取得しません。当社の記録に残るのは、LINEが利用者ごとに付ける番号です。',
+];
+
+// お試しが終わったあと(2026年12月26日。終わったあとの道筋が、説明書になかったため)
+const AFTER_KEEP = [
+  { head: 'これまでの型', body: '受け取った型と、決めた回数を、終わったあとも見返せます。下のメニューの「これまでの型」を押してください。' },
+  { head: ERASE_WORD, body: `「${ERASE_WORD}」と送ると、会話の文を当社の記録から消せます。` },
+  { head: '個別相談の予約', body: '下のメニューの「個別相談」から、予約ページを開けます。' },
+];
+const AFTER_NEXT = [
+  { head: '代表に、1対1で相談する', body: '個別相談(60分・3,000円・オンライン)です。AI相談で話した内容を、渡してから予約することもできます。', href: '#consult', link: '予約の手順を見る' },
+  { head: '講座やコースで、続けて練習する', body: '内容は、ホームページに載せています。', href: LINKS.services, link: 'ホームページを開く' },
 ];
 
 const HELP = [
@@ -217,7 +253,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
             </div>
           </dl>
           <p class="mt-5 text-base/[1.8]">
-            どちらかに達すると、自動で終了します。お金はかかりません。「残り」と送ると、いつでも確認できます。
+            どちらかに達すると、自動で終了します。お金はかかりません。「残り」と送ると、いつでも確認できます。終わったあとのことは、<a href="#after" class="font-bold underline underline-offset-4">お試しが終わったら</a>に書いています。
           </p>
         </div>
       </section>
@@ -261,9 +297,46 @@ const note = 'text-xs leading-relaxed text-lp-muted';
         </div>
         <p class:list={[note, 'mt-6']}>返事をするのはAIです。代表の玉岡の考え方をもとに答えますが、玉岡本人ではありません。</p>
 
+        <h3 id="scenes" class="mt-12 scroll-mt-6 text-xl leading-[1.5] font-bold">こんな場面に、こんな型</h3>
+        <p class="mt-2 text-base/[1.8]">
+          仕事で、次のような場面に心当たりのある方に向けたサービスです。「中身」は、仕事の考え方と伝え方のことです。
+        </p>
+        <table class="mt-5 w-full border-t border-lp-carbon text-left">
+          <caption class="sr-only">仕事の場面と、その場面でお渡しする型の例</caption>
+          <thead>
+            <tr class="border-b border-lp-carbon/20">
+              <th scope="col" class="py-3 pr-3 text-sm font-bold text-lp-muted">場面</th>
+              <th scope="col" class="w-[42%] py-3 text-sm font-bold text-lp-muted">お渡しする型の例</th>
+            </tr>
+          </thead>
+          <tbody>
+            {SCENES.map((s) => (
+              <tr class="border-b border-lp-carbon/20 align-top">
+                <td class="py-3 pr-3 text-base/[1.7]">{s.scene}</td>
+                <td class="py-3 text-base/[1.7] font-bold">{s.kata}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class:list={[note, 'mt-4']}>型は、ほかにもあります。相談の内容によって、ここにない型をお渡しすることがあります。</p>
+
         <h3 id="diff" class="mt-12 scroll-mt-6 text-xl leading-[1.5] font-bold">ChatGPT などとの違い</h3>
         <p class="mt-2 text-base/[1.8]">
-          ChatGPT などは、頼んだものを代わりに作ってくれるAIです。このAI相談は、代わりに作りません。次に同じ場面が来たときに、ご自身で書けるようになるための練習の相手です。
+          ChatGPT などにも、指示のしかたによっては、練習の相手をしてもらえます。このAI相談のちがいは、次の3つです。
+        </p>
+        <ol class="mt-5 border-t border-lp-carbon">
+          {UNIQUE.map((u, i) => (
+            <li class="flex gap-4 border-b border-lp-carbon/20 py-4">
+              <span class="font-display w-6 flex-none text-[28px] leading-none text-lp-accent" aria-hidden="true">{i + 1}</span>
+              <div>
+                <p class="text-lg leading-[1.5] font-bold">{u.head}</p>
+                <p class="mt-1 text-base/[1.8]">{u.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p class="mt-8 text-base/[1.8]">
+          何も指定せずに使ったときの違いを、表にまとめます。このAI相談は、代わりに作りません。次に同じ場面が来たときに、ご自身で書けるようになるための練習の相手です。
         </p>
         <table class="mt-6 w-full table-fixed border-t border-lp-carbon text-left">
           <caption class="sr-only">ChatGPT などと、このAI相談の違い</caption>
@@ -450,9 +523,20 @@ const note = 'text-xs leading-relaxed text-lp-muted';
             </div>
           ))}
         </dl>
+        <p class="mt-8 rounded-md bg-lp-chalk p-4 text-base/[1.8]">
+          <span class="font-bold">ヒント</span> 名前や細かい数字がなくても、型は当てはめられます。「上司」「取引先のA社」「目標の8割」くらいの書き方で足ります。
+        </p>
+
+        <h3 class="mt-10 text-lg font-bold">当社の側でしていること</h3>
+        <ul class="mt-3 space-y-2">
+          {SAFE.map((s) => (
+            <li class="flex gap-3 text-base/[1.7]"><span class="mt-[0.7em] h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span>{s}</li>
+          ))}
+        </ul>
+
         <h3 class="mt-10 text-lg font-bold">会話の記録について</h3>
         <p class="mt-2 text-base/[1.8]">
-          会話は記録します。代表が読み、サービスの改善に使います。会話の文は{KEEP_DAYS}日で消します(回数や評価などの数字は残ります)。返事を作るために、会話の文をAIの提供会社(Anthropic。米国の会社)へ送ります。
+          会話は記録します。代表が読み、サービスの改善に使います。会話の文を、コラムや講座など、社外に出すものに使うことはありません(ご本人が「紹介してよい」を選んだ感想を除きます。「{VOICE_WORD}」と送ると、取り消せます)。会話の文は{KEEP_DAYS}日で消します(回数や評価などの数字は残ります)。返事を作るために、会話の文をAIの提供会社(Anthropic。米国の会社)へ送ります。
         </p>
         <p class="mt-3 text-base/[1.8]">
           受け取った型の名前と、決めた「明日やること」は、次の相談でAIが参考にします(前に受け取った型が使える場面では、その型をもう一度使います)。「{ERASE_WORD}」と送ると、消せます。
@@ -478,8 +562,47 @@ const note = 'text-xs leading-relaxed text-lp-muted';
         </dl>
       </section>
 
-      <section id="consult" aria-labelledby="consult-h" class={sec}>
+      <section id="after" aria-labelledby="after-h" class={sec}>
         <p class={kicker}><span class="font-display text-xl leading-none font-normal text-lp-accent" aria-hidden="true">09</span>{TOC[8].label}</p>
+        <h2 id="after-h" class={h2}>お試しが終わったら</h2>
+        <p class={lead}>
+          {TRIAL_DAYS}日たつか、{FREE_LIMIT}通を使うと、AIの返事が止まります。お金がかかることは、ありません。自動で有料に切り替わることも、ありません。
+        </p>
+        <h3 class="mt-8 border-b border-lp-carbon pb-2 text-sm font-bold">終わったあとも、使えるもの</h3>
+        <dl>
+          {AFTER_KEEP.map((a) => (
+            <div class="border-b border-lp-carbon/20 py-4">
+              <dt class="text-lg leading-[1.5] font-bold">{a.head}</dt>
+              <dd class="mt-1 text-base/[1.8]">{a.body}</dd>
+            </div>
+          ))}
+        </dl>
+        <h3 class="mt-10 text-lg font-bold">続けたいときの道は、2つ</h3>
+        <ol class="mt-3 border-t border-lp-carbon">
+          {AFTER_NEXT.map((a, i) => (
+            <li class="flex gap-4 border-b border-lp-carbon/20 py-4">
+              <span class="font-display w-6 flex-none text-[28px] leading-none text-lp-accent" aria-hidden="true">{i + 1}</span>
+              <div>
+                <p class="text-lg leading-[1.5] font-bold">{a.head}</p>
+                <p class="mt-1 text-base/[1.8]">{a.body}</p>
+                <p class="mt-1"><a href={a.href} class="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">{a.link}</a></p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div class="mt-6 rounded-md bg-lp-chalk p-5">
+          <p class="text-sm font-bold">AI相談を、続けて使いたいとき</p>
+          <p class="mt-2 text-base/[1.8]">
+            続けて使える有料のプランは、いま準備をしています。まだ、始めていません。ご希望の方は、お試しが終わったときに届く案内から、お知らせください。準備ができたら、ご案内します。
+          </p>
+        </div>
+        <p class:list={[note, 'mt-4']}>
+          利用条件の 11 に「有料でご利用のとき」とあるのは、有料のプランを始めたときのための文です。いまは、有料のプランはありません。
+        </p>
+      </section>
+
+      <section id="consult" aria-labelledby="consult-h" class={sec}>
+        <p class={kicker}><span class="font-display text-xl leading-none font-normal text-lp-accent" aria-hidden="true">10</span>{TOC[9].label}</p>
         <h2 id="consult-h" class={h2}>人に相談したいときは</h2>
         <p class={lead}>代表の玉岡が、1対1でお話をうかがいます。</p>
         <dl class="mt-6 border-t border-lp-carbon">
@@ -513,7 +636,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
       </section>
 
       <section id="terms" aria-labelledby="terms-h" class={sec}>
-        <p class={kicker}><span class="font-display text-xl leading-none font-normal text-lp-accent" aria-hidden="true">10</span>{TOC[9].label}</p>
+        <p class={kicker}><span class="font-display text-xl leading-none font-normal text-lp-accent" aria-hidden="true">11</span>{TOC[10].label}</p>
         <h2 id="terms-h" class={h2}>同意事項と免責事項</h2>
         <p class={lead}>
           このサービスの利用条件です。「{CONSENT_WORD}」を押すと、下の利用条件({TERM_GROUPS.reduce((n, g) => n + g.items.length, 0)}項目)に同意したことになります。トークには、要点が届きます。トークで全文を読むときは、「{COMMANDS.notice}」と送ってください。
@@ -556,7 +679,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
       <div class="mt-14 border-t border-lp-carbon pt-6">
         <a href="#start" class="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">いちばん上へ戻る</a>
         <p class="mt-2">
-          <a href="/linebot/guide.pdf" class="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">PDFで保存する(同じ内容・20ページ)</a>
+          <a href="/linebot/guide.pdf" class="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">PDFで保存する(同じ内容・25ページ)</a>
         </p>
         <p class:list={[note, 'mt-4']}>{UPDATED} 版。内容は、予告なく変わることがあります。</p>
       </div>
