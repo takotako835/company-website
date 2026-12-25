@@ -250,6 +250,16 @@ export async function eraseUser(config: AnalyticsConfig, userId: string): Promis
   return a.ok && b.ok && c;
 }
 
+/** 個別相談への引き継ぎを、やめる(渡した内容を消す。印は、やめた、に変える) */
+export async function cancelHandoff(config: AnalyticsConfig, userId: string): Promise<boolean> {
+  const result = await sbFetch(config, `line_bot_messages?line_user_id=eq.${enc(userId)}&route=eq.handoff`, {
+    method: 'PATCH',
+    body: { body: '', route: 'handoff_off' },
+    headers: { Prefer: 'return=minimal' },
+  });
+  return result.ok;
+}
+
 /** AIの返事を、全員ぶん止めているか(管理画面のボタン)。20秒は覚えておく。読めないときは、止めていない扱い */
 let pausedCache: { at: number; value: boolean } | null = null;
 export async function isPaused(config: AnalyticsConfig, now: number = Date.now()): Promise<boolean> {

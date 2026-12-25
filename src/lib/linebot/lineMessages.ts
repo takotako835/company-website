@@ -211,7 +211,34 @@ ${TERMS_ITEMS}
 やめたいときは、いつでも「${STOP_WORD}」と送ってください。`,
   quickReplies: [{ label: CONSENT_WORD, text: CONSENT_WORD }],
 };
-export const CONSENT_GUIDE: Outgoing[] = [WELCOME, TERMS];
+/**
+ * はじめに届く、利用条件の要点(2026年12月25日)。全文は約2,100字あり、友だちに追加した直後に読む量として多い。
+ * 要点と、全文へのリンク(説明書の「同意事項と免責事項」)を見せて、同意を取る。全文は、その場で開ける。トークで読みたい方は「注意」。
+ * ★この形(要点 + 全文へのリンク)でよいかは、弁護士に見てもらう点に入れてある(docs/content/line-bot.md §1a-18)。
+ * 全文(TERMS_ITEMS)を変えたら、要点とずれていないかを確かめる。
+ */
+export const TERMS_SHORT: Outgoing = {
+  text: `ご利用の前のお願い(このサービスの利用条件)の要点です。
+
+1. 返事をするのは、AIです。まちがうことがあります。判断と行動は、ご自身の責任でお願いします。
+2. 個人の情報と、会社の機密は、書かないでください。名前や会社名は、「上司」「取引先のA社」のように言いかえてください。
+3. 医療・法律・税務・労務の判断、命に関わるご相談、心や体の不調のご相談は、お受けできません。
+4. 会話は記録し、代表が読みます。返事を作るために、AIの提供会社(Anthropic。米国の会社)へ送ります。会話の文は、${KEEP_DAYS}日で消します。
+5. AIの返事や型を、商用に使うことは、お控えください。
+6. お仕事をされている、18歳以上の方が対象です。
+
+全文(12項目。当社の責任の範囲、準拠する法律と裁判所を含みます)は、こちらです。
+${LINKS.guide}#terms
+トークで全文を読むときは、「注意」と送ってください。
+
+「${CONSENT_WORD}」を押すと、全文に同意したことになります。
+やめたいときは、いつでも「${STOP_WORD}」と送ってください。`,
+  quickReplies: [
+    { label: CONSENT_WORD, text: CONSENT_WORD },
+    { label: '全文を読む', text: '', url: `${LINKS.guide}#terms` },
+  ],
+};
+export const CONSENT_GUIDE: Outgoing[] = [WELCOME, TERMS_SHORT];
 
 /** お願いの文が新しくなったとき(前の版に同意した方に、もう一度聞く) */
 export const TERMS_UPDATED: Outgoing = {
@@ -358,6 +385,9 @@ export const COMMANDS = {
   /** 下のメニューから送られる文 */
   howto: '使い方',
   consult: '個別相談を希望します',
+  /** 個別相談の前に、このトークの相談の内容を、代表に渡す(本人が選んだときだけ) */
+  handoff: '相談の内容を、代表に渡します',
+  handoffOff: '引き継ぎをやめます',
   nudgeOn: '明日、声をかけてください',
   /** これまでに受け取った型と、決めた回数を見る(型の手帳) */
   notebook: 'これまでの型を見る',
@@ -434,10 +464,44 @@ export const consultGuide = (url: string): Outgoing => ({
 ・料金: 3,000円(税込)
 ・形式: オンライン
 
-予約は、下の「日時を選んで予約する」か、下のアドレスから、日時を選ぶだけです。お支払いのご案内は、予約のあとにメールで届きます。その場で申し込みを迫ることはありません。
+予約は、日時を選ぶだけです。お支払いのご案内は、予約のあとにメールで届きます。その場で申し込みを迫ることはありません。
+${url}
+
+【予約の前に】
+このトークで相談した内容(場面・型・決めたこと)を、代表に渡しておけます。当日、同じ話をくり返さずに始められます。渡すのは、下の「内容を渡して、予約する」を押した方の分だけです。`,
+  quickReplies: [
+    { label: '内容を渡して、予約する', text: COMMANDS.handoff },
+    { label: '渡さずに、予約する', text: '', url },
+  ],
+});
+
+/** 引き継ぐ内容(AIが名前を外して書いた、短い書きとめだけ。会話の文そのものは入れない) */
+export const handoffLines = (s: { scene?: string | null; lastScene?: string | null; kata?: string | null; pastKatas?: string[]; action?: string | null; lastAction?: string | null }): string[] => {
+  const scene = s.scene || s.lastScene;
+  const katas = [...new Set([...(s.pastKatas ?? []), ...(s.kata ? [s.kata] : [])])];
+  const action = s.action || s.lastAction;
+  return [...(scene ? [`場面: ${scene}`] : []), ...(katas.length ? [`受け取った型: ${katas.join('、')}`] : []), ...(action ? [`決めたこと: ${action}`] : [])];
+};
+
+/** 「内容を渡して、予約する」を押したとき。何を渡すかを見せて、番号を伝える(お名前と相談を結びつけるのは、この番号だけ) */
+export const handoffDone = (code: string, url: string, lines: string[]): Outgoing => ({
+  text: `お渡しします。代表の玉岡が、個別相談の前に読みます。
+
+${lines.length ? `【渡す内容】\n${lines.join('\n')}\n(このあとに相談した内容も、あわせて読みます)` : '【渡す内容】\nまだ、相談の記録がありません。このあとに相談した内容を、代表が読みます。'}
+
+【予約のときに】
+下の番号を、予約のフォームのメッセージの欄に書いてください。欄がないときは、当日、はじめにお伝えください。お名前と、このトークの相談を結びつけるのに使います。
+番号: ${code}
+
+渡した内容は、ほかの会話の文と同じく、${KEEP_DAYS}日で消えます。やめたいときは、「引き継ぎをやめる」と送ってください。
 ${url}`,
   quickReplies: [{ label: '日時を選んで予約する', text: '', url }],
 });
+
+export const HANDOFF_OFF: Outgoing = {
+  text: '引き継ぎを、やめました。代表にお渡しした内容は、消しました。',
+  quickReplies: [NAV_NEW],
+};
 
 // ── 相談の終わりの評価(2026年12月24日 夜 代表の指示) ──────────────────
 // 終えるたびに、ボタン1回で評価してもらう。評価も感想も、代表が1つずつ読む、と伝える。
@@ -507,6 +571,8 @@ const ALIASES: Record<string, string[]> = {
   [COMMANDS.otherScene]: ['新しい相談', '新しい相談をする', '相談を始める', '別の相談', '別の相談をしたい'],
   [COMMANDS.notebook]: ['これまでの型', '型の手帳', '手帳', '記録を見る', 'これまでの記録'],
   [COMMANDS.consult]: ['個別相談', '個別相談したい', '個別相談を希望'],
+  [COMMANDS.handoff]: ['相談の内容を代表に渡す', '内容を渡す', '引き継ぐ'],
+  [COMMANDS.handoffOff]: ['引き継ぎをやめる', '引継ぎをやめる', '引き継ぎをやめたい'],
   [COMMANDS.practice]: ['今日の一問', '1問', '練習', '練習する', '練習したい'],
   [COMMANDS.rephrase]: ['別の言い方で', '別の言い方で聞く', '別の言い方'],
 };

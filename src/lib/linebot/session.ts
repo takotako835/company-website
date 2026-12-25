@@ -57,6 +57,7 @@ import {
   closingNote,
   endMessage,
   consultGuide,
+  HANDOFF_OFF,
   nothingToEnd,
   FEEDBACK_WAIT_MIN,
   FEEDBACK_WRITTEN,
@@ -145,7 +146,7 @@ export type Incoming = { type: 'text'; text: string } | { type: 'other' };
 
 /** 記録に残すもの。利用者の文そのものは、入れていない */
 export interface TurnLog {
-  route: 'ai' | 'starter' | 'end' | 'new_scene' | 'check' | 'consult' | 'crisis' | 'non_text' | 'too_long' | 'command' | 'feedback_good' | 'feedback_bad' | 'feedback_reason' | 'error';
+  route: 'ai' | 'starter' | 'end' | 'new_scene' | 'check' | 'consult' | 'handoff' | 'handoff_off' | 'crisis' | 'non_text' | 'too_long' | 'command' | 'feedback_good' | 'feedback_bad' | 'feedback_reason' | 'error';
   step?: Step;
   power?: ReplyMeta['power'];
   kata?: string | null;
@@ -287,6 +288,11 @@ export function planTurn(state: SessionState, incoming: Incoming, info: { leftLi
     case COMMANDS.consult:
       // 下のメニューの「個別相談」。案内ずみの印をつける(AIが、同じ案内をくり返さないように)
       return fixed([consultGuide(LINKS.consultBook)], { route: 'consult' }, { consultShown: true });
+    case COMMANDS.handoff:
+      // 文は、受け口(webhook.ts)が作る(番号が要るため)。ここでは、何をするかだけを決める
+      return fixed([], { route: 'handoff' }, { consultShown: true });
+    case COMMANDS.handoffOff:
+      return fixed([HANDOFF_OFF], { route: 'handoff_off' });
     case COMMANDS.otherScene:
       // 前回決めたことがあり、日が変わっているときは、先に1回だけ「やってみましたか」と聞く
       if (state.checkPending && state.lastAction && state.actionAt && state.actionAt < jstDayStart()) {

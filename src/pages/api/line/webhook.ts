@@ -8,6 +8,9 @@ import {
   BLOCKED,
   BUSY_TODAY,
   CONSENT_GUIDE,
+  TERMS_SHORT,
+  handoffDone,
+  handoffLines,
   CONSENT_REMIND,
   ERASED,
   ERASE_WORD,
@@ -43,6 +46,7 @@ import { startNudgeTimer } from '../../../lib/linebot/nudge';
 import { detectCrisis, finishTurn, newState, planTurn, quickFor, type SessionState } from '../../../lib/linebot/session';
 import {
   addFeedbackReason,
+  cancelHandoff,
   countOne,
   eraseUser,
   findReply,
@@ -191,7 +195,7 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
       await send(line, target, consentThanks(now.until ? jpDate(now.until) : '', now.left));
     } else if (user.consent_ver && user.consent_ver !== TERMS_VERSION) {
       // お願いの文が新しくなった: ひとこと添えて、全文をもう一度
-      await sendAll(line, target, [TERMS_UPDATED, TERMS]);
+      await sendAll(line, target, [TERMS_UPDATED, TERMS_SHORT]);
     } else if (isText && word === normalizeWord('注意')) {
       await send(line, target, TERMS);
     } else if (Date.now() - new Date(user.created_at).getTime() > 60000) {
@@ -255,6 +259,19 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
       await addFeedbackReason(db, userId, log.reason);
     }
     const outs = plan.messages;
+    if (log.route === 'handoff') {
+      // 個別相談への引き継ぎ: 本人が押したときだけ。前の印は消して、いまの書きとめを1つ残す(管理画面で、番号と並べて読む)
+      const lines = handoffLines(plan.state);
+      await cancelHandoff(db, userId);
+      await saveMessage(db, { line_user_id: userId, role: 'user', kind: 'system', body: lines.join('\n') || '(まだ、相談の記録がありません)', route: 'handoff' });
+      await sendAll(line, target, [handoffDone(userCode(userId), LINKS.consultBook, lines)]);
+      return;
+    }
+    if (log.route === 'handoff_off') {
+      await cancelHandoff(db, userId);
+      await sendAll(line, target, outs);
+      return;
+    }
     if (log.route === 'starter') {
       // はじめのボタンと、決まった聞き返し: 会話として残す(次の回に、AIが読む)。AIは呼んでいないので、原価も回数もない
       await saveMessage(db, { line_user_id: userId, role: 'user', kind: 'ai', body: text, route: 'starter' });

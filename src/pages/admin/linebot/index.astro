@@ -165,6 +165,9 @@ const evalPrevPass = evals.prev ? evals.prev.rows.filter((r) => r.ok).length : 0
 const reviewAll = reviewQueue(buildConsultations(messages, feedback));
 const review = reviewAll.slice(0, 20);
 
+// 個別相談への引き継ぎ(本人が「内容を渡して、予約する」を押した分だけ)。予約のフォームに書かれた番号と、ここの番号を見比べる
+const handoffs = config && ready ? await rows<{ line_user_id: string; ts: string; body: string }>(config, 'line_bot_messages?select=line_user_id,ts,body&route=eq.handoff&order=ts.desc&limit=50') : [];
+
 // 次の日の声かけを、送る相手の数
 const nudgeDue = users.filter((u) => isNudgeDue(u)).length;
 startNudgeTimer();
@@ -534,6 +537,33 @@ const td = 'px-3 py-3 border-t border-edge align-top';
               </div>
             )}
           </section>
+
+          {!picked && (
+            <section aria-labelledby="handoff-h" class="mt-8 rounded-lg border border-edge bg-white p-5">
+              <h2 id="handoff-h" class="text-lg font-bold">個別相談への引き継ぎ({handoffs.length}件)</h2>
+              <p class="mt-1 text-xs text-muted">
+                個別相談の案内で「内容を渡して、予約する」を押した方です。予約のフォーム(または当日)に伝えられた番号と、下の番号を見比べてください。書きとめは、AIが名前を外して書いたものです。{KEEP_DAYS}日で消えます。本人が「引き継ぎをやめる」と送ると、ここから消えます。
+              </p>
+              {handoffs.length === 0 ? (
+                <p class="mt-3 text-sm text-muted">いまは、ありません。</p>
+              ) : (
+                <ul class="mt-3 divide-y divide-edge border-t border-edge">
+                  {handoffs.map((h) => (
+                    <li class="py-3 text-sm">
+                      <p>
+                        <span class="font-bold">番号 {short(h.line_user_id)}</span>
+                        <span class="ml-2 text-xs text-muted">{when(h.ts)}</span>
+                      </p>
+                      <p class="mt-1 whitespace-pre-line">{h.body || '(書きとめは、消えています)'}</p>
+                      <p class="mt-1 text-xs">
+                        <a href={`/admin/linebot/?u=${encodeURIComponent(h.line_user_id)}#talk-h`} class="underline underline-offset-4">この方の会話を、すべて読む</a>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
 
           <section aria-labelledby="review-h" class="mt-8 rounded-lg border border-edge bg-white p-5">
             <h2 id="review-h" class="text-lg font-bold">読んでおきたい相談({reviewAll.length}件{reviewAll.length > review.length ? `のうち、新しい${review.length}件` : ''})</h2>

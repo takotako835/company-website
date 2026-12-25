@@ -59,7 +59,7 @@ const DISCLAIM = [
 
 const START = [
   { head: '友だちに追加する', body: 'ご案内したリンクから、AI相談のアカウントを友だちに追加します。' },
-  { head: 'ご利用の前のお願いを読む', body: 'あいさつと、ご利用の前のお願い(12項目)が届きます。同じ文を、この説明書の終わりにも載せています。' },
+  { head: 'ご利用の前のお願いを読む', body: 'あいさつと、ご利用の前のお願い(利用条件)の要点が届きます。全文(12項目)は、この説明書の終わりに載せています。' },
   { head: `「${CONSENT_WORD}」を押す`, body: '押した日から、お試しが始まります。続けて、仕事で困った場面を1つ送ってください。' },
 ];
 
@@ -152,7 +152,8 @@ const HELP = [
 
 const BOOK = [
   { head: '下のメニューの「個別相談」を押す', body: '個別相談のご案内が届きます。' },
-  { head: '「日時を選んで予約する」を押す', body: '予約ページが開きます。ご都合のよい日時を選んでください。' },
+  { head: '「内容を渡して、予約する」か「渡さずに、予約する」を選ぶ', body: '「内容を渡して、予約する」を押すと、このトークで相談した内容(場面・型・決めたこと)を、代表が個別相談の前に読みます。当日、同じ話をくり返さずに始められます。届いた番号を、予約のフォームに書いてください。' },
+  { head: '日時を選ぶ', body: '予約ページが開きます。ご都合のよい日時を選んでください。' },
   { head: 'メールを確認する', body: 'お支払いのご案内は、予約のあとにメールで届きます。' },
 ];
 
@@ -460,7 +461,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
           禁止事項にあたる場合や、このサービスの目的に合わないと代表が判断した場合は、予告なくご利用を止めることがあります。
         </p>
         <p class:list={[note, 'mt-4']}>
-          ここに書いたのは、おもな点です。全文(12項目)は、<a href="#terms" class="underline underline-offset-4">同意事項と免責事項</a>に載せています。はじめにトークへも届きます。「{COMMANDS.notice}」と送ると、いつでも読み直せます。個人情報の取り扱いは、<a href={LINKS.policy} class="underline underline-offset-4">プライバシーポリシー</a>をご覧ください。
+          ここに書いたのは、おもな点です。全文(12項目)は、<a href="#terms" class="underline underline-offset-4">同意事項と免責事項</a>に載せています。トークで「{COMMANDS.notice}」と送っても、読めます。「{COMMANDS.notice}」と送ると、いつでも読み直せます。個人情報の取り扱いは、<a href={LINKS.policy} class="underline underline-offset-4">プライバシーポリシー</a>をご覧ください。
         </p>
       </section>
 
@@ -515,7 +516,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
         <p class={kicker}><span class="font-display text-xl leading-none font-normal text-lp-accent" aria-hidden="true">10</span>{TOC[9].label}</p>
         <h2 id="terms-h" class={h2}>同意事項と免責事項</h2>
         <p class={lead}>
-          このサービスの利用条件です。「{CONSENT_WORD}」を押すと、下の利用条件({TERM_GROUPS.reduce((n, g) => n + g.items.length, 0)}項目)に同意したことになります。トークに届く「ご利用の前のお願い」と同じ文です。
+          このサービスの利用条件です。「{CONSENT_WORD}」を押すと、下の利用条件({TERM_GROUPS.reduce((n, g) => n + g.items.length, 0)}項目)に同意したことになります。トークには、要点が届きます。トークで全文を読むときは、「{COMMANDS.notice}」と送ってください。
         </p>
         <div class="mt-6 rounded-md border-l-4 border-brand-orange bg-lp-band p-5" role="note">
           <p class="text-sm font-bold">免責事項の要点</p>
