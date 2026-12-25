@@ -4,7 +4,7 @@ import BrandMark from '../../components/ui/BrandMark.astro';
 import ServiceName from '../../components/ui/ServiceName.astro';
 import LpFooter from '../../components/lp/LpFooter.astro';
 import { FREE_LIMIT, KEEP_DAYS, TRIAL_DAYS } from '../../lib/linebot/limits';
-import { COMMANDS, CONSENT_WORD, ERASE_WORD, FEEDBACK_BONUS, STOP_WORD } from '../../lib/linebot/lineMessages';
+import { COMMANDS, CONSENT_WORD, ERASE_WORD, FEEDBACK_BONUS, STOP_WORD, TERMS_ITEMS } from '../../lib/linebot/lineMessages';
 import { LINKS } from '../../lib/linebot/persona';
 
 // LINEのAI相談の、サービス説明書(利用する方向け)。2026年12月25日 作成
@@ -30,11 +30,36 @@ const TOC = [
   { id: 'rules', label: '書かないでほしいこと' },
   { id: 'help', label: '困ったときは' },
   { id: 'consult', label: '人に相談したいときは' },
+  { id: 'terms', label: '同意事項と免責事項(全文)' },
+];
+
+// 同意事項と免責事項。トークに届く「ご利用の前のお願い」と同じ文を、そのまま読みこむ(ここに文を書かない)
+type TermItem = { no: string; body: string; sub: string[] };
+type TermGroup = { head: string; items: TermItem[]; notes: string[] };
+const TERM_GROUPS: TermGroup[] = [];
+for (const raw of TERMS_ITEMS.split('\n')) {
+  const line = raw.trim();
+  if (!line) continue;
+  const g = TERM_GROUPS[TERM_GROUPS.length - 1];
+  const num = /^(\d+)\.\s*(.+)$/.exec(line);
+  if (line.startsWith('■')) TERM_GROUPS.push({ head: line.replace(/^■\s*/, ''), items: [], notes: [] });
+  else if (!g) continue;
+  else if (num) g.items.push({ no: num[1], body: num[2], sub: [] });
+  else if (g.notes.length === 0 && g.items.length > 0 && (line.startsWith('例:') || line.startsWith('http') || line.startsWith('商用に使いたいときは'))) g.items[g.items.length - 1].sub.push(line);
+  else g.notes.push(line);
+}
+// 責任の範囲にあたる項目(見出しの下に、要点として先に見せる)
+const DISCLAIM = [
+  'AIの返事は、まちがうことがあります。内容の正しさや、仕事の成果を保証するものではありません。',
+  '返事をもとにした判断と行動は、ご自身の責任でお願いします。',
+  '医療・法律・税務・労務の判断と、命に関わるご相談、心や体の不調のご相談は、お受けできません。',
+  '当社の過失が軽いときの責任は、通常生じる直接の損害に限ります。',
+  'このサービスは、予告なく内容を変えたり、止めたり、終えたりすることがあります。',
 ];
 
 const START = [
   { head: '友だちに追加する', body: 'ご案内したリンクから、AI相談のアカウントを友だちに追加します。' },
-  { head: 'ご利用の前のお願いを読む', body: 'あいさつと、ご利用の前のお願い(11項目)が届きます。' },
+  { head: 'ご利用の前のお願いを読む', body: 'あいさつと、ご利用の前のお願い(12項目)が届きます。同じ文を、この説明書の終わりにも載せています。' },
   { head: `「${CONSENT_WORD}」を押す`, body: '押した日から、お試しが始まります。続けて、仕事で困った場面を1つ送ってください。' },
 ];
 
@@ -120,6 +145,7 @@ const HELP = [
   { when: '別の相談をしたい', todo: '下のメニューの「相談を始める」を押すと、新しい相談が始まります。' },
   { when: '会話を消したい', todo: `「${ERASE_WORD}」と送ると、会話の文を、当社の記録からすぐに消します。回数などの数字は残ります。` },
   { when: '利用をやめたい', todo: `「${STOP_WORD}」と送ると、AIの返事が止まります。` },
+  { when: '受け取った型を、仕事や研修で使いたい', todo: 'ご自身の仕事や学びに使うこと、職場で同僚に伝えることは、かまいません。そのままの形で商用に使うこと(販売する、有料の講座や教材に使うなど)は、お控えください。商用に使いたいときは、事前に当社へご相談ください。' },
   { when: 'AIの返事がおかしいと感じた', todo: 'AIは、まちがえることがあります。考えるための参考としてお使いください。大事なことは、ご自身で確かめてください。' },
   { when: 'つらい気持ちや、体の不調がある', todo: 'このサービスでは、お受けできません。身近な方や、医療機関・公的な窓口にご相談ください。' },
 ];
@@ -434,7 +460,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
           禁止事項にあたる場合や、このサービスの目的に合わないと代表が判断した場合は、予告なくご利用を止めることがあります。
         </p>
         <p class:list={[note, 'mt-4']}>
-          ここに書いたのは、おもな点です。全文(11項目)は、はじめにトークへ届きます。「{COMMANDS.notice}」と送ると、いつでも読み直せます。個人情報の取り扱いは、<a href={LINKS.policy} class="underline underline-offset-4">プライバシーポリシー</a>をご覧ください。
+          ここに書いたのは、おもな点です。全文(12項目)は、<a href="#terms" class="underline underline-offset-4">同意事項と免責事項</a>に載せています。はじめにトークへも届きます。「{COMMANDS.notice}」と送ると、いつでも読み直せます。個人情報の取り扱いは、<a href={LINKS.policy} class="underline underline-offset-4">プライバシーポリシー</a>をご覧ください。
         </p>
       </section>
 
@@ -485,10 +511,49 @@ const note = 'text-xs leading-relaxed text-lp-muted';
         </p>
       </section>
 
+      <section id="terms" aria-labelledby="terms-h" class={sec}>
+        <p class={kicker}><span class="font-display text-xl leading-none font-normal text-lp-accent" aria-hidden="true">10</span>{TOC[9].label}</p>
+        <h2 id="terms-h" class={h2}>同意事項と免責事項</h2>
+        <p class={lead}>
+          「{CONSENT_WORD}」を押すと、下の{TERM_GROUPS.reduce((n, g) => n + g.items.length, 0)}項目に同意したことになります。トークに届く「ご利用の前のお願い」と同じ文です。
+        </p>
+        <div class="mt-6 rounded-md border-l-4 border-brand-orange bg-lp-band p-5" role="note">
+          <p class="text-sm font-bold">免責事項の要点</p>
+          <ul class="mt-3 space-y-2">
+            {DISCLAIM.map((s) => (
+              <li class="flex gap-3 text-base/[1.7]"><span class="mt-[0.7em] h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span>{s}</li>
+            ))}
+          </ul>
+          <p class="mt-3 text-sm/[1.7]">正確な文は、下の全文の 1・2・3・11・12 をご覧ください。</p>
+        </div>
+        {TERM_GROUPS.map((g) => (
+          <div class="mt-10">
+            <h3 class="border-b border-lp-carbon pb-2 text-lg font-bold">{g.head}</h3>
+            <ol class="mt-2">
+              {g.items.map((it) => (
+                <li class="flex gap-3 border-b border-lp-carbon/20 py-4" value={Number(it.no)}>
+                  <span class="font-display w-7 flex-none text-xl leading-[1.5] text-lp-accent" aria-hidden="true">{it.no}</span>
+                  <div class="min-w-0">
+                    <p class="text-base/[1.8]"><span class="sr-only">{it.no}. </span>{it.body}</p>
+                    {it.sub.map((s) => (s.startsWith('http')
+                      ? <p class="mt-2 text-sm break-all"><a href={s} class="font-bold underline underline-offset-4">{s}</a></p>
+                      : <p class="mt-2 text-sm/[1.7] text-lp-muted">{s}</p>))}
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {g.notes.map((n) => <p class="mt-3 text-base/[1.8]">{n}</p>)}
+          </div>
+        ))}
+        <p class:list={[note, 'mt-8']}>
+          文を変えたときは、トークでお知らせし、もう一度「{CONSENT_WORD}」をお願いします。「{COMMANDS.notice}」と送ると、いつでもトークで読み直せます。
+        </p>
+      </section>
+
       <div class="mt-14 border-t border-lp-carbon pt-6">
         <a href="#start" class="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">いちばん上へ戻る</a>
         <p class="mt-2">
-          <a href="/linebot/guide.pdf" class="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">PDFで保存する(同じ内容・14ページ)</a>
+          <a href="/linebot/guide.pdf" class="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">PDFで保存する(同じ内容・19ページ)</a>
         </p>
         <p class:list={[note, 'mt-4']}>{UPDATED} 版。内容は、予告なく変わることがあります。</p>
       </div>
