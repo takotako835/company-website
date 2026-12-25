@@ -46,7 +46,7 @@ for (const raw of TERMS_ITEMS.split('\n')) {
   if (line.startsWith('■')) TERM_GROUPS.push({ head: line.replace(/^■\s*/, ''), items: [], notes: [] });
   else if (!g) continue;
   else if (num) g.items.push({ no: num[1], body: num[2], sub: [] });
-  else if (g.notes.length === 0 && g.items.length > 0 && (line.startsWith('例:') || line.startsWith('http') || line.startsWith('商用に使いたいときは'))) g.items[g.items.length - 1].sub.push(line);
+  else if (g.notes.length === 0 && g.items.length > 0 && (line.startsWith('例:') || line.startsWith('・') || line.startsWith('http') || line.startsWith('商用に使いたいときは'))) g.items[g.items.length - 1].sub.push(line);
   else g.notes.push(line);
 }
 // 責任の範囲にあたる項目(見出しの下に、要点として先に見せる)
@@ -107,7 +107,7 @@ const CHAT: { who: 'u' | 'a'; text: string }[] = [
 
 const FINISH = [
   { head: '評価を1回押す', body: '「役に立った」「いまひとつ」のどちらかを押すだけです。押すと、感想をひとこと書くかどうかを、おたずねします(「いまひとつ」のときは、どこが合わなかったかを、うかがいます)。代表の玉岡が、1つずつ読みます。' },
-  { head: '感想を書く(書かなくても大丈夫です)', body: `書いてくださった方には、代表が内容を確認したうえで、お礼に${FEEDBACK_BONUS}通をお送りします(意味の読み取れない文には、お送りしません)。感想を送ると、ホームページや資料で紹介してよいかを、おたずねします。「紹介してよい」を選んだときだけ、お名前を出さずに紹介します。選ばなければ、紹介しません。選んだあとでも、「${VOICE_WORD}」と送ると、取り消せます(すでに載せているものは、外します)。「${ERASE_WORD}」と送ったときも、感想は消えます。` },
+  { head: '感想を書く(書かなくても大丈夫です)', body: `書いてくださった方には、代表が内容を確認したうえで、お礼に${FEEDBACK_BONUS}通をお送りします(意味の読み取れない文には、お送りしません)。感想を送ると、ホームページや資料で紹介してよいかを、おたずねします。「紹介してよい」を選んだときだけ、お名前を出さずに紹介します。選ばなければ、紹介しません。選んだあとでも、「${VOICE_WORD}」と送ると、取り消せます(すでに載せているものは、外します)。「${ERASE_WORD}」「${ERASE_ALL_WORD}」と送ったときも、紹介してよいと選んだ感想を消し、紹介の同意を取り消したものとして扱います。` },
   { head: '試した結果を、一言送る', body: 'うまくいかなかったときも、そのまま送ってください。次の一歩を一緒に決めます。' },
 ];
 
@@ -141,6 +141,7 @@ const WORDS = [
   { word: COMMANDS.notice, does: 'ご利用の前のお願いを、もう一度読めます' },
   { word: ERASE_WORD, does: '会話の文と、決めた「明日やること」を、当社の記録からすぐに消します' },
   { word: ERASE_ALL_WORD, does: '受け取った型の名前と数字も含めて、会話と評価の記録を、すべて消します' },
+  { word: VOICE_WORD, does: '感想の紹介を、取り消します(すでに載せているものは、外します)' },
   { word: STOP_WORD, does: 'AIの返事を止めます(利用をやめたいとき)' },
 ];
 
@@ -177,6 +178,7 @@ const SAFE = [
 const AFTER_KEEP = [
   { head: 'これまでの型', body: '受け取った型と、決めた回数を、終わったあとも見返せます。下のメニューの「これまでの型」を押してください。' },
   { head: ERASE_WORD, body: `「${ERASE_WORD}」と送ると、会話の文と、決めた「明日やること」を、当社の記録から消せます。` },
+  { head: ERASE_ALL_WORD, body: `「${ERASE_ALL_WORD}」と送ると、受け取った型の名前と数字も含めて、会話と評価の記録を、すべて消せます。` },
   { head: '個別相談の予約', body: '下のメニューの「個別相談」から、予約ページを開けます。' },
 ];
 const AFTER_NEXT = [
@@ -651,7 +653,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
         <p class="mt-5 text-base/[1.8]">その場で申し込みを迫ることはありません。</p>
         <h3 class="mt-8 text-lg font-bold">日程の変更と、キャンセル</h3>
         <p class="mt-2 text-base/[1.8]">
-          日程の変更は、前日まで無料で承ります。当日のご連絡は、1回に限り、日程を振り替えます。ご連絡のないキャンセルは、振り替えができません。当社の都合で中止したときは、あらためて日程を振り替えます。お支払い後の返金は、いたしかねます。くわしくは、<a href="/tokushoho/" class="font-bold underline underline-offset-4">特定商取引法に基づく表記</a>の「キャンセル・返金」をご覧ください。
+          日程の変更は、前日まで無料で承ります。当日のご連絡は、1回に限り、日程を振り替えます。ご連絡のないキャンセルは、振り替えができません。当社の都合で中止したときは、あらためて日程を振り替えます。振り替えの日程が合わないときは、お支払いいただいた料金の全額をお返しします。お客さまのご都合による、お支払い後の返金は、いたしかねます。くわしくは、<a href="/tokushoho/" class="font-bold underline underline-offset-4">特定商取引法に基づく表記</a>の「キャンセル・返金」をご覧ください。
         </p>
         <p class="mt-3 text-base/[1.8]">
           講座やコースについては、<a href={LINKS.services} class="font-bold underline underline-offset-4">ホームページ</a>に載せています。下のメニューの「ホームページ」からも開けます。
@@ -684,7 +686,9 @@ const note = 'text-xs leading-relaxed text-lp-muted';
                     <p class="text-base/[1.8]"><span class="sr-only">{it.no}. </span>{it.body}</p>
                     {it.sub.map((s) => (s.startsWith('http')
                       ? <p class="mt-2 text-sm break-all"><a href={s} class="font-bold underline underline-offset-4">{s}</a></p>
-                      : <p class="mt-2 text-sm/[1.7] text-lp-muted">{s}</p>))}
+                      : s.startsWith('・')
+                        ? <p class="mt-3 text-base/[1.8]">{s.includes(': ') ? <><span class="font-bold">{s.slice(1, s.indexOf(': '))}</span><br />{s.slice(s.indexOf(': ') + 2)}</> : s.slice(1)}</p>
+                        : <p class="mt-2 text-sm/[1.7] text-lp-muted">{s}</p>))}
                   </div>
                 </li>
               ))}
@@ -702,7 +706,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
       <div class="mt-14 border-t border-lp-carbon pt-6">
         <a href="#start" class="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">いちばん上へ戻る</a>
         <p class="mt-2">
-          <a href="/linebot/guide.pdf" class="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">PDFで保存する(同じ内容・25ページ)</a>
+          <a href="/linebot/guide.pdf" class="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">PDFで保存する(同じ内容・26ページ)</a>
         </p>
         <p class:list={[note, 'mt-4']}>{UPDATED} 版。内容は、予告なく変わることがあります。</p>
       </div>

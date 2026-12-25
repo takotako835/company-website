@@ -245,6 +245,8 @@ export async function addFeedbackReason(config: AnalyticsConfig, userId: string,
 /** 利用者の会話の文・AIの記録の行・評価の理由・会話の続きの記録を、すぐに消す(数字は残す)。利用者が「記録を消す」と送ったときと、管理画面から */
 export async function eraseUser(config: AnalyticsConfig, userId: string): Promise<boolean> {
   const id = enc(userId);
+  // 紹介してよいと選んだ感想は、同意を取り消した印に変える(管理画面の「紹介をやめた方」に出る。載せた分を外すため)
+  await cancelVoices(config, userId);
   const a = await sbFetch(config, `line_bot_messages?line_user_id=eq.${id}`, { method: 'PATCH', body: { body: '', meta: null }, headers: { Prefer: 'return=minimal' } });
   const b = await sbFetch(config, `line_bot_feedback?line_user_id=eq.${id}&reason=not.is.null`, { method: 'PATCH', body: { reason: null }, headers: { Prefer: 'return=minimal' } });
   const c = await patchUser(config, userId, { state: null });

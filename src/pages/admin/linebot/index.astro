@@ -167,6 +167,8 @@ const review = reviewAll.slice(0, 20);
 
 // 個別相談への引き継ぎ(本人が「内容を渡して、予約する」を押した分だけ)。予約のフォームに書かれた番号と、ここの番号を見比べる
 const voices = config && ready ? await rows<{ line_user_id: string; ts: string; body: string }>(config, 'line_bot_messages?select=line_user_id,ts,body&route=eq.voice&body=neq.&order=ts.desc&limit=100') : [];
+// 紹介をやめた方(「紹介をやめる」「記録を消す」が送られた)。感想の文は消えている。載せた分を外すための一覧
+const voicesOff = config && ready ? await rows<{ line_user_id: string; ts: string }>(config, 'line_bot_messages?select=line_user_id,ts&route=eq.voice_off&order=ts.desc&limit=50') : [];
 const handoffs = config && ready ? await rows<{ line_user_id: string; ts: string; body: string }>(config, 'line_bot_messages?select=line_user_id,ts,body&route=eq.handoff&order=ts.desc&limit=50') : [];
 
 // 次の日の声かけを、送る相手の数
@@ -560,6 +562,17 @@ const td = 'px-3 py-3 border-t border-edge align-top';
                         <a href={`/admin/linebot/?u=${encodeURIComponent(v.line_user_id)}#talk-h`} class="underline underline-offset-4">この方の会話と評価を見る</a>
                       </p>
                     </li>
+                  ))}
+                </ul>
+              )}
+              <h3 class="mt-6 text-sm font-bold">紹介をやめた方({voicesOff.length}件)</h3>
+              <p class="mt-1 text-xs text-muted">
+                「紹介をやめる」または「記録を消す」が送られた感想です(文は、消えています)。この番号の方の感想を、ホームページや資料に載せていたら、外してください。「すべて消す」が送られたときは、ここにも残りません。載せるときに番号を控えておき、月に1回、上の一覧にない番号の感想が載っていないかを確かめてください。
+              </p>
+              {voicesOff.length > 0 && (
+                <ul class="mt-2 text-sm">
+                  {voicesOff.map((v) => (
+                    <li class="py-1"><span class="font-bold">番号 {short(v.line_user_id)}</span><span class="ml-2 text-xs text-muted">感想を書いた日時 {when(v.ts)}</span></li>
                   ))}
                 </ul>
               )}
