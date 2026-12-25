@@ -122,6 +122,7 @@ const END_MID = [
 const TOOLS = [
   { head: 'これまでの型', body: '受け取った型と、決めた回数・やってみた回数を、1枚のカードで確認できます。', where: '下のメニューの「これまでの型」を押す' },
   { head: COMMANDS.practice, body: '受け取った型を使う練習問題が、1問届きます。3分ほどでできます。1日に1問です。', where: `「これまでの型」のカードの下のボタンを押す。または「${COMMANDS.practice}」と送る` },
+  { head: '次の日の声かけ', body: '「明日、声をかけてほしい」を押すと、次の日の8時から20時のあいだに、決めたことを添えて、AIの側から「やってみましたか」と一言届きます。届くのは、1回だけです。押さなければ、届きません。', where: '明日やることが決まった返事の下のボタンを押す' },
   { head: '別の言い方で聞く', body: '型の説明が分かりにくいときに、同じ型を、たとえや別の言い方で説明し直してもらえます。', where: '型が届いた返事の下のボタンを押す' },
 ];
 
@@ -378,8 +379,13 @@ const note = 'text-xs leading-relaxed text-lp-muted';
           <p class="text-sm font-bold">使い分けの目安</p>
           <dl class="mt-3 space-y-3">
             <div>
-              <dt class="text-sm text-lp-muted">急いで文を仕上げたいとき</dt>
+              <dt class="text-sm text-lp-muted">文を、丸ごと作ってほしいとき</dt>
               <dd class="text-base/[1.7] font-bold">ChatGPT など</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-lp-muted">このあとすぐに使う、急ぎのとき</dt>
+              <dd class="text-base/[1.7] font-bold">このAI相談</dd>
+              <dd class="mt-1 text-sm/[1.7]">「30分後に報告があります」のように書くと、型と、その場で使える骨組みを、1通でお渡しします。文を書くのは、ご自身です。</dd>
             </div>
             <div>
               <dt class="text-sm text-lp-muted">同じ場面で、また困らないようにしたいとき</dt>
@@ -407,6 +413,9 @@ const note = 'text-xs leading-relaxed text-lp-muted';
         </ol>
         <p class="mt-5 rounded-md bg-lp-chalk p-4 text-base/[1.8]">
           <span class="font-bold">ヒント</span> 何を送ればよいか思いつかないときは、返事の下のボタンから近いものを選ぶだけでも始められます。
+        </p>
+        <p class="mt-3 rounded-md bg-lp-chalk p-4 text-base/[1.8]">
+          <span class="font-bold">ヒント</span> 急ぎのときは、「30分後に報告があります」のように、いつ使うかを書いてください。質問を重ねずに、型と骨組みを1通でお渡しします。練習は、終わったあとに続けられます。
         </p>
         <p class="mt-3 rounded-md bg-lp-chalk p-4 text-base/[1.8]">
           <span class="font-bold">ヒント</span> 型を受け取ったあと、書き出しが思いつかないときは、返事の下の「例を2つ見て、選ぶ」を押してください。書き出しの例が2つ届きます。近いほうを選ぶだけで、先へ進めます。
@@ -460,7 +469,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
 
       <section id="keep" aria-labelledby="keep-h" class={sec}>
         <p class={kicker}><span class="font-display text-xl leading-none font-normal text-lp-accent" aria-hidden="true">04</span>{TOC[3].label}</p>
-        <h2 id="keep-h" class={h2}>続けるための、3つの道具</h2>
+        <h2 id="keep-h" class={h2}>続けるための、4つの道具</h2>
         <p class={lead}>どれも、1回押すだけで使えます。</p>
         <dl class="mt-6 border-t border-lp-carbon">
           {TOOLS.map((t) => (

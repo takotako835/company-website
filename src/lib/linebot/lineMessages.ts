@@ -464,8 +464,10 @@ export const AFTER_REVIEW: QuickReply[] = [{ label: '明日やることを決め
 
 /** 明日やることが決まった(4歩目)あと。相談は、ここで終わり。次は、新しい相談 */
 export const AFTER_DECIDE = (): QuickReply[] => [
-  // 終わりの場面のお願いは、評価の1つだけにする。「明日、声をかけてほしい」は、評価のあとに出す(afterRating)
+  // 終わりの場面のお願いは、評価(札で出る)。2026年12月26日: 「明日、声をかけてほしい」を、ここにも出す
+  // (評価と感想のあとにしか出ないと、そこまで進まない方には届かない。翌日の一言が、続けるための要)
   ...RATE_BUTTONS,
+  ...(FEATURES.nudge ? [NAV_NUDGE] : []),
   NAV_NEW,
 ];
 
