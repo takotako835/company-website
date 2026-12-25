@@ -9,6 +9,7 @@
  * ★ボタンは、LINEの「クイックリプライ」を使う想定。ボタンの名前(label)は20字まで。
  *   押すと、text が利用者の文として送られる。
  */
+import { POWER_FLOW } from '../fivePowers';
 import { FREE_LIMIT, KEEP_DAYS, TRIAL_DAYS } from './limits';
 import { CRISIS_TEXT, LINKS } from './persona';
 
@@ -755,9 +756,26 @@ export const actionCheck = (action: string): Outgoing => ({
 
 // ── 型の手帳(2026年12月24日 夜。続けた分が、見えるように) ─────────────────
 
+/**
+ * 5つの力の名前(2026年12月26日 代表が決定: 会話の途中では出さず、終わりに1回だけ出す)。
+ * AIには書かせない。AIが残した記録の番号(power: 1〜5)から、ここで決まった文を作る。0 や範囲の外は、何も出さない。
+ * 名前と問いは、サイトと同じもの(src/lib/fivePowers.ts)
+ */
+export const powerName = (power?: number | null): string | null => POWER_FLOW[(power ?? 0) - 1]?.name ?? null;
+/** 札の1行: 「コミュニケーション力(それを、人にどう渡すか)」 */
+export const powerLabel = (power?: number | null): string | null => {
+  const p = POWER_FLOW[(power ?? 0) - 1];
+  return p ? `${p.name}(${p.ask})` : null;
+};
+/** 明日やることが決まった返事に添える1文(札が送れないときの文に入る) */
+export const powerNote = (power?: number | null): string | null => {
+  const label = powerLabel(power);
+  return label ? `今回の型は、5つの力のうち「${label}」にあたります。` : null;
+};
+
 export interface Notebook {
-  /** 受け取った型(名前と、はじめて受け取った日)。古い順 */
-  katas: { name: string; date: string }[];
+  /** 受け取った型(名前と、はじめて受け取った日。分かるときは、5つの力の番号)。古い順 */
+  katas: { name: string; date: string; power?: number | null }[];
   /** 明日やることを、決めた回数 */
   decided: number;
   /** 「やってみた」と答えた回数 */
@@ -794,7 +812,7 @@ export function recordSheet(title: string, n: Notebook, button?: { label: string
       { value: String(n.did), label: 'やってみた' },
     ],
     groups: [
-      { label: '受け取った型', lines: [...shown.map((k) => k.name), ...(more > 0 ? [`ほか${more}つ`] : [])] },
+      { label: '受け取った型', lines: [...shown.map((k) => (powerName(k.power) ? `${k.name}(${powerName(k.power)})` : k.name)), ...(more > 0 ? [`ほか${more}つ`] : [])] },
       { label: 'いま決めていること', lines: n.action ? [n.action] : [] },
     ],
     ...(button ? { button } : {}),
@@ -802,7 +820,7 @@ export function recordSheet(title: string, n: Notebook, button?: { label: string
       `${title}です。`,
       '',
       `【受け取った型】${n.katas.length}つ`,
-      ...n.katas.slice(-15).map((k) => `・${k.name}(${k.date})`),
+      ...n.katas.slice(-15).map((k) => `・${k.name}(${powerName(k.power) ? `${powerName(k.power)}・` : ''}${k.date})`),
       '',
       `【明日やることを決めた回数】${n.decided}回`,
       `【やってみた、と答えた回数】${n.did}回`,
@@ -819,7 +837,7 @@ const recordAlt = (title: string, n: Notebook): string =>
  * 明日やることが決まったときの札。決めた1文を、いちばん大きく置く(画面を残して、見返せるように)。
  * 中身は、AIが書いた記録の行(場面・型・明日やること)から作る。札が送れないときは、AIの文(plain)をそのまま送る
  */
-export const decidedCard = (d: { action: string; scene?: string | null; kata?: string | null }, plain: string): NonNullable<Outgoing['card']> => ({
+export const decidedCard = (d: { action: string; scene?: string | null; kata?: string | null; power?: number | null }, plain: string): NonNullable<Outgoing['card']> => ({
   alt: `明日やること: ${d.action}`,
   sheet: {
     title: '明日やること',
@@ -828,6 +846,8 @@ export const decidedCard = (d: { action: string; scene?: string | null; kata?: s
     groups: [
       { label: '場面', lines: d.scene ? [d.scene] : [] },
       { label: '型', lines: d.kata ? [d.kata] : [] },
+      // 型がどの力にあたるかを、終わりに1回だけ見せる(型が分かるときだけ)
+      { label: '5つの力では', lines: d.kata && powerLabel(d.power) ? [powerLabel(d.power) as string] : [] },
     ],
     plain,
   },

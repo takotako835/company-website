@@ -363,11 +363,13 @@ export async function todayUse(config: AnalyticsConfig, now: Date = new Date()):
  * 型の手帳: 受け取った型(名前と、はじめての日)・明日やることを決めた回数・「やってみた」と答えた回数。
  * 型の名前と回数は、会話の文ではないので、14日を過ぎても残る
  */
-export async function loadNotebook(config: AnalyticsConfig, userId: string): Promise<{ katas: { name: string; date: string }[]; decided: number; did: number }> {
+export async function loadNotebook(config: AnalyticsConfig, userId: string): Promise<{ katas: { name: string; date: string; power: number | null }[]; decided: number; did: number }> {
   const id = enc(userId);
-  const got = await sbFetch(config, `line_bot_messages?select=ts,kata,step,route&line_user_id=eq.${id}&role=eq.assistant&route=in.(ai,did)&order=ts.asc,id.asc`);
-  const rows = got.ok ? (got.rows as { ts: string; kata: string | null; step: number | null; route: string | null }[]) : [];
+  const got = await sbFetch(config, `line_bot_messages?select=ts,kata,step,power,route&line_user_id=eq.${id}&role=eq.assistant&route=in.(ai,did)&order=ts.asc,id.asc`);
+  const rows = got.ok ? (got.rows as { ts: string; kata: string | null; step: number | null; power: number | null; route: string | null }[]) : [];
   const seen = new Map<string, string>();
+  // 型がどの力にあたるか(AIが残した番号。はじめに1〜5が付いたものを使う)
+  const powers = new Map<string, number>();
   let decided = 0;
   let did = 0;
   for (const r of rows) {
@@ -376,6 +378,7 @@ export async function loadNotebook(config: AnalyticsConfig, userId: string): Pro
     if (r.step === 4) decided += 1;
     const name = (r.kata ?? '').trim();
     if (name && !seen.has(name)) seen.set(name, jpDate(new Date(r.ts)));
+    if (name && r.power && r.power >= 1 && r.power <= 5 && !powers.has(name)) powers.set(name, r.power);
   }
-  return { katas: [...seen].map(([name, date]) => ({ name, date })), decided, did };
+  return { katas: [...seen].map(([name, date]) => ({ name, date, power: powers.get(name) ?? null })), decided, did };
 }

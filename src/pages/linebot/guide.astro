@@ -6,6 +6,7 @@ import LpFooter from '../../components/lp/LpFooter.astro';
 import { FREE_LIMIT, KEEP_DAYS, TRIAL_DAYS } from '../../lib/linebot/limits';
 import { COMMANDS, CONSENT_WORD, ERASE_ALL_WORD, ERASE_WORD, FEEDBACK_BONUS, STOP_WORD, TERMS_ITEMS, VOICE_WORD } from '../../lib/linebot/lineMessages';
 import { LINKS } from '../../lib/linebot/persona';
+import { POWER_FLOW } from '../../lib/fivePowers';
 
 // LINEのAI相談の、サービス説明書(利用する方向け)。2026年12月25日 作成
 // AI相談のトーク(「使い方」・はじめの案内)から開く。検索には載せない。ヘッダー・フッターの回遊は置かない。
@@ -69,13 +70,16 @@ const DOES_NOT = ['資料やメールの文を、丸ごと代わりに書く', '
 
 // どんな場面に、どんな型か(2026年12月26日。誰の・どんな悩みに向けたものかが、はじめに伝わるように)。
 // 場面は、はじめのボタン(lineMessages.ts の STARTERS)と、AIへの指示(persona.ts)の「よくある場面」から。型の名前は persona.ts と同じ
-const SCENES = [
-  { scene: '丁寧に説明したのに、「で、結論は?」と言われる', kata: '結論・理由・確認' },
-  { scene: '頑張って作ったのに、「そうじゃないんだよな」と言われる', kata: '合格ラインの3点セット' },
-  { scene: '「みんな困っています」と伝えたら、「それ、何件?」と聞かれる', kata: '数える・分ける・分けて話す' },
-  { scene: '一日中忙しいのに、いちばん大事な仕事が進まない', kata: '並べる・絞る・合意する' },
-  { scene: '対策を打ったのに、同じことがまた起きる', kata: 'さかのぼる・絞る・仕組みにする' },
-];
+// 2026年12月26日: 5つの型を、サイトの「5つの力」に1つずつ対応させる。並びは、仕事1件が進む順番(fivePowers.ts と同じ)。
+// 力と型の組み合わせは persona.ts の「仕事が進む5つの順番」と同じ。片方を直したら、もう片方も直す
+const SCENE_BY_POWER: Record<string, { scene: string; kata: string }> = {
+  goal: { scene: '頑張って作ったのに、「そうじゃないんだよな」と言われる', kata: '合格ラインの3点セット' },
+  analysis: { scene: '「みんな困っています」と伝えたら、「それ、何件?」と聞かれる', kata: '数える・分ける・分けて話す' },
+  strategy: { scene: '一日中忙しいのに、いちばん大事な仕事が進まない', kata: '並べる・絞る・合意する' },
+  solve: { scene: '対策を打ったのに、同じことがまた起きる', kata: 'さかのぼる・絞る・仕組みにする' },
+  comm: { scene: '丁寧に説明したのに、「で、結論は?」と言われる', kata: '結論・理由・確認' },
+};
+const SCENES = POWER_FLOW.map((p, i) => ({ no: i + 1, power: p.name, ask: p.ask, ...SCENE_BY_POWER[p.id] }));
 
 // ChatGPT などとの違い。相手を下げずに、使い分けとして書く(docs/content/line-bot.md §1a-15)
 // 2026年12月26日 見直し: 「代わりに作らない」だけでは、指示すればほかのAIにもできる。ちがいの中心は、型・進め方・代表が読んで直すこと(§1a-21)
@@ -314,18 +318,28 @@ const note = 'text-xs leading-relaxed text-lp-muted';
         <p class="mt-2 text-base/[1.8]">
           仕事で、次のような場面に心当たりのある方に向けたサービスです。「中身」は、仕事の考え方と伝え方のことです。
         </p>
+        <p class="mt-3 text-base/[1.8]">
+          5つの型は、当社のサイトでご紹介している「5つの力」に、1つずつ対応しています。5つの力は、仕事1件が進む順番に並んでいます。使った型がどの力にあたるかは、明日やることが決まったときの札と、「これまでの型」で確かめられます。
+          <a href="/portable-skills/" class="font-bold underline underline-offset-4">5つの力について、くわしく見る</a>
+        </p>
         <table class="mt-5 w-full border-t border-lp-carbon text-left">
-          <caption class="sr-only">仕事の場面と、その場面でお渡しする型の例</caption>
+          <caption class="sr-only">5つの力と、仕事の場面、その場面でお渡しする型の例</caption>
           <thead>
             <tr class="border-b border-lp-carbon/20">
-              <th scope="col" class="py-3 pr-3 text-sm font-bold text-lp-muted">場面</th>
+              <th scope="col" class="py-3 pr-3 text-sm font-bold text-lp-muted">5つの力と、場面</th>
               <th scope="col" class="w-[42%] py-3 text-sm font-bold text-lp-muted">お渡しする型の例</th>
             </tr>
           </thead>
           <tbody>
             {SCENES.map((s) => (
               <tr class="border-b border-lp-carbon/20 align-top">
-                <td class="py-3 pr-3 text-base/[1.7]">{s.scene}</td>
+                <td class="py-3 pr-3 text-base/[1.7]">
+                  <div class="text-sm leading-[1.6] font-bold">
+                    <span class="font-display mr-1 text-lp-accent" aria-hidden="true">{s.no}</span>{s.power}
+                  </div>
+                  <div class="text-sm leading-[1.6] text-lp-muted">{s.ask}</div>
+                  <div class="mt-1">{s.scene}</div>
+                </td>
                 <td class="py-3 text-base/[1.7] font-bold">{s.kata}</td>
               </tr>
             ))}

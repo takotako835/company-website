@@ -71,6 +71,7 @@ import {
   PRACTICE_NONE,
   PRACTICE_DONE,
   decidedCard,
+  powerNote,
 } from './lineMessages';
 import { jstDayStart } from './limits';
 import { CONSULT_TEXT, DIAGNOSIS_TEXT, LINKS } from './persona';
@@ -404,13 +405,15 @@ export function finishTurn(
   let parts: Outgoing[] | undefined;
   if (meta?.step === 4) {
     // 決めたことを、1枚の札にする(決めた1文が、いちばん大きい)。そのあとに、締めの文と、評価の札
+    // 型がどの力にあたるかを、1文で添える(AIには書かせない。型と力が分かるときだけ)
+    const note = next.kata ? powerNote(next.power) : null;
     if (meta.action) {
       parts = [
-        { text: '', card: decidedCard({ action: meta.action, scene: next.scene, kata: next.kata }, text) },
+        { text: '', card: decidedCard({ action: meta.action, scene: next.scene, kata: next.kata, power: next.power }, note ? `${text}\n\n${note}` : text) },
         { text: closingNote(info.leftLine ?? ''), quickReplies, card: RATE_CARD },
       ];
     }
-    text = `${text}\n\n${closingNote(info.leftLine ?? '')}`;
+    text = `${text}${note ? `\n\n${note}` : ''}\n\n${closingNote(info.leftLine ?? '')}`;
     next.step = 0;
     next.maidoSaid = false;
     next.feedbackAsked = false;

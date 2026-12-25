@@ -107,11 +107,11 @@ export async function runChecks(line: LineConfig | null, db: AnalyticsConfig | n
         note: active ? 'オンです' : 'LINE Developers の［Messaging API設定］タブで、［Webhookの利用］をオンにしてください(ステップ9)',
       });
       // 札(絵や数字を並べた吹き出し)の形を、LINEに確かめてもらう(送らない。公式の「メッセージの検証」)。×のときは、文で届く
-      const sample = { katas: [{ name: '結論・理由・確認', date: '12月25日' }], decided: 1, did: 1, action: '朝の報告で、最初の1文を「結論から言うと」で始める' };
+      const sample = { katas: [{ name: '結論・理由・確認', date: '12月25日', power: 5 }], decided: 1, did: 1, action: '朝の報告で、最初の1文を「結論から言うと」で始める' };
       const cards: [string, LineCard][] = [
         ['型の手帳', notebookText(sample).card as LineCard],
         ['お試しのまとめ', trialRecapCard(sample, LINKS.consultBook) as LineCard],
-        ['明日やること', decidedCard({ action: sample.action, scene: '課長への進み具合の報告', kata: '結論・理由・確認' }, '') as LineCard],
+        ['明日やること', decidedCard({ action: sample.action, scene: '課長への進み具合の報告', kata: '結論・理由・確認', power: 5 }, '') as LineCard],
         ['終わりの評価', RATE_CARD as LineCard],
       ];
       const bad: string[] = [];
