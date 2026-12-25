@@ -41,6 +41,14 @@ const START = [
 const DOES = ['困った場面を、1つに絞る', 'その場面に合う型を、1つだけ渡す', '書いた文の良いところと直すところを、1つずつ伝える', '明日やることを1つ、一緒に決める'];
 const DOES_NOT = ['資料やメールの文を、丸ごと代わりに書く', '医療・法律・税務・労務の判断', '画像・スタンプ・音声の読み取り(文字だけに対応しています)'];
 
+// ChatGPT などとの違い。相手を下げずに、使い分けとして書く(docs/content/line-bot.md §1a-15)
+const DIFF = [
+  { k: '役', other: '頼んだものを、代わりに作る', ours: 'ご自身で書けるように、練習に付き合う' },
+  { k: '返ってくるもの', other: '完成した文や、たくさんの案', ours: '型を1つと、次の1ステップ' },
+  { k: '文を書くのは', other: 'AI', ours: 'ご自身' },
+  { k: '終わり方', other: '答えが出たら、終わる', ours: '明日やることを1つ決めて、終わる' },
+];
+
 const STEPS = [
   { head: '場面を送る', body: '仕事で困った場面を、1つ送ってください。まとまっていなくても大丈夫です。' },
   { head: '型を受け取る', body: 'その場面に合う型が、1つ届きます。' },
@@ -225,6 +233,49 @@ const note = 'text-xs leading-relaxed text-lp-muted';
           </div>
         </div>
         <p class:list={[note, 'mt-6']}>返事をするのはAIです。代表の玉岡の考え方をもとに答えますが、玉岡本人ではありません。</p>
+
+        <h3 id="diff" class="mt-12 scroll-mt-6 text-xl leading-[1.5] font-bold">ChatGPT などとの違い</h3>
+        <p class="mt-2 text-base/[1.8]">
+          ChatGPT などは、頼んだものを代わりに作ってくれるAIです。このAI相談は、代わりに作りません。次に同じ場面が来たときに、ご自身で書けるようになるための練習の相手です。
+        </p>
+        <table class="mt-6 w-full table-fixed border-t border-lp-carbon text-left">
+          <caption class="sr-only">ChatGPT などと、このAI相談の違い</caption>
+          <thead>
+            <tr class="border-b border-lp-carbon/20 align-bottom">
+              <th scope="col" class="w-1/2 py-3 pr-3 text-sm font-bold text-lp-muted">ChatGPT など</th>
+              <th scope="col" class="w-1/2 bg-lp-chalk px-3 py-3 text-sm font-bold">このAI相談</th>
+            </tr>
+          </thead>
+          {DIFF.map((d) => (
+            <tbody>
+              <tr>
+                <th scope="rowgroup" class="pt-4 text-xs font-bold tracking-[0.1em] text-lp-accent">{d.k}</th>
+                <td class="bg-lp-chalk" aria-hidden="true"></td>
+              </tr>
+              <tr class="border-b border-lp-carbon/20 align-top">
+                <td class="pt-1 pr-3 pb-4 text-base/[1.7] text-lp-muted">{d.other}</td>
+                <td class="bg-lp-chalk px-3 pt-1 pb-4 text-base/[1.7] font-bold">{d.ours}</td>
+              </tr>
+            </tbody>
+          ))}
+        </table>
+        <p class="mt-6 text-base/[1.8]">
+          体のジムにたとえると、代わりに重りを持つ役ではなく、フォームを見る役です。
+        </p>
+        <div class="mt-5 rounded-md bg-lp-chalk p-5">
+          <p class="text-sm font-bold">使い分けの目安</p>
+          <dl class="mt-3 space-y-3">
+            <div>
+              <dt class="text-sm text-lp-muted">急いで文を仕上げたいとき</dt>
+              <dd class="text-base/[1.7] font-bold">ChatGPT など</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-lp-muted">同じ場面で、また困らないようにしたいとき</dt>
+              <dd class="text-base/[1.7] font-bold">このAI相談</dd>
+            </div>
+          </dl>
+        </div>
+        <p class:list={[note, 'mt-4']}>ChatGPT は、OpenAI 社のサービスの名前です。当社とは関係がありません。</p>
       </section>
 
       <section id="talk" aria-labelledby="talk-h" class={sec}>
@@ -437,7 +488,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
       <div class="mt-14 border-t border-lp-carbon pt-6">
         <a href="#start" class="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">いちばん上へ戻る</a>
         <p class="mt-2">
-          <a href="/linebot/guide.pdf" class="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">PDFで保存する(同じ内容・13ページ)</a>
+          <a href="/linebot/guide.pdf" class="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">PDFで保存する(同じ内容・14ページ)</a>
         </p>
         <p class:list={[note, 'mt-4']}>{UPDATED} 版。内容は、予告なく変わることがあります。</p>
       </div>
