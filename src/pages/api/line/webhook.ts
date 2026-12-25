@@ -14,7 +14,9 @@ import {
   VOICE_NONE,
   CONSENT_REMIND,
   ERASED,
+  ERASE_ALL_WORD,
   ERASE_WORD,
+  erasedAll,
   LEFT_WORDS,
   NEW_CLOSED,
   NEW_FULL,
@@ -52,6 +54,7 @@ import {
   latestComment,
   saveVoice,
   countOne,
+  eraseAll,
   eraseUser,
   findReply,
   firstSeen,
@@ -166,6 +169,12 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
     return;
   }
   // 「記録を消す」: 同意の前でも、止めたあとでも、受ける
+  if (isText && word === normalizeWord(ERASE_ALL_WORD)) {
+    // 「すべて消す」: 会話と評価の記録を、行ごと消す。消したあとに、消したことの印も残さない
+    await eraseAll(db, userId);
+    await send(line, target, erasedAll(userCode(userId)));
+    return;
+  }
   if (isText && word === normalizeWord(ERASE_WORD)) {
     await eraseUser(db, userId);
     await saveMessage(db, { line_user_id: userId, role: 'user', kind: 'system', body: '', route: 'erase' });

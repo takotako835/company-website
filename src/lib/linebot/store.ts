@@ -251,6 +251,19 @@ export async function eraseUser(config: AnalyticsConfig, userId: string): Promis
   return a.ok && b.ok && c;
 }
 
+/**
+ * 「すべて消す」: 会話と評価の記録を、行ごと消す(型の名前・回数の内わけ・評価の数字も消える)。2026年12月26日
+ * 利用者の行(LINEの番号・同意の記録・始めた日・使った回数・止めた印)は残す。消すと、お試しを何度でも受けられてしまうため。
+ * その行も消してほしい、という連絡が来たときは、代表が Supabase の画面で消す(docs/content/line-bot.md §1a-21)
+ */
+export async function eraseAll(config: AnalyticsConfig, userId: string): Promise<boolean> {
+  const id = enc(userId);
+  const a = await sbFetch(config, `line_bot_messages?line_user_id=eq.${id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+  const b = await sbFetch(config, `line_bot_feedback?line_user_id=eq.${id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+  const c = await patchUser(config, userId, { state: null });
+  return a.ok && b.ok && c;
+}
+
 /** 個別相談への引き継ぎを、やめる(渡した内容を消す。印は、やめた、に変える) */
 export async function cancelHandoff(config: AnalyticsConfig, userId: string): Promise<boolean> {
   const result = await sbFetch(config, `line_bot_messages?line_user_id=eq.${enc(userId)}&route=eq.handoff`, {
