@@ -145,7 +145,7 @@ const HELP = [
   { when: '別の相談をしたい', todo: '下のメニューの「相談を始める」を押すと、新しい相談が始まります。' },
   { when: '会話を消したい', todo: `「${ERASE_WORD}」と送ると、会話の文を、当社の記録からすぐに消します。回数などの数字は残ります。` },
   { when: '利用をやめたい', todo: `「${STOP_WORD}」と送ると、AIの返事が止まります。` },
-  { when: '受け取った型を、仕事や研修で使いたい', todo: 'ご自身の仕事や学びに使うこと、職場で同僚に伝えることは、かまいません。そのままの形で商用に使うこと(販売する、有料の講座や教材に使うなど)は、お控えください。商用に使いたいときは、事前に当社へご相談ください。' },
+  { when: '受け取った型を、仕事や研修で使いたい', todo: 'ご自身の仕事や学びに使うこと、職場で同僚に伝えること、社内の無償の研修や勉強会で使うことは、かまいません。対価を得る目的で、ほかの人に提供すること(販売する、有料の講座や教材に使うなど)は、お控えください。使いたいときは、事前に当社へご相談ください。' },
   { when: 'AIの返事がおかしいと感じた', todo: 'AIは、まちがえることがあります。考えるための参考としてお使いください。大事なことは、ご自身で確かめてください。' },
   { when: 'つらい気持ちや、体の不調がある', todo: 'このサービスでは、お受けできません。身近な方や、医療機関・公的な窓口にご相談ください。' },
 ];
@@ -515,7 +515,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
         <p class={kicker}><span class="font-display text-xl leading-none font-normal text-lp-accent" aria-hidden="true">10</span>{TOC[9].label}</p>
         <h2 id="terms-h" class={h2}>同意事項と免責事項</h2>
         <p class={lead}>
-          「{CONSENT_WORD}」を押すと、下の{TERM_GROUPS.reduce((n, g) => n + g.items.length, 0)}項目に同意したことになります。トークに届く「ご利用の前のお願い」と同じ文です。
+          このサービスの利用条件です。「{CONSENT_WORD}」を押すと、下の利用条件({TERM_GROUPS.reduce((n, g) => n + g.items.length, 0)}項目)に同意したことになります。トークに届く「ご利用の前のお願い」と同じ文です。
         </p>
         <div class="mt-6 rounded-md border-l-4 border-brand-orange bg-lp-band p-5" role="note">
           <p class="text-sm font-bold">免責事項の要点</p>
@@ -524,12 +524,12 @@ const note = 'text-xs leading-relaxed text-lp-muted';
               <li class="flex gap-3 text-base/[1.7]"><span class="mt-[0.7em] h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span>{s}</li>
             ))}
           </ul>
-          <p class="mt-3 text-sm/[1.7]">正確な文は、下の全文の 1・2・3・11・12 をご覧ください。</p>
+          <p class="mt-3 text-sm/[1.7]">正確な文は、下の全文の 1・2・3・11・12 をご覧ください。この要点と全文がちがうときは、全文によります。</p>
         </div>
         {TERM_GROUPS.map((g) => (
           <div class="mt-10">
             <h3 class="border-b border-lp-carbon pb-2 text-lg font-bold">{g.head}</h3>
-            <ol class="mt-2">
+            <ol class:list={['mt-2', g.items.length === 0 && 'hidden']}>
               {g.items.map((it) => (
                 <li class="flex gap-3 border-b border-lp-carbon/20 py-4" value={Number(it.no)}>
                   <span class="font-display w-7 flex-none text-xl leading-[1.5] text-lp-accent" aria-hidden="true">{it.no}</span>
@@ -542,7 +542,9 @@ const note = 'text-xs leading-relaxed text-lp-muted';
                 </li>
               ))}
             </ol>
-            {g.notes.map((n) => <p class="mt-3 text-base/[1.8]">{n}</p>)}
+            {g.notes.map((n) => (n.startsWith('http')
+              ? <p class="mt-2 text-sm break-all"><a href={n} class="font-bold underline underline-offset-4">{n}</a></p>
+              : <p class="mt-3 text-base/[1.8]">{n}</p>))}
           </div>
         ))}
         <p class:list={[note, 'mt-8']}>
@@ -553,7 +555,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
       <div class="mt-14 border-t border-lp-carbon pt-6">
         <a href="#start" class="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">いちばん上へ戻る</a>
         <p class="mt-2">
-          <a href="/linebot/guide.pdf" class="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">PDFで保存する(同じ内容・19ページ)</a>
+          <a href="/linebot/guide.pdf" class="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">PDFで保存する(同じ内容・20ページ)</a>
         </p>
         <p class:list={[note, 'mt-4']}>{UPDATED} 版。内容は、予告なく変わることがあります。</p>
       </div>
