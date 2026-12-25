@@ -9,6 +9,10 @@ import { applyMenu, menuStatus, removeMenu } from '../../../lib/linebot/richmenu
 import { FEEDBACK_BONUS, bonusSent } from '../../../lib/linebot/lineMessages';
 import { nudgeDue as isNudgeDue, sendDueNudges, startNudgeTimer } from '../../../lib/linebot/nudge';
 import { leftLine, passStarted } from '../../../lib/linebot/texts';
+import { CASES } from '../../../lib/linebot/evalCases';
+import { evalCalls, evalProgress, loadEval, startEval } from '../../../lib/linebot/evalRun';
+import { PERSONA_VERSION } from '../../../lib/linebot/persona';
+import { buildConsultations, reviewQueue } from '../../../lib/linebot/review';
 import { FREE_LIMIT, KEEP_DAYS, PAID_LIMIT, TRIAL_DAYS, addMessages, botTablesReady, saveMessage, eraseUser, isPaused, jpDate, patchUser, purgeOld, remaining, setPaused, startPass, todayUse, userCode, type BotFeedback, type BotMessage, type BotUser } from '../../../lib/linebot/store';
 
 // LINEのAIチャット(テスト中・2026年12月24日)。会話を読む・1通の原価を見る・プランを手で切り替える
@@ -106,6 +110,13 @@ if (config && ready && Astro.request.method === 'POST') {
     const sent = await sendDueNudges(config, line);
     return back(true, `${sent}名に、声かけを送りました。`);
   }
+  if (act === 'eval') {
+    // 点検用の相談を、本番と同じAIに流す(AIを呼ぶので、原価がかかる。パスワードを入れたときだけ動かす)
+    const back = (ok: boolean, msg: string) => Astro.redirect(`/admin/linebot/?ev=${ok ? 'ok' : 'ng'}&msg=${encodeURIComponent(msg)}#eval-h`, 303);
+    if (!checkPassword(str(form?.get('pw'), 200) ?? '')) return back(false, 'パスワードが違います。何も流していません。');
+    if (!process.env.ANTHROPIC_API_KEY) return back(false, 'AIの鍵が、まだ入っていません。');
+    return startEval(config) ? back(true, '点検を流し始めました。数分かかります。この画面は、流しているあいだ、自動で読み込み直します。') : back(false, 'いま、流しているところです。終わるまで、お待ちください。');
+  }
   if (act === 'pause' || act === 'resume') {
     // AIの返事を、全員ぶん止める/戻す(おかしな返事が出たとき・原価が思わぬ増え方をしたとき)
     await setPaused(config, act === 'pause');
@@ -120,6 +131,7 @@ const today = config && ready ? await todayUse(config) : null;
 const menu = lineConfig ? await menuStatus(lineConfig) : null;
 const hookState = Astro.url.searchParams.get('hook');
 const opState = Astro.url.searchParams.get('op');
+const evState = Astro.url.searchParams.get('ev');
 const opMsg = (Astro.url.searchParams.get('msg') ?? '').slice(0, 300);
 const hookMsg = (Astro.url.searchParams.get('msg') ?? '').slice(0, 300);
 const picked = Astro.url.searchParams.get('u') ?? '';
@@ -138,6 +150,20 @@ const feedback =
   config && ready
     ? await rows<BotFeedback>(config, picked ? `line_bot_feedback?select=*&line_user_id=eq.${encodeURIComponent(picked)}&order=ts.asc,id.asc` : 'line_bot_feedback?select=*&order=ts.asc,id.asc')
     : [];
+
+// 点検用の相談を、本番のAIに流した結果(今回と前回)
+const evalNow = evalProgress();
+const evals = config && ready ? await loadEval(config) : { last: null, prev: null };
+const evalLast = evals.last;
+const prevOk = new Map((evals.prev?.rows ?? []).map((r) => [r.id, r.ok]));
+// 気になる点があるものを上に。そのあとは、点検用の相談の並び
+const evalRows = evalLast ? [...evalLast.rows].sort((a, b) => Number(a.ok) - Number(b.ok)) : [];
+const evalPass = evalLast ? evalLast.rows.filter((r) => r.ok).length : 0;
+const evalPrevPass = evals.prev ? evals.prev.rows.filter((r) => r.ok).length : 0;
+
+// 読んでおきたい相談(「いまひとつ」・途中で止まった・決めずに終えた・点検で気になる点)。新しい20件
+const reviewAll = reviewQueue(buildConsultations(messages, feedback));
+const review = reviewAll.slice(0, 20);
 
 // 次の日の声かけを、送る相手の数
 const nudgeDue = users.filter((u) => isNudgeDue(u)).length;
@@ -359,6 +385,84 @@ const td = 'px-3 py-3 border-t border-edge align-top';
       </section>
     )}
 
+    {config && ready && (
+      <section aria-labelledby="eval-h" class="mt-6 rounded-lg border border-edge bg-white p-5">
+        <h2 id="eval-h" class="text-lg font-bold">AIへの指示の点検(点検用の相談を、本番のAIに流す)</h2>
+        <p class="mt-1 text-xs text-muted">
+          作りものの相談 {CASES.length} 件を、利用者に答えるのと同じAI・同じ指示で流して、決まりが守られているかを確かめます。AIへの指示を直したあとと、お試しを始める前に、流してください。利用者の文は使いません。利用者の回数にも、数えません。AIを {evalCalls()} 回呼ぶので、原価がかかります
+          {answers.length > 0 ? `(目安: ${yen(avgYen * evalCalls())}。これまでの1通の平均から)` : '(流したあとに、実際の原価が出ます)'}。いまの指示の版は {PERSONA_VERSION} です。
+        </p>
+        {evState && (
+          <p class:list={['mt-3 rounded-md border p-3 text-sm', evState === 'ok' ? 'border-edge bg-paper' : 'border-2 border-error bg-white']} role="status">{opMsg}</p>
+        )}
+        {evalNow ? (
+          <p class="mt-4 rounded-md border border-edge bg-paper p-3 text-sm font-bold" role="status" data-eval-running>
+            流しています({evalNow.done} / {evalNow.total} 件)。10秒ごとに、自動で読み込み直します。
+          </p>
+        ) : (
+          <details class="mt-3">
+            <summary class="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-edge bg-white px-3 text-sm font-bold">点検を流す</summary>
+            <form method="POST" class="mt-3 grid gap-3 rounded-md border border-edge bg-paper p-3">
+              <div>
+                <label for="eval-pw" class="block text-xs font-bold">管理画面のパスワード(必須)</label>
+                <input id="eval-pw" type="password" name="pw" required autocomplete="current-password" class="mt-1 min-h-11 w-full max-w-xs rounded-md border border-edge bg-white px-3" />
+              </div>
+              <div>
+                <button type="submit" name="act" value="eval" class="min-h-11 rounded-md border border-edge bg-white px-3 text-sm font-bold">{CASES.length} 件を流す(数分かかります)</button>
+              </div>
+            </form>
+          </details>
+        )}
+        {evalLast && (
+          <div class="mt-5 border-t border-edge pt-4">
+            <h3 class="font-bold">
+              いちばん新しい結果: {evalPass} / {evalLast.rows.length} 件が通りました
+              {evals.prev && <span class="ml-2 text-sm font-normal text-muted">(前回: {evalPrevPass} / {evals.prev.rows.length} 件・指示の版 {evals.prev.persona})</span>}
+            </h3>
+            <p class="mt-1 text-xs text-muted">
+              流した日時: {when(evalLast.at)}・指示の版: {evalLast.persona}{evalLast.persona !== PERSONA_VERSION ? `(いまの版 ${PERSONA_VERSION} より前。流し直してください)` : ''}・設定: {settingName(evalLast.setting)}・原価: {yen(evalLast.costUsd * YEN)}・かかった時間: {evalLast.seconds}秒
+            </p>
+            <p class="mt-1 text-xs text-muted">
+              「通った」は、機械で見られる点(入っていてはいけない言葉・長さ・質問の数・記録の行)だけの結果です。口調、受け取り方、型の当てはめ方は、返事を開いて「人が読んで確かめる点」と見比べてください。
+            </p>
+            <ul class="mt-3 divide-y divide-edge border-t border-b border-edge text-sm">
+              {evalRows.map((r) => {
+                const before = prevOk.get(r.id);
+                return (
+                  <li class="py-3">
+                    <details>
+                      <summary class="grid cursor-pointer gap-1 md:grid-cols-[7rem_1fr] md:items-baseline">
+                        <span class:list={['font-bold', r.ok ? '' : 'text-error']}>
+                          {r.ok ? '通った' : '気になる点'}
+                          {before !== undefined && before !== r.ok && <span class="block text-xs font-normal">{before ? '前回は、通った' : '前回は、気になる点'}</span>}
+                        </span>
+                        <span>
+                          <span class="font-bold">{r.name}</span>
+                          {r.problems.length > 0 && <span class="mt-1 block break-all">{r.problems.join('/')}</span>}
+                        </span>
+                      </summary>
+                      <div class="mt-3 grid gap-3 md:grid-cols-2">
+                        <div class="rounded-md border border-edge bg-paper p-3">
+                          <p class="text-xs font-bold text-muted">AIの返事(最後の1通)</p>
+                          <p class="mt-2 whitespace-pre-wrap leading-relaxed">{r.reply || '(返事がありません)'}</p>
+                        </div>
+                        <div class="rounded-md border border-edge p-3">
+                          <p class="text-xs font-bold text-muted">人が読んで確かめる点</p>
+                          <ul class="mt-2 list-disc space-y-1 pl-5">{r.expect.map((e) => <li>{e}</li>)}</ul>
+                          <p class="mt-3 text-xs text-muted">AIを呼んだ回数: {r.calls}・原価: {yen(r.costUsd * YEN)}・{(r.ms / 1000).toFixed(1)}秒</p>
+                        </div>
+                      </div>
+                    </details>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+      </section>
+    )}
+    {evalNow && <script is:inline>setTimeout(() => location.replace('/admin/linebot/#eval-h'), 10000);</script>}
+
     {
       !config ? (
         <p class="mt-6 rounded-lg border border-edge bg-white p-5 text-sm text-muted">Supabase が未設定です。</p>
@@ -428,6 +532,59 @@ const td = 'px-3 py-3 border-t border-edge align-top';
                   </tbody>
                 </table>
               </div>
+            )}
+          </section>
+
+          <section aria-labelledby="review-h" class="mt-8 rounded-lg border border-edge bg-white p-5">
+            <h2 id="review-h" class="text-lg font-bold">読んでおきたい相談({reviewAll.length}件{reviewAll.length > review.length ? `のうち、新しい${review.length}件` : ''})</h2>
+            <p class="mt-1 text-xs text-muted">
+              評価が「いまひとつ」だった相談、途中で止まった相談(最後の返事から6時間、返事がない)、明日やることを決めずに終えた相談、送る前の点検で気になる点があった相談です。満足度を上げる直しどころは、ここにあります。開くと、その相談のやりとりが読めます。会話の文は、{KEEP_DAYS}日で消えます。
+            </p>
+            {review.length === 0 ? (
+              <p class="mt-3 text-sm text-muted">いまは、ありません。</p>
+            ) : (
+              <ul class="mt-3 divide-y divide-edge border-t border-b border-edge text-sm">
+                {review.map(({ c, why }) => (
+                  <li class="py-3">
+                    <details>
+                      <summary class="grid cursor-pointer gap-1 md:grid-cols-[11rem_1fr] md:items-baseline">
+                        <span class="text-xs text-muted">{when(c.endTs)}・{short(c.userId)}</span>
+                        <span>
+                          <span class="font-bold">{why.join('/')}</span>
+                          <span class="mt-1 block text-xs text-muted">
+                            進んだところ: {c.reached ? STEP_NAME[c.reached] : '記録なし'}{c.kata ? `・型: ${c.kata}` : ''}・やりとり: {c.rows.length}通
+                          </span>
+                        </span>
+                      </summary>
+                      {c.session?.reason && (
+                        <p class="mt-3 rounded-md border border-edge p-3">
+                          <span class="text-xs font-bold text-muted">終わりの感想</span>
+                          <span class="mt-1 block whitespace-pre-wrap">{c.session.reason}</span>
+                        </p>
+                      )}
+                      <ol class="mt-3 space-y-2">
+                        {c.rows.map((row) => {
+                          const bad = c.badReplies.find((f) => f.rid && f.rid === row.rid);
+                          return (
+                            <li class={`rounded-md border p-3 ${bad ? 'border-2 border-error' : 'border-edge'} ${row.role === 'user' ? 'bg-white' : 'bg-paper'}`}>
+                              <p class="text-xs text-muted">
+                                {row.role === 'user' ? '利用者' : 'AI'}・{when(row.ts)}
+                                {row.role === 'assistant' && row.step !== null && <>・歩み: {STEP_NAME[row.step] ?? row.step}</>}
+                                {row.issues && <>・点検: {row.issues}</>}
+                                {bad && <strong class="text-error">・いまひとつ{bad.reason ? `(理由: ${bad.reason})` : ''}</strong>}
+                              </p>
+                              <p class="mt-2 whitespace-pre-wrap leading-relaxed">{row.body || `(${KEEP_DAYS}日を過ぎたか、消したので、文はありません)`}</p>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                      <p class="mt-3 text-xs">
+                        <a href={`/admin/linebot/?u=${encodeURIComponent(c.userId)}#talk-h`} class="underline underline-offset-4">この方の会話を、すべて読む</a>
+                      </p>
+                    </details>
+                  </li>
+                ))}
+              </ul>
             )}
           </section>
 

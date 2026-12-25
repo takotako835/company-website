@@ -269,6 +269,20 @@ export async function setPaused(config: AnalyticsConfig, paused: boolean): Promi
   return result.ok;
 }
 
+/** 設定の置き場所(line_bot_settings)に、1つの値を読み書きする。点検の結果のように、利用者の文を含まないものだけを置く */
+export async function getSetting(config: AnalyticsConfig, key: string): Promise<string | null> {
+  const result = await sbFetch(config, `line_bot_settings?select=value&key=eq.${enc(key)}&limit=1`);
+  return result.ok ? ((result.rows[0] as { value?: string } | undefined)?.value ?? null) : null;
+}
+export async function setSetting(config: AnalyticsConfig, key: string, value: string): Promise<boolean> {
+  const result = await sbFetch(config, 'line_bot_settings?on_conflict=key', {
+    method: 'POST',
+    body: { key, value, updated_at: new Date().toISOString() },
+    headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+  });
+  return result.ok;
+}
+
 export interface TodayUse {
   /** きょう(日本時間)、AIが答えた数と、その上限 */
   ai: number;

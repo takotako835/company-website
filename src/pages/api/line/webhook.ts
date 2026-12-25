@@ -286,6 +286,10 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
     return;
   }
 
+  // ここから先は、AIが答える(20秒ほどかかる)。届いたことが分かるように、「入力中」の印を、いちばん先に出す。
+  // このあとの歯止めで決まった文を返すときは、その文が届いた時点で、印は消える(LINEの決まり)
+  void showLoading(line, userId);
+
   // 歯止め: 代表が止めているあいだと、その日の上限に届いたあとは、AIを呼ばない(回数にも数えない)
   if (await isPaused(db)) {
     await send(line, target, PAUSED);
@@ -298,7 +302,6 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
     return;
   }
 
-  void showLoading(line, userId);
   // 前の返事には、AIが書いた記録の行を戻して渡す(行の形を、AIが忘れないように)
   const history: Turn[] = (await recentTurns(db, userId)).map((row) => ({
     role: row.role,
@@ -315,7 +318,7 @@ async function handle(line: LineConfig, db: AnalyticsConfig, event: LineEvent): 
   const leftAfter = quota.left - (free ? 0 : 1);
   const done = finishTurn(plan.state, reply.text, { leftLine: leftLine({ ...quota, left: leftAfter }) });
   // AIへの指示の文の目印が、返事に混ざっていたら、送らない(指示の文を外に出さない)
-  const leaked = /【決まった文|【つづきのメモ|プログラムからの記録/.test(done.message.text);
+  const leaked = /【決まった文|【つづきのメモ|プログラムからの記録|終わった相談の記録/.test(done.message.text);
   if (done.log.route === 'error' || leaked) {
     await sendText(line, target, AI_ERROR);
     return;

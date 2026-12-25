@@ -111,7 +111,20 @@ export interface SessionState {
   practiceDay?: string | null;
   /** お試しのまとめの札を、もう出したか(1回だけ) */
   recapShown?: boolean;
+  /**
+   * 前の相談を覚えておくための記録(2026年12月25日)。新しい相談を始めても、消さない。
+   * 会話の文ではなく、AIが名前を外して書いた短い書きとめだけ。「記録を消す」と、14日さわらなかったときに、消える。
+   */
+  /** いちばん新しく決めた相談の、場面 */
+  lastScene?: string | null;
+  /** これまでに受け取った型(古い順。同じ型は1回だけ。PAST_KATA_MAX まで) */
+  pastKatas?: string[];
+  /** いちばん新しく決めたことを、やってみたか(「やってみました」「まだです」のボタンの答え) */
+  lastDid?: 'did' | 'didNot' | null;
 }
+
+/** 覚えておく型の数。多すぎると、AIが、古い型を無理に使おうとする */
+export const PAST_KATA_MAX = 6;
 
 export const newState = (): SessionState => ({
   step: 0,
@@ -168,6 +181,20 @@ export function buildMemo(s: SessionState): string {
   if (s.scene) lines.push(`前回の場面: ${s.scene}`);
   if (s.kata) lines.push(`渡した型: ${s.kata}`);
   if (s.action) lines.push(`決めたこと: ${s.action}`);
+
+  // 新しい相談の始まり(いまの場面・型・決めたことが、まだない)には、終わった相談の書きとめを添える。
+  // 前に受け取った型が今回も使えるなら、AIは新しい型を足さずに、その型をもう一度使う(persona.ts「これまでの相談」)
+  if (!s.scene && !s.kata && !s.action) {
+    const katas = (s.pastKatas?.length ? s.pastKatas : s.lastKata ? [s.lastKata] : []).slice(-PAST_KATA_MAX);
+    const past: string[] = [];
+    if (katas.length) past.push(`前に受け取った型: ${katas.join('、')}`);
+    if (s.lastAction) {
+      if (s.lastScene) past.push(`前の相談の場面: ${s.lastScene}`);
+      const did = s.lastDid === 'did' ? 'やってみた、と答えた' : s.lastDid === 'didNot' ? 'まだ、と答えた' : 'やったかどうかは、聞いていない';
+      past.push(`前の相談で決めたこと: ${s.lastAction}(${did})`);
+    }
+    if (past.length) lines.push('これまでの相談(終わった相談の記録)', ...past);
+  }
 
   const shown: string[] = [];
   if (s.consultShown) shown.push('個別相談');
@@ -251,7 +278,7 @@ export function planTurn(state: SessionState, incoming: Incoming, info: { leftLi
     case COMMANDS.did:
     case COMMANDS.didNot:
       // 答えは、AIが受けて、次の1歩につなげる。確かめは済んだことにする
-      state = { ...state, checkPending: false };
+      state = { ...state, checkPending: false, lastDid: text === COMMANDS.did ? 'did' : 'didNot' };
       break;
     case COMMANDS.notice:
       return fixed([NOTICE], { route: 'command' });
@@ -334,6 +361,8 @@ export function finishTurn(
     if (meta.kata) {
       next.kata = meta.kata;
       next.lastKata = meta.kata;
+      // 受け取った型を、覚えておく(同じ型は、いちばん新しい位置へ)
+      next.pastKatas = [...(next.pastKatas ?? []).filter((k) => k !== meta.kata), meta.kata].slice(-PAST_KATA_MAX);
     }
     if (meta.action) next.action = meta.action;
   }
@@ -371,6 +400,8 @@ export function finishTurn(
     next.feedbackAsked = false;
     next.redoUsed = false;
     next.lastAction = next.action;
+    next.lastScene = next.scene;
+    next.lastDid = null;
     next.actionAt = new Date().toISOString();
     next.checkPending = true;
   }
