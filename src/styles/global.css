@@ -643,6 +643,48 @@ body[data-lp-phrase] :is(a, button, dt, figcaption) {
 .illust-road {
   width: 100%;
 }
+/* 絵の上に、ソコストの人物を重ねる枠(最初の画面)。人物の位置と高さは、枠に対する割合で、置く側が決める(手本 docs/renewal/design/ と同じ割合) */
+.illust-stage {
+  position: relative;
+  width: 100%;
+  margin-inline: auto;
+}
+.illust-stage > .illust {
+  width: 100%;
+  max-width: none;
+}
+.illust-stage > img {
+  position: absolute;
+  display: block;
+  width: auto;
+  max-width: none;
+}
+.illust-stage-hero {
+  max-width: 560px;
+}
+.illust-stage-shop {
+  max-width: 520px;
+}
+.illust-stage-talk {
+  max-width: 400px;
+}
+/* 店の絵。右端にみかんがあるので、はみ出させるのは、列が広い幅(1280px)から */
+.illust-stage-wide {
+  max-width: 560px;
+}
+@media (min-width: 1280px) {
+  .illust-stage-wide {
+    width: 125%;
+    max-width: none;
+  }
+}
+@media (min-width: 1024px) {
+  /* PC幅では、絵を列より大きく描き、床の線を画面の右端まで伸ばす(はみ出した分は、置く側で切る) */
+  .illust-stage-hero {
+    width: 125%;
+    max-width: none;
+  }
+}
 .illust-shop {
   width: 100%;
   max-width: 520px;

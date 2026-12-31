@@ -1,7 +1,14 @@
 ---
-// 「ポータブルスキルとは」の最初の画面の絵。ひとつの建物から、次の建物へ向かう矢印(会社が変わっても、持ち運べる)。人物は置かない(人物の絵は脇の場面だけ)。
+// 「ポータブルスキルとは」の最初の画面の絵。ひとつの建物から、次の建物へ向かう矢印(会社が変わっても、持ち運べる)。2つの建物のあいだに、ソコストの人物を1人立たせる(ファイルは加工しない)。
 // 手本は docs/renewal/design/portable-skills.html(座標はそのまま)。色は global.css の変数
+import { Image } from 'astro:assets';
+import person from '../../../assets/illust/soco-13553.png';
+
 const svg = `<path class="il" d="M20 430V300h84V430" style="fill: var(--color-white)"/><path class="il" d="M34.0 322v12" style="stroke-width: 2"/><path class="il" d="M62.0 322v12" style="stroke-width: 2"/><path class="il" d="M90.0 322v12" style="stroke-width: 2"/><path class="il" d="M34.0 352v12" style="stroke-width: 2"/><path class="il" d="M62.0 352v12" style="stroke-width: 2"/><path class="il" d="M90.0 352v12" style="stroke-width: 2"/><path class="il" d="M34.0 382v12" style="stroke-width: 2"/><path class="il" d="M62.0 382v12" style="stroke-width: 2"/><path class="il" d="M90.0 382v12" style="stroke-width: 2"/><path class="il" d="M400 430V236h104V430" style="fill: var(--color-white)"/><path class="il" d="M414.0 258v12" style="stroke-width: 2"/><path class="il" d="M452.0 258v12" style="stroke-width: 2"/><path class="il" d="M490.0 258v12" style="stroke-width: 2"/><path class="il" d="M414.0 288v12" style="stroke-width: 2"/><path class="il" d="M452.0 288v12" style="stroke-width: 2"/><path class="il" d="M490.0 288v12" style="stroke-width: 2"/><path class="il" d="M414.0 318v12" style="stroke-width: 2"/><path class="il" d="M452.0 318v12" style="stroke-width: 2"/><path class="il" d="M490.0 318v12" style="stroke-width: 2"/><path class="il" d="M414.0 348v12" style="stroke-width: 2"/><path class="il" d="M452.0 348v12" style="stroke-width: 2"/><path class="il" d="M490.0 348v12" style="stroke-width: 2"/><path class="il" d="M414.0 378v12" style="stroke-width: 2"/><path class="il" d="M452.0 378v12" style="stroke-width: 2"/><path class="il" d="M490.0 378v12" style="stroke-width: 2"/><path class="il" d="M124 452h26M170 452h26M316 452h26M362 452h26" style="stroke: var(--color-brand-orange)"/><path class="il" d="M376 444l14 8l-14 8" style="stroke: var(--color-brand-orange)"/><path class="il" d="M-40 430H1200"/><path class="il" d="M150 227v18M141 236h18" style="stroke: var(--color-brand-orange); stroke-width: 2.6"/><path class="il" d="M366 193v14M359 200h14" style="stroke: var(--color-brand-orange); stroke-width: 2.6"/>`;
 ---
 
-<svg class="illust illust-shop" role="img" aria-label="ひとつの建物から、次の建物へ向かう矢印" viewBox="0 170 520 276" set:html={svg} />
+<div class="illust-stage illust-stage-shop">
+  <svg class="illust" role="img" aria-label="ひとつの建物から、次の建物へ向かう矢印" viewBox="0 170 520 276" style="overflow: visible" set:html={svg} />
+  {/* 人物は、床の線(絵の下から5.8%)に足をそろえる */}
+  <Image src={person} alt="書類を持ち、指を立てて立つ女性" width={200} class="illust-soco" style="left: 43%; bottom: 5.8%; height: 84%" loading="eager" />
+</div>

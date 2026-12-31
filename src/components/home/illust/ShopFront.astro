@@ -1,9 +1,13 @@
 ---
-// 会社案内の最初の画面の絵。商店街の店先と、「まいど！」の吹き出し。人物は置かない(人物の絵は脇の場面だけ。docs/02_design-system.md §2c「絵」)。
-// 手本は docs/renewal/design/about.html(座標はそのまま)。色は global.css の変数。吹き出しの字は、本文の書体(題字の書体は、使う字だけを抜き出しているため)
+// 会社案内の最初の画面の絵。商店街の店先と、店の人と、「まいど！」の吹き出し。店の人は、ソコストの素材(ファイルは加工しない。docs/02_design-system.md §2c「絵」)。
+// 手本は docs/renewal/design/about.html。吹き出しは、店の人の口もとへ向くように描き直した(2026年12月31日。人物がいないと、声の主が分からない絵になっていたため)。
+import { Image } from 'astro:assets';
+import shopkeeper from '../../../assets/illust/soco-16545.png';
+//色は global.css の変数。吹き出しの字は、本文の書体(題字の書体は、使う字だけを抜き出しているため)
 ---
 
-<svg class="illust illust-shop" role="img" aria-label="商店街の店先と、「まいど」の吹き出し" viewBox="0 20 520 330">
+<div class="illust-stage illust-stage-wide">
+<svg class="illust" role="img" aria-label="商店街の店先と、「まいど」の吹き出し" viewBox="0 20 520 330" style="overflow: visible">
   <path class="il" d="M150 100h324v230h-324z" style="fill: var(--color-white)"></path>
   <path class="il" d="M236 36h112v34h-112z" style="fill: var(--color-white)"></path>
   <path class="il" d="M256 53h72"></path>
@@ -16,9 +20,12 @@
   {[[396, 236], [424, 236], [452, 236], [410, 214], [438, 214]].map(([cx, cy]) => (
     <circle class="il" cx={cx} cy={cy} r="13" style="fill: var(--color-brand-orange)" />
   ))}
-  <path class="il" d="M24 150h118a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12h-10l14 20-34-20h-88a12 12 0 0 1-12-12v-40a12 12 0 0 1 12-12z" style="fill: var(--color-white)"></path>
-  <text x="83" y="192" text-anchor="middle" font-size="27" font-weight="700" letter-spacing="0.04em" fill="var(--color-lp-carbon)">まいど！</text>
+  <path class="il" d="M24 128h118a12 12 0 0 1 12 12v16l28 9-28 9v6a12 12 0 0 1-12 12h-118a12 12 0 0 1-12-12v-40a12 12 0 0 1 12-12z" style="fill: var(--color-white)"></path>
+  <text x="83" y="170" text-anchor="middle" font-size="27" font-weight="700" letter-spacing="0.04em" fill="var(--color-lp-carbon)">まいど！</text>
   <path class="il" d="M-40 330H1200"></path>
   <path class="il" d="M60 87v18M51 96h18" style="stroke: var(--color-brand-orange)"></path>
   <path class="il" d="M500 51v14M493 58h14" style="stroke: var(--color-brand-orange)"></path>
 </svg>
+  {/* 店の人は、カウンターの上端(絵の下から30.3%)に下をそろえ、ひさしの下に頭が収まる高さにする */}
+  <Image src={shopkeeper} alt="エプロン姿で指を立てる店の人" width={260} class="illust-soco" style="left: 40%; bottom: 30.3%; height: 33%" loading="eager" />
+</div>
