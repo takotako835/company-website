@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>中身の、パーソナルジム トップページ 新デザイン案(実装の手本)</title>
+<title>home 新デザイン案(手本)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=Oswald:wght@400;500&display=swap">
 <style>
 body{margin:0}
@@ -27,6 +27,17 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 @supports (animation-timeline:view()){.rv{view-timeline-name:--t;animation:rv linear both;animation-timeline:view();animation-range:entry 0% entry 40%}.s1,.s2,.s3,.s4{animation:dr linear both;animation-timeline:--t;animation-range:entry 40% cover 40%}.s2{animation-name:fd}.road{animation:dr linear both;animation-timeline:view();animation-range:entry 30% cover 45%}.s3{animation-name:sw}.s4{animation-name:mg}}
 @media (min-width:1000px){.hi{width:125%!important;max-width:none!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+img[src*="soco-"]{filter:grayscale(1) sepia(.16)}
+@media (max-width:640px){
+[style*="padding: 104px 24px"]{padding-top:64px!important;padding-bottom:64px!important}
+[style*="font-size: 56px"]{font-size:44px!important}
+.syg{gap:28px!important}
+.sy{display:grid!important;grid-template-columns:112px 1fr;column-gap:18px;row-gap:4px!important;align-items:center}
+.sy .syi{grid-row:1 / span 2;width:112px!important}
+.sy h3{font-size:18px!important;align-self:end}
+.sy p{align-self:start}
+}
 </style>
 </head>
 <body>
@@ -35,12 +46,13 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 <header>
 <div style="max-width: 1080px; margin: 0 auto; padding: 20px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px">
 <a href="#" style="display: flex; align-items: center; gap: 12px; text-decoration: none">
-<div data-picture-slot="contain" style="width: 40px; height: 40px; background: #F1E6D2; font-size: 10px; display: flex; align-items: center; justify-content: center">ロゴ</div>
-<span style="display: flex; flex-direction: column; line-height: 1.35"><span style="font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 17px; letter-spacing: 0.06em">中身の、パーソナルジム</span><span style="font-family: 'Oswald', sans-serif; font-size: 11px; letter-spacing: 0.14em; color: #6A6159">MAIDO &amp; CRAFTS STRATEGY</span></span>
+<img src="./assets/maido-symbol.png" alt="" style="width: 40px; height: 40px; object-fit: contain; display: block">
+<span style="display: flex; flex-direction: column; line-height: 1.35"><span style="font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 17px; letter-spacing: 0.06em">中身の、パーソナルジム</span><span style="font-family: 'Oswald', sans-serif; font-size: 12px; letter-spacing: 0.14em; color: #6A6159">MAIDO &amp; CRAFTS STRATEGY</span></span>
 </a>
 <nav style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 32px; font-size: 14px; font-weight: 500">
 <a href="#" style="text-decoration: none; padding: 10px 0">サービス</a>
 <a href="#" style="text-decoration: none; padding: 10px 0">法人の方へ</a>
+<a href="#" style="text-decoration: none; padding: 10px 0">会社案内</a>
 <a href="#" style="text-decoration: none; padding: 10px 0">代表プロフィール</a>
 <a href="#" style="text-decoration: none; padding: 10px 0">コラム</a>
 <a href="#" class="b1" style="text-decoration: none; border: 1.5px solid #26211D; padding: 8px 20px; border-radius: 4px; font-weight: 700">個別相談・お問い合わせ</a>
@@ -51,22 +63,22 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 <div style="overflow: hidden"><section style="max-width: 1080px; margin: 0 auto; padding: 56px 24px 96px; display: flex; flex-wrap: wrap; align-items: center; gap: 40px">
 <div style="flex: 1.2 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
 <p style="display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 14px; letter-spacing: 0.14em"><span style="width: 10px; height: 10px; background: #F39800"></span>中身の、パーソナルジム。</p>
-<h1 style="font-size: clamp(30px, 4vw, 52px); line-height: 1.45; font-weight: 900"><span style="display: block; white-space: nowrap; color: #8A8077">教わっていないだけ。</span><span style="display: block; white-space: nowrap">だから、鍛えられる。</span></h1>
+<h1 style="font-size: clamp(30px, 4vw, 52px); line-height: 1.45; font-weight: 900"><span style="display: block; white-space: nowrap; color: #756B62">教わっていないだけ。</span><span style="display: block; white-space: nowrap">だから、鍛えられる。</span></h1>
 <p style="max-width: 500px"><strong>仕事の考え方と伝え方を、1対1で鍛える</strong>サービスです。運動の施設ではありません。仕事の進め方は、誰からも教わりません。だから、体のジムと同じやり方で鍛えます。</p>
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 420px">
 <a href="#" class="b1" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #F39800; color: #26211D; text-decoration: none; padding: 18px 22px 18px 26px; border-radius: 4px">
 <span style="display: flex; flex-direction: column; line-height: 1.5"><span style="font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 19px; letter-spacing: 0.06em">仕事の戦闘力を、測ってみる</span><span style="font-size: 13px; font-weight: 500">無料・登録不要・約2分・全11問</span></span>
 <svg aria-hidden="true" width="28" height="14" viewBox="0 0 28 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7h26M21 1l6 6-6 6"/></svg>
 </a>
-<a href="#" class="b1" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 1.5px solid #26211D; color: #26211D; text-decoration: none; padding: 12px 22px 12px 26px; border-radius: 4px"><span style="display: flex; flex-direction: column; line-height: 1.5"><span style="font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 17px; letter-spacing: 0.06em">会社で通う方へ</span><span style="font-size: 13px; font-weight: 500">法人会員・1名から</span></span><svg aria-hidden="true" width="28" height="14" viewBox="0 0 28 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7h26M21 1l6 6-6 6"/></svg></a><a href="#" style="padding: 6px 0; font-size: 14px; font-weight: 700; align-self: flex-start">52秒の動画で、全体を見る</a>
+<a href="#" class="b1" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 1.5px solid #26211D; color: #26211D; text-decoration: none; padding: 12px 22px 12px 26px; border-radius: 4px"><span style="display: flex; flex-direction: column; line-height: 1.5"><span style="font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 17px; letter-spacing: 0.06em">会社で通う方へ</span><span style="font-size: 13px; font-weight: 500">法人会員・1名から</span></span><svg aria-hidden="true" width="28" height="14" viewBox="0 0 28 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7h26M21 1l6 6-6 6"/></svg></a><a href="#" style="padding: 12px 0; font-size: 14px; font-weight: 700; align-self: flex-start">52秒の動画で、全体を見る</a>
 </div>
 <div style="display: flex; align-items: center; gap: 14px; font-size: 13px; border-top: 1px solid #DCD3C3; padding-top: 20px; max-width: 420px">
-<div data-picture-slot style="width: 52px; height: 52px; border-radius: 50%; background: #F1E6D2; font-size: 10px; display: flex; align-items: center; justify-content: center; flex: none">写真</div>
+<div style="width: 52px; height: 52px; border-radius: 50%; background: #F1E6D2; font-size: 12px; display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden"><img src="./assets/tamaoka.jpg" alt="代表 玉岡 諒太" style="width: 100%; height: 100%; object-fit: cover; display: block"></div>
 <p style="line-height: 1.6">診断も、相談も、コースも、担当はひとりです<br><a href="#" style="font-weight: 700; font-size: 14px">代表 玉岡 諒太</a></p>
 </div>
 </div>
 <div style="flex: 1 1 380px; min-width: 0">
-<svg role="img" aria-label="鏡の前に立つ人。鏡には体ではなく、仕事の5つの力の五角形が映り、次に鍛える1か所が示されている" class="hi" viewBox="20 84 548 362" style="display: block; width: 100%; max-width: 560px; margin: 0 auto; height: auto; overflow: visible">
+<div class="hi" style="position: relative; width: 100%; max-width: 560px; margin: 0 auto"><svg role="img" aria-label="鏡には体ではなく、仕事の5つの力の五角形が映り、次に鍛える1か所が示されている" viewBox="20 84 548 362" style="display: block; width: 100%; height: auto; overflow: visible">
 <path d="M300 430V170a90 90 0 0 1 180 0v260z" fill="#F4E2BF" transform="translate(12 0)"/>
 <path class="il" d="M300 430V170a90 90 0 0 1 180 0v260" style="fill: #FFFFFF"/>
 <path class="il" d="M322 196q4-46 38-66" style="stroke: #DCD3C3"/>
@@ -78,28 +90,28 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 <circle cx="373.500" cy="277.700" r="5.500" fill="#26211D"/>
 <path class="il" d="M380 286l44 42" style="stroke-width: 1.8"/>
 <rect x="410" y="326" width="146" height="36" rx="3" fill="#26211D"/><text x="483" y="350" text-anchor="middle" font-family="'Zen Kaku Gothic New','Noto Sans JP',sans-serif" font-weight="700" font-size="14" letter-spacing="1" fill="#FBF7EF">次に鍛える1か所</text>
-<path d="M177 360V416" fill="none" stroke="#26211D" stroke-width="21.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M177 360V416" fill="none" stroke="#EBD3A4" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M203 360V416" fill="none" stroke="#26211D" stroke-width="21.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M203 360V416" fill="none" stroke="#EBD3A4" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="172" cy="424" rx="16" ry="7.500" fill="#26211D"/><ellipse cx="208" cy="424" rx="16" ry="7.500" fill="#26211D"/><path class="il" d="M160 366C158 338 160 318 166 306C172 296 180 292 190 292S208 296 214 306C220 318 222 338 220 366Z" style="fill: #FFFFFF"/><circle class="il" cx="162" cy="356" r="8.500" style="fill: #F7DCC0"/><path d="M171 312C163 322 161 334 162 346" fill="none" stroke="#26211D" stroke-width="18.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M171 312C163 322 161 334 162 346" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M210 311C238 306 264 290 288 270" fill="none" stroke="#26211D" stroke-width="18.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M210 311C238 306 264 290 288 270" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle class="il" cx="292" cy="267" r="8.500" style="fill: #F7DCC0"/><path class="il" d="M182 274v16q8 6 16 0v-16" style="fill: #F7DCC0"/><g transform="translate(111.6 174.4) scale(1.12)"><g><g class="il"><circle cx="37.500" cy="73" r="4.500" style="stroke-width: 1.96; fill: #F7DCC0"/><circle cx="102.500" cy="73" r="4.500" style="stroke-width: 1.96; fill: #F7DCC0"/><path d="M37 69C37 50 52 40 70 40C88 40 103 50 103 69C103 87 89 97 70 97C51 97 37 87 37 69Z" style="stroke-width: 1.96; fill: #F7DCC0"/></g><path d="M39 72C34 58 38 42 51 35C59 30 71 29 81 31C93 34 103 43 104 57C105 63 103 68 101 72L98 72C99 64 97 58 93 53q-1 5-6 6q-1-5-4-8q-2 5-7 7q-1-5-5-8q-3 5-9 6q0-5-4-8c-7 3-12 9-15 17l-1 7z" fill="#26211D"/><circle cx="49" cy="81" r="5" fill="#F39800" fill-opacity="0.26"/><circle cx="91" cy="81" r="5" fill="#F39800" fill-opacity="0.26"/><ellipse cx="62" cy="72" rx="2.500" ry="3.400" fill="#26211D"/><ellipse cx="86" cy="72" rx="2.500" ry="3.400" fill="#26211D"/><path class="il" d="M68 83q7 6 14-1" style="stroke-width: 1.600"/></g></g><path class="il" d="M52 414h56M52 402v24M43 406v16M108 402v24M117 406v16"/>
+<path class="il" d="M52 414h56M52 402v24M43 406v16M108 402v24M117 406v16"/>
 <path class="il" d="M262 96v18M253 105h18M512 136v12M506 142h12" style="stroke: #F39800"/>
-</svg>
+</svg><img src="./assets/soco-13531.png" alt="書類を持ち、指を立てて立つ人" style="display: block; position: absolute; left: 26%; bottom: 4.200%; height: 74%; width: auto"></div>
 </div>
 </section></div>
 
 <section style="max-width: 1080px; margin: 0 auto; padding: 0 24px 112px">
 <div style="display: flex; align-items: center; gap: 18px; margin-bottom: 36px"><span style="font-family: 'Oswald', sans-serif; font-weight: 500; font-size: 56px; line-height: 1">01</span><span style="display: flex; flex-direction: column; line-height: 1.5"><span style="font-family: 'Oswald', sans-serif; font-size: 12px; letter-spacing: 0.18em">SYMPTOM</span><span style="font-size: 13px; font-weight: 700">症状</span></span><span style="flex: 1; height: 1px; background: #26211D"></span></div>
 <h2 class="rv" style="font-size: clamp(26px, 3.4vw, 40px); line-height: 1.6; font-weight: 900; margin-bottom: 56px"><span style="display: inline-block">ジムでは、</span><span style="display: inline-block">やることが</span><span style="display: inline-block">決まっている。</span><br><span style="display: inline-block">会議室では、</span><span style="display: inline-block">こうなる。</span></h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 48px 40px">
-<div class="rv" style="display: flex; flex-direction: column; gap: 10px">
-<svg class="bu" aria-hidden="true" viewBox="0 8 220 142" style="width: 280px; max-width: 100%; height: auto"><g class="il"><path d="M24 160C24 136 30 120 44 112C52 107 60 104 70 104S88 107 96 112C110 120 116 136 116 160Z" style="fill: #FFFFFF"/><path d="M42 132q-3 12-2 28M98 132q3 12 2 28"/><g transform="translate(0 8)"><path d="M58 96l12 11l12-11"/><path d="M70 107l-4.500 8l4.500 16l4.500-16z" style="fill: #F39800"/></g></g><path class="il" d="M62 90v14q8 6 16 0v-14" style="fill: #F7DCC0"/><g transform="rotate(4 70 97)"><g class="il"><circle cx="37.500" cy="73" r="4.500" style="fill: #F7DCC0"/><circle cx="102.500" cy="73" r="4.500" style="fill: #F7DCC0"/><path d="M37 69C37 50 52 40 70 40C88 40 103 50 103 69C103 87 89 97 70 97C51 97 37 87 37 69Z" style="fill: #F7DCC0"/></g><path d="M39 72C34 58 38 42 51 35C59 30 71 29 81 31C93 34 103 43 104 57C105 63 103 68 101 72L98 72C99 64 97 58 93 53q-1 5-6 6q-1-5-4-8q-2 5-7 7q-1-5-5-8q-3 5-9 6q0-5-4-8c-7 3-12 9-15 17l-1 7z" fill="#26211D"/><circle cx="49" cy="81" r="5" fill="#F39800" fill-opacity="0.26"/><circle cx="91" cy="81" r="5" fill="#F39800" fill-opacity="0.26"/><ellipse cx="58" cy="72" rx="2.500" ry="3.400" fill="#26211D"/><ellipse cx="82" cy="72" rx="2.500" ry="3.400" fill="#26211D"/><path class="il" d="M52 64l9-3M79 61l9 3M65 85q2.500-3 5 0t5 0" style="stroke-width: 1.6"/></g><g transform="translate(8 0)"><path class="il" d="M118 20h74a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12h-52l-18 16 4-16h-8a12 12 0 0 1-12-12V32a12 12 0 0 1 12-12z" style="fill: #FFFFFF"/><path class="il s1" pathLength="100" d="M120 58c6-24 14-24 16-6s10 18 14 0 10-20 14-2 10 14 16-4" style="stroke: #F39800; stroke-width: 2.4; stroke-dasharray: 100"/></g></svg>
+<div class="syg" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 48px 40px">
+<div class="rv sy" style="display: flex; flex-direction: column; gap: 10px">
+<div class="syi" style="position: relative; width: 300px; max-width: 100%"><img src="./assets/soco-27232.png" alt="あごに手を当てて悩む男性と、吹き出し" style="display: block; width: 100%; height: auto"><svg aria-hidden="true" viewBox="112 26 86 54" style="position: absolute; left: 47%; top: 30%; width: 36%; height: auto; overflow: visible"><path class="il s1" pathLength="100" d="M120 58c6-24 14-24 16-6s10 18 14 0 10-20 14-2 10 14 16-4" style="stroke: #F39800; stroke-width: 2.4; stroke-dasharray: 100"/></svg></div>
 <h3 style="font-size: 22px; font-weight: 900; line-height: 1.6">「で、何が言いたいの？」</h3>
 <p style="font-size: 15px">会議でそう聞かれ、自分でも分からなくなる。</p>
 </div>
-<div class="rv" style="display: flex; flex-direction: column; gap: 10px">
-<svg class="bu" aria-hidden="true" viewBox="0 8 220 142" style="width: 280px; max-width: 100%; height: auto"><g class="il"><path d="M24 160C24 136 30 120 44 112C52 107 60 104 70 104S88 107 96 112C110 120 116 136 116 160Z" style="fill: #F4E2BF"/><path d="M42 132q-3 12-2 28M98 132q3 12 2 28"/><g transform="translate(0 8)"><path d="M58 97q12 9 24 0"/></g></g><path class="il" d="M62 90v14q8 6 16 0v-14" style="fill: #F7DCC0"/><g><g class="il"><path d="M37 69C37 50 52 40 70 40C88 40 103 50 103 69C103 87 89 97 70 97C51 97 37 87 37 69Z" style="fill: #F7DCC0"/></g><path d="M33 92C29 70 33 44 50 35C62 29 80 29 92 36C106 45 110 72 106 92C105 96 100 97 97 94C98 84 97 68 92 55L85 57L83 52L79 58L71 57L67 52L63 58L52 56C46 68 43 82 44 94C41 97 34 96 33 92Z" fill="#26211D"/><circle cx="49" cy="81" r="5" fill="#F39800" fill-opacity="0.26"/><circle cx="91" cy="81" r="5" fill="#F39800" fill-opacity="0.26"/><circle cx="58" cy="72" r="3.300" fill="#26211D"/><circle cx="82" cy="72" r="3.300" fill="#26211D"/><path class="il" d="M53 64q5-4 10-2M77 62q5-2 10 2" style="stroke-width: 1.6"/><ellipse class="il" cx="70" cy="86" rx="3" ry="3.600" style="stroke-width: 1.6; fill: #FFFFFF"/></g><g transform="translate(8 0)"><path class="il" d="M118 20h74a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12h-52l-18 16 4-16h-8a12 12 0 0 1-12-12V32a12 12 0 0 1 12-12z" style="fill: #FFFFFF"/><path class="il" d="M120 40h66M120 54h26" style="stroke-width: 1.6"/><path class="il s2" d="M160 48v16M172 48v16" style="stroke: #F39800; stroke-width: 4; animation-range: entry 60% cover 40%"/></g></svg>
+<div class="rv sy" style="display: flex; flex-direction: column; gap: 10px">
+<div class="syi" style="position: relative; width: 300px; max-width: 100%"><img src="./assets/soco-27251.png" alt="あごに手を当てて悩む女性と、吹き出し" style="display: block; width: 100%; height: auto"><svg aria-hidden="true" viewBox="112 26 86 54" style="position: absolute; left: 47%; top: 30%; width: 36%; height: auto; overflow: visible"><path class="il" d="M120 40h66M120 54h26" style="stroke-width: 1.6"/><path class="il s2" d="M160 48v16M172 48v16" style="stroke: #F39800; stroke-width: 4; animation-range: entry 60% cover 40%"/></svg></div>
 <h3 style="font-size: 22px; font-weight: 900; line-height: 1.6">「要するに？」</h3>
 <p style="font-size: 15px">報告の途中で止められる。用意した説明の、半分も話せない。</p>
 </div>
-<div class="rv" style="display: flex; flex-direction: column; gap: 10px">
-<svg class="bu" aria-hidden="true" viewBox="0 8 220 142" style="width: 280px; max-width: 100%; height: auto"><g class="il"><path d="M24 160C24 136 30 120 44 112C52 107 60 104 70 104S88 107 96 112C110 120 116 136 116 160Z" style="fill: #FFFFFF"/><path d="M42 132q-3 12-2 28M98 132q3 12 2 28"/><g transform="translate(0 8)"><path d="M58 96l12 15l12-15" style="fill: #F4E2BF"/></g></g><path class="il" d="M62 90v14q8 6 16 0v-14" style="fill: #F7DCC0"/><g transform="rotate(-4 70 97)"><g class="il"><circle cx="37.500" cy="73" r="4.500" style="fill: #F7DCC0"/><circle cx="102.500" cy="73" r="4.500" style="fill: #F7DCC0"/><path d="M37 69C37 50 52 40 70 40C88 40 103 50 103 69C103 87 89 97 70 97C51 97 37 87 37 69Z" style="fill: #F7DCC0"/></g><path d="M39 71C36 57 39 44 50 37C60 30 82 29 93 37C102 45 104 59 101 71L97 71C97 64 95 58 91 53Q87 49 83 53Q79 48 75 52Q71 47 67 51Q62 47 58 52Q53 51 49 58C46 62 44 67 44 71Z" fill="#26211D"/><circle cx="49" cy="81" r="5" fill="#F39800" fill-opacity="0.26"/><circle cx="91" cy="81" r="5" fill="#F39800" fill-opacity="0.26"/><g class="il" style="stroke-width: 1.6"><circle cx="58" cy="72" r="8.500" style="fill: #FFFFFF"/><circle cx="82" cy="72" r="8.500" style="fill: #FFFFFF"/><path d="M66.500 72h7M54 73h8M78 73h8M65 87h10"/></g></g><path class="il" d="M24 50q-6 10 0 14q6-4 0-14z" style="stroke: #F39800"/><g transform="translate(8 0)"><path class="il" d="M118 20h74a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12h-52l-18 16 4-16h-8a12 12 0 0 1-12-12V32a12 12 0 0 1 12-12z" style="fill: #FFFFFF"/><g fill="#26211D"><circle class="s2" cx="139" cy="52" r="4" style="animation-range: entry 50% cover 30%"/><circle class="s2" cx="155" cy="52" r="4" style="animation-range: entry 70% cover 38%"/><circle class="s2" cx="171" cy="52" r="4" style="animation-range: entry 90% cover 46%"/></g></g></svg>
+<div class="rv sy" style="display: flex; flex-direction: column; gap: 10px">
+<div class="syi" style="position: relative; width: 300px; max-width: 100%"><img src="./assets/soco-27151.png" alt="腕を組んで考える男性と、吹き出し" style="display: block; width: 100%; height: auto"><svg aria-hidden="true" viewBox="112 26 86 54" style="position: absolute; left: 56%; top: 14%; width: 30%; height: auto; overflow: visible"><g fill="#26211D"><circle class="s2" cx="139" cy="52" r="4" style="animation-range: entry 50% cover 30%"/><circle class="s2" cx="155" cy="52" r="4" style="animation-range: entry 70% cover 38%"/><circle class="s2" cx="171" cy="52" r="4" style="animation-range: entry 90% cover 46%"/></g></svg></div>
 <h3 style="font-size: 22px; font-weight: 900; line-height: 1.6">「戦略を考えて」</h3>
 <p style="font-size: 15px">そう言われて、頭が真っ白になり、手が止まる。</p>
 </div>
@@ -108,6 +120,7 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 <p style="flex: 1.2 1 380px; min-width: 0; font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 700; font-size: clamp(18px, 2vw, 22px); line-height: 1.9">性格の問題ではありません。仕事の進め方を、誰からも教わっていないだけです。<span style="border-bottom: 3px solid #F39800">鍛えていない部位が、あるだけです。</span></p>
 <div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 8px; font-size: 15px"><p>生成AIなどの道具は、これからも進化します。けれど、行き先は決めてくれません。</p><a href="#" style="font-weight: 700; padding: 8px 0; align-self: flex-start">私たちがこの仕事をする理由を読む</a></div>
 </div>
+<div class="rv" style="margin-top: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 40px; border-top: 1px solid #26211D; padding-top: 32px"><p style="flex: 1 1 320px; min-width: 0; font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: clamp(18px, 2vw, 22px); line-height: 1.8">どこが鍛えていない部位なのかは、2分で分かります。</p><div style="flex: 1 1 320px; min-width: 0; max-width: 420px"><a href="#" class="b1" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #F39800; color: #26211D; text-decoration: none; padding: 18px 22px 18px 26px; border-radius: 4px; max-width: 420px"><span style="display: flex; flex-direction: column; line-height: 1.5"><span style="font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 19px; letter-spacing: 0.06em">仕事の戦闘力を、測ってみる</span><span style="font-size: 13px; font-weight: 500">無料・登録不要・約2分・全11問</span></span><svg aria-hidden="true" width="28" height="14" viewBox="0 0 28 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7h26M21 1l6 6-6 6"/></svg></a></div></div>
 </section>
 
 <section>
@@ -144,7 +157,7 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 <div style="display: flex; flex-wrap: wrap; gap: 4px 32px; align-items: baseline; padding: 22px 0; border-bottom: 1px solid #DCD3C3"><p style="flex: 0 0 150px; font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 19px">仕上げコース</p><p style="flex: 0 0 130px; font-size: 14px; font-weight: 700">6か月・全12回</p><p style="flex: 1 1 320px; min-width: 0; font-size: 15px">日付の決まった本番に、準備を終えた状態で臨める。</p></div>
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; padding-top: 22px">
 <p style="flex: 1 1 380px; min-width: 0; font-weight: 700; font-size: 15px"><span style="display: inline-block; width: 10px; height: 10px; background: #F39800; margin-right: 12px"></span>1回目の講座を受けて、合わないと感じたら、コースの料金はいただきません。</p>
-<a href="#" style="font-weight: 700; font-size: 15px; padding: 8px 0">料金と、くわしい内容を見る</a>
+<a href="#" style="font-weight: 700; font-size: 15px; padding: 12px 0">料金と、くわしい内容を見る</a>
 </div>
 </div>
 <div class="rv" style="margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px 56px; font-size: 15px">
@@ -166,8 +179,9 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 </div>
 <div class="rv" style="margin-top: 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px">
 <p style="flex: 1 1 380px; min-width: 0; font-size: 15px"><strong>1つ抜けると、次へ進めません。だから、5つです。</strong>診断で、次に鍛える1か所が分かります。その1か所から鍛えます。</p>
-<a href="#" style="font-weight: 700; font-size: 15px; padding: 8px 0">なぜ、この5つなのかを読む</a>
+<a href="#" style="font-weight: 700; font-size: 15px; padding: 12px 0">なぜ、この5つなのかを読む</a>
 </div>
+<div class="rv" style="margin-top: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 40px; border-top: 1px solid #26211D; padding-top: 32px"><p style="flex: 1 1 320px; min-width: 0; font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: clamp(18px, 2vw, 22px); line-height: 1.8">5つのうち、次に鍛える1か所を、いま測れます。</p><div style="flex: 1 1 320px; min-width: 0; max-width: 420px; display: flex; flex-direction: column; gap: 12px"><a href="#" class="b1" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #F39800; color: #26211D; text-decoration: none; padding: 18px 22px 18px 26px; border-radius: 4px; max-width: 420px"><span style="display: flex; flex-direction: column; line-height: 1.5"><span style="font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 19px; letter-spacing: 0.06em">仕事の戦闘力を、測ってみる</span><span style="font-size: 13px; font-weight: 500">無料・登録不要・約2分・全11問</span></span><svg aria-hidden="true" width="28" height="14" viewBox="0 0 28 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7h26M21 1l6 6-6 6"/></svg></a><a href="#" class="b1" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 1.5px solid #26211D; color: #26211D; text-decoration: none; padding: 12px 22px 12px 26px; border-radius: 4px"><span style="display: flex; flex-direction: column; line-height: 1.5"><span style="font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 17px; letter-spacing: 0.06em">会社で通う方へ</span><span style="font-size: 13px; font-weight: 500">法人会員・1名から</span></span><svg aria-hidden="true" width="28" height="14" viewBox="0 0 28 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7h26M21 1l6 6-6 6"/></svg></a><p style="font-size: 13px; line-height: 1.8">法人の方の最初のご相談(30分・オンライン)は、無料です。</p></div></div>
 </section>
 
 <section style="background: #F4E9D5">
@@ -175,7 +189,7 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 <div style="display: flex; align-items: center; gap: 18px; margin-bottom: 36px"><span style="font-family: 'Oswald', sans-serif; font-weight: 500; font-size: 56px; line-height: 1">03</span><span style="display: flex; flex-direction: column; line-height: 1.5"><span style="font-family: 'Oswald', sans-serif; font-size: 12px; letter-spacing: 0.18em">VOICE</span><span style="font-size: 13px; font-weight: 700">先に鍛えた人</span></span><span style="flex: 1; height: 1px; background: #26211D"></span></div>
 <h2 class="rv" style="font-size: clamp(26px, 3.4vw, 40px); line-height: 1.6; font-weight: 900; margin-bottom: 48px"><span style="display: inline-block">先に鍛えた人が、</span><span style="display: inline-block">気づいたこと</span></h2>
 <figure class="rv" style="margin: 0; display: flex; flex-wrap: wrap; gap: 24px 56px; align-items: flex-start">
-<svg aria-hidden="true" viewBox="0 0 200 164" style="width: 220px; max-width: 100%; height: auto; flex: none"><g transform="translate(23 4) scale(1.1)"><g class="il" style="stroke-width: 1.8"><path d="M24 160C24 136 30 120 44 112C52 107 60 104 70 104S88 107 96 112C110 120 116 136 116 160Z" style="fill: #FFFFFF"/><path d="M42 132q-3 12-2 28M98 132q3 12 2 28"/><g transform="translate(0 8)"><path d="M57 96l13 16l13-16" style="fill: #F4E2BF"/></g></g><path class="il" d="M62 90v14q8 6 16 0v-14" style="stroke-width: 1.8; fill: #F7DCC0"/><g transform="rotate(-3 70 97)"><g class="il"><circle cx="37.500" cy="73" r="4.500" style="stroke-width: 1.8; fill: #F7DCC0"/><circle cx="102.500" cy="73" r="4.500" style="stroke-width: 1.8; fill: #F7DCC0"/><path d="M37 69C37 50 52 40 70 40C88 40 103 50 103 69C103 87 89 97 70 97C51 97 37 87 37 69Z" style="stroke-width: 1.8; fill: #F7DCC0"/></g><path d="M39 72C35 57 39 42 53 35C63 30 80 30 90 36C101 44 105 59 101 72L98 72C98 65 96 59 92 54C87 56 81 54 75 47C71 54 63 58 55 58C51 58 48 60 46 65L44 72Z" fill="#26211D"/><circle cx="49" cy="81" r="5" fill="#F39800" fill-opacity="0.26"/><circle cx="91" cy="81" r="5" fill="#F39800" fill-opacity="0.26"/><path class="il" d="M54 74q4-5 8 0M78 74q4-5 8 0" style="stroke-width: 1.65"/><path class="il" d="M62 82q8 8 16 0" style="stroke-width: 1.65"/></g></g><path class="il" d="M172 26v16M164 34h16M186 56v10M181 61h10" style="stroke: #F39800"/></svg>
+<img src="./assets/soco-13223.png" alt="指を立てて気づいた表情の男性" style="display: block; width: 170px; max-width: 100%; height: auto; flex: none">
 <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
 <p style="font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: clamp(20px, 2.4vw, 28px); line-height: 1.7; letter-spacing: 0.04em"><span style="display: inline-block">「戦略を考えろ」で、</span><span style="display: inline-block">手が止まっていた。</span></p>
 <blockquote style="margin: 0">「何から手をつければいいか分からず、頭が真っ白になって手が止まっていました。できないのは能力の問題ではなく、手順を教わっていないだけだと分かって、肩の力がスッと抜けたのを覚えています。戦略はセンスではなく、誰でも学べる手順です」</blockquote>
@@ -183,6 +197,7 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 <p style="font-size: 13px; line-height: 1.9; color: #4A423B">※当社の「maido!勉強会」(前身の「社外メンターサービス」の講座の名前)を受講した方へのインタビューから、一部を要約して載せています。この診断や個別相談についての感想ではありません。見出しと添え書きは、当社がつけたものです。</p>
 </div>
 </figure>
+<div class="rv" style="margin-top: 56px; border-top: 1px solid #26211D; padding-top: 28px; display: flex; flex-direction: column; gap: 24px"><p style="font-size: 13px; font-weight: 700; letter-spacing: 0.12em; color: #4A423B; line-height: 1.7">受講した方の声</p><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 28px 40px"><figure style="margin: 0; display: flex; flex-direction: column; gap: 12px"><blockquote style="margin: 0; font-size: 15px">「漠然と疑問に思っていたことが言語化されて理解が深まり、チームの方の意見からいろいろな視点を得られました。どう意識して生活・業務するか、とても良い指針になりました」</blockquote><figcaption style="font-size: 13px; font-weight: 700; color: #4A423B">企業研修 受講者</figcaption></figure><figure style="margin: 0; display: flex; flex-direction: column; gap: 12px"><blockquote style="margin: 0; font-size: 15px">「8割はなんとなく知っていたことでした。でも日々の忙しさの中で整理できていなかった。フレームワークのおかげで断片的だった情報が体系になり、思い出せて、日々の仕事とコミュニケーションに使えるようになりました」</blockquote><figcaption style="font-size: 13px; font-weight: 700; color: #4A423B">30代・CS職(和訳・要約)</figcaption></figure><figure style="margin: 0; display: flex; flex-direction: column; gap: 12px"><blockquote style="margin: 0; font-size: 15px">「忙しい中で、仕事のことや自分自身のことを振り返る時間は案外ありません。非常に貴重な機会でした」</blockquote><figcaption style="font-size: 13px; font-weight: 700; color: #4A423B">企業研修 受講者</figcaption></figure></div></div>
 </div>
 </section>
 
@@ -190,7 +205,7 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 <div style="display: flex; align-items: center; gap: 18px; margin-bottom: 36px"><span style="font-family: 'Oswald', sans-serif; font-weight: 500; font-size: 56px; line-height: 1">04</span><span style="display: flex; flex-direction: column; line-height: 1.5"><span style="font-family: 'Oswald', sans-serif; font-size: 12px; letter-spacing: 0.18em">TRAINER</span><span style="font-size: 13px; font-weight: 700">担当する人</span></span><span style="flex: 1; height: 1px; background: #26211D"></span></div>
 <div style="display: flex; flex-wrap: wrap; gap: 40px 64px; align-items: flex-start">
 <div class="rv" style="flex: 1 1 240px; min-width: 0; max-width: 300px; display: flex; flex-direction: column; gap: 18px">
-<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 5; background: #F1E6D2; display: flex; align-items: center; justify-content: center; font-size: 14px">代表の写真</div>
+<div style="width: 100%; aspect-ratio: 4 / 5; background: #F1E6D2; display: flex; align-items: center; justify-content: center; font-size: 14px; overflow: hidden"><img src="./assets/tamaoka.jpg" alt="代表 玉岡 諒太" style="width: 100%; height: 100%; object-fit: cover; display: block"></div>
 <div style="line-height: 1.6"><p style="font-size: 13px; font-weight: 700; letter-spacing: 0.08em">中身のほうの、パーソナルトレーナー</p><p style="font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 28px; letter-spacing: 0.1em">玉岡 諒太</p><p style="font-size: 13px">代表取締役・創業者</p></div>
 </div>
 <div class="rv" style="flex: 1.6 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
@@ -199,7 +214,7 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 <p>会社や職種が変わっても通用したのは、専門知識ではなく<strong>考え方の型</strong>でした。生まれつきのものではありません。くり返し鍛えたものです。だから、人に渡せます。</p>
 <p style="border-left: 3px solid #26211D; padding-left: 20px; font-size: 15px">いまの1対1のコースは、新しく始めたサービスです。前身の「社外メンターサービス」は、32名が受講しました(2026年10月時点)。</p>
 <p>診断を作ったのも、個別相談とコースを担当するのも、私ひとりです。最初の診断から卒業まで、同じ目で見たいので、同時にお受けする人数を決めています。先生の顔はしません。同じ側から、一緒に考えます。</p>
-<a href="#" style="font-weight: 700; font-size: 15px; padding: 8px 0; align-self: flex-start">プロフィールを見る</a>
+<a href="#" style="font-weight: 700; font-size: 15px; padding: 12px 0; align-self: flex-start">プロフィールを見る</a>
 </div>
 </div>
 </section>
@@ -211,42 +226,12 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 <h2 style="font-size: clamp(26px, 3.4vw, 40px); line-height: 1.6; font-weight: 900">よくある質問</h2>
 </div>
 <div class="rv" style="flex: 2.4 1 480px; min-width: 0; border-top: 1px solid #26211D">
+<sc-for list="{{ faqs }}" as="q" hint-placeholder-count="9">
 <details style="border-bottom: 1px solid #DCD3C3">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; font-weight: 700; font-size: 16px"><span>「中身の、パーソナルジム」とは何ですか</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#26211D" stroke-width="1.8" stroke-linecap="round" style="flex: none"><path d="M9 2v14M2 9h14"/></svg></summary>
+<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; font-weight: 700; font-size: 16px"><span>{{ q.text }}</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#26211D" stroke-width="1.8" stroke-linecap="round" style="flex: none"><path d="M9 2v14M2 9h14"/></svg></summary>
 <p style="font-size: 15px; padding: 0 0 24px; color: #4A423B">[現在のサイトの回答文が、ここに入ります]</p>
 </details>
-<details style="border-bottom: 1px solid #DCD3C3">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; font-weight: 700; font-size: 16px"><span>何を鍛えるのですか</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#26211D" stroke-width="1.8" stroke-linecap="round" style="flex: none"><path d="M9 2v14M2 9h14"/></svg></summary>
-<p style="font-size: 15px; padding: 0 0 24px; color: #4A423B">[現在のサイトの回答文が、ここに入ります]</p>
-</details>
-<details style="border-bottom: 1px solid #DCD3C3">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; font-weight: 700; font-size: 16px"><span>診断は無料ですか。何が分かりますか</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#26211D" stroke-width="1.8" stroke-linecap="round" style="flex: none"><path d="M9 2v14M2 9h14"/></svg></summary>
-<p style="font-size: 15px; padding: 0 0 24px; color: #4A423B">[現在のサイトの回答文が、ここに入ります]</p>
-</details>
-<details style="border-bottom: 1px solid #DCD3C3">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; font-weight: 700; font-size: 16px"><span>筋トレをしていなくても、利用できますか</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#26211D" stroke-width="1.8" stroke-linecap="round" style="flex: none"><path d="M9 2v14M2 9h14"/></svg></summary>
-<p style="font-size: 15px; padding: 0 0 24px; color: #4A423B">[現在のサイトの回答文が、ここに入ります]</p>
-</details>
-<details style="border-bottom: 1px solid #DCD3C3">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; font-weight: 700; font-size: 16px"><span>コーチングや研修とは、何が違いますか</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#26211D" stroke-width="1.8" stroke-linecap="round" style="flex: none"><path d="M9 2v14M2 9h14"/></svg></summary>
-<p style="font-size: 15px; padding: 0 0 24px; color: #4A423B">[現在のサイトの回答文が、ここに入ります]</p>
-</details>
-<details style="border-bottom: 1px solid #DCD3C3">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; font-weight: 700; font-size: 16px"><span>生成AIに聞くのと、何が違いますか</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#26211D" stroke-width="1.8" stroke-linecap="round" style="flex: none"><path d="M9 2v14M2 9h14"/></svg></summary>
-<p style="font-size: 15px; padding: 0 0 24px; color: #4A423B">[現在のサイトの回答文が、ここに入ります]</p>
-</details>
-<details style="border-bottom: 1px solid #DCD3C3">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; font-weight: 700; font-size: 16px"><span>料金はいくらですか</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#26211D" stroke-width="1.8" stroke-linecap="round" style="flex: none"><path d="M9 2v14M2 9h14"/></svg></summary>
-<p style="font-size: 15px; padding: 0 0 24px; color: #4A423B">[現在のサイトの回答文が、ここに入ります]</p>
-</details>
-<details style="border-bottom: 1px solid #DCD3C3">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; font-weight: 700; font-size: 16px"><span>売り込まれませんか</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#26211D" stroke-width="1.8" stroke-linecap="round" style="flex: none"><path d="M9 2v14M2 9h14"/></svg></summary>
-<p style="font-size: 15px; padding: 0 0 24px; color: #4A423B">[現在のサイトの回答文が、ここに入ります]</p>
-</details>
-<details style="border-bottom: 1px solid #DCD3C3">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; font-weight: 700; font-size: 16px"><span>法人でも依頼できますか</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#26211D" stroke-width="1.8" stroke-linecap="round" style="flex: none"><path d="M9 2v14M2 9h14"/></svg></summary>
-<p style="font-size: 15px; padding: 0 0 24px; color: #4A423B">[現在のサイトの回答文が、ここに入ります]</p>
-</details>
+</sc-for>
 </div>
 </div>
 </section>
