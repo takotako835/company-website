@@ -657,6 +657,11 @@ body[data-lp-phrase] :is(a, button, dt, figcaption) {
   margin-inline: auto;
   overflow: visible;
 }
+.illust-story {
+  width: 100%;
+  max-width: 560px;
+  overflow: visible;
+}
 .illust-cycle {
   width: 100%;
   max-width: 300px;
