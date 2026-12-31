@@ -1,0 +1,42 @@
+---
+// スマホ幅でだけ、中身をたたんでおく(ページを縦に長くしないため。2026年12月31日)。
+// ボタンを押すと開く。PC幅(768px〜)では、いつも開いている。
+// スクリプトが動かないときは、たたまない(中身は、はじめからHTMLにあるので、検索や読み上げにもそのまま届く)。
+interface Props {
+  /** ボタンの文 */
+  label: string;
+  id: string;
+  class?: string;
+}
+const { label, id, class: className = '' } = Astro.props;
+---
+
+<div class={className} data-more>
+  <div id={id} data-more-body><slot /></div>
+  <button
+    type="button"
+    aria-expanded="false"
+    aria-controls={id}
+    data-more-button
+    class="mt-4 hidden min-h-12 w-full items-center justify-between gap-3 border-t border-b border-lp-carbon/20 py-3 text-left text-sm font-bold"
+  >
+    {label}
+    <span class="flex-none font-normal text-lp-muted" aria-hidden="true">+</span>
+  </button>
+</div>
+<script is:inline define:vars={{ id }}>
+  (function () {
+    var body = document.getElementById(id);
+    var button = body && body.parentElement.querySelector('[data-more-button]');
+    if (!body || !button) return;
+    body.classList.add('max-md:hidden');
+    button.classList.remove('hidden');
+    button.classList.add('max-md:flex', 'md:hidden');
+    button.addEventListener('click', function () {
+      body.classList.remove('max-md:hidden');
+      button.remove();
+      body.setAttribute('tabindex', '-1');
+      body.focus({ preventScroll: true });
+    });
+  })();
+</script>

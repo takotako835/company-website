@@ -15,9 +15,11 @@ interface Props {
   wide?: boolean;
   /** 全幅の型。見出しを上に置き、中身を枠いっぱいに使う */
   full?: boolean;
+  /** 英字の札(全幅の型だけ。例: SYMPTOM)。飾りなので、読み上げない */
+  en?: string;
 }
 
-const { tone = 'cream', labelledby, no, label, full = false } = Astro.props;
+const { tone = 'cream', labelledby, no, label, full = false, en } = Astro.props;
 const surface = { cream: 'bg-lp-cream', white: 'bg-white', chalk: 'bg-lp-chalk', band: 'bg-lp-band' }[tone];
 ---
 
@@ -27,7 +29,10 @@ const surface = { cream: 'bg-lp-cream', white: 'bg-white', chalk: 'bg-lp-chalk',
       <div class="mx-auto max-w-[1120px] px-5 lg:px-10">
         <p class="flex items-center gap-4" aria-hidden="true">
           <span class="font-display text-[44px] leading-[0.8] font-normal md:text-[56px]">{no}</span>
-          <span class="text-xs leading-none font-bold tracking-[0.2em] text-lp-muted">{label}</span>
+          <span class="flex flex-col gap-1.5">
+            {en && <span class="font-display text-xs leading-none font-normal tracking-[0.18em] text-lp-carbon">{en}</span>}
+            <span class="text-xs leading-none font-bold tracking-[0.2em] text-lp-muted">{label}</span>
+          </span>
           <span class="h-px flex-1 bg-lp-carbon"></span>
         </p>
         <h2 id={labelledby} class="mt-8 scroll-mt-24 text-2xl leading-[1.5] font-bold md:text-[32px] md:leading-[1.45]" data-reveal>

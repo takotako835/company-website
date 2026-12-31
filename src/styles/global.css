@@ -644,9 +644,9 @@ body[data-lp-phrase] :is(a, button, dt, figcaption) {
 .illust-icon {
   width: 150px;
 }
-.illust-voice {
-  width: 220px;
-  flex: none;
+/* ソコストの素材は、ファイルを加工せず、表示のときに色を落として、サイトの色にそろえる(色の変更は、規約で認められている) */
+.illust-soco {
+  filter: grayscale(1) sepia(0.16);
 }
 .illust-road {
   width: 100%;

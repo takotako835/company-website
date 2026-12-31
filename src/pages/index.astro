@@ -6,7 +6,8 @@ import HeroMirror from '../components/home/illust/HeroMirror.astro';
 import SceneBust from '../components/home/illust/SceneBust.astro';
 import StepIcon from '../components/home/illust/StepIcon.astro';
 import PowerRoad from '../components/home/illust/PowerRoad.astro';
-import VoiceBust from '../components/home/illust/VoiceBust.astro';
+import DiagButton from '../components/home/DiagButton.astro';
+import MoreOnMobile from '../components/home/MoreOnMobile.astro';
 import RepTitle from '../components/ui/RepTitle.astro';
 import SiteMovie from '../components/ui/SiteMovie.astro';
 import { CONSULT, DIAG_URL, HOUJIN_LP_URL, consultPriceLabel, SITE } from '../lib/site';
@@ -14,6 +15,7 @@ import { SKILLS } from '../lib/lp/yoyuuDiag';
 import { POWER_FLOW } from '../lib/fivePowers';
 import { FORM_LENGTH } from '../lib/lp/diagItems';
 import { VOICES, VOICES_NOTE } from '../lib/lp/yoyuuVoices';
+import { TRAINING_VOICES } from '../lib/trainingVoices';
 import { PLANS, formatYen } from '../lib/lp/yoyuuPlans';
 import tamaoka from '../assets/tamaoka.jpg';
 
@@ -31,14 +33,11 @@ import tamaoka from '../assets/tamaoka.jpg';
 //   検索とAIの回答のために: h1 は1つ/「何の会社か」を文で言い切る/よくある質問を FAQPage の構造化データでも出す
 // 2026年12月31日(代表の決定): 見た目の作り直し(絵と動き)。文・リンク先・料金・構造化データは変えていない。
 //   最初の画面の主のボタンは1つ(診断)。会社の入口は、同じ幅の枠線のボタンで、すぐ下。扉(鏡が2枚の絵と問い)は外し、鏡の役目は最初の画面の絵に移した。
-//   指示書は docs/renewal/HOME_REDESIGN.md。決めたことは docs/content/home.md の末尾
+//   指示書は docs/renewal/SITE_REDESIGN.md(トップのくわしい版は detail-home.md)。同日の第2版で、人物の絵をソコストの素材にし、途中に診断のボタンを足し、スマホではたたむ所を作った。決めたことは docs/content/home.md の末尾
 
 // 診断の問いの数(最初の1タップの問い+10問)。広告LPと同じ数え方
 const totalQuestions = FORM_LENGTH + 1;
 const consult = `${CONSULT.minutes}分・${CONSULT.normal}(税込)`;
-
-// 診断のボタンの文(広告LPの冒頭と同じ)。絞った版(?v=2&from=hp)へ送る(DIAG_URL)
-const diagCta = '仕事の戦闘力を、測ってみる';
 
 // 症状(広告LPと同じ3つ)
 const scenes = [
@@ -137,9 +136,9 @@ const serviceLd = {
   areaServed: 'JP',
 };
 
+const companyButton =
+  'group flex min-h-[60px] items-center justify-between gap-3 rounded-full border border-lp-carbon py-2 pr-6 pl-6 text-left font-bold transition-colors duration-200 hover:bg-lp-chalk';
 const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4';
-const diagButton =
-  'group flex items-center justify-between gap-3 rounded-full bg-brand-orange py-3 pr-3 pl-6 text-left font-bold text-lp-ink transition-colors duration-200 hover:bg-accent-600';
 ---
 
 <Base
@@ -167,22 +166,12 @@ const diagButton =
         </p>
         {/* 入口。計測の目印は、前の「個人で通う/会社で通う」と同じ(home_choose の personal・company)。前の数字とくらべられるように */}
         <nav id="home-entrance" aria-label="最初の入口" class="mt-8 grid max-w-[440px] gap-3">
-          <a href={DIAG_URL} data-track="home_choose" data-loc="personal" class={diagButton}>
-            <span>
-              {diagCta}
-              <span class="mt-0.5 block text-xs font-bold text-lp-ink/80">無料・登録不要・約2分・全{totalQuestions}問</span>
-            </span>
-            <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lp-ink text-white" aria-hidden="true">
-              <svg class="transition-transform duration-200 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14M13 6l6 6-6 6"></path>
-              </svg>
-            </span>
-          </a>
+          <DiagButton track="home_choose" loc="personal" />
           <a
             href={HOUJIN_LP_URL}
             data-track="home_choose"
             data-loc="company"
-            class="group flex min-h-[60px] items-center justify-between gap-3 rounded-full border border-lp-carbon py-2 pr-6 pl-6 text-left font-bold transition-colors duration-200 hover:bg-lp-chalk"
+            class={companyButton}
           >
             <span>
               会社で通う方へ
@@ -208,14 +197,15 @@ const diagButton =
     </div>
   </div>
 
-  <HomeSection full labelledby="home-scenes-heading" no="01" label="症状">
+  <HomeSection full labelledby="home-scenes-heading" no="01" en="SYMPTOM" label="症状">
     {/* 2026年12月24日: 前は「鏡の前では、仕上がっている。」。体を鍛えている方に絞って読めるので、たとえの言い方に変えた(広告LPは前のまま) */}
     <Fragment slot="title">ジムでは、やることが決まっている。<span class="block">会議室では、こうなる。</span></Fragment>
-    <ul class="grid gap-10 md:grid-cols-3 md:gap-8" data-reveal="group">
+    {/* スマホでは、絵を小さくして文と横に並べる(縦に長くしないため)。PC幅では、絵の下に文 */}
+    <ul class="grid gap-6 md:grid-cols-3 md:gap-8" data-reveal="group">
       {scenes.map((scene) => (
-        <li>
+        <li class="grid grid-cols-[112px_1fr] items-center gap-x-4 md:block">
           <SceneBust kind={scene.kind} />
-          <p class="mt-4 text-lg leading-[1.6] font-bold">{scene.text}</p>
+          <p class="text-base leading-[1.7] font-bold md:mt-4 md:text-lg md:leading-[1.6]">{scene.text}</p>
         </li>
       ))}
     </ul>
@@ -230,27 +220,36 @@ const diagButton =
         </p>
       </div>
     </div>
+    {/* 「自分のことかもしれない」と思った直後に、次の一歩を置く(2026年12月31日) */}
+    <div class="mt-10 border-t border-lp-carbon pt-7 md:flex md:items-center md:justify-between md:gap-10" data-reveal>
+      <p class="text-lg leading-[1.7] font-bold md:text-xl">どこが鍛えていない部位なのかは、2分で分かります。</p>
+      <DiagButton loc="home_mid_symptom" class="mt-4 md:mt-0 md:w-[420px] md:flex-none" />
+    </div>
   </HomeSection>
 
-  <HomeSection full labelledby="home-menu-heading" no="02" label="メニュー">
+  <HomeSection full labelledby="home-menu-heading" no="02" en="MENU" label="メニュー">
     <Fragment slot="title">測る。見てもらう。続ける。<span class="block">ジムと、同じやり方です</span></Fragment>
-    <ol class="grid gap-12 md:grid-cols-3 md:gap-8" data-reveal="group">
+    <ol class="grid gap-9 md:grid-cols-3 md:gap-8" data-reveal="group">
       {menu.map((item, index) => (
-        <li>
-          <StepIcon kind={item.icon} />
-          <p class="mt-4 flex items-baseline gap-3 text-xs font-bold tracking-[0.2em] text-lp-muted">
+        <li class="grid grid-cols-[72px_1fr] gap-x-4 md:block">
+          <div class="w-[72px] md:w-auto"><StepIcon kind={item.icon} /></div>
+          <div>
+          <p class="flex items-baseline gap-3 text-xs font-bold tracking-[0.2em] text-lp-muted md:mt-4">
             <span class="font-display text-base font-normal tracking-[0.12em] text-lp-carbon">STEP {index + 1}</span>
             {item.gym}
           </p>
           <h3 class="mt-2 text-2xl leading-[1.4] font-bold">{item.name}</h3>
           <p class="mt-3 border-t border-b border-t-lp-carbon border-b-lp-carbon/20 py-2.5 text-sm leading-[1.7] font-bold">{item.meta}</p>
           <p class="mt-3 text-base/[1.8] text-lp-muted">{item.body}</p>
+          </div>
         </li>
       ))}
     </ol>
 
     {/* コース3つの違い。文は yoyuuPlans.ts の「めざす状態」(サービスのページ・広告LPと同じ文)。料金は、よくある質問とサービスのページに置く */}
-    <div class="mt-14" data-reveal>
+    {/* スマホでは、コース3つの違いをたたんでおく(押すと開く)。PC幅では、いつも見えている */}
+    <MoreOnMobile id="home-plans-more" label="コース3つの違いを見る" class="mt-8 md:mt-14">
+    <div data-reveal>
       <ul class="border-t border-lp-carbon">
         {PLANS.map((plan) => (
           <li class="border-b border-lp-carbon/20 py-4 md:grid md:grid-cols-[150px_130px_1fr] md:items-baseline md:gap-x-6 md:py-5">
@@ -276,6 +275,7 @@ const diagButton =
         型は、教えます。答えは、渡しません。一人でできるようになったら、卒業です。
       </p>
     </div>
+    </MoreOnMobile>
     <p class="mt-6">
       <a href="/services/" class={textLink}>サービスの詳細を見る</a>
     </p>
@@ -307,28 +307,58 @@ const diagButton =
         </p>
         <a href="/portable-skills/#why-five" class={textLink}>なぜ、この5つなのかを読む</a>
       </div>
+      <div class="mt-10 border-t border-lp-carbon pt-7 md:flex md:items-center md:justify-between md:gap-10" data-reveal>
+        <p class="text-lg leading-[1.7] font-bold md:text-xl">5つのうち、次に鍛える1か所を、いま測れます。</p>
+        <div class="mt-4 grid gap-3 md:mt-0 md:w-[420px] md:flex-none">
+          <DiagButton loc="home_mid_powers" />
+          <a href={HOUJIN_LP_URL} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="home_mid_powers_corp" class={companyButton}>
+            <span>
+              会社で通う方へ
+              <span class="mt-0.5 block text-xs font-bold text-lp-muted">法人会員・1名から</span>
+            </span>
+            <svg class="flex-none transition-transform duration-200 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"></path>
+            </svg>
+          </a>
+          <p class="text-xs text-lp-muted">法人の方の最初のご相談(30分・オンライン)は、無料です。</p>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- 読まない人のための道。最初の画面のリンク「52秒の動画で、全体を見る」から、ここへ来る(2026年12月31日: 冒頭のすぐ下から移した) -->
   <SiteMovie home />
 
-  <HomeSection full tone="band" labelledby="home-voices-heading" no="03" label="先に鍛えた人">
+  <HomeSection full tone="band" labelledby="home-voices-heading" no="03" en="VOICE" label="先に鍛えた人">
     <Fragment slot="title">先に鍛えた人が、<span class="block md:inline">気づいたこと</span></Fragment>
     {lpVoices.map((voice) => (
-      <figure class="md:grid md:grid-cols-[220px_1fr] md:items-start md:gap-14" data-reveal>
-        <VoiceBust />
-        <div class="mt-6 max-w-[42em] md:mt-0">
-          <p class="text-xl leading-[1.6] font-bold md:text-2xl">{voice.title}</p>
-          <blockquote class="mt-4 text-base/[1.8]">{voice.quote}</blockquote>
-          <figcaption class="mt-5 border-t border-lp-carbon pt-3 text-sm font-bold">{voice.who}</figcaption>
-          <p class="mt-4 text-xs text-lp-muted">{VOICES_NOTE}</p>
-        </div>
+      <figure class="max-w-[46em]" data-reveal>
+        <p class="text-xl leading-[1.6] font-bold md:text-2xl">{voice.title}</p>
+        <blockquote class="mt-4 text-base/[1.8]">{voice.quote}</blockquote>
+        <figcaption class="mt-5 border-t border-lp-carbon pt-3 text-sm font-bold">{voice.who}</figcaption>
+        <p class="mt-4 text-xs text-lp-muted">{VOICES_NOTE}</p>
       </figure>
     ))}
+    {/* 受講した方の声(3件)。文と肩書きは、会社案内の「数字と、声。」と同じ(src/lib/trainingVoices.ts)。
+        スマホでは、横に送って読む(縦に3件並べると長くなるため)。PC幅では、3列 */}
+    <div class="mt-12 border-t border-lp-carbon pt-6" data-reveal>
+      <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">受講した方の声</p>
+      <ul class="-mx-5 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-10 md:overflow-visible md:px-0 md:pb-0" tabindex="0" aria-label="受講した方の声(3件。横に送って読めます)">
+        {TRAINING_VOICES.map((item) => (
+          <li class="w-[82%] flex-none snap-start md:w-auto">
+            <figure>
+              <blockquote class="text-base/[1.8]">「{item.quote}」</blockquote>
+              <figcaption class="mt-3 text-xs font-bold text-lp-muted">{item.who}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+      {/* 注記は、会社案内の「数字と、声。」と同じ文 */}
+      <p class="mt-4 text-xs text-lp-muted">※企業研修は実績のご紹介です。1対1のコース・個別相談は、個人でそのままお申し込みいただけます。</p>
+    </div>
   </HomeSection>
 
-  <HomeSection full labelledby="home-author-heading" no="04" label="担当する人">
+  <HomeSection full labelledby="home-author-heading" no="04" en="TRAINER" label="担当する人">
     <Fragment slot="title">トレーナーは、ひとりです</Fragment>
     <div class="md:grid md:grid-cols-[240px_1fr] md:items-start md:gap-14" data-reveal>
       <div class="flex items-end gap-5 md:block">
@@ -350,6 +380,7 @@ const diagButton =
         <p>
           玉岡です。富士通、ベイカレント、ベンチャー、NECと4社を渡り歩き、<strong>転職のたびに年収を上げてきました。</strong>2024年12月に会社を設立し、おかげさまで3期目に入りました。
         </p>
+        <MoreOnMobile id="home-author-more" label="続きを読む">
         <p class="mt-4">
           会社や職種が変わっても通用したのは、専門知識ではなく<strong>考え方の型</strong>でした。生まれつきのものではありません。くり返し鍛えたものです。だから、人に渡せます。
         </p>
@@ -359,6 +390,7 @@ const diagButton =
         <p class="mt-4">
           診断を作ったのも、個別相談とコースを担当するのも、私ひとりです。最初の診断から卒業まで、同じ目で見たいので、同時にお受けする人数を決めています。先生の顔はしません。同じ側から、一緒に考えます。
         </p>
+        </MoreOnMobile>
         <p class="mt-4 flex flex-wrap gap-x-6">
           <a href="/profile/" class={textLink}>プロフィールを見る</a>
         </p>
@@ -392,17 +424,7 @@ const diagButton =
         <div>
           <p class="text-2xl font-bold">個人で通う</p>
           <p class="mt-4 max-w-[36em] text-base/[1.8] text-lp-muted">{menu[0].body}</p>
-          <a href={DIAG_URL} data-track="home_shindan_cta" data-loc="close_yoyuu" class:list={[diagButton, 'mt-5 max-w-[440px]']}>
-            <span>
-              {diagCta}
-              <span class="mt-0.5 block text-xs font-bold text-lp-ink/80">無料・登録不要・約2分・全{totalQuestions}問</span>
-            </span>
-            <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lp-ink text-white" aria-hidden="true">
-              <svg class="transition-transform duration-200 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14M13 6l6 6-6 6"></path>
-              </svg>
-            </span>
-          </a>
+          <DiagButton loc="close_yoyuu" class="mt-5 max-w-[440px]" />
         </div>
         <div>
           <p class="text-2xl font-bold">会社で通う</p>
