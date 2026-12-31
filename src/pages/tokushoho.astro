@@ -83,14 +83,14 @@ const rows: { label: string; body: string; note?: string; more?: string[] }[] = 
     <table class="w-full border-t border-ink text-base/[1.8]">
       <tbody>
         {rows.map((row) => (
-          <tr class="border-b border-edge last:border-b-0">
+          <tr class="block border-b border-edge py-4 last:border-b-0 sm:table-row sm:py-0">
             <th
               scope="row"
-              class="w-[34%] py-4 pr-4 text-left align-top font-bold text-muted"
+              class="block text-left text-sm font-bold text-muted sm:table-cell sm:w-[34%] sm:py-4 sm:pr-4 sm:align-top sm:text-base"
             >
               {row.label}
             </th>
-            <td class="py-4">
+            <td class="mt-1 block sm:mt-0 sm:table-cell sm:py-4">
               {row.label === 'お問い合わせ' ? (
                 <a href={SITE.contactPath} class="text-primary-500 underline underline-offset-4">
                   {row.body}

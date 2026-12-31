@@ -302,32 +302,18 @@ body[data-lp-phrase] {
   overflow-wrap: anywhere;
   line-break: strict;
 }
-/* 本文も、行の長さをそろえる(文節で折ると右端が大きくでこぼこするため、各行を近い長さに整える) */
-body[data-lp-phrase] :is(p, li, dd):not(.whitespace-nowrap) {
+/* 本文は、文節で折り、行は詰める(2027年1月1日)。スマホもPCも同じ。
+   前は、PCでは行の長さをそろえ(2行の段落が、まん中で折れて見えた)、スマホでは文節で折らずに幅いっぱいまで使っていた
+   (「固めま/す。」のように、語の途中で折れた)。どちらも、読む人には不自然な改行に見えるので、やめた。
+   行の右が空くのは、次の文節が入りきらないときだけ。空きを小さくするため、文節の切れ目を細かくした(phrase.ts の BEFORE_VERB) */
+body[data-lp-phrase] :is(p, li, dd, blockquote, td, th):not(.whitespace-nowrap) {
+  text-wrap: wrap;
+}
+/* 太字の短い言い切り・題字・まん中ぞろえの文は、行の長さをそろえる(「。」のあとで折れて、1文が1行に近づく) */
+body[data-lp-phrase] :is(p, li, dd):is(.font-bold, .font-black, .palt, .font-jp-display):not(.whitespace-nowrap),
+body[data-lp-phrase] :is(.text-center, .max-lg\:text-center) :is(p, li, dd):not(.whitespace-nowrap),
+body[data-lp-phrase] :is(p, li, dd).text-center:not(.whitespace-nowrap) {
   text-wrap: balance;
-}
-/* スマホでは、本文だけ、文節で折らずに幅いっぱいまで使う(2026年12月24日)。
-   幅がせまいと、文節で折った行の右側が3〜10文字ぶん空き、文のかたまりが左に寄って見えるため。
-   行頭に「。」「、」が来ないこと(line-break: strict)と、最後の行に1〜2文字だけ残さないことは守る。
-   見出し・ボタン・太字の短い言い切り・まん中ぞろえの文は、これまでどおり文節で折る */
-@media (max-width: 767px) {
-  body[data-lp-phrase] :is(p, li, dd):not(.whitespace-nowrap, .palt, .font-jp-display, .font-bold, .font-black, .text-center, .max-lg\:text-center) {
-    word-break: normal;
-    text-wrap: pretty;
-  }
-  body[data-lp-phrase] :is(p, li, dd) :is(button, a:is(.flex, .inline-flex, .block, .grid), .font-bold, .font-black, .font-jp-display, .palt),
-  body[data-lp-phrase] .text-center :is(p, li, dd) {
-    word-break: keep-all;
-  }
-  body[data-lp-phrase] .text-center :is(p, li, dd):not(.whitespace-nowrap) {
-    text-wrap: balance;
-  }
-}
-/* HPの読みもの(記事・物語など、文が長く続くところ)は、行の長さをそろえない。段落ごとに幅が変わって見えるため。
-   最後の行に1〜2文字だけ残さないことだけを守る(2026年12月22日。HPにも文節の折り返しを広げたときに足した) */
-body[data-lp-phrase] .news-body :is(p, li),
-body[data-lp-phrase] .read :is(p, li) {
-  text-wrap: pretty;
 }
 /* カタカナの語を、途中で折らない(phrase.ts が入れる印)。箱は作らないので、flex の中の文字の並びは変わらない */
 .nb {

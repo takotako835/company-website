@@ -18,11 +18,11 @@ const { plain = false } = Astro.props;
 
 {
   plain ? (
-    <dl class="grid grid-cols-3 gap-x-4 border-t border-lp-carbon pt-6" data-reveal="group">
+    <dl class="grid gap-y-3 border-t border-lp-carbon pt-6 md:grid-cols-3 md:gap-x-4" data-reveal="group">
       {stats.map((stat) => (
-        <div class="flex flex-col-reverse justify-end">
+        <div class="flex flex-row-reverse items-baseline justify-end gap-4 md:flex-col-reverse md:items-stretch md:gap-0">
           <dt class="mt-2 text-xs font-bold text-lp-muted">{stat.label}</dt>
-          <dd class="text-xl leading-tight font-bold md:text-[32px]">
+          <dd class="w-24 flex-none text-xl leading-tight font-bold md:w-auto md:text-[32px]">
             {stat.value}<span class="text-xs md:text-base">{stat.unit}</span>
           </dd>
         </div>

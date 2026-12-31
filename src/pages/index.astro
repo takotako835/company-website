@@ -38,11 +38,11 @@ import tamaoka from '../assets/tamaoka.jpg';
 const totalQuestions = FORM_LENGTH + 1;
 const consult = `${CONSULT.minutes}分・${CONSULT.normal}(税込)`;
 
-// 症状(広告LPと同じ3つ)
+// 症状(広告LPと同じ3つ)。文は、意味の切れ目で2つに分けて持つ(それぞれをひとかたまりにして、「聞かれ、」だけが1行に残るのを防ぐ。2027年1月1日)
 const scenes = [
-  { kind: 'tangled', text: '会議で「で、何が言いたいの?」と聞かれ、自分でも分からなくなる。' },
-  { kind: 'stopped', text: '報告の途中で「要するに?」と止められる。用意した説明の、半分も話せない。' },
-  { kind: 'blank', text: '「戦略を考えて」と言われて、頭が真っ白になり、手が止まる。' },
+  { kind: 'tangled', text: ['会議で「で、何が言いたいの?」と', '聞かれ、自分でも分からなくなる。'] },
+  { kind: 'stopped', text: ['報告の途中で「要するに?」と止められる。', '用意した説明の、半分も話せない。'] },
+  { kind: 'blank', text: ['「戦略を考えて」と言われて、', '頭が真っ白になり、手が止まる。'] },
 ] as const;
 
 // ジムの言葉と、実際のサービスの対応(広告LPで決めた言い方)
@@ -201,15 +201,16 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
     {/* スマホでは、絵を小さくして文と横に並べる(縦に長くしないため)。PC幅では、絵の下に文 */}
     <ul class="grid gap-6 md:grid-cols-3 md:gap-8" data-reveal="group">
       {scenes.map((scene) => (
-        <li class="grid grid-cols-[112px_1fr] items-center gap-x-4 md:block">
+        <li class="grid grid-cols-[72px_1fr] items-center gap-x-3 md:block">
           <SceneBust kind={scene.kind} />
-          <p class="text-base leading-[1.7] font-bold md:mt-4 md:text-lg md:leading-[1.6]">{scene.text}</p>
+          <p class="text-base leading-[1.7] font-bold md:mt-4 md:text-[15px] md:leading-[1.6] lg:text-lg">{scene.text.map((part) => <span class="inline-block">{part}</span>)}</p>
         </li>
       ))}
     </ul>
     <div class="mt-12 border-t border-lp-carbon/20 pt-8 md:grid md:grid-cols-[1.2fr_1fr] md:gap-14" data-reveal>
       <p class="text-lg leading-[1.8] font-bold md:text-xl md:leading-[1.8]">
-        性格の問題ではありません。仕事の進め方を、誰からも教わっていないだけです。<strong class="border-b-[3px] border-brand-orange">鍛えていない部位が、あるだけです。</strong>
+        {/* 文ごとに、ひとかたまりにする(「…ありません。仕事の/進め方を」と、次の文の頭だけが行の終わりに残らないように) */}
+        <span class="inline-block">性格の問題ではありません。</span><span class="inline-block">仕事の進め方を、誰からも教わっていないだけです。</span><strong class="inline-block border-b-[3px] border-brand-orange">鍛えていない部位が、あるだけです。</strong>
       </p>
       <div class="mt-5 md:mt-0">
         <p>生成AIなどの道具は、これからも進化します。けれど、行き先は決めてくれません。</p>
@@ -220,7 +221,7 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
     </div>
     {/* 「自分のことかもしれない」と思った直後に、次の一歩を置く(2026年12月31日) */}
     <div class="mt-10 border-t border-lp-carbon pt-7 md:flex md:items-center md:justify-between md:gap-10" data-reveal>
-      <p class="text-lg leading-[1.7] font-bold md:text-xl">どこが鍛えていない部位なのかは、2分で分かります。</p>
+      <p class="text-lg leading-[1.7] font-bold md:text-xl">どこが鍛えていない部位なのかは、<span class="inline-block">2分で分かります。</span></p>
       <DiagButton loc="home_mid_symptom" class="mt-4 md:mt-0 md:w-[420px] md:flex-none" />
     </div>
   </HomeSection>
@@ -233,7 +234,7 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
           <div class="w-[72px] md:w-auto"><StepIcon kind={item.icon} /></div>
           <div>
           <p class="flex items-baseline gap-3 text-xs font-bold tracking-[0.2em] text-lp-muted md:mt-4">
-            <span class="font-display text-base font-normal tracking-[0.12em] text-lp-carbon">STEP {index + 1}</span>
+            <span class="font-display flex-none text-base font-normal tracking-[0.12em] whitespace-nowrap text-lp-carbon">STEP {index + 1}</span>
             {item.gym}
           </p>
           <h3 class="mt-2 text-2xl leading-[1.4] font-bold">{item.name}</h3>

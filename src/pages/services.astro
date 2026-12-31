@@ -283,9 +283,10 @@ const bootcampCases = [
                       <p class="mt-1 font-bold text-lp-carbon">「{c.problem}」</p>
                       <dl class="mt-3 space-y-2">
                         {c.rows.map(([label, value]) => (
-                          <div class="flex gap-3">
-                            <dt class="w-16 flex-none font-bold">{label}</dt>
-                            <dd>{value}</dd>
+                          <div>
+                            {/* 見出しを上、中身を下(2027年1月1日)。横に並べると、中身の幅がせまくなり、行が細切れに折れたため */}
+                            <dt class="text-xs font-bold tracking-[0.08em] text-lp-muted">{label}</dt>
+                            <dd class="mt-0.5">{value}</dd>
                           </div>
                         ))}
                       </dl>
