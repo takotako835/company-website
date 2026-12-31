@@ -2,14 +2,20 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import HomeSection from '../components/home/HomeSection.astro';
-import ResultSample from '../components/home/ResultSample.astro';
+import HeroMirror from '../components/home/illust/HeroMirror.astro';
+import SceneBust from '../components/home/illust/SceneBust.astro';
+import StepIcon from '../components/home/illust/StepIcon.astro';
+import PowerRoad from '../components/home/illust/PowerRoad.astro';
+import DiagButton from '../components/home/DiagButton.astro';
+import MoreOnMobile from '../components/home/MoreOnMobile.astro';
 import RepTitle from '../components/ui/RepTitle.astro';
-import PowerFlow from '../components/ui/PowerFlow.astro';
 import SiteMovie from '../components/ui/SiteMovie.astro';
 import { CONSULT, DIAG_URL, HOUJIN_LP_URL, consultPriceLabel, SITE } from '../lib/site';
 import { SKILLS } from '../lib/lp/yoyuuDiag';
+import { POWER_FLOW } from '../lib/fivePowers';
 import { FORM_LENGTH } from '../lib/lp/diagItems';
 import { VOICES, VOICES_NOTE } from '../lib/lp/yoyuuVoices';
+import { TRAINING_VOICES } from '../lib/trainingVoices';
 import { PLANS, formatYen } from '../lib/lp/yoyuuPlans';
 import tamaoka from '../assets/tamaoka.jpg';
 
@@ -25,51 +31,45 @@ import tamaoka from '../assets/tamaoka.jpg';
 //   先へ進めなくする形(選ぶまで読めない画面)にはしない。押さずに読み進めても、下の中身はそのまま読める
 //   個人 → すぐ下の扉へ。会社 → 法人向けのページ(HOUJIN_LP_URL)へ。原稿は docs/content/home.md §0
 //   検索とAIの回答のために: h1 は1つ/「何の会社か」を文で言い切る/よくある質問を FAQPage の構造化データでも出す
+// 2026年12月31日(代表の決定): 見た目の作り直し(絵と動き)。文・リンク先・料金・構造化データは変えていない。
+//   最初の画面の主のボタンは1つ(診断)。会社の入口は、同じ幅の枠線のボタンで、すぐ下。扉(鏡が2枚の絵と問い)は外し、鏡の役目は最初の画面の絵に移した。
+//   指示書は docs/renewal/SITE_REDESIGN.md(トップのくわしい版は detail-home.md)。同日の第2版で、人物の絵をソコストの素材にし、途中に診断のボタンを足し、スマホではたたむ所を作った。決めたことは docs/content/home.md の末尾
 
 // 診断の問いの数(最初の1タップの問い+10問)。広告LPと同じ数え方
 const totalQuestions = FORM_LENGTH + 1;
 const consult = `${CONSULT.minutes}分・${CONSULT.normal}(税込)`;
 
-// 扉は1つ(2026年12月24日 ユーザー決定: 美容版の広告LPをやめ、筋トレ版だけにした)。見出しは、広告LPの冒頭と同じ文。
-// 絞った版(?v=2)へ送る。診断の枠へ直接は送らず、冒頭の題字から読んでもらう(2026年12月23日 ユーザー指示)
-const door = {
-  key: 'yoyuu',
-  lines: [['体の成長は、', '鏡で分かる。'], ['仕事の成長は、', '何で分かりますか。']],
-  // from=hp: LPの中の、相手を絞る言い方(外見を磨いてきた方へ)を、HPから来た方には言い換えて見せる
-  href: DIAG_URL,
-  cta: '仕事の戦闘力を、測ってみる',
-};
-
 // 症状(広告LPと同じ3つ)
 const scenes = [
-  '会議で「で、何が言いたいの?」と聞かれ、自分でも分からなくなる。',
-  '報告の途中で「要するに?」と止められる。用意した説明の、半分も話せない。',
-  '「戦略を考えて」と言われて、頭が真っ白になり、手が止まる。',
-];
+  { kind: 'tangled', text: '会議で「で、何が言いたいの?」と聞かれ、自分でも分からなくなる。' },
+  { kind: 'stopped', text: '報告の途中で「要するに?」と止められる。用意した説明の、半分も話せない。' },
+  { kind: 'blank', text: '「戦略を考えて」と言われて、頭が真っ白になり、手が止まる。' },
+] as const;
 
 // ジムの言葉と、実際のサービスの対応(広告LPで決めた言い方)
 const menu = [
   {
+    icon: 'measure',
     gym: '測定',
     name: '診断',
     meta: `全${totalQuestions}問・約2分・無料・登録不要`,
     body: '500点満点の点数と、次に鍛える1か所が、その場で分かります。名前もメールアドレスも聞きません。',
   },
   {
+    icon: 'check',
     gym: 'フォームチェック',
     name: '個別相談',
     meta: `代表と1対1・${consult}・オンライン`,
     body: 'いま仕事で困っている場面を1つ伺い、どこで詰まっているかを一緒に特定します。相談だけで終えていただいて構いません。',
   },
   {
+    icon: 'continue',
     gym: 'パーソナルトレーニング',
     name: '1対1のコース',
     meta: '講座 全4回+隔週の1on1(1on1は、実践コースから)',
     body: '題材は、あなたの実際の仕事です。続けたい方だけが進みます。コースは、3つです。',
-    // コース3つの違いを、1行ずつ見せる(2026年12月24日 ユーザー決定)。名前・期間・めざす状態だけ。料金は、ここには出さない
-    plans: true,
   },
-];
+] as const;
 
 // 声は1つだけ(2026年12月9日。動画を足した分、外した)
 const lpVoices = VOICES.filter((voice) => voice.id === 't');
@@ -136,10 +136,9 @@ const serviceLd = {
   areaServed: 'JP',
 };
 
+const companyButton =
+  'group flex min-h-[60px] items-center justify-between gap-3 rounded-full border border-lp-carbon py-2 pr-6 pl-6 text-left font-bold transition-colors duration-200 hover:bg-lp-chalk';
 const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4';
-const groupLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
-const diagButton =
-  'group flex items-center justify-between gap-3 rounded-full bg-brand-orange py-3 pr-3 pl-6 text-left font-bold text-lp-ink transition-colors duration-200 hover:bg-accent-600';
 ---
 
 <Base
@@ -149,231 +148,229 @@ const diagButton =
   warm
   stickyDiag
 >
-  <!-- 冒頭。言い切りを1つ、扉を1つ。ほかは置かない。題字は、会社の「なぜ」(2026年12月22日 変更。前は「体は、鍛えた。肌も、整えた。次は、中身。」で、いまは診断の扉の上に置いている。02の濃い帯は、題字と重なるので外した) -->
-  <div class="bg-lp-cream text-lp-carbon">
-    <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-16 md:pt-16 md:pb-24 lg:px-10">
-      {/* PC幅では、右に「結果の見本」を置く(右半分が空いて見えたため。2026年12月12日)。スマホでは出さない(最初の画面に、入口を残すため) */}
-      <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-center lg:gap-12">
+  <!-- 冒頭(2026年12月31日 作り直し)。左に言い切りと入口、右に鏡の絵。主のボタンは1つ(診断)。会社の入口は、同じ幅の枠線のボタンで、すぐ下。
+       題字は、会社の「なぜ」(2026年12月22日)。PC幅では、絵を列より大きく描いて右へはみ出させるので、外側で切る -->
+  <div class="overflow-hidden bg-lp-cream text-lp-carbon">
+    <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-16 md:pt-16 md:pb-24 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center lg:gap-10 lg:px-10">
       <div>
-      <p class="flex items-center gap-3 text-xs font-bold tracking-[0.2em] text-lp-muted">
-        <span class="h-2.5 w-2.5 flex-none bg-brand-orange" aria-hidden="true"></span>
-        中身の、パーソナルジム。
-      </p>
-      <h1 class="font-jp-display mt-5 font-black">
-        <span class="block text-[clamp(22px,6.6vw,32px)] leading-[1.35] text-lp-muted md:text-[44px] lg:text-[36px]">教わっていないだけ。</span>
-        <span class="mt-1 block text-[clamp(28px,8.6vw,40px)] leading-[1.15] md:text-[64px] lg:text-[clamp(44px,4.6vw,56px)]">だから、鍛えられる。</span>
-      </h1>
-      <p class="mt-6 max-w-[36em]">
-        <strong>仕事の考え方と伝え方を、1対1で鍛える</strong>サービスです。運動の施設ではありません。仕事の進め方は、誰からも教わりません。だから、体のジムと同じやり方で鍛えます。
-      </p>
-      </div>
-      <div class="hidden lg:block"><ResultSample /></div>
-      </div>
-      {/* 個人か、会社か。同じ大きさの入口を2つ(2026年12月12日)。スマホでも横に並べて、最初の画面に入れる(下に固定の帯と重ならないよう、担当する人の顔より上に置く) */}
-      <nav aria-labelledby="home-choose-heading" class="mt-8">
-        <p id="home-choose-heading" class={groupLabel}>どちらで、通いますか。</p>
-        <ul class="mt-3 grid grid-cols-2 gap-3 md:gap-6">
-          {
-            [
-              // 2026年12月24日(社外のレビューを受けて): 「個人で通う」は、下の扉を経由せず、診断のページへ直接送る(2つの入口は、同じ大きさのまま)
-              { key: 'personal', href: DIAG_URL, label: '個人で通う', sub: '無料の診断へ', down: false },
-              { key: 'company', href: HOUJIN_LP_URL, label: '会社で通う', sub: '法人のページへ', down: false },
-            ].map((item) => (
-              <li>
-                <a
-                  href={item.href}
-                  data-track="home_choose"
-                  data-loc={item.key}
-                  class="group flex h-full min-h-[76px] items-center justify-between gap-2 border-t border-b border-t-lp-carbon border-b-lp-carbon/20 px-1 py-3 transition-colors duration-200 hover:bg-lp-chalk md:px-2 md:py-5"
-                >
-                  <span>
-                    <span class="block text-base font-bold whitespace-nowrap md:text-xl">{item.label}</span>
-                    <span class="mt-0.5 block text-xs text-lp-muted md:text-sm">{item.sub}</span>
-                  </span>
-                  <svg
-                    class:list={['flex-none transition-transform duration-200', item.down ? 'group-hover:translate-y-1' : 'group-hover:translate-x-1']}
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    {item.down ? <path d="M12 5v14M6 13l6 6 6-6" /> : <path d="M5 12h14M13 6l6 6-6 6" />}
-                  </svg>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-
-      {/* 担当する人の顔を、最初の画面で見せる(1対1のサービスは、人で選ばれるため)。入口は増やさず、下の章へ送るだけ */}
-      <a href="#home-author-heading" class="mt-8 inline-flex min-h-12 items-center gap-3">
-        <Image src={tamaoka} alt="" width={112} height={112} class="h-14 w-14 flex-none rounded-md object-cover" loading="eager" />
-        <span>
-          <span class="block text-xs font-bold text-lp-muted">診断も、相談も、コースも、担当はひとりです</span>
-          <span class="mt-0.5 block text-sm font-bold underline underline-offset-4">代表 玉岡 諒太</span>
-        </span>
-      </a>
-
-
-      {/* 扉(2026年12月24日 組み直し): 美容版をやめて、扉は1つ。2つ並べて選ばせる場面から、問いを1つ見せる場面に変えた。
-          スマホ: 鏡の絵 → 鏡の真下に問いを半分ずつ → ボタン。パソコン: 左に鏡の絵、右に問いとボタン(左右の高さのまん中をそろえる)。
-          鏡の図: 左の鏡には映る(体は、成長が見える)。右の鏡には映らない(仕事は「?」のまま)。見出しの問いを、そのまま絵にする */}
-      <p class:list={[groupLabel, 'mt-10']}>個人で通う方は、まず測るところから</p>
-      <p class="font-jp-display mt-3 text-xl leading-[1.5] font-black md:text-2xl"><span class="mr-[0.28em] inline-block">体には、ジムがある。</span><span class="inline-block">次は、中身。</span></p>
-      <div id="home-doors" class="@container mt-5 scroll-mt-24 border-t border-lp-carbon pt-6 md:grid md:grid-cols-2 md:items-center md:gap-12 md:pt-10">
-        <svg class="h-auto w-full" viewBox="0 0 300 150" fill="none" role="img" aria-label="鏡が2枚。左の鏡には「体」が、人の姿で映っている。右の鏡には「仕事」が映らず、「?」のまま">
-          {/* 左: 映る鏡。映るものは、人の姿(頭と、肩から下)。2026年12月24日: 棒グラフをやめた。鏡に映るのは、数字ではなく体なので */}
-          <path d="M1 127V66a65 65 0 0 1 130 0v61z" fill="#ffffff" stroke="#2f2a26" stroke-opacity="0.35" stroke-width="2" />
-          <path d="M20 58l16-20M28 70l26-33" stroke="#2f2a26" stroke-opacity="0.16" stroke-width="3" stroke-linecap="round" />
-          <text x="66" y="52" text-anchor="middle" font-size="22" font-weight="900" fill="#2f2a26" class="font-jp-display">体</text>
-          <g fill="#f39800">
-            <circle cx="66" cy="74" r="10" />
-            <path d="M36 126v-18a16 16 0 0 1 16-16h28a16 16 0 0 1 16 16v18z" />
-          </g>
-          <text x="66" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#6a625a">鏡に、映る</text>
-          {/* 右: 映らない鏡 */}
-          <path d="M169 127V66a65 65 0 0 1 130 0v61z" fill="#2f2a26" />
-          <text x="234" y="52" text-anchor="middle" font-size="22" font-weight="900" fill="#ffffff" class="font-jp-display">仕事</text>
-          <text x="234" y="112" text-anchor="middle" font-size="46" fill="#f39800" class="font-display lp-blink">?</text>
-          <text x="234" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#6a625a">鏡に、映らない</text>
-        </svg>
-        <div>
-          {/* スマホ: 2枚の鏡の真下に、半分ずつ(列の幅は、絵の中の鏡の幅 131:38:131 と同じ。字の大きさは、扉の幅に合わせて変わる)。
-              パソコン: 右の列に、左ぞろえで大きく。1行目は前置きとして一段弱く、問いの行を強く(広告LPの題字と同じ見せ方) */}
-          <h2 class="font-jp-display mt-3 grid grid-cols-[131fr_38fr_131fr] text-center text-[4.8cqw] leading-[1.5] font-black md:mt-0 md:block md:text-left md:text-[26px] md:leading-[1.35] lg:text-[38px]">
-            {door.lines.map((half, index) => (
-              <span class:list={['md:block', index === 0 ? 'text-lp-muted' : 'col-start-3']}>
-                {half.map((line) => (
-                  <span class:list={['whitespace-nowrap', index === 0 ? 'block md:inline' : 'block']}>{line}</span>
-                ))}
-              </span>
-            ))}
-          </h2>
-          <a href={door.href} data-track="home_shindan_cta" data-loc={`door_${door.key}`} class:list={[diagButton, 'mt-6 md:mt-8 md:max-w-[440px]']}>
+        <p class="flex items-center gap-3 text-xs font-bold tracking-[0.2em] text-lp-muted">
+          <span class="h-2.5 w-2.5 flex-none bg-brand-orange" aria-hidden="true"></span>
+          中身の、パーソナルジム。
+        </p>
+        <h1 class="font-jp-display mt-5 font-black">
+          <span class="block text-[clamp(22px,6.6vw,32px)] leading-[1.35] text-lp-muted md:text-[44px] lg:text-[36px]">教わっていないだけ。</span>
+          <span class="mt-1 block text-[clamp(28px,8.6vw,40px)] leading-[1.15] md:text-[64px] lg:text-[clamp(44px,4.6vw,56px)]">だから、鍛えられる。</span>
+        </h1>
+        <p class="mt-6 max-w-[36em]">
+          <strong>仕事の考え方と伝え方を、1対1で鍛える</strong>サービスです。運動の施設ではありません。仕事の進め方は、誰からも教わりません。だから、体のジムと同じやり方で鍛えます。
+        </p>
+        {/* 入口。計測の目印は、前の「個人で通う/会社で通う」と同じ(home_choose の personal・company)。前の数字とくらべられるように */}
+        <nav id="home-entrance" aria-label="最初の入口" class="mt-8 grid max-w-[440px] gap-3">
+          <DiagButton track="home_choose" loc="personal" />
+          <a
+            href={HOUJIN_LP_URL}
+            data-track="home_choose"
+            data-loc="company"
+            class={companyButton}
+          >
             <span>
-              {door.cta}
-              <span class="mt-0.5 block text-xs font-bold text-lp-ink/80">無料・登録不要・約2分・全{totalQuestions}問</span>
+              会社で通う方へ
+              <span class="mt-0.5 block text-xs font-bold text-lp-muted">法人会員・1名から</span>
             </span>
-            <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lp-ink text-white" aria-hidden="true">
-                <svg class="transition-transform duration-200 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h14M13 6l6 6-6 6"></path>
-                </svg>
-              </span>
+            <svg class="flex-none transition-transform duration-200 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"></path>
+            </svg>
           </a>
-        </div>
+          <p><a href="#site-movie-heading" class={textLink}>52秒の動画で、全体を見る</a></p>
+        </nav>
+
+        {/* 担当する人の顔を、最初の画面で見せる(1対1のサービスは、人で選ばれるため)。入口は増やさず、下の章へ送るだけ */}
+        <a href="#home-author-heading" class="mt-6 inline-flex min-h-12 items-center gap-3 border-t border-lp-carbon/20 pt-5">
+          <Image src={tamaoka} alt="" width={112} height={112} class="h-14 w-14 flex-none rounded-md object-cover" loading="eager" />
+          <span>
+            <span class="block text-xs font-bold text-lp-muted">診断も、相談も、コースも、担当はひとりです</span>
+            <span class="mt-0.5 block text-sm font-bold underline underline-offset-4">代表 玉岡 諒太</span>
+          </span>
+        </a>
       </div>
+      <div class="mt-10 min-w-0 lg:mt-0"><HeroMirror /></div>
     </div>
   </div>
 
-  <!-- 読まない人のための道。最初の画面には入れない(最初の画面は、診断のボタンだけ) -->
-  <SiteMovie home />
-
-  <HomeSection tone="white" labelledby="home-scenes-heading" no="01" label="症状">
+  <HomeSection full labelledby="home-scenes-heading" no="01" en="SYMPTOM" label="症状">
     {/* 2026年12月24日: 前は「鏡の前では、仕上がっている。」。体を鍛えている方に絞って読めるので、たとえの言い方に変えた(広告LPは前のまま) */}
     <Fragment slot="title">ジムでは、やることが決まっている。<span class="block">会議室では、こうなる。</span></Fragment>
-    <ul class="border-t border-lp-carbon">
+    {/* スマホでは、絵を小さくして文と横に並べる(縦に長くしないため)。PC幅では、絵の下に文 */}
+    <ul class="grid gap-6 md:grid-cols-3 md:gap-8" data-reveal="group">
       {scenes.map((scene) => (
-        <li class="border-b border-lp-carbon/20 py-5 text-lg leading-[1.6] font-bold">{scene}</li>
+        <li class="grid grid-cols-[112px_1fr] items-center gap-x-4 md:block">
+          <SceneBust kind={scene.kind} />
+          <p class="text-base leading-[1.7] font-bold md:mt-4 md:text-lg md:leading-[1.6]">{scene.text}</p>
+        </li>
       ))}
     </ul>
-    <p class="mt-8">
-      性格の問題ではありません。仕事の進め方を、誰からも教わっていないだけです。<strong>鍛えていない部位が、あるだけです。</strong>
-    </p>
-    <p class="mt-3">
-      生成AIなどの道具は、これからも進化します。けれど、行き先は決めてくれません。
-    </p>
-    <p class="mt-3">
-      <a href="/story/" class={textLink}>私たちがこの仕事をする理由を読む</a>
-    </p>
+    <div class="mt-12 border-t border-lp-carbon/20 pt-8 md:grid md:grid-cols-[1.2fr_1fr] md:gap-14" data-reveal>
+      <p class="text-lg leading-[1.8] font-bold md:text-xl md:leading-[1.8]">
+        性格の問題ではありません。仕事の進め方を、誰からも教わっていないだけです。<strong class="border-b-[3px] border-brand-orange">鍛えていない部位が、あるだけです。</strong>
+      </p>
+      <div class="mt-5 md:mt-0">
+        <p>生成AIなどの道具は、これからも進化します。けれど、行き先は決めてくれません。</p>
+        <p class="mt-2">
+          <a href="/story/" class={textLink}>私たちがこの仕事をする理由を読む</a>
+        </p>
+      </div>
+    </div>
+    {/* 「自分のことかもしれない」と思った直後に、次の一歩を置く(2026年12月31日) */}
+    <div class="mt-10 border-t border-lp-carbon pt-7 md:flex md:items-center md:justify-between md:gap-10" data-reveal>
+      <p class="text-lg leading-[1.7] font-bold md:text-xl">どこが鍛えていない部位なのかは、2分で分かります。</p>
+      <DiagButton loc="home_mid_symptom" class="mt-4 md:mt-0 md:w-[420px] md:flex-none" />
+    </div>
   </HomeSection>
 
-  <HomeSection tone="cream" labelledby="home-menu-heading" no="02" label="メニュー" wide>
+  <HomeSection full labelledby="home-menu-heading" no="02" en="MENU" label="メニュー">
     <Fragment slot="title">測る。見てもらう。続ける。<span class="block">ジムと、同じやり方です</span></Fragment>
-    <ol class="border-t border-lp-carbon">
+    <ol class="grid gap-9 md:grid-cols-3 md:gap-8" data-reveal="group">
       {menu.map((item, index) => (
-        <li class="grid grid-cols-[40px_1fr] gap-x-4 border-b border-lp-carbon/20 py-7 md:grid-cols-[48px_230px_1fr] md:gap-x-6">
-          <p class="font-display text-[32px] leading-none text-lp-carbon" aria-hidden="true">{index + 1}</p>
+        <li class="grid grid-cols-[72px_1fr] gap-x-4 md:block">
+          <div class="w-[72px] md:w-auto"><StepIcon kind={item.icon} /></div>
           <div>
-            <p class={groupLabel}>{item.gym}</p>
-            <h3 class="mt-2 text-xl leading-[1.4] font-bold">{item.name}</h3>
-            <p class="mt-1 text-xs font-bold text-lp-muted">{item.meta}</p>
+          <p class="flex items-baseline gap-3 text-xs font-bold tracking-[0.2em] text-lp-muted md:mt-4">
+            <span class="font-display text-base font-normal tracking-[0.12em] text-lp-carbon">STEP {index + 1}</span>
+            {item.gym}
+          </p>
+          <h3 class="mt-2 text-2xl leading-[1.4] font-bold">{item.name}</h3>
+          <p class="mt-3 border-t border-b border-t-lp-carbon border-b-lp-carbon/20 py-2.5 text-sm leading-[1.7] font-bold">{item.meta}</p>
+          <p class="mt-3 text-base/[1.8] text-lp-muted">{item.body}</p>
           </div>
-          <p class="col-start-2 mt-3 text-base/[1.8] text-lp-muted md:col-start-3 md:mt-0">{item.body}</p>
-          {'plans' in item && (
-            <div class="col-start-2 mt-4 md:col-end-4 md:mt-6">
-              {/* コース3つの違い。文は yoyuuPlans.ts の「めざす状態」(サービスのページ・広告LPと同じ文)。料金は、よくある質問とサービスのページに置く。
-                  パソコンでは、上の行と同じ列の幅(230px と残り)にそろえ、めざす状態を1行で読めるようにする */}
-              <ul class="border-t border-lp-carbon/20">
-                {PLANS.map((plan) => (
-                  <li class="border-b border-lp-carbon/20 py-3 md:grid md:grid-cols-[230px_1fr] md:items-baseline md:gap-x-6">
-                    <p class="flex items-baseline gap-x-3">
-                      <span class="text-base font-bold whitespace-nowrap">{plan.name}</span>
-                      <span class="text-xs font-bold whitespace-nowrap text-lp-muted">{plan.stage}</span>
-                    </p>
-                    <p class="mt-1 text-sm/[1.7] md:mt-0 md:text-base/[1.7]">{plan.goal}</p>
-                  </li>
-                ))}
-              </ul>
-              <p class="mt-4 text-sm/[1.7] text-lp-muted">1回目の講座を受けて、合わないと感じたら、コースの料金はいただきません。</p>
-              <p class="mt-2">
-                <a href="/services/#plans" class={textLink}>料金と、くわしい内容を見る</a>
-              </p>
-            </div>
-          )}
         </li>
       ))}
     </ol>
-    <p class="mt-8 max-w-[42em] text-base/[1.8] text-lp-muted">
-      診断だけ、相談だけで終えていただいて構いません。次へ進むかどうかは、毎回ご自身で決めてください。
-    </p>
-    <p class="mt-3 max-w-[42em] font-bold">
-      型は、教えます。答えは、渡しません。一人でできるようになったら、卒業です。
-    </p>
-    <div class="mt-8 border-t border-lp-carbon/20 pt-6">
-      <h3 class={groupLabel}>鍛える部位は、5つ</h3>
-      <p class="mt-3 font-bold">仕事は、この順番で進みます。</p>
-      <div class="mt-4"><PowerFlow reason compact /></div>
-      <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">診断で、次に鍛える1か所が分かります。その1か所から鍛えます。</p>
-      <p class="mt-2"><a href="/portable-skills/#why-five" class={textLink}>なぜ、この5つなのかを読む</a></p>
+
+    {/* コース3つの違い。文は yoyuuPlans.ts の「めざす状態」(サービスのページ・広告LPと同じ文)。料金は、よくある質問とサービスのページに置く */}
+    {/* スマホでは、コース3つの違いをたたんでおく(押すと開く)。PC幅では、いつも見えている */}
+    <MoreOnMobile id="home-plans-more" label="コース3つの違いを見る" class="mt-8 md:mt-14">
+    <div data-reveal>
+      <ul class="border-t border-lp-carbon">
+        {PLANS.map((plan) => (
+          <li class="border-b border-lp-carbon/20 py-4 md:grid md:grid-cols-[150px_130px_1fr] md:items-baseline md:gap-x-6 md:py-5">
+            <p class="text-lg font-bold whitespace-nowrap">{plan.name}</p>
+            <p class="text-sm font-bold whitespace-nowrap text-lp-muted md:text-lp-carbon">{plan.stage}</p>
+            <p class="mt-1 text-base/[1.7] md:mt-0">{plan.goal}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-1">
+        <p class="flex items-baseline gap-3 text-sm/[1.7] font-bold">
+          <span class="h-2.5 w-2.5 flex-none translate-y-px bg-brand-orange" aria-hidden="true"></span>
+          1回目の講座を受けて、合わないと感じたら、コースの料金はいただきません。
+        </p>
+        <a href="/services/#plans" class={textLink}>料金と、くわしい内容を見る</a>
+      </div>
     </div>
-    <p class="mt-8">
+    <div class="mt-10 grid gap-x-14 gap-y-3 md:grid-cols-2" data-reveal>
+      <p class="text-base/[1.8] text-lp-muted">
+        診断だけ、相談だけで終えていただいて構いません。次へ進むかどうかは、毎回ご自身で決めてください。
+      </p>
+      <p class="font-bold">
+        型は、教えます。答えは、渡しません。一人でできるようになったら、卒業です。
+      </p>
+    </div>
+    </MoreOnMobile>
+    <p class="mt-6">
       <a href="/services/" class={textLink}>サービスの詳細を見る</a>
     </p>
   </HomeSection>
 
-  <HomeSection quiet tone="white" labelledby="home-voices-heading" no="03" label="先に鍛えた人" wide>
-    <Fragment slot="title">先に鍛えた人が、<span class="block md:inline">気づいたこと</span></Fragment>
-    <div class="max-w-[42em]">
-      {lpVoices.map((voice) => (
-        <figure class="border-t border-lp-carbon pt-6">
-          <p class="text-lg leading-[1.5] font-bold">{voice.title}</p>
-          <blockquote class="mt-4 text-base/[1.8] text-lp-muted">{voice.quote}</blockquote>
-          <figcaption class="mt-4 text-xs font-bold text-lp-muted">{voice.who}</figcaption>
-        </figure>
-      ))}
+  {/* 鍛える部位は、5つ。PC幅(1024px〜)では道の図、それより狭い幅では番号つきの一覧だけ(図の番号が小さくなりすぎ、名前が列に収まらないため) */}
+  <section aria-labelledby="home-powers-heading" class="bg-lp-cream pb-16 text-lp-carbon md:pb-24">
+    <div class="mx-auto max-w-[1120px] px-5 lg:px-10">
+      <div class="flex flex-wrap items-baseline gap-x-8 gap-y-1 border-t border-lp-carbon/20 pt-10 md:pt-14" data-reveal>
+        <h2 id="home-powers-heading" class="scroll-mt-24 text-2xl leading-[1.5] font-bold md:text-[32px]">鍛える部位は、5つ</h2>
+        <p class="font-bold">仕事は、この順番で進みます。</p>
+      </div>
+      <div class="mt-6 hidden lg:block"><PowerRoad /></div>
+      <ol class="mt-6 grid gap-x-4 lg:mt-4 lg:grid-cols-5" data-reveal>
+        {POWER_FLOW.map((step, index) => (
+          <li class="grid grid-cols-[2.25rem_1fr] items-baseline gap-x-3 border-t border-lp-carbon/20 py-3 lg:block lg:border-lp-carbon lg:py-0 lg:pt-3">
+            <p class="font-display text-base font-normal tracking-[0.12em]" aria-hidden="true">0{index + 1}</p>
+            <div>
+              {/* 問いの読点は、名前「中身の、パーソナルジム」の読点と同じオレンジにする(色だけ。docs/02_design-system.md §2c) */}
+              <p class="text-sm text-lp-muted lg:mt-1">{step.ask.split('、')[0]}<span class="text-brand-orange">、</span>{step.ask.split('、')[1]}</p>
+              <p class="text-lg leading-[1.6] font-bold whitespace-nowrap lg:text-base xl:text-lg">{step.name}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div class="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-1" data-reveal>
+        <p class="max-w-[42em]">
+          <strong>1つ抜けると、次へ進めません。だから、5つです。</strong>診断で、次に鍛える1か所が分かります。その1か所から鍛えます。
+        </p>
+        <a href="/portable-skills/#why-five" class={textLink}>なぜ、この5つなのかを読む</a>
+      </div>
+      <div class="mt-10 border-t border-lp-carbon pt-7 md:flex md:items-center md:justify-between md:gap-10" data-reveal>
+        <p class="text-lg leading-[1.7] font-bold md:text-xl">5つのうち、次に鍛える1か所を、いま測れます。</p>
+        <div class="mt-4 grid gap-3 md:mt-0 md:w-[420px] md:flex-none">
+          <DiagButton loc="home_mid_powers" />
+          <a href={HOUJIN_LP_URL} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="home_mid_powers_corp" class={companyButton}>
+            <span>
+              会社で通う方へ
+              <span class="mt-0.5 block text-xs font-bold text-lp-muted">法人会員・1名から</span>
+            </span>
+            <svg class="flex-none transition-transform duration-200 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"></path>
+            </svg>
+          </a>
+          <p class="text-xs text-lp-muted">法人の方の最初のご相談(30分・オンライン)は、無料です。</p>
+        </div>
+      </div>
     </div>
-    <p class="mt-8 text-xs text-lp-muted">{VOICES_NOTE}</p>
+  </section>
+
+  <!-- 読まない人のための道。最初の画面のリンク「52秒の動画で、全体を見る」から、ここへ来る(2026年12月31日: 冒頭のすぐ下から移した) -->
+  <SiteMovie home />
+
+  <HomeSection full tone="band" labelledby="home-voices-heading" no="03" en="VOICE" label="先に鍛えた人">
+    <Fragment slot="title">先に鍛えた人が、<span class="block md:inline">気づいたこと</span></Fragment>
+    {lpVoices.map((voice) => (
+      <figure class="max-w-[46em]" data-reveal>
+        <p class="text-xl leading-[1.6] font-bold md:text-2xl">{voice.title}</p>
+        <blockquote class="mt-4 text-base/[1.8]">{voice.quote}</blockquote>
+        <figcaption class="mt-5 border-t border-lp-carbon pt-3 text-sm font-bold">{voice.who}</figcaption>
+        <p class="mt-4 text-xs text-lp-muted">{VOICES_NOTE}</p>
+      </figure>
+    ))}
+    {/* 受講した方の声(3件)。文と肩書きは、会社案内の「数字と、声。」と同じ(src/lib/trainingVoices.ts)。
+        スマホでは、横に送って読む(縦に3件並べると長くなるため)。PC幅では、3列 */}
+    <div class="mt-12 border-t border-lp-carbon pt-6" data-reveal>
+      <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">受講した方の声</p>
+      <ul class="-mx-5 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-10 md:overflow-visible md:px-0 md:pb-0" tabindex="0" aria-label="受講した方の声(3件。横に送って読めます)">
+        {TRAINING_VOICES.map((item) => (
+          <li class="w-[82%] flex-none snap-start md:w-auto">
+            <figure>
+              <blockquote class="text-base/[1.8]">「{item.quote}」</blockquote>
+              <figcaption class="mt-3 text-xs font-bold text-lp-muted">{item.who}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+      {/* 注記は、会社案内の「数字と、声。」と同じ文 */}
+      <p class="mt-4 text-xs text-lp-muted">※企業研修は実績のご紹介です。1対1のコース・個別相談は、個人でそのままお申し込みいただけます。</p>
+    </div>
   </HomeSection>
 
-  <HomeSection quiet tone="cream" labelledby="home-author-heading" no="04" label="担当する人" wide>
+  <HomeSection full labelledby="home-author-heading" no="04" en="TRAINER" label="担当する人">
     <Fragment slot="title">トレーナーは、ひとりです</Fragment>
-    <div class="md:grid md:grid-cols-[200px_1fr] md:items-start md:gap-10">
+    <div class="md:grid md:grid-cols-[240px_1fr] md:items-start md:gap-14" data-reveal>
       <div class="flex items-end gap-5 md:block">
         <Image
           src={tamaoka}
           alt="代表取締役 玉岡諒太の写真"
-          width={440}
-          height={440}
-          class="h-28 w-28 flex-none rounded-md object-cover min-[360px]:h-32 min-[360px]:w-32 md:h-[200px] md:w-[200px]"
+          width={480}
+          height={600}
+          class="aspect-[4/5] w-28 flex-none rounded-md object-cover min-[360px]:w-32 md:w-[240px]"
           loading="lazy"
         />
-        <div class="pb-1 md:mt-4 md:pb-0">
+        <div class="pb-1 md:mt-5 md:pb-0">
           <RepTitle />
           <p class="mt-1.5 text-2xl leading-tight font-bold">玉岡 諒太</p>
           <p class="mt-1.5 text-xs text-lp-muted">代表取締役・創業者</p>
@@ -383,15 +380,17 @@ const diagButton =
         <p>
           玉岡です。富士通、ベイカレント、ベンチャー、NECと4社を渡り歩き、<strong>転職のたびに年収を上げてきました。</strong>2024年12月に会社を設立し、おかげさまで3期目に入りました。
         </p>
+        <MoreOnMobile id="home-author-more" label="続きを読む">
         <p class="mt-4">
           会社や職種が変わっても通用したのは、専門知識ではなく<strong>考え方の型</strong>でした。生まれつきのものではありません。くり返し鍛えたものです。だから、人に渡せます。
         </p>
-        <p class="mt-4">
+        <p class="mt-4 border-l-[3px] border-lp-carbon pl-5 text-base/[1.8]">
           いまの1対1のコースは、新しく始めたサービスです。前身の「社外メンターサービス」は、32名が受講しました(2026年10月時点)。
         </p>
         <p class="mt-4">
           診断を作ったのも、個別相談とコースを担当するのも、私ひとりです。最初の診断から卒業まで、同じ目で見たいので、同時にお受けする人数を決めています。先生の顔はしません。同じ側から、一緒に考えます。
         </p>
+        </MoreOnMobile>
         <p class="mt-4 flex flex-wrap gap-x-6">
           <a href="/profile/" class={textLink}>プロフィールを見る</a>
         </p>
@@ -399,7 +398,7 @@ const diagButton =
     </div>
   </HomeSection>
 
-  <HomeSection quiet tone="white" labelledby="home-faq-heading" no="05" label="質問">
+  <HomeSection quiet labelledby="home-faq-heading" no="05" label="質問">
     <Fragment slot="title">よくある質問</Fragment>
     <div class="border-t border-lp-carbon">
       {faqs.map((faq) => (
@@ -414,36 +413,29 @@ const diagButton =
     </div>
   </HomeSection>
 
-  <section aria-labelledby="home-close-heading" class="bg-lp-cream py-16 text-lp-carbon md:py-24">
+  {/* 結び(2026年12月31日: 墨色の面にした)。個人と会社を、同じ重さで並べる(2026年12月12日の決定は、ここで守る) */}
+  <section aria-labelledby="home-close-heading" class="lp-dark bg-lp-deep py-16 text-lp-carbon md:py-24">
     <div class="mx-auto max-w-[1120px] px-5 lg:px-10">
-      <p class="font-jp-display text-xl font-black text-lp-accent md:text-2xl">教わっていないだけ。だから、鍛えられる。</p>
+      <p class="text-sm font-bold tracking-[0.12em]">
+        <span class="mr-3 inline-block h-2.5 w-2.5 bg-brand-orange" aria-hidden="true"></span>教わっていないだけ。だから、鍛えられる。
+      </p>
       <h2 id="home-close-heading" class="font-jp-display mt-3 text-[32px] leading-[1.25] font-black md:text-[56px] md:leading-[1.2]">まずは、測るところから。</h2>
-      {/* 個人と会社を、同じ重さで並べる(2026年12月22日。07「法人の方へ」の章を、ここへまとめた) */}
-      <div class="mt-10 grid gap-12 md:grid-cols-2 md:gap-12">
-        <div class="border-t border-lp-carbon pt-6">
-          <p class={groupLabel}>個人で通う</p>
-          <a href={door.href} data-track="home_shindan_cta" data-loc={`close_${door.key}`} class:list={[diagButton, 'mt-4']}>
-            <span>
-              {door.cta}
-              <span class="mt-0.5 block text-xs font-bold text-lp-ink/80">無料・登録不要・約2分・全{totalQuestions}問</span>
-            </span>
-            <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lp-ink text-white" aria-hidden="true">
-                <svg class="transition-transform duration-200 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h14M13 6l6 6-6 6"></path>
-                </svg>
-              </span>
-          </a>
+      <div class="mt-10 grid gap-12 border-t border-lp-carbon/25 pt-10 md:grid-cols-2 md:gap-14" data-reveal="group">
+        <div>
+          <p class="text-2xl font-bold">個人で通う</p>
+          <p class="mt-4 max-w-[36em] text-base/[1.8] text-lp-muted">{menu[0].body}</p>
+          <DiagButton loc="close_yoyuu" class="mt-5 max-w-[440px]" />
         </div>
-        <div class="border-t border-lp-carbon pt-6">
-          <p class={groupLabel}>会社で通う</p>
-          <p class="mt-4 max-w-[36em]">
+        <div>
+          <p class="text-2xl font-bold">会社で通う</p>
+          <p class="mt-4 max-w-[36em] text-base/[1.8] text-lp-muted">
             1対1のコースは、会社名義でも申し込めます(法人会員)。1名から。料金は、法人向けのページに載せています。法人の方の最初のご相談(30分・オンライン)は、無料です。
           </p>
           <p class="mt-2 flex flex-wrap gap-x-6 gap-y-1">
             <a href={`${HOUJIN_LP_URL}#diag`} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="home_team_zure" class={textLink}>ズレ診断を、試す</a>
             <a href={HOUJIN_LP_URL} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="home_close" class={textLink}>法人会員について見る</a>
           </p>
-          <p class="mt-2 max-w-[36em] text-base/[1.8] text-lp-muted">
+          <p class="mt-4 max-w-[36em] border-t border-lp-carbon/25 pt-4 text-base/[1.8] text-lp-muted">
             3名程度のチーム研修と、プロジェクトの伴走支援もあります。料金は、状況を伺ったうえで個別にお見積りします。
           </p>
           <p class="flex flex-wrap gap-x-6 gap-y-1">

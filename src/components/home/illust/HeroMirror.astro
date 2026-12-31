@@ -1,0 +1,26 @@
+---
+// 最初の画面の絵。鏡。鏡には、5つの力の五角形と「次に鍛える1か所」が映る(人物は描かない。2026年12月31日 代表の決定)。五角形の線が1回描かれ、弱い点に波紋が出る(このページでくり返す動きは、これ1つ)
+// 絵は、トップの作り直し(2026年12月31日)のために描き下ろしたもの。手本は docs/renewal/home-redesign-design.html(座標はそのまま)。
+// 色は global.css の変数で指定している(値を直接書かない)。線の太さと動きは global.css の「絵」の節。決まりは docs/02_design-system.md §2c「絵」・§7
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+const svg = `<svg class="illust illust-hero __CLS__" role="img" aria-label="鏡。体ではなく、仕事の5つの力の五角形が映り、次に鍛える1か所が示されている" viewBox="20 84 548 362">
+<path d="M300 430V170a90 90 0 0 1 180 0v260z" fill="var(--color-illust-soft)" transform="translate(12 0)"/>
+<path class="il" d="M300 430V170a90 90 0 0 1 180 0v260" style="fill: #fff"/>
+<path class="il" d="M322 196q4-46 38-66" style="stroke: var(--il-line)"/>
+<path class="il" d="M30 430H1500"/>
+<g fill="none" stroke="var(--il-line)" stroke-width="1.5"><polygon points="390,185 456.6,233.4 431.1,311.6 348.9,311.6 323.4,233.4"/><polygon points="390,220 423.3,244.2 410.6,283.3 369.4,283.3 356.7,244.2"/><path d="M390 255v-70M390 255l66.6-21.6M390 255l41.1 56.6M390 255l-41.1 56.6M390 255l-66.6-21.6"/></g>
+<polygon class="il-draw" pathLength="100" points="390,195.5 429.9,242 420.9,297.5 373.5,277.7 343.4,239.9" fill="var(--color-brand-orange)" fill-opacity="0.2" stroke="var(--color-brand-orange)" stroke-width="3" stroke-linejoin="round"/>
+<g fill="var(--color-brand-orange)"><circle cx="390" cy="195.5" r="4.5"/><circle cx="429.900" cy="242" r="4.5"/><circle cx="420.900" cy="297.500" r="4.5"/><circle cx="343.400" cy="239.900" r="4.5"/></g>
+<circle class="il il-pulse" cx="373.500" cy="277.700" r="9" style="stroke-width: 2"/>
+<circle cx="373.500" cy="277.700" r="5.500" fill="var(--color-lp-carbon)"/>
+<path class="il" d="M380 286l44 42" style="stroke-width: 1.8"/>
+<rect x="410" y="326" width="146" height="36" rx="3" fill="var(--color-lp-carbon)"/><text x="483" y="350" text-anchor="middle" font-family="var(--font-sans)" font-weight="700" font-size="14" letter-spacing="1" fill="var(--color-lp-cream)">次に鍛える1か所</text>
+<path class="il" d="M52 414h56M52 402v24M43 406v16M108 402v24M117 406v16"/>
+<path class="il" d="M262 96v18M253 105h18M512 136v12M506 142h12" style="stroke: var(--color-brand-orange)"/>
+</svg>`.replace('__CLS__', className);
+---
+
+<Fragment set:html={svg} />

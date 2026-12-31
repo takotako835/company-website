@@ -3,7 +3,7 @@
 // 勝手には再生しない(通信量と、動きが苦手な方のため)。再生するまでは、止め絵だけを読み込む。
 // 絵と文は scripts/ad-video/hpExplain.ts(書き出し: node scripts/ad-video/build.mjs hp)。
 // 動画を見られない方・読み上げで使う方のために、同じ内容を文字でも置く。動画の文を変えたら、下の script も直す
-import { CONSULT } from '../../lib/site';
+import { CONSULT, DIAG_URL } from '../../lib/site';
 
 interface Props {
   /** 見出しのid(1ページに1つ) */
@@ -76,7 +76,7 @@ const script = [
           home && (
             <p id={`${id}-next`} class="mb-4 font-bold" aria-live="polite" hidden>
               ここまでが、全体です。次は、
-              <a href="#home-doors" class="underline underline-offset-4">2分で測ってみてください</a>。
+              <a href={DIAG_URL} class="underline underline-offset-4">2分で測ってみてください</a>。
             </p>
           )
         }

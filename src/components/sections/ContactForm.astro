@@ -20,6 +20,8 @@ const inquiryTypes = [
   { key: 'houjin', label: '法人会員(1対1のコースを、会社名義で)について' },
   { key: 'team', label: 'チーム研修について(お見積り)' },
   { key: 'project', label: 'プロジェクト伴走支援・コンサルティングについて(お見積り)' },
+  // 2026年12月31日: PR TIMES への投稿に合わせて足した。メールの件名と本文には、この文がそのまま入る
+  { key: 'press', label: '取材・掲載のご相談' },
   { key: 'other', label: 'その他' },
 ];
 
@@ -213,6 +215,8 @@ const typeHints: Record<string, string> = {
       >
         <span id="submit-label">この内容で問い合わせる</span>
       </button>
+      {/* 必須の数は、このフォームの required の数(種別・お名前・メールアドレス・ご相談内容)と合わせる */}
+      <p class="text-center text-xs leading-relaxed text-muted">必須は4項目です。3営業日以内に、代表からご返信します。</p>
     </form>
   ) : (
     <div class="rounded-lg border border-edge bg-white p-6 md:p-8">

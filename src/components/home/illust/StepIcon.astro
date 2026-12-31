@@ -1,0 +1,16 @@
+---
+// メニューの3つ(測る・見てもらう・続ける)。針が振れる/虫眼鏡が動く/チェックが順に付く。飾りなので、読み上げない。サービスのページでも使う
+// 絵は、トップの作り直し(2026年12月31日)のために描き下ろしたもの。手本は docs/renewal/home-redesign-design.html(座標はそのまま)。
+// 色は global.css の変数で指定している(値を直接書かない)。線の太さと動きは global.css の「絵」の節。決まりは docs/02_design-system.md §2c「絵」・§7
+interface Props {
+  kind: 'measure' | 'check' | 'continue';
+}
+const { kind } = Astro.props;
+const svgs = {
+  measure: `<svg class="illust illust-icon" aria-hidden="true" viewBox="0 0 220 150"><path d="M40 120a70 70 0 0 1 140 0z" fill="var(--color-illust-soft)" transform="translate(9 6)"/><path class="il" d="M40 120a70 70 0 0 1 140 0z"/><path class="il" d="M110 60v10M65 77l7 7M155 77l-7 7M52 112h9M168 112h-9"/><path class="il il-swing" d="M110 120l34-40" style="stroke: var(--color-brand-orange); stroke-width: 5"/><circle cx="110" cy="120" r="6" fill="var(--color-lp-carbon)"/></svg>`,
+  check: `<svg class="illust illust-icon" aria-hidden="true" viewBox="0 0 220 150"><path d="M58 22h72v106H58z" fill="var(--color-illust-soft)" transform="translate(9 7)"/><path class="il" d="M58 22h72v106H58z" style="fill: #fff"/><path class="il" d="M70 44h48M70 60h48M70 76h30"/><g class="il-move"><circle class="il" cx="142" cy="98" r="24" style="fill: var(--color-lp-cream)"/><path class="il" d="M159 115l20 20" style="stroke-width: 4"/><path class="il" d="M131 98l8 8 15-17" style="stroke: var(--color-brand-orange); stroke-width: 5"/></g></svg>`,
+  continue: `<svg class="illust illust-icon" aria-hidden="true" viewBox="0 0 220 150"><path d="M44 32h132v96H44z" fill="var(--color-illust-soft)" transform="translate(9 7)"/><path class="il" d="M44 32h132v96H44z" style="fill: #fff"/><path class="il" d="M44 56h132M76 22v20M144 22v20"/><g class="il" style="stroke: var(--color-brand-orange); stroke-width: 4.5"><path class="il-fade" d="M60 78l6 7 11-13" style="animation-range: entry 44% cover 31%"/><path class="il-fade" d="M100 78l6 7 11-13" style="animation-range: entry 58% cover 36%"/><path class="il-fade" d="M140 78l6 7 11-13" style="animation-range: entry 72% cover 41%"/><path class="il-fade" d="M60 106l6 7 11-13" style="animation-range: entry 86% cover 46%"/><path class="il-fade" d="M100 106l6 7 11-13" style="animation-range: entry 100% cover 51%"/></g><path class="il" d="M141 107h16" style="stroke: var(--il-line)"/></svg>`,
+};
+---
+
+<Fragment set:html={svgs[kind]} />

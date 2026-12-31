@@ -53,6 +53,10 @@
   --color-lp-iron: #463f39;
   --color-lp-chalk: #f6efe6;
   --color-lp-muted: #6a625a;
+  /* 絵にだけ使う色(2026年12月31日。docs/02_design-system.md §2c「絵」)。文字・ボタン・地には使わない */
+  --color-illust-skin: #f7dcc0;
+  --color-illust-soft: #f4e2bf;
+  --color-illust-soft-2: #ebd3a4;
   /* 見出しとコピーに使う、いちばん太い日本語書体(Noto Sans JP Black・SIL Open Font License)。
      使う文字だけを抜き出したファイルなので、入っていない文字は通常の書体で出る */
   --font-jp-display: "LP Gothic Black", -apple-system, BlinkMacSystemFont, "Hiragino Sans",
@@ -595,4 +599,147 @@ body[data-lp-phrase] :is(a, button, dt, figcaption) {
 }
 .lp-line-btn--line small {
   color: var(--color-lp-muted);
+}
+
+/*
+ * 絵(2026年12月31日。トップの作り直し)。部品は src/components/home/illust/。決まりは docs/02_design-system.md §2c「絵」・§7。
+ * 線は墨色、画面の上で約2.2px(絵ごとに拡大の率が違うので、太さをここで合わせている。変えない)。
+ * 動きは CSS だけ。どの絵も、動きがなくても完成して見える(下の @supports の外では、何も消していない)。
+ */
+.illust {
+  --il-line: color-mix(in srgb, var(--color-lp-carbon) 22%, transparent);
+  display: block;
+  height: auto;
+  max-width: 100%;
+}
+.illust .il {
+  fill: none;
+  stroke: var(--color-lp-carbon);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.illust-bust .il {
+  stroke-width: 1.75;
+}
+.illust-icon .il {
+  stroke-width: 3.2;
+}
+.illust-hero {
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  overflow: visible;
+}
+@media (min-width: 1024px) {
+  /* PC幅では、絵を列より大きく描き、床の線を画面の右端まで伸ばす(はみ出した分は、置く側で切る) */
+  .illust-hero {
+    width: 125%;
+    max-width: none;
+  }
+}
+.illust-bust {
+  width: 280px;
+}
+.illust-icon {
+  width: 150px;
+}
+/* ソコストの素材は、ファイルを加工せず、表示のときに色を落として、サイトの色にそろえる(色の変更は、規約で認められている) */
+.illust-soco {
+  filter: grayscale(1) sepia(0.16);
+}
+.illust-road {
+  width: 100%;
+}
+.illust-shop {
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+  overflow: visible;
+}
+.illust-cycle {
+  width: 100%;
+  max-width: 300px;
+  overflow: visible;
+}
+.illust .il-orbit {
+  transform-origin: 180px 170px;
+}
+.illust .il-swing {
+  transform-origin: 110px 120px;
+}
+.illust :is(.il-draw, .il-s1, .il-road) {
+  stroke-dasharray: 100;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* 開いたときに1回: 鏡の五角形の線が描かれる */
+  .illust .il-draw {
+    animation: il-draw 2.4s ease-out both;
+  }
+  /* くり返す動きは、1ページに1つ(鏡の「次に鍛える1か所」の点の波紋) */
+  .illust .il-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: il-pulse 2s ease-out infinite;
+  }
+  /* スクロールに合わせて1回だけ。使えないブラウザでは、動かずに完成した絵が出る */
+  @supports (animation-timeline: view()) {
+    .illust {
+      view-timeline-name: --il;
+    }
+    .illust :is(.il-s1, .il-fade, .il-swing, .il-move) {
+      animation: il-draw linear both;
+      animation-timeline: --il;
+      animation-range: entry 40% cover 40%;
+    }
+    .illust .il-fade {
+      animation-name: il-fade;
+    }
+    .illust .il-swing {
+      animation-name: il-swing;
+    }
+    .illust .il-move {
+      animation-name: il-move;
+    }
+    .illust .il-road {
+      animation: il-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 45%;
+    }
+  }
+  @keyframes il-draw {
+    from {
+      stroke-dashoffset: 100;
+    }
+  }
+  @keyframes il-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes il-swing {
+    from {
+      transform: rotate(-70deg);
+    }
+  }
+  @keyframes il-move {
+    from {
+      transform: translate(-26px, -20px);
+    }
+  }
+  /* 3つの輪の外を回る点(会社案内)。ゆっくり、一定の速さで */
+  .illust .il-orbit {
+    animation: il-orbit 14s linear infinite;
+  }
+  @keyframes il-orbit {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes il-pulse {
+    to {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
 }

@@ -1,0 +1,40 @@
+---
+// 症状の3人。人物と吹き出しは、ソコスト(soco-st.com)の素材(ファイルは加工しない。規約: https://soco-st.com/guide)。
+// 吹き出しの中の印(もつれた線/一時停止/「…」)だけが自作のSVGで、スクロールに合わせて1回動く。
+// 素材の色は、表示のときに CSS で落として、サイトの色にそろえる(global.css の .illust-soco)。決まりは docs/02_design-system.md §2c「絵」
+import { Image } from 'astro:assets';
+import tangled from '../../../assets/illust/soco-27232.png';
+import stopped from '../../../assets/illust/soco-27251.png';
+import blank from '../../../assets/illust/soco-27151.png';
+
+interface Props {
+  kind: 'tangled' | 'stopped' | 'blank';
+}
+const { kind } = Astro.props;
+const scenes = {
+  tangled: {
+    src: tangled,
+    alt: 'あごに手を当てて悩む人と、吹き出し',
+    pos: 'left:47%;top:30%;width:36%',
+    mark: `<path class="il il-s1" pathLength="100" d="M120 58c6-24 14-24 16-6s10 18 14 0 10-20 14-2 10 14 16-4" style="stroke:var(--color-brand-orange);stroke-width:2.4"/>`,
+  },
+  stopped: {
+    src: stopped,
+    alt: 'あごに手を当てて悩む人と、吹き出し',
+    pos: 'left:47%;top:30%;width:36%',
+    mark: `<path class="il" d="M120 40h66M120 54h26" style="stroke-width:1.6"/><path class="il il-fade" d="M160 48v16M172 48v16" style="stroke:var(--color-brand-orange);stroke-width:4;animation-range:entry 60% cover 40%"/>`,
+  },
+  blank: {
+    src: blank,
+    alt: '腕を組んで考える人と、吹き出し',
+    pos: 'left:56%;top:14%;width:30%',
+    mark: `<g fill="var(--color-lp-carbon)"><circle class="il-fade" cx="139" cy="52" r="4" style="animation-range:entry 50% cover 30%"/><circle class="il-fade" cx="155" cy="52" r="4" style="animation-range:entry 70% cover 38%"/><circle class="il-fade" cx="171" cy="52" r="4" style="animation-range:entry 90% cover 46%"/></g>`,
+  },
+};
+const scene = scenes[kind];
+---
+
+<div class="illust-scene relative w-full max-w-[300px]">
+  <Image src={scene.src} alt={scene.alt} width={600} class="illust-soco block h-auto w-full" loading="lazy" />
+  <svg class="illust absolute h-auto overflow-visible" aria-hidden="true" viewBox="112 26 86 54" style={scene.pos} set:html={scene.mark} />
+</div>
