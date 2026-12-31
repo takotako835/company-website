@@ -1,0 +1,26 @@
+---
+// 最初の画面の絵。鏡の前に立つ人。鏡には、5つの力の五角形と「次に鍛える1か所」が映る。五角形の線が1回描かれ、弱い点に波紋が出る(このページでくり返す動きは、これ1つ)
+// 絵は、トップの作り直し(2026年12月31日)のために描き下ろしたもの。手本は docs/renewal/home-redesign-design.html(座標はそのまま)。
+// 色は global.css の変数で指定している(値を直接書かない)。線の太さと動きは global.css の「絵」の節。決まりは docs/02_design-system.md §2c「絵」・§7
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+const svg = `<svg class="illust illust-hero __CLS__" role="img" aria-label="鏡の前に立つ人。鏡には体ではなく、仕事の5つの力の五角形が映り、次に鍛える1か所が示されている" viewBox="20 84 548 362">
+<path d="M300 430V170a90 90 0 0 1 180 0v260z" fill="var(--color-illust-soft)" transform="translate(12 0)"/>
+<path class="il" d="M300 430V170a90 90 0 0 1 180 0v260" style="fill: #fff"/>
+<path class="il" d="M322 196q4-46 38-66" style="stroke: var(--il-line)"/>
+<path class="il" d="M30 430H1500"/>
+<g fill="none" stroke="var(--il-line)" stroke-width="1.5"><polygon points="390,185 456.6,233.4 431.1,311.6 348.9,311.6 323.4,233.4"/><polygon points="390,220 423.3,244.2 410.6,283.3 369.4,283.3 356.7,244.2"/><path d="M390 255v-70M390 255l66.6-21.6M390 255l41.1 56.6M390 255l-41.1 56.6M390 255l-66.6-21.6"/></g>
+<polygon class="il-draw" pathLength="100" points="390,195.5 429.9,242 420.9,297.5 373.5,277.7 343.4,239.9" fill="var(--color-brand-orange)" fill-opacity="0.2" stroke="var(--color-brand-orange)" stroke-width="3" stroke-linejoin="round"/>
+<g fill="var(--color-brand-orange)"><circle cx="390" cy="195.5" r="4.5"/><circle cx="429.900" cy="242" r="4.5"/><circle cx="420.900" cy="297.500" r="4.5"/><circle cx="343.400" cy="239.900" r="4.5"/></g>
+<circle class="il il-pulse" cx="373.500" cy="277.700" r="9" style="stroke-width: 2"/>
+<circle cx="373.500" cy="277.700" r="5.500" fill="var(--color-lp-carbon)"/>
+<path class="il" d="M380 286l44 42" style="stroke-width: 1.8"/>
+<rect x="410" y="326" width="146" height="36" rx="3" fill="var(--color-lp-carbon)"/><text x="483" y="350" text-anchor="middle" font-family="var(--font-sans)" font-weight="700" font-size="14" letter-spacing="1" fill="var(--color-lp-cream)">次に鍛える1か所</text>
+<path d="M177 360V416" fill="none" stroke="var(--color-lp-carbon)" stroke-width="21.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M177 360V416" fill="none" stroke="var(--color-illust-soft-2)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M203 360V416" fill="none" stroke="var(--color-lp-carbon)" stroke-width="21.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M203 360V416" fill="none" stroke="var(--color-illust-soft-2)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="172" cy="424" rx="16" ry="7.500" fill="var(--color-lp-carbon)"/><ellipse cx="208" cy="424" rx="16" ry="7.500" fill="var(--color-lp-carbon)"/><path class="il" d="M160 366C158 338 160 318 166 306C172 296 180 292 190 292S208 296 214 306C220 318 222 338 220 366Z" style="fill: #fff"/><circle class="il" cx="162" cy="356" r="8.500" style="fill: var(--color-illust-skin)"/><path d="M171 312C163 322 161 334 162 346" fill="none" stroke="var(--color-lp-carbon)" stroke-width="18.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M171 312C163 322 161 334 162 346" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M210 311C238 306 264 290 288 270" fill="none" stroke="var(--color-lp-carbon)" stroke-width="18.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M210 311C238 306 264 290 288 270" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle class="il" cx="292" cy="267" r="8.500" style="fill: var(--color-illust-skin)"/><path class="il" d="M182 274v16q8 6 16 0v-16" style="fill: var(--color-illust-skin)"/><g transform="translate(111.6 174.4) scale(1.12)"><g><g class="il"><circle cx="37.500" cy="73" r="4.500" style="stroke-width: 1.96; fill: var(--color-illust-skin)"/><circle cx="102.500" cy="73" r="4.500" style="stroke-width: 1.96; fill: var(--color-illust-skin)"/><path d="M37 69C37 50 52 40 70 40C88 40 103 50 103 69C103 87 89 97 70 97C51 97 37 87 37 69Z" style="stroke-width: 1.96; fill: var(--color-illust-skin)"/></g><path d="M39 72C34 58 38 42 51 35C59 30 71 29 81 31C93 34 103 43 104 57C105 63 103 68 101 72L98 72C99 64 97 58 93 53q-1 5-6 6q-1-5-4-8q-2 5-7 7q-1-5-5-8q-3 5-9 6q0-5-4-8c-7 3-12 9-15 17l-1 7z" fill="var(--color-lp-carbon)"/><circle cx="49" cy="81" r="5" fill="var(--color-brand-orange)" fill-opacity="0.26"/><circle cx="91" cy="81" r="5" fill="var(--color-brand-orange)" fill-opacity="0.26"/><ellipse cx="62" cy="72" rx="2.500" ry="3.400" fill="var(--color-lp-carbon)"/><ellipse cx="86" cy="72" rx="2.500" ry="3.400" fill="var(--color-lp-carbon)"/><path class="il" d="M68 83q7 6 14-1" style="stroke-width: 1.600"/></g></g><path class="il" d="M52 414h56M52 402v24M43 406v16M108 402v24M117 406v16"/>
+<path class="il" d="M262 96v18M253 105h18M512 136v12M506 142h12" style="stroke: var(--color-brand-orange)"/>
+</svg>`.replace('__CLS__', className);
+---
+
+<Fragment set:html={svg} />
