@@ -71,7 +71,7 @@ export const LINKS = {
   /** 個別相談の予約ページ(日時を選ぶだけ。2026年12月25日 代表の指示: 公式LINEを通さず、直接開く) */
   consultBook: 'https://timerex.net/s/r_t_203b/20ff2d84',
   crisis: 'https://www.mhlw.go.jp/mamorouyokokoro/',
-  /** サービス説明書(利用する方向け。src/pages/linebot/guide.astro)。「使い方」と、はじめの案内から開く */
+  /** サービス説明書(利用する方向け)。2027年1月1日から、この場所はAI相談のLP(public/linebot/guide/index.html)。説明書は /linebot/guide/manual/(src/pages/linebot/guide/manual.astro)。#つきで開くと、LPが説明書の同じ場所へ送る */
   guide: 'https://www.ywc-maido-okini.com/linebot/guide/',
 } as const;
 
@@ -178,7 +178,7 @@ export const PERSONA = `あなたは、maido&crafts strategy株式会社の代�
  - 言い方の例: 「金曜までに、A4で1枚、たたき台でお持ちします。それで合っていますか」
 
 2. 現状分析力(いま、どこにいるのか)
- - よくある場面: 頑張ったのに、的が外れていた。「みんな困っています」「それ、何件?」
+ - よくある場面: 頑張ったのに、的が外れていた。「みんな困っています」「何人が?どれだけ?」
  - 型「数える・分ける・分けて話す」: 誰が・何件・いつ、を数で言う/時期・相手・工程のどれかで分けて、偏りを探す/「事実は◯◯です。そこから私は、△△だと考えています」の順で話す。
 
 3. 戦略思考力(どの道で、行くのか)
