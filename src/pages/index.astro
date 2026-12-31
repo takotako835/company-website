@@ -9,7 +9,6 @@ import PowerRoad from '../components/home/illust/PowerRoad.astro';
 import DiagButton from '../components/home/DiagButton.astro';
 import MoreOnMobile from '../components/home/MoreOnMobile.astro';
 import RepTitle from '../components/ui/RepTitle.astro';
-import SiteMovie from '../components/ui/SiteMovie.astro';
 import { CONSULT, DIAG_URL, HOUJIN_LP_URL, consultPriceLabel, SITE } from '../lib/site';
 import { SKILLS } from '../lib/lp/yoyuuDiag';
 import { POWER_FLOW } from '../lib/fivePowers';
@@ -181,7 +180,6 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
               <path d="M5 12h14M13 6l6 6-6 6"></path>
             </svg>
           </a>
-          <p><a href="#site-movie-heading" class={textLink}>52秒の動画で、全体を見る</a></p>
         </nav>
 
         {/* 担当する人の顔を、最初の画面で見せる(1対1のサービスは、人で選ばれるため)。入口は増やさず、下の章へ送るだけ */}
@@ -326,8 +324,7 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
     </div>
   </section>
 
-  <!-- 読まない人のための道。最初の画面のリンク「52秒の動画で、全体を見る」から、ここへ来る(2026年12月31日: 冒頭のすぐ下から移した) -->
-  <SiteMovie home />
+  {/* 2026年12月31日(代表の決定): 52秒の動画は、トップと会社案内から外した(部品 SiteMovie.astro と動画のファイルは残している) */}
 
   <HomeSection full tone="band" labelledby="home-voices-heading" no="03" en="VOICE" label="先に鍛えた人">
     <Fragment slot="title">先に鍛えた人が、<span class="block md:inline">気づいたこと</span></Fragment>
