@@ -52,6 +52,8 @@ async function convert(srcPath, file) {
   // サービス説明の動画と、再生前の止め絵は、このフォルダの movie/ から読む
   html = html.split('src="/movie/').join('src="./movie/').split('poster="/movie/').join('poster="./movie/');
   if (html.includes('="/movie/')) throw new Error(`${file}: /movie/ の絶対パスが残っています`);
+  // 結果の画面の「LINEで届くプレゼント」の画像は、このフォルダの menu/ から読む(2026-12-31)
+  html = html.split('src="/menu/').join('src="./menu/');
   // サイト内リンク(会社案内・代表プロフィール・プライバシーポリシー・特商法)は、本番のHPへ(2026-12-09 ユーザー指示。
   // 以前は同じサーバーの申込LP ../apply/ の古いページへ送っていた)
   const HP = 'https://www.ywc-maido-okini.com/';
@@ -93,6 +95,10 @@ async function convert(srcPath, file) {
   fs.mkdirSync(path.join(outDir, 'movie'), { recursive: true });
   for (const m of ['yoyuu-explain.mp4', 'yoyuu-explain.webp']) {
     fs.copyFileSync(path.join(repo, 'public/movie', m), path.join(outDir, 'movie', m));
+  }
+  fs.mkdirSync(path.join(outDir, 'menu'), { recursive: true });
+  for (const m of fs.readdirSync(path.join(repo, 'public/menu'))) {
+    fs.copyFileSync(path.join(repo, 'public/menu', m), path.join(outDir, 'menu', m));
   }
   const ogp = path.join(__dirname, 'ogp.png');
   if (!fs.existsSync(ogp)) throw new Error('ogp.png がありません(先に ogp.mjs を実行する)');
