@@ -23,7 +23,8 @@ import ServiceName from '../ui/ServiceName.astro';
         <p class="mt-1 max-w-md text-sm text-primary-100/90">{SITE.serviceLine}</p>
         <p class="mt-4 max-w-md text-sm text-primary-100/90">{SITE.tagline}</p>
         <address class="mt-6 max-w-md text-sm not-italic text-primary-100/90">
-          {SITE.address}
+          {/* 番地と建物名を、それぞれひとかたまりにする(「すしや/通りビル」と折れないように) */}
+          {SITE.address.split(' ').map((part, i) => (<Fragment>{i > 0 && ' '}<span class="inline-block">{part}</span></Fragment>))}
         </address>
       </div>
 
