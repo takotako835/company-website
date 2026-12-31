@@ -21,9 +21,11 @@ const { diag = false } = Astro.props;
         href={DIAG_URL}
         data-track="home_shindan_cta"
         data-loc="sticky"
-        class="flex min-h-12 items-center justify-center rounded-full bg-brand-orange px-4 py-3 text-center font-bold text-lp-ink"
+        class="flex min-h-12 flex-col items-center justify-center rounded-full bg-brand-orange px-4 py-2 text-center leading-tight font-bold text-lp-ink"
       >
-        2分で、中身を測る(無料・登録不要)
+        {/* 文は、ページの中の診断のボタンと同じ(2026年12月31日 代表の決定) */}
+        仕事の戦闘力を、測ってみる
+        <span class="mt-0.5 block text-xs font-bold text-lp-ink/80">無料・登録不要・約2分</span>
       </a>
     ) : (
       <a
