@@ -4,12 +4,14 @@ import Breadcrumb from '../components/layout/Breadcrumb.astro';
 import HomeSection from '../components/home/HomeSection.astro';
 import PageHead from '../components/layout/PageHead.astro';
 import Button from '../components/ui/Button.astro';
-import DiagLink from '../components/ui/DiagLink.astro';
+import DiagButton from '../components/home/DiagButton.astro';
+import TwoBuildings from '../components/home/illust/TwoBuildings.astro';
 import CtaSection from '../components/sections/CtaSection.astro';
 import PowerFlow from '../components/ui/PowerFlow.astro';
 import { SKILLS } from '../lib/lp/yoyuuDiag';
 
 // 2026年12月9日: トップと同じ組み方(HomeSection)に作り直した。文は変えていない
+// 2026年12月31日(代表の決定): 副題と絵を足し、冒頭と 05 を平らな言葉に直した。出典・数字・注記は変えていない。くわしくは docs/content/portable-skills.md の末尾
 // 「なぜ、この5つなのか」で見せる場面。診断の結果で使っているものと同じ(新しく作らない)
 const flowScenes = Object.fromEntries(SKILLS.map((skill) => [skill.id, skill.growScenes]));
 
@@ -73,13 +75,15 @@ const sources = [
 >
   <Breadcrumb items={[{ label: 'ポータブルスキルとは' }]} />
 
-  <PageHead label="解説" title="ポータブルスキルとは">
-    <p class="mt-6 max-w-[38em]">
-      業種や職種が変わっても持ち運べる、仕事の土台となる実践的能力のことです。定義と代表的なスキル、そしていま注目されている背景を、出典とあわせてご紹介します。
+  <PageHead label="解説" title="ポータブルスキルとは" statement="会社が変わっても、持ち運べる力です。">
+    <Fragment slot="title"><span class="inline-block">ポータブル</span><span class="inline-block">スキルとは</span></Fragment>
+    <p class="mt-4 max-w-[38em]">
+      業種や職種が変わっても使える、仕事の土台になる力のことです。定義、代表的なスキル、いま注目されている背景を、出典つきでまとめました。
     </p>
+    <div class="mt-10 max-w-[520px]"><TwoBuildings /></div>
   </PageHead>
 
-  <HomeSection tone="white" labelledby="ps-01" no="01" label="定義">
+  <HomeSection tone="white" labelledby="ps-01" no="01" en="DEFINITION" label="定義">
     <Fragment slot="title">定義</Fragment>
     <blockquote class="border-l-2 border-brand-orange pl-5" data-reveal>
       <p class="max-w-[30em] text-xl leading-[1.6] font-bold md:text-2xl palt">
@@ -102,12 +106,12 @@ const sources = [
         専門知識やテクニカルスキルは、特定の職種や業界に特化しています。一方でポータブルスキルは、環境が変わっても価値を発揮し続けます。
       </p>
       <p>
-        専門知識は仕事をすれば自然と身につきます。しかしポータブルスキルは、自ら機会をつくらない限り、いつまでも身につきません。私たちはこの「土台」を、専門知識の<strong>価値倍増装置</strong>として育てます。
+        専門知識は、仕事をすれば自然と身につきます。けれどポータブルスキルは、自分で機会をつくらない限り、身につきません。私たちはこの「土台」を、<strong>専門知識の価値を何倍にもするもの</strong>として育てます。
       </p>
     </div>
   </HomeSection>
 
-  <HomeSection tone="cream" labelledby="ps-02" no="02" label="代表例">
+  <HomeSection tone="cream" labelledby="ps-02" no="02" en="EXAMPLES" label="代表例">
     <Fragment slot="title">代表的なポータブルスキル(一例)</Fragment>
     <p class="max-w-[42em] border-t border-lp-carbon pt-6 text-lp-muted" data-reveal>
       当社が測り、鍛えている5つの力のうち、4つをご紹介します。5つ目は、コミュニケーション力です。ほかにも、ファシリテーション力・変化対応力などが、ポータブルスキルに含まれます。
@@ -126,7 +130,7 @@ const sources = [
     </ul>
   </HomeSection>
 
-  <HomeSection tone="white" labelledby="why-five" no="03" label="5つの理由">
+  <HomeSection tone="white" labelledby="why-five" no="03" en="WHY FIVE" label="5つの理由">
     <Fragment slot="title">なぜ、この5つなのか</Fragment>
     <div class="read max-w-[36em] space-y-7 border-t border-lp-carbon pt-6 text-base/[1.9] md:text-lg/[2]" data-reveal>
       <p>
@@ -152,7 +156,7 @@ const sources = [
     </div>
   </HomeSection>
 
-  <HomeSection tone="chalk" labelledby="ps-04" no="04" label="背景">
+  <HomeSection tone="chalk" labelledby="ps-04" no="04" en="BACKGROUND" label="背景">
     <Fragment slot="title">なぜ今、重要なのか</Fragment>
 
     <div class="border-t border-lp-carbon">
@@ -193,23 +197,23 @@ const sources = [
     </div>
   </HomeSection>
 
-  <HomeSection tone="white" labelledby="ps-05" no="05" label="考え">
+  <HomeSection tone="white" labelledby="ps-05" no="05" en="OUR VIEW" label="考え">
     <Fragment slot="title">私たちの考え</Fragment>
     <div class="read max-w-[36em] space-y-7 border-t border-lp-carbon pt-6 text-base/[1.9] md:text-lg/[2]" data-reveal>
       <p>
-        成果を出せない真の原因は、多くの場合、専門知識ではなくポータブルスキルの欠如にあります。だからこそ私たちは、このスキルを「知識として知る」で終わらせず、<strong>教育×実践×リフレクション</strong>の循環で「現場で使える」状態まで伴走します。
+        成果が出ない原因は、多くの場合、専門知識ではなくポータブルスキルの不足にあります。だから私たちは、このスキルを「知識として知る」で終わらせません。<strong>学ぶ、現場で使う、振り返る。</strong>この循環で、「現場で使える」状態まで伴走します。
       </p>
       <p class="text-base/[1.8] text-muted">
-        ご自身のボトルネックが気になったら、まずは無料の診断(約2分)でお確かめください。プログラムの内容は、サービスページでご紹介しています。
+        ご自身のボトルネックが気になったら、まずは無料の診断(約2分)でお確かめください。プログラムの内容は、サービスのページでご紹介しています。
       </p>
     </div>
     <div class="mt-8 flex flex-col gap-4 sm:flex-row" data-reveal>
-      <DiagLink loc="portable_skills" class="w-full sm:w-auto" />
+      <DiagButton loc="portable_skills" class="w-full sm:w-[400px]" />
       <Button href="/services/" variant="secondary">サービスを見る</Button>
     </div>
   </HomeSection>
 
-  <HomeSection tone="white" labelledby="ps-sources" no="06" label="出典">
+  <HomeSection tone="white" labelledby="ps-sources" no="06" en="SOURCES" label="出典">
     <Fragment slot="title">出典</Fragment>
     <ul class="border-t border-lp-carbon pt-4 text-xs text-muted">
       {sources.map((source) => (
