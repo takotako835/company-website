@@ -17,6 +17,7 @@ import { VOICES, VOICES_NOTE } from '../lib/lp/yoyuuVoices';
 import { TRAINING_VOICES, TRAINING_VOICES_NOTE_CORPORATE, TRAINING_VOICES_NOTE_SUMMARY } from '../lib/trainingVoices';
 import { PLANS, formatYen } from '../lib/lp/yoyuuPlans';
 import tamaoka from '../assets/tamaoka.jpg';
+import { KATA_EXAMPLE } from '../lib/kataExample';
 
 // 2026年12月9日 作り直し(ユーザー決定): HPの主な相手を「筋トレ・美容など、自分磨きをしている人・興味がある人」にした。
 // 2026年12月24日(ユーザー決定): 美容版をやめた。扉は1つ(下の door)
@@ -218,6 +219,28 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
           <a href="/story/" class={textLink}>私たちがこの仕事をする理由を読む</a>
         </p>
       </div>
+    </div>
+    {/* 型の実例(2027年1月1日)。「型」という言葉は、実物を見ないと伝わらないので、同じ内容の前と後を1つだけ見せる。文は src/lib/kataExample.ts(AIエージェントのLPと同じ文) */}
+    <div class="mt-12 border-t border-lp-carbon/20 pt-8" data-reveal>
+      <h3 class="text-lg leading-[1.7] font-bold md:text-xl">{KATA_EXAMPLE.lead}</h3>
+      <div class="mt-5 grid gap-6 md:grid-cols-[1fr_1.2fr] md:gap-14">
+        <div>
+          <p class="text-sm font-bold text-lp-muted">{KATA_EXAMPLE.beforeLabel}</p>
+          <p class="mt-2 text-base/[1.8] text-lp-muted">{KATA_EXAMPLE.before}</p>
+        </div>
+        <div>
+          <p class="text-sm font-bold">{KATA_EXAMPLE.afterLabel}</p>
+          <dl class="mt-2 border-t border-lp-carbon">
+            {KATA_EXAMPLE.after.map((row) => (
+              <div class="grid grid-cols-[56px_1fr] items-baseline gap-x-3 border-b border-lp-carbon/20 py-3">
+                <dt><span class="inline-block border border-brand-orange px-2 text-sm leading-[1.7] font-bold">{row.name}</span></dt>
+                <dd class="text-base/[1.7] font-bold">{row.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+      <p class="mt-4 text-xs leading-[1.7] text-lp-muted">{KATA_EXAMPLE.note}</p>
     </div>
     {/* 「自分のことかもしれない」と思った直後に、次の一歩を置く(2026年12月31日) */}
     <div class="mt-10 border-t border-lp-carbon pt-7 md:flex md:items-center md:justify-between md:gap-10" data-reveal>
