@@ -3,11 +3,17 @@ import Base from '../layouts/Base.astro';
 import Breadcrumb from '../components/layout/Breadcrumb.astro';
 import HomeSection from '../components/home/HomeSection.astro';
 import PageHead from '../components/layout/PageHead.astro';
+import { Image } from 'astro:assets';
 import CtaSection from '../components/sections/CtaSection.astro';
+import StoryRoad from '../components/home/illust/StoryRoad.astro';
+import soco29418 from '../assets/illust/soco-29418.png';
+import soco13223 from '../assets/illust/soco-13223.png';
 
 // 共感ストーリー: ①提供する理由(01〜03) → ②受講生の変化(04) → ③実現したい未来(05)。
 // 素材はすべて承認済みの既存資産(商店街の原点/経歴/係数/活用例/受講者の声/人を遺す/見ている未来)。
 // 2026年12月9日: トップと同じ組み方(HomeSection)に作り直した。文は変えていない
+// 2026年12月31日(代表の決定): 見た目の作り直し。6章の本文と 05 の注記は変えていない。章の番号を外し、道の図と、03 の式の図を足した。くわしくは docs/content/story.md
+// 人物の絵は、ソコストの素材(加工しない。PC幅だけに出す)
 // 新しい実績・数値は書かない。変化の記述には「目指す状態」を含むため、04に注記を置く
 ---
 
@@ -18,12 +24,14 @@ import CtaSection from '../components/sections/CtaSection.astro';
   <Breadcrumb items={[{ label: '私たちがこの仕事をする理由' }]} />
 
   <PageHead label="物語" title="私たちがこの仕事をする理由">
+    <Fragment slot="title">私たちが<span class="block">この仕事をする理由</span></Fragment>
     <p class="mt-6 max-w-[38em]">
-      ひとつの商店街の風景から始まり、あなたの現場へつながっていく物語です。5分だけ、お付き合いください。
+      ひとつの商店街の風景から始まり、あなたの現場へつながっていく物語です。6つの章があります。5分ほどで読めます。
     </p>
+    <div class="mt-10"><StoryRoad /></div>
   </PageHead>
 
-  <HomeSection tone="white" labelledby="story-01" no="01" label="原点">
+  <HomeSection tone="white" labelledby="story-01" en="ORIGIN" label="原点">
     <Fragment slot="title">「まいど!」の商店街</Fragment>
     <div class="read max-w-[36em] space-y-7 text-base/[1.9] md:text-lg/[2] border-t border-lp-carbon pt-6" data-reveal>
       <p>
@@ -33,7 +41,7 @@ import CtaSection from '../components/sections/CtaSection.astro';
     </div>
   </HomeSection>
 
-  <HomeSection tone="cream" labelledby="story-02" no="02" label="違和感">
+  <HomeSection tone="cream" labelledby="story-02" en="GAP" label="違和感">
     <Fragment slot="title">「あと一歩」で止まる人たち</Fragment>
     <div class="read max-w-[36em] space-y-7 text-base/[1.9] md:text-lg/[2] border-t border-lp-carbon pt-6" data-reveal>
       <p>
@@ -48,25 +56,34 @@ import CtaSection from '../components/sections/CtaSection.astro';
       <p class="text-xl leading-[1.6] font-bold md:text-2xl palt">できないのは、教わっていないだけ。</p>
       <p>商店街には当たり前にあった「見守り、育てる文化」が、職場にはありませんでした。</p>
     </div>
+    <Image src={soco29418} alt="鞄を肩にかけ、ため息をつく女性" width={380} class="illust-soco mt-8 hidden h-auto w-[150px] md:block" loading="lazy" />
   </HomeSection>
 
-  <HomeSection tone="white" labelledby="story-03" no="03" label="発見">
+  <HomeSection tone="white" labelledby="story-03" en="FINDING" label="発見">
     <Fragment slot="title">人は、係数</Fragment>
     <div class="read max-w-[36em] space-y-7 text-base/[1.9] md:text-lg/[2] border-t border-lp-carbon pt-6" data-reveal>
       <p>
         同じ予算、同じ設備、同じ情報でも、成果は「人」で何倍にも変わります。人は数字ではなく、あらゆる資源の価値を何倍にもする<strong>「係数」</strong>として働く。これが私たちの確信です。だとすれば、いちばん確かな投資は、人の成長です。
       </p>
+      {/* 上の段落を、式の形で見せる(新しい主張は足していない) */}
+      <p class="flex flex-wrap items-center gap-x-4 gap-y-3 leading-[1.5] font-bold">
+        <span class="border border-lp-carbon bg-white px-4 py-2.5 text-base">予算・設備・情報</span>
+        <span class="font-display text-[28px] leading-none font-normal" aria-label="かける">×</span>
+        <span class="border-2 border-lp-carbon bg-brand-orange px-5 py-2.5 text-xl">人</span>
+        <span class="font-display text-[28px] leading-none font-normal" aria-label="は">=</span>
+        <span class="border-b-[3px] border-brand-orange text-xl">何倍もの成果</span>
+      </p>
       <p>
         ただし、知識を教えるだけでは、人は変わりません。学び、自分の現場で試し、振り返る。この循環を伴走者と一緒に回したとき、人は初めて変わりはじめます。
       </p>
-      <p>
-        足りなかった土台(ポータブルスキル)と、足りなかった伴走者。<strong>その両方をお渡しするために、このサービスを作りました。</strong>
+      <p class="border-l-[3px] border-brand-orange pl-5 text-lg leading-[1.8] font-bold md:text-xl">
+        足りなかった土台(ポータブルスキル)と、足りなかった伴走者。その両方をお渡しするために、このサービスを作りました。
       </p>
     </div>
   </HomeSection>
 
   {/* なぜ、いまなのか(2026年12月22日 追加。代表の話にもとづく。成果を約束する文にしない) */}
-  <HomeSection tone="cream" labelledby="story-04" no="04" label="いま">
+  <HomeSection tone="cream" labelledby="story-04" en="NOW" label="いま">
     <Fragment slot="title">道具は、進化する。<span class="block">行き先は、決めてくれない</span></Fragment>
     <div class="read max-w-[36em] space-y-7 text-base/[1.9] md:text-lg/[2] border-t border-lp-carbon pt-6" data-reveal>
       <p>
@@ -83,11 +100,14 @@ import CtaSection from '../components/sections/CtaSection.astro';
     </div>
   </HomeSection>
 
-  <HomeSection tone="chalk" labelledby="story-05" no="05" label="変化">
+  <HomeSection tone="chalk" labelledby="story-05" en="CHANGE" label="変化">
     <Fragment slot="title">受講した人に、起こること</Fragment>
     <div class="read max-w-[36em] space-y-7 text-base/[1.9] md:text-lg/[2] border-t border-lp-carbon pt-6" data-reveal>
       <p>
-        最初に変わるのは、あなたです。課題を整理し、自分でやることと任せることを迷いなく決められるようになり、「ひとりで抱え込むしかない」が消えていく。受講した方からは「毎回楽しく参加できた」「断片的だった知識が体系になり、日々の仕事に使えるようになった」という声をいただいています。社内での見られ方が<strong>「作業が早い人」から「経営の相談相手」</strong>へ変わっていった方もいます。
+        最初に変わるのは、あなたです。課題を整理し、自分でやることと任せることを迷いなく決められるようになり、「ひとりで抱え込むしかない」が消えていく。
+      </p>
+      <p>
+        受講した方からは「毎回楽しく参加できた」「断片的だった知識が体系になり、日々の仕事に使えるようになった」という声をいただいています。社内での見られ方が<strong>「作業が早い人」から「経営の相談相手」</strong>へ変わっていった方もいます。
       </p>
       <p>
         そして、変化はあなたで終わりません。任せた仕事が形になって返ってきて、部下が育ちはじめる。チームが自分たちで計画を立て、実行できるようになる。変わったあなたを見て、隣の誰かが変わりはじめる。
@@ -107,9 +127,10 @@ import CtaSection from '../components/sections/CtaSection.astro';
         </a>
       </p>
     </div>
+    <Image src={soco13223} alt="指を立てて気づいた表情の男性" width={340} class="illust-soco mt-8 hidden h-auto w-[140px] md:block" loading="lazy" />
   </HomeSection>
 
-  <HomeSection tone="white" labelledby="story-06" no="06" label="実現したい未来">
+  <HomeSection tone="white" labelledby="story-06" en="FUTURE" label="実現したい未来">
     <Fragment slot="title">人を、遺す</Fragment>
     <div class="read max-w-[36em] space-y-7 text-base/[1.9] md:text-lg/[2] border-t border-lp-carbon pt-6" data-reveal>
       <p>
