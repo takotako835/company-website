@@ -3,7 +3,12 @@ import Base from '../layouts/Base.astro';
 import Breadcrumb from '../components/layout/Breadcrumb.astro';
 import HomeSection from '../components/home/HomeSection.astro';
 import Button from '../components/ui/Button.astro';
-import DiagLink from '../components/ui/DiagLink.astro';
+import { Image } from 'astro:assets';
+import DiagButton from '../components/home/DiagButton.astro';
+import MoreOnMobile from '../components/home/MoreOnMobile.astro';
+import ShopFront from '../components/home/illust/ShopFront.astro';
+import MethodCycle from '../components/home/illust/MethodCycle.astro';
+import tamaoka from '../assets/tamaoka.jpg';
 import CtaSection from '../components/sections/CtaSection.astro';
 import Positioning from '../components/sections/Positioning.astro';
 import VoicesStats from '../components/sections/VoicesStats.astro';
@@ -94,12 +99,13 @@ const overview = [
 
 // 教育 × 実践 × リフレクション の3ステップ(MethodSteps.astro と同じ文。このページでは、箱ではなく罫線の行で出す)
 const methodSteps = [
-  { title: '教育', body: '独自のメソドロジーで、目標設定・現状分析・戦略思考・問題解決・コミュニケーションの5つの力を身につける' },
-  { title: '実践', body: '学んだことを自分の現場で行動・体現し、手触りのある「変化」を起こす' },
-  { title: 'リフレクション', body: '1on1やグループで実践結果を振り返り、何を学んだかを言葉にして、次の行動を再設計する' },
+  { title: '教育', body: '目標設定・現状分析・戦略思考・問題解決・コミュニケーション。この5つの力を、独自のやり方で学びます。' },
+  { title: '実践', body: '学んだことを、自分の現場で試します。手触りのある変化を起こします。' },
+  { title: 'リフレクション(振り返り)', body: '1on1やグループで、結果を振り返ります。何を学んだかを言葉にして、次の行動を組み直します。' },
 ];
 
 // 2026年12月9日: トップページと同じ組み方に作り直した(docs/02_design-system.md §2c)。
+// 2026年12月31日(代表の決定): 題と文を書き直し、10章を8章にまとめた(05 に、土台・やり方・立ち位置)。id は前の名前のまま。くわしくは docs/content/about.md の末尾
 //   章は HomeSection(左に見出し、右に中身)。箱で囲まず、罫線と余白で区切る。文は変えていない
 const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4';
 const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
@@ -111,19 +117,26 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
 >
   <Breadcrumb items={[{ label: '会社案内' }]} />
 
-  <div class="bg-lp-cream text-lp-carbon">
-    <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-16 md:pt-16 md:pb-24 lg:px-10">
-      <p class="flex items-center gap-3 text-xs font-bold tracking-[0.2em] text-lp-muted">
-        <span class="h-2.5 w-2.5 flex-none bg-brand-orange" aria-hidden="true"></span>
-        {SITE.companyName}
-      </p>
-      <h1 class="mt-5 text-[32px] leading-[1.3] font-bold md:text-[44px]">会社案内</h1>
-      <p class="mt-6 text-xl leading-[1.5] font-bold md:text-2xl palt">できないのは、教わっていないだけ。</p>
-      <p class="mt-4 max-w-[38em]">
-        はじめまして。このページには、私たちがどんな会社で、なぜこの仕事をしているのかをまとめました。5分ほどで読めます。読み終えたとき、<strong>「一度、話してみようかな」</strong>と思っていただけたら、うれしいです。
-      </p>
-      <p class="mt-8 text-base/[1.8] text-lp-muted">先に、ご自身の現在地を測ることもできます。</p>
-      <DiagLink loc="about_top" class="mt-3" />
+  <div class="overflow-hidden bg-lp-cream text-lp-carbon">
+    <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-16 md:pt-16 md:pb-24 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-12 lg:px-10">
+      <div>
+        <p class="flex items-center gap-3 text-xs font-bold tracking-[0.2em] text-lp-muted">
+          <span class="h-2.5 w-2.5 flex-none bg-brand-orange" aria-hidden="true"></span>
+          会社案内｜{SITE.companyName}
+        </p>
+        {/* 題は2行。1行目は薄い色(トップの題と同じ組み方) */}
+        <h1 class="mt-5 font-bold">
+          <span class="block text-[22px] leading-[1.4] text-lp-muted md:text-[28px]">「まいど！」から、</span>
+          <span class="mt-1 block text-[32px] leading-[1.3] md:text-[44px]">始まった会社です。</span>
+        </h1>
+        <p class="mt-6 text-xl leading-[1.5] font-bold md:text-2xl palt">できないのは、教わっていないだけ。</p>
+        <p class="mt-4 max-w-[38em]">
+          大阪の商店街にあった、互いの成長を喜び合う声。それを、いまの職場に再現したいと考えています。なぜこの仕事をしているのか、何をお約束するのかを、このページにまとめました。5分ほどで読めます。
+        </p>
+        <p class="mt-8 text-base/[1.8] text-lp-muted">先に、ご自身の現在地を測ることもできます。</p>
+        <DiagButton loc="about_top" class="mt-3 max-w-[440px]" />
+      </div>
+      <div class="mt-10 min-w-0 lg:mt-0"><ShopFront /></div>
     </div>
   </div>
 
@@ -134,13 +147,13 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
     <p class="border-t border-lp-carbon pt-6 text-xl leading-[1.6] font-bold md:text-2xl palt">「まいど！最近、元気ないな？」</p>
     <div class="read mt-6 max-w-[36em] space-y-7 text-base/[1.9] md:text-lg/[2]">
       <p>
-        代表の玉岡が育った大阪の商店街では、こんな声が毎日飛び交っていました。八百屋さんは体調を気遣い、魚屋さんは「兄ちゃん、大きくなったなぁ」と成長を喜んでくれる。そこにあったのは、売買を超えて<strong>互いの成長を喜び合う文化</strong>でした。
+        代表の玉岡が育った大阪の商店街では、こんな声が毎日飛び交っていました。八百屋さんは体調を気遣い、魚屋さんは「兄ちゃん、大きくなったなぁ」と成長を喜んでくれる。売り買いを超えて、<strong>互いの成長を喜び合う文化</strong>が、そこにありました。
       </p>
       <p>
-        いま、あなたの職場に、こんな声はあるでしょうか。頑張っているのに、誰にも見守られていない。私たちは仕事の中で、そんなリーダーにたくさん出会ってきました。
+        頑張っているのに、誰にも見守られていない。私たちは仕事の中で、そんなリーダーにたくさん出会ってきました。
       </p>
       <p>
-        この温かさを、現代の組織に再現したい。商店街のおっちゃん、おばちゃんが若者を見守り育てたように、私たちは組織と個人の持続的な成長を支援します。
+        あの温かさを、いまの組織に再現したい。商店街のおっちゃん、おばちゃんが若者を見守り育てたように、組織と個人が成長し続けることを支えます。
       </p>
     </div>
     <p class="mt-6">
@@ -150,9 +163,8 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
 
   {/* 会社の軸(なぜ・どうやって・何を)。2026年12月22日 決定。docs/01_brand-guidelines.md §1b。経営理念は、その先にあるものとして置く */}
   <HomeSection tone="chalk" labelledby="about-circle" no="02" label="考え方">
-    <Fragment slot="title">なぜ、どうやって、<span class="block">何を</span></Fragment>
-    <p class="border-t border-lp-carbon pt-6 max-w-[42em]">私たちの仕事を、4つの問いで言うと、こうなります。</p>
-    <dl class="mt-6 border-t border-lp-carbon/20" data-reveal="group">
+    <Fragment slot="title">私たちの仕事を、<span class="block">4つの問いで</span></Fragment>
+    <dl class="border-t border-lp-carbon" data-reveal="group">
       {goldenCircle.map((row) => (
         <div class="grid gap-x-6 border-b border-lp-carbon/20 py-7 md:grid-cols-[120px_1fr]">
           <dt class={smallLabel}>{row.ask}</dt>
@@ -212,12 +224,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
 
   <HomeSection tone="cream" labelledby="about-legacy" no="03" label="指針">
     <Fragment slot="title">「人を遺す」<span class="block">という指針</span></Fragment>
-    <div class="border-t border-lp-carbon pt-6">
-      <p class="max-w-[42em]">
-        後藤新平は、明治から昭和初期にかけて活躍した政治家・医師です。東京市長、初代満鉄総裁、内務大臣などを歴任しました。事業や資産そのものよりも、次代を担う人を育て、遺すことにこそ最も大きな価値がある──この言葉には、そんな思いが込められています。
-      </p>
-      <p class="mt-6 text-base/[1.8] text-lp-muted">経営の言葉に置き換えると、こうなります。</p>
-    </div>
+    <p class="border-t border-lp-carbon pt-6 text-base/[1.8] text-lp-muted">経営の言葉に置き換えると、こうなります。</p>
     <ol class="mt-3 border-t border-lp-carbon/20" data-reveal="group">
       {legacyLadder.map((step) => (
         <li
@@ -240,12 +247,15 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
       <p class="mt-3 text-base/[1.8] text-lp-muted">私たちは、この問いを事業として突き詰めていきます。</p>
     </div>
 
-    <p class="mt-10 max-w-[42em]" data-reveal>
-      だから、私たちのプログラムは、代行ではなく伴走を。答えではなく、ご自身で再現できる考え方と行動の型をお渡しします。「人を遺す」こと。それが、すべての支援に共通するゴールです。
+    {/* スマホでは、言葉の背景をたたんでおく(押すと開く) */}
+    <MoreOnMobile id="about-legacy-more" label="この言葉の背景を読む" class="mt-8 md:mt-10">
+    <p class="max-w-[42em]">
+      後藤新平は、明治から昭和初期にかけて活躍した政治家・医師です。東京市長、初代満鉄総裁、内務大臣などを歴任しました。事業や資産そのものよりも、次の時代を担う人を育て、遺すことに、いちばん大きな価値がある。私たちは、この言葉をそう受け取っています。
     </p>
-    <p class="mt-4 max-w-[42em]" data-reveal>
-      企業のご支援でも同じです。私たちが去ったあとに残るのは、報告書ではなく、自分たちで考えて進められる人と、そのやり方です。
+    <p class="mt-4 max-w-[42em]">
+      だから、代わりにやることはしません。お渡しするのは、答えではなく、ご自身で再現できる考え方と行動の型です。企業のご支援でも同じです。私たちが去ったあとに残るのは、報告書ではなく、自分たちで考えて進められる人と、そのやり方です。
     </p>
+    </MoreOnMobile>
 
     {/* 感情が動いた直後の受け皿(中間CTA)。控えめに一つだけ置く */}
     <div class="mt-10 border-t border-lp-carbon/20 pt-5" data-reveal>
@@ -257,37 +267,39 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
   </HomeSection>
 
   <HomeSection tone="white" labelledby="about-mission" no="04" label="理念">
-    <Fragment slot="title">ミッション・ビジョン・<span class="block">行動指針</span></Fragment>
+    <Fragment slot="title">何を目指し、<span class="block">何をお約束するか</span></Fragment>
     <div class="border-t border-lp-carbon">
       <div class="border-b border-lp-carbon/20 py-7" data-reveal>
         <p class={smallLabel}>ミッション(使命)</p>
-        <p class="mt-3 max-w-[42em]">
-          成長の土台となるポータブルスキルを構築し、個人と組織の持続的な発展を促進することで、社会に貢献できる人材を輩出します。
+        <p class="mt-3 max-w-[30em] text-xl leading-[1.6] font-bold md:text-2xl palt">
+          どこの会社でも通用する仕事の土台をあなたと一緒につくり、あなたが誰かを育てる側になるまで伴走します。
         </p>
-        <p class="mt-4 max-w-[42em] border-l-2 border-brand-orange pl-4 text-base/[1.8] font-bold">
-          つまり ── どこの会社でも通用する仕事の土台をあなたと一緒につくり、あなたが誰かを育てる側になるまで伴走する、ということです。
+        <p class="mt-3 max-w-[42em] text-sm/[1.8] text-lp-muted">
+          正式な文: 成長の土台となるポータブルスキルを構築し、個人と組織の持続的な発展を促進することで、社会に貢献できる人材を輩出します。
         </p>
       </div>
       <div class="border-b border-lp-carbon/20 py-7" data-reveal>
         <p class={smallLabel}>ビジョン(目指す姿)</p>
-        <p class="mt-3 max-w-[42em]">
-          すべての人が自らの成長を実感し、その喜びを仕事に見出せる社会を創造します。「教育と実践の融合」というアプローチで、人と組織の可能性を最大限に引き出す最高のパートナーとなります。
+        <p class="mt-3 max-w-[30em] text-xl leading-[1.6] font-bold md:text-2xl palt">
+          「成長がうれしい」と言える人と職場を、この国に増やします。
         </p>
-        <p class="mt-4 max-w-[42em] border-l-2 border-brand-orange pl-4 text-base/[1.8] font-bold">
-          目指しているのは、「成長がうれしい」と言える人と職場を、この国に増やすことです。
+        <p class="mt-3 max-w-[42em] text-sm/[1.8] text-lp-muted">
+          正式な文: すべての人が自らの成長を実感し、その喜びを仕事に見出せる社会を創造します。「教育と実践の融合」というアプローチで、人と組織の可能性を最大限に引き出す最高のパートナーとなります。
         </p>
       </div>
       <div class="pt-7" data-reveal>
-        <p class={smallLabel}>行動指針</p>
-        <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">
-          行動指針は、お客様への約束でもあると考えています。それぞれの指針が、あなたにとって何を意味するのかを添えました。
+        <h3 class="text-xl leading-[1.5] font-bold">行動指針は、5つの約束です</h3>
+        <p class="mt-2 max-w-[42em] text-base/[1.8] text-lp-muted">
+          それぞれの指針が、あなたにとって何を意味するのかを、添えました。
         </p>
+        {/* スマホでは、5つをたたんでおく(押すと開く)。PC幅では、いつも開いている */}
+        <MoreOnMobile id="about-principles-more" label="5つの約束を読む">
         <ol class="mt-4 border-t border-lp-carbon/20">
           {principles.map((principle, i) => (
             <li class="grid grid-cols-[32px_1fr] gap-x-4 border-b border-lp-carbon/20 py-5">
               <span class="font-display pt-0.5 text-2xl leading-none font-normal" aria-hidden="true">{i + 1}</span>
               <div>
-                <h3 class="font-bold">{principle.title}</h3>
+                <h4 class="font-bold">{principle.title}</h4>
                 <p class="mt-1 max-w-[42em] text-base/[1.8] text-lp-muted">{principle.body}</p>
                 <p class="mt-2 flex gap-2.5 text-base/[1.8] font-bold">
                   <span class="mt-[0.85em] h-px w-3 flex-none bg-brand-orange" aria-hidden="true"></span>
@@ -297,33 +309,20 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
             </li>
           ))}
         </ol>
+        </MoreOnMobile>
       </div>
     </div>
   </HomeSection>
 
-  <HomeSection tone="chalk" labelledby="about-portable" no="05" label="土台">
-    <Fragment slot="title">なぜ「ポータブルスキル」<span class="block">なのか</span></Fragment>
-    <div class="read max-w-[36em] space-y-7 border-t border-lp-carbon pt-6 text-base/[1.9] md:text-lg/[2]">
-      <p>
-        成果を出せない真の原因は、多くの場合、専門知識ではなく<strong>ポータブルスキルの欠如</strong>にあります。目標設定力、現状分析力、戦略思考力、問題解決力、コミュニケーション力。業種や職種が変わっても持ち運べる、価値を生み出す実践的能力です。
+  {/* 05 やり方。前の 05 土台・06 やり方・07 立ち位置を、1つの章にまとめた(2026年12月31日)。id は前の名前を残している */}
+  <HomeSection tone="chalk" labelledby="about-method" no="05" label="やり方">
+    <Fragment slot="title">「わかる」を、<span class="block">「できる」に変える</span></Fragment>
+    <div class="border-t border-lp-carbon pt-6 md:grid md:grid-cols-[1fr_240px] md:items-center md:gap-10">
+      <p class="max-w-[42em]">
+        知識を教えて終わりにはしません。教育、実践、リフレクション。この3つを、くり返します。
       </p>
-      <p>
-        専門知識は仕事をすれば自然と身につきます。しかしポータブルスキルは、自ら機会をつくらない限り、いつまでも身につきません。私たちはこの「土台」を、専門知識の<strong>価値倍増装置</strong>として育てます。
-      </p>
-      <p class="text-xs text-lp-muted">
-        ※「ポータブルスキル」は厚生労働省も定義・推進する概念です(業種や職種が変わっても持ち運びができる職務遂行上のスキル)。
-      </p>
+      <div class="mx-auto mt-6 w-[220px] md:mt-0 md:w-auto"><MethodCycle /></div>
     </div>
-    <p class="mt-4">
-      <a href="/portable-skills/" class={textLink}>ポータブルスキルの解説を読む(定義・代表例・重要性)</a>
-    </p>
-  </HomeSection>
-
-  <HomeSection tone="white" labelledby="about-method" no="06" label="やり方">
-    <Fragment slot="title">私たちのやり方</Fragment>
-    <p class="max-w-[42em] border-t border-lp-carbon pt-6">
-      知識を教えて終わりにはしません。教育 × 実践 × リフレクションの循環で、<strong>「わかる」を「できる」に変えます。</strong>
-    </p>
     <ol class="mt-6 border-t border-lp-carbon/20">
       {methodSteps.map((step, i) => (
         <li class="grid grid-cols-[32px_1fr] items-baseline gap-x-4 border-b border-lp-carbon/20 py-5 md:grid-cols-[32px_160px_1fr]">
@@ -336,34 +335,46 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
     <p class="mt-6 max-w-[42em] text-base/[1.8] text-lp-muted">
       受講アンケートには「毎回楽しく参加できた」という声が並びます。学びは、しかめっ面でやるものではないと思っています。
     </p>
+
+    {/* スマホでは、土台と立ち位置をたたんでおく(押すと開く)。PC幅では、いつも開いている */}
+    <MoreOnMobile id="about-method-more" label="土台と、ほかとの違いを読む" class="mt-10">
+      <h3 id="about-portable" class="scroll-mt-24 text-xl leading-[1.5] font-bold">土台は、ポータブルスキルです</h3>
+      <div class="mt-4 max-w-[42em] space-y-4">
+        <p>
+          成果が出ない原因は、多くの場合、専門知識ではなく<strong>ポータブルスキル</strong>の不足にあります。目標設定力、現状分析力、戦略思考力、問題解決力、コミュニケーション力。業種や職種が変わっても持ち運べる力です。
+        </p>
+        <p>
+          専門知識は、仕事をすれば自然と身につきます。けれどポータブルスキルは、自分で機会をつくらない限り、身につきません。私たちはこの土台を、専門知識の価値を何倍にもするものとして育てます。
+        </p>
+        <p class="text-xs text-lp-muted">
+          ※「ポータブルスキル」は厚生労働省も定義・推進する概念です(業種や職種が変わっても持ち運びができる職務遂行上のスキル)。
+        </p>
+      </div>
+      <p class="mt-2">
+        <a href="/portable-skills/" class={textLink}>ポータブルスキルの解説を読む(定義・代表例・重要性)</a>
+      </p>
+      <h3 id="about-position" class="mt-10 scroll-mt-24 text-xl leading-[1.5] font-bold">研修でも、コンサルでもなく</h3>
+      <div class="mt-4"><Positioning plain /></div>
+    </MoreOnMobile>
   </HomeSection>
 
-  <HomeSection tone="cream" labelledby="about-position" no="07" label="立ち位置">
-    <Fragment slot="title">研修でも、<span class="block">コンサルでもなく</span></Fragment>
-    <Positioning plain />
-  </HomeSection>
-
-  <HomeSection tone="white" labelledby="about-voices" no="08" label="実績">
+  <HomeSection tone="white" labelledby="about-voices" no="06" label="実績">
     <Fragment slot="title">数字と、声。</Fragment>
     <VoicesStats plain />
   </HomeSection>
 
   {/* 未来を語る、感情のクライマックス。事実の主張はせず、目指す情景と信念だけを書く */}
-  <HomeSection tone="chalk" labelledby="about-future" no="09" label="未来">
+  <HomeSection tone="chalk" labelledby="about-future" no="07" label="未来">
     <Fragment slot="title">私たちが<span class="block">見ている未来</span></Fragment>
     <div class="read max-w-[36em] space-y-7 text-base/[1.9] md:text-lg/[2] border-t border-lp-carbon pt-6" data-reveal>
-      <p>私たちが見ているのは、そう遠くない未来です。</p>
       <p>
         月曜の朝の会議で、若手が自分の言葉で論点を語りはじめる。任せた仕事が、思っていたより良い形になって返ってくる。「あの人がいないと回らない」ではなく、<strong>「あの人のおかげで、みんなができるようになった」</strong>と言われる人が、組織の真ん中で笑っている。
       </p>
       <p>
-        商店街に「まいど!」が飛び交っていたように、職場に、互いの成長を喜び合う声が戻ってくる。教えることが誇りになり、育つことが楽しみになる。私たちは、そんな組織をこの国に増やしたいと、本気で考えています。
+        商店街に「まいど！」が飛び交っていたように、職場に、互いの成長を喜び合う声が戻ってくる。私たちは、そんな組織を増やしたいと考えています。
       </p>
       <p>
-        大きな話に聞こえるかもしれません。それでも、変化はいつも、ひとりから始まります。ひとりの考え方が変わると、行動が変わる。その姿を見て、隣の人が変わる。やがてチームが変わり、組織が変わっていく。人の成長は、人から人へと響き合う──私たちは、その連鎖を信じています。
-      </p>
-      <p>
-        だから今日も、目の前のひとりに全力で伴走します。10年後のあなたが「あのとき、一歩を踏み出してよかった」と笑っていられるように。
+        変化は、いつも、ひとりから始まります。ひとりの考え方が変わると、行動が変わる。その姿を見て、隣の人が変わる。だから今日も、目の前のひとりに伴走します。
       </p>
       <p class="text-xl leading-[1.6] font-bold md:text-2xl palt">あなたの現場から、始めませんか。</p>
     </div>
@@ -374,7 +385,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
     </div>
   </HomeSection>
 
-  <HomeSection tone="white" labelledby="about-overview" no="10" label="概要">
+  <HomeSection tone="white" labelledby="about-overview" no="08" label="概要">
     <Fragment slot="title">会社概要</Fragment>
     <dl class="border-t border-lp-carbon text-base/[1.8]">
       {overview.map(([label, value]) => (
@@ -394,6 +405,30 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
       <Button href="/profile/" variant="secondary">代表プロフィールを見る</Button>
     </p>
   </HomeSection>
+
+  {/* 報道関係の方へ(2026年12月31日。PR TIMES への投稿に合わせて)。ボタンは、お問い合わせの種別「取材・掲載のご相談」を選んだ状態で開く */}
+  <section aria-labelledby="about-press" class="bg-white pb-16 text-lp-carbon md:pb-24">
+    <div class="mx-auto max-w-[1120px] px-5 lg:px-10">
+      <div class="border border-lp-carbon bg-lp-cream p-6 md:grid md:grid-cols-[auto_1fr_auto] md:items-center md:gap-10 md:p-8">
+        <Image src={tamaoka} alt="代表取締役 玉岡諒太の写真" width={192} height={192} class="h-20 w-20 flex-none rounded-md object-cover md:h-24 md:w-24" loading="lazy" />
+        <div class="mt-5 md:mt-0">
+          <p class={smallLabel}>報道関係の方へ</p>
+          <h2 id="about-press" class="mt-2 scroll-mt-24 text-xl leading-[1.5] font-bold md:text-2xl">取材・掲載のご相談は、<span class="inline-block">フォームからお送りください。</span></h2>
+          <p class="mt-3 max-w-[40em] text-base/[1.8] text-lp-muted">
+            種類で「取材・掲載のご相談」を選ぶと、代表に直接届きます。3営業日以内に、代表からご返信します。代表の写真とロゴの画像も、お送りします。
+          </p>
+        </div>
+        <a
+          href="/contact/?type=press#form-heading"
+          data-track="cta_contact_click"
+          data-loc="about_press"
+          class="mt-5 inline-flex min-h-12 items-center justify-center rounded-full border border-lp-carbon px-6 font-bold transition-colors duration-200 hover:bg-lp-chalk md:mt-0"
+        >
+          取材・掲載のご相談を送る
+        </a>
+      </div>
+    </div>
+  </section>
 
   <CtaSection />
 </Base>
