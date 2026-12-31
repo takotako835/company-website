@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumb from '../../components/layout/Breadcrumb.astro';
 import HomeSection from '../../components/home/HomeSection.astro';
 import PageHead from '../../components/layout/PageHead.astro';
+import ConsultBubble from '../../components/home/illust/ConsultBubble.astro';
 import LineButton from '../../components/ui/LineButton.astro';
 import ContactForm from '../../components/sections/ContactForm.astro';
 import PricingPolicy from '../../components/sections/PricingPolicy.astro';
@@ -47,6 +48,7 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
 <Base
   title="個別相談・お問い合わせ"
   description={`個別相談は${consultPriceLabel()}(税込)・オンライン。LINEで「個別相談」と送るだけで始められます。法人会員・チーム研修・伴走支援のご相談は、お問い合わせフォームから承っています。`}
+  stickyDiag
 >
   <Breadcrumb items={[{ label: '個別相談・お問い合わせ' }]} />
 
@@ -68,6 +70,7 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
       <a href="#line-heading" class={textLink}>個人の方: LINEで申し込む(最短)</a>
       <a href="#form-heading" class={textLink}>法人の方: フォームで問い合わせる</a>
     </p>
+    <ConsultBubble slot="aside" />
   </PageHead>
 
   <HomeSection tone="white" labelledby="line-heading" no="01" en="PERSONAL" label="個人の方">

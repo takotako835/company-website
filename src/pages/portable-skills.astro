@@ -72,6 +72,7 @@ const sources = [
 <Base
   title="ポータブルスキルとは"
   description="ポータブルスキルは、業種や職種が変わっても持ち運びができる職務遂行上のスキル(厚生労働省の定義)。代表的なスキルと、いま重要性が高まっている背景を、出典つきで解説します。"
+  stickyDiag
 >
   <Breadcrumb items={[{ label: 'ポータブルスキルとは' }]} />
 
@@ -80,7 +81,7 @@ const sources = [
     <p class="mt-4 max-w-[38em]">
       業種や職種が変わっても使える、仕事の土台になる力のことです。定義、代表的なスキル、いま注目されている背景を、出典つきでまとめました。
     </p>
-    <div class="mt-10 max-w-[520px]"><TwoBuildings /></div>
+    <TwoBuildings slot="aside" />
   </PageHead>
 
   <HomeSection tone="white" labelledby="ps-01" no="01" en="DEFINITION" label="定義">

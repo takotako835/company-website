@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import soco17048 from '../assets/illust/soco-17048.png';
 import Breadcrumb from '../components/layout/Breadcrumb.astro';
 import HomeSection from '../components/home/HomeSection.astro';
 import LineButton from '../components/ui/LineButton.astro';
@@ -156,11 +158,13 @@ const bootcampCases = [
   title={`サービス｜${SITE.serviceName}`}
   description={`無料の診断(全${totalQuestions}問・約2分)、個別相談(フォームチェック)、1対1のコース(基礎・実践・仕上げの3つ。講座 全4回と、隔週の1on1。1on1は、実践コースから)。法人向けのチーム研修・プロジェクト伴走支援も行っています。`}
   jsonLd={[faqLd]}
+  stickyDiag
 >
   <Breadcrumb items={[{ label: 'サービス' }]} />
 
   <div class="bg-lp-cream text-lp-carbon">
-    <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-16 md:pt-16 md:pb-24 lg:px-10">
+    <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-16 md:pt-16 md:pb-24 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center lg:gap-12 lg:px-10">
+     <div>
       <p class="flex items-center gap-3 text-xs font-bold tracking-[0.2em] text-lp-muted">
         <span class="h-2.5 w-2.5 flex-none bg-brand-orange" aria-hidden="true"></span>
         サービス｜{SITE.serviceName}
@@ -192,6 +196,11 @@ const bootcampCases = [
           ))}
         </ul>
       </nav>
+     </div>
+     {/* 1対1で話す場面(ソコストの素材。ファイルは加工しない)。このページの絵は、これ1点を大きく */}
+     <div class="mx-auto mt-10 max-w-[360px] min-w-0 lg:mt-0 lg:max-w-[520px]">
+       <Image src={soco17048} alt="机をはさんで、1対1で話す2人" width={828} class="illust-soco block h-auto w-full" loading="eager" />
+     </div>
     </div>
   </div>
 

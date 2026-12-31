@@ -1,7 +1,10 @@
 ---
-// 最初の画面の絵。鏡。鏡には、5つの力の五角形と「次に鍛える1か所」が映る(人物は描かない。2026年12月31日 代表の決定)。五角形の線が1回描かれ、弱い点に波紋が出る(このページでくり返す動きは、これ1つ)
+// 最初の画面の絵。鏡。鏡には、5つの力の五角形と「次に鍛える1か所」が映る。鏡の左に、ソコストの人物を1人立たせる(2026年12月31日 代表の決定の変更: 最初の画面にも、人物を置いてよい)。五角形の線が1回描かれ、弱い点に波紋が出る(このページでくり返す動きは、これ1つ)
 // 絵は、トップの作り直し(2026年12月31日)のために描き下ろしたもの。手本は docs/renewal/design/home.html(座標はそのまま)。
 // 色は global.css の変数で指定している(値を直接書かない)。線の太さと動きは global.css の「絵」の節。決まりは docs/02_design-system.md §2c「絵」・§7
+import { Image } from 'astro:assets';
+import person from '../../../assets/illust/soco-13531.png';
+
 interface Props {
   class?: string;
 }
@@ -23,4 +26,8 @@ const svg = `<svg class="illust illust-hero __CLS__" role="img" aria-label="鏡�
 </svg>`.replace('__CLS__', className);
 ---
 
-<Fragment set:html={svg} />
+<div class="illust-stage illust-stage-hero">
+  <Fragment set:html={svg} />
+  {/* 人物は、床の線(絵の下から4.2%)に足をそろえる。ファイルは加工しない(色は .illust-soco でそろえるだけ) */}
+  <Image src={person} alt="書類を持ち、指を立てて立つ人" width={220} class="illust-soco" style="left: 26%; bottom: 4.2%; height: 74%" loading="eager" />
+</div>

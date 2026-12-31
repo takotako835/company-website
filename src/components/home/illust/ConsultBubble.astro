@@ -1,0 +1,17 @@
+---
+// お問い合わせの最初の画面の絵。スマホを持つ人(ソコストの素材。ファイルは加工しない)と、「個別相談」の吹き出し(LINEで「個別相談」と送る場面)。
+// 手本は docs/renewal/design/contact.html(座標はそのまま)。色は global.css の変数。吹き出しの字は、本文の書体
+import { Image } from 'astro:assets';
+import person from '../../../assets/illust/soco-7077.png';
+---
+
+<div class="illust-stage illust-stage-talk">
+  <svg class="illust" role="img" aria-label="「個別相談」と書かれた吹き出し" viewBox="0 8 220 142">
+    <g transform="translate(8 0)">
+      <path class="il" d="M118 20h74a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12h-52l-18 16 4-16h-8a12 12 0 0 1-12-12V32a12 12 0 0 1 12-12z" style="fill: var(--color-white); stroke-width: 1.4"></path>
+      <text x="155" y="59" text-anchor="middle" font-size="17" font-weight="700" letter-spacing="0.06em" fill="var(--color-lp-carbon)">個別相談</text>
+    </g>
+    <path class="il" d="M204 112v14M197 119h14" style="stroke: var(--color-brand-orange); stroke-width: 1.4"></path>
+  </svg>
+  <Image src={person} alt="スマホを操作する女性" width={320} class="illust-soco" style="left: 6%; bottom: 0; height: 96%" loading="eager" />
+</div>
