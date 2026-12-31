@@ -54,10 +54,11 @@ export const LEGAL_NAV = [
  */
 export const NAV = [
   { href: '/services/', label: 'サービス' },
+  // 2026年12月31日: 「法人の方へ」を2番目に、その次に「会社案内」(docs/renewal/SITE_REDESIGN.md §10 の6)
+  { href: '/services/#corporate', label: '法人の方へ' },
   { href: '/about/', label: '会社案内' },
   { href: '/profile/', label: '代表プロフィール' },
   { href: '/news/', label: 'お知らせ・コラム' },
-  { href: '/services/#corporate', label: '法人の方へ' },
 ] as const;
 
 /** 個別相談についての約束(2026年12月9日 追加)。申し込みを迫らない・その場で決めなくてよい・内容を外に出さない */

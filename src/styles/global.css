@@ -54,9 +54,7 @@
   --color-lp-chalk: #f6efe6;
   --color-lp-muted: #6a625a;
   /* 絵にだけ使う色(2026年12月31日。docs/02_design-system.md §2c「絵」)。文字・ボタン・地には使わない */
-  --color-illust-skin: #f7dcc0;
   --color-illust-soft: #f4e2bf;
-  --color-illust-soft-2: #ebd3a4;
   /* 見出しとコピーに使う、いちばん太い日本語書体(Noto Sans JP Black・SIL Open Font License)。
      使う文字だけを抜き出したファイルなので、入っていない文字は通常の書体で出る */
   --font-jp-display: "LP Gothic Black", -apple-system, BlinkMacSystemFont, "Hiragino Sans",
@@ -619,9 +617,6 @@ body[data-lp-phrase] :is(a, button, dt, figcaption) {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.illust-bust .il {
-  stroke-width: 1.75;
-}
 .illust-icon .il {
   stroke-width: 3.2;
 }
@@ -637,9 +632,6 @@ body[data-lp-phrase] :is(a, button, dt, figcaption) {
     width: 125%;
     max-width: none;
   }
-}
-.illust-bust {
-  width: 280px;
 }
 .illust-icon {
   width: 150px;
@@ -664,7 +656,7 @@ body[data-lp-phrase] :is(a, button, dt, figcaption) {
 }
 .illust-cycle {
   width: 100%;
-  max-width: 300px;
+  max-width: 320px;
   overflow: visible;
 }
 .illust .il-orbit {

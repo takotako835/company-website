@@ -18,7 +18,7 @@ const nodes = [
   <path class="il" d="M114 88l16-2l-6 15"></path>
   {nodes.map((node) => (
     <>
-      <circle class="il" cx={node.x} cy={node.y} r="46" style="fill: #fff" />
+      <circle class="il" cx={node.x} cy={node.y} r="46" style="fill: var(--color-white)" />
       <text x={node.x} y={node.y + 6} text-anchor="middle" font-size={node.size} font-weight="700" fill="var(--color-lp-carbon)">{node.label}</text>
     </>
   ))}

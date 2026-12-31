@@ -28,7 +28,8 @@ import soco13223 from '../assets/illust/soco-13223.png';
     <p class="mt-6 max-w-[38em]">
       ひとつの商店街の風景から始まり、あなたの現場へつながっていく物語です。6つの章があります。5分ほどで読めます。
     </p>
-    <div class="mt-10"><StoryRoad /></div>
+    {/* 図の中の字が12pxを下回らないよう、640pxから出す */}
+    <div class="mt-10 hidden sm:block"><StoryRoad /></div>
   </PageHead>
 
   <HomeSection tone="white" labelledby="story-01" en="ORIGIN" label="原点">
