@@ -48,6 +48,7 @@ GA4は後から併用も可能。まず自前計測を土台にする。
 | `form_view` / `form_start` / `form_submit` | フォーム表示・入力開始・送信 | フォームの離脱点が分かる |
 | `shindan_start` / `shindan_q{n}` / `shindan_result` | 診断の開始・各設問・結果(タイプ付き) | 診断ファネルの離脱点・タイプ分布 |
 | `shindan_line_click` | 診断結果からのLINEタップ | 診断→CVの接続率 |
+| `lp_diag_keep` | 結果の画面で「結果を、残す・測り直す」を開いた(2026年12月31日 追加) | PDF・測り直しを使う方の割合 |
 | `scroll_depth` | 50%/90%到達 | どこまで読まれているか |
 | `vitals` | LCP/CLS/INP実測 | 実ユーザーの速度(06_seo §4の実地版) |
 
@@ -188,3 +189,5 @@ GA4は後から併用も可能。まず自前計測を土台にする。
   - HP: 最初のページの目印を、同じタブの中で覚えておく(`sessionStorage` の `ad_src`。`Base.astro`)。トップに着いてから診断へ進んだ人にも、目印が付く
   - 法人向けLP: アドレスの `?` より後ろを `#` の後ろへ移す作りなので、そのままでは Google に目印が届かない。`utm_` の5つだけを取り出して渡す。点数(`z`・`m`)と呼び名(`n`)は、渡さない
 - 数字の読み方: 30件に届かないうちは、割合で比べない。件数だけを見る
+
+- (2026年12月31日 追記)`/shindan/` のページをやめたので、`shindan_*` は新しくは発生しない。サービスのページの法人の章のリンクの場所は `services_corporate_zure`・`services_corporate_yomitoki`・`services_corporate`
