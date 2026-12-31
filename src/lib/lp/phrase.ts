@@ -40,13 +40,15 @@ const CASE = new Set([
   'ことを', 'ことが', 'ことは', 'ものを', 'には', 'では', 'とは', 'にも',
 ]);
 /** 「お届け」「ご案内」の「お」「ご」の前で折り返してよい、前の語 */
-const BEFORE_HONORIFIC = new Set([...CASE, 'の', 'から', 'だけ', 'まで', 'より', 'まま', 'そのまま', 'て']);
+const BEFORE_HONORIFIC = new Set([...CASE, 'の', 'から', 'だけ', 'まで', 'より', 'まま', 'そのまま', 'て', 'として', 'について', 'によって', 'よう', 'ように']);
 /**
  * 動詞の前に来やすい語(2027年1月1日)。このあとの漢字1字は、動詞の頭として、前で折り返してよい。
  * 単語分割は「構いません」を「構・いま・せん」と分けるので、漢字1字を前につなげる規則だけだと、
  * 「終えていただいて構いません」が12字のひとかたまりになり、行の右が大きく空く
  */
-const BEFORE_VERB = new Set([...CASE, 'て', 'まま', 'として', 'から', 'まで', 'より', 'だけ', '少し', 'ように', 'ために', 'ながら', 'ば', 'たら']);
+const BEFORE_VERB = new Set([...CASE, 'て', 'まま', 'として', 'から', 'まで', 'より', 'だけ', '少し', 'ように', 'ために', 'ながら', 'ば', 'たら', 'か']);
+/** 漢字で終わる副詞(2027年1月1日)。このあとの動詞の前で、折り返してよい(「もう一度/送ってください」) */
+const ADVERB = new Set(['もう一度', '一度']);
 /** ひらがなで始まるが、前の語につく語(助詞・助動詞・補助動詞) */
 const NOT_HEAD = new Set([
   'しか', 'だけ', 'まで', 'から', 'より', 'ほど', 'など', 'って', 'です', 'でし', 'ます', 'まし', 'ませ', 'ない', 'なく',
@@ -58,14 +60,27 @@ const NOT_HEAD = new Set([
 const STEM_END = /^[一-鿿][いきぎしちびみりえけげせねべめれ]$/;
 
 /** 単語分割ではうまく拾えない、文節の頭(この語の前で区切る) */
-const FORCE_HEAD = ['もとづいて', 'もとづく', 'さかのぼ', 'いただいて', 'いただけ', 'いただき', 'いただく', 'なってき'];
+const FORCE_HEAD = ['もとづいて', 'もとづく', 'さかのぼ', 'いただいて', 'いただけ', 'いただき', 'いただく', 'なってき', '従って', '従い', 'しかた', 'あいだ'];
 
 let segmenter: Intl.Segmenter | null | undefined;
 const words = (text: string): string[] | null => {
   if (segmenter === undefined) {
     segmenter = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter('ja', { granularity: 'word' }) : null;
   }
-  return segmenter ? [...segmenter.segment(text)].map((s) => s.segment) : null;
+  if (!segmenter) return null;
+  const raw = [...segmenter.segment(text)].map((s) => s.segment);
+  // 「言い切れて」: 単語分割が「言・い・切れ」と分けることがある。漢字1字+活用の1字+漢字は、ひと続きの動詞として1語に戻す(2027年1月1日。「言い/切れて」と折れていた)
+  const out: string[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const a = raw[i]!;
+    const b = raw[i + 1];
+    const c = raw[i + 2];
+    if (/^[一-鿿]$/.test(a) && b !== undefined && /^[いきぎしちびみりえけげせねべめれ]$/.test(b) && c !== undefined && /^[一-鿿]/.test(c)) {
+      out.push(a + b);
+      i++;
+    } else out.push(a);
+  }
+  return out;
 };
 
 /** prev の直後・seg の直前で折り返してよいか */
@@ -85,7 +100,11 @@ function canBreak(prev: string, seg: string, next: string | undefined, after?: s
   if (LATIN.test(first)) return JA.test(before);
   if (KATA.test(first)) return HIRA.test(before);
   if (KANJI.test(first)) {
+    // 「もう一度/送ってください」: 漢字で終わる副詞のあとの動詞(あとが助詞なら名詞なので、切らない。「一度目の」)
+    if (ADVERB.has(prev) && seg.length === 1 && next !== undefined && HIRA.test(next[0] ?? '') && !CASE.has(next) && next !== 'の') return true;
     if (!HIRA.test(before)) return false; // 漢字・カタカナ・数字のあとは、ひと続きの語
+    // 「お勤め先」「お試し期間」「お届け先」: 「お」「ご」で始まる語のあとの漢字は、ひと続きの語(2027年1月1日。「お勤め/先に」と折れていた)
+    if (/^[おご][一-鿿]+[ぁ-ゖ]$/.test(prev)) return false;
     // 「の方」「その場」「言いたい」のような漢字1字は、前につなげる。
     // ただし「次は」「力を」のように、あとに助詞が来て、それだけで文節になる長さがあれば切る
     if (seg === '自身') return false;
@@ -95,11 +114,14 @@ function canBreak(prev: string, seg: string, next: string | undefined, after?: s
       // 「誰にも/見守られて」: 漢字1字が2つ続き、そのあとがひらがななら、ひと続きの動詞
       const verbLike = HIRA.test(next[0] ?? '') || (next.length === 1 && KANJI.test(next) && HIRA.test(after?.[0] ?? ''));
       // 「なんとなく/知っていた」: 3字より長いひらがなの語(副詞など)のあとも、動詞の頭として折り返してよい
-      return verbLike && (BEFORE_VERB.has(prev) || (prev.length >= 3 && /^[ぁ-ゖ]+$/.test(prev) && !NOT_HEAD.has(prev)));
+      // 「言いかえて/送ってください」: 単語分割が「言・いか・えて」と分けるので、「て」「で」で終わるひらがなのあとも、動詞の頭として折り返してよい(2027年1月1日)
+      return verbLike && (BEFORE_VERB.has(prev) || (prev.length >= 2 && /^[ぁ-ゖ]*[てで]$/.test(prev)) || (prev.length >= 3 && /^[ぁ-ゖ]+$/.test(prev) && !NOT_HEAD.has(prev)));
     }
     return true;
   }
   if (HIRA.test(first)) {
+    // 「まちがえることが/あります」「お金がかかることは、/ありません」: 単語分割が「あり・ます」と分けるので、助詞のあとの「あり」は文節の頭(2027年1月1日)
+    if (seg === 'あり' && (next === 'ます' || next === 'ませ') && CASE.has(prev)) return true;
     if (next === undefined || NOT_HEAD.has(seg)) return false;
     if (seg === 'お' || seg === 'ご') return BEFORE_HONORIFIC.has(prev);
     // 「請求書での/お支払いに」: 単語分割が「お支払い」を1語にしたとき
