@@ -40,7 +40,13 @@ const CASE = new Set([
   'ことを', 'ことが', 'ことは', 'ものを', 'には', 'では', 'とは', 'にも',
 ]);
 /** 「お届け」「ご案内」の「お」「ご」の前で折り返してよい、前の語 */
-const BEFORE_HONORIFIC = new Set([...CASE, 'の', 'から', 'だけ', 'まで', 'より', 'まま']);
+const BEFORE_HONORIFIC = new Set([...CASE, 'の', 'から', 'だけ', 'まで', 'より', 'まま', 'そのまま', 'て']);
+/**
+ * 動詞の前に来やすい語(2027年1月1日)。このあとの漢字1字は、動詞の頭として、前で折り返してよい。
+ * 単語分割は「構いません」を「構・いま・せん」と分けるので、漢字1字を前につなげる規則だけだと、
+ * 「終えていただいて構いません」が12字のひとかたまりになり、行の右が大きく空く
+ */
+const BEFORE_VERB = new Set([...CASE, 'て', 'まま', 'として', 'から', 'まで', 'より', 'だけ', '少し', 'ように', 'ために', 'ながら', 'ば', 'たら']);
 /** ひらがなで始まるが、前の語につく語(助詞・助動詞・補助動詞) */
 const NOT_HEAD = new Set([
   'しか', 'だけ', 'まで', 'から', 'より', 'ほど', 'など', 'って', 'です', 'でし', 'ます', 'まし', 'ませ', 'ない', 'なく',
@@ -52,7 +58,7 @@ const NOT_HEAD = new Set([
 const STEM_END = /^[一-鿿][いきぎしちびみりえけげせねべめれ]$/;
 
 /** 単語分割ではうまく拾えない、文節の頭(この語の前で区切る) */
-const FORCE_HEAD = ['もとづいて', 'もとづく', 'さかのぼ'];
+const FORCE_HEAD = ['もとづいて', 'もとづく', 'さかのぼ', 'いただいて', 'いただけ', 'いただき', 'いただく', 'なってき'];
 
 let segmenter: Intl.Segmenter | null | undefined;
 const words = (text: string): string[] | null => {
@@ -63,7 +69,7 @@ const words = (text: string): string[] | null => {
 };
 
 /** prev の直後・seg の直前で折り返してよいか */
-function canBreak(prev: string, seg: string, next: string | undefined): boolean {
+function canBreak(prev: string, seg: string, next: string | undefined, after?: string): boolean {
   const before = prev[prev.length - 1] ?? '';
   const first = seg[0] ?? '';
   if (!before || !first) return false;
@@ -84,12 +90,20 @@ function canBreak(prev: string, seg: string, next: string | undefined): boolean 
     // ただし「次は」「力を」のように、あとに助詞が来て、それだけで文節になる長さがあれば切る
     if (seg === '自身') return false;
     if (STEM_END.test(prev)) return false;
-    if (seg.length === 1) return CASE.has(prev) && next !== undefined && HIRA.test(next[0] ?? '');
+    if (seg.length === 1) {
+      if (next === undefined) return false;
+      // 「誰にも/見守られて」: 漢字1字が2つ続き、そのあとがひらがななら、ひと続きの動詞
+      const verbLike = HIRA.test(next[0] ?? '') || (next.length === 1 && KANJI.test(next) && HIRA.test(after?.[0] ?? ''));
+      // 「なんとなく/知っていた」: 3字より長いひらがなの語(副詞など)のあとも、動詞の頭として折り返してよい
+      return verbLike && (BEFORE_VERB.has(prev) || (prev.length >= 3 && /^[ぁ-ゖ]+$/.test(prev) && !NOT_HEAD.has(prev)));
+    }
     return true;
   }
   if (HIRA.test(first)) {
     if (next === undefined || NOT_HEAD.has(seg)) return false;
     if (seg === 'お' || seg === 'ご') return BEFORE_HONORIFIC.has(prev);
+    // 「請求書での/お支払いに」: 単語分割が「お支払い」を1語にしたとき
+    if (/^[おご][一-鿿]/.test(seg)) return BEFORE_HONORIFIC.has(prev);
     if (INDEPENDENT.has(seg)) return JA.test(before);
     return seg.length >= 2 && CASE.has(prev);
   }
@@ -104,7 +118,8 @@ export function keepShortQuotes(parts: string[]): string[] {
   if (parts.length < 2) return parts;
   return parts
     .join('\u0000')
-    .replace(SHORT_QUOTE, (m) => (m.replace(/\u0000/g, '').length <= 12 ? m.replace(/\u0000/g, '') : m))
+    // 中の「、」「。」のあとでも折れないよう、つなぎの文字で留める(keep-all でも、句読点のあとでは折れるため。「で、/何が言いたいの?」)
+    .replace(SHORT_QUOTE, (m) => (m.replace(/\u0000/g, '').length <= 12 ? m.replace(/\u0000/g, '').replace(/([、。])(?=[^」』\u2060])/g, '$1\u2060') : m))
     .split('\u0000');
 }
 
@@ -135,9 +150,14 @@ export function phrases(text: string): string[] {
   for (let i = 1; i < segs.length; i++) {
     const seg = segs[i]!;
     const prev = segs[i - 1]!;
-    if (canBreak(prev, seg, segs[i + 1])) out.push(seg);
+    if (canBreak(prev, seg, segs[i + 1], segs[i + 2])) out.push(seg);
     // 閉じかっこのあとの助詞は、ブラウザが勝手に折り返さないよう、つなぎの文字(U+2060)で留める
     else out[out.length - 1] += (CLOSING.has(prev[prev.length - 1] ?? '') && HIRA.test(seg[0] ?? '') ? '⁠' : '') + seg;
+  }
+  // 文の終わりに、2字までの語だけが残らないようにする(「…を/設立」「…可能性が/高い」)。前の文節につなげる
+  if (out.length >= 2 && out[out.length - 1]!.replace(/[、。」』))・…?!?!\s\u2060]/g, '').length <= 2 && !/^[「『((]/.test(out[out.length - 1]!)) {
+    const last = out.pop()!;
+    out[out.length - 1] += last;
   }
   for (const head of FORCE_HEAD) {
     for (let i = 0; i < out.length; i++) {
