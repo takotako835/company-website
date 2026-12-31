@@ -15,7 +15,7 @@ export const AI_DECLINED = 'すみません。この内容には、お答えで�
 
 /** 上限に届いた方が、いつもの公式LINEへ連絡するためのリンク(入力欄に、用件と番号が入った状態で開く) */
 const contactUrl = (code: string): string =>
-  `https://line.me/R/oaMessage/%40798sqegp/?${encodeURIComponent(`AI相談の回数について(番号 ${code})`)}`;
+  `https://line.me/R/oaMessage/%40798sqegp/?${encodeURIComponent(`maido! AIエージェントの回数について(番号 ${code})`)}`;
 
 /**
  * 有料の料金(税込)。2026年12月24日 代表が決定: はじめは、期間を区切って 500円(1か月・30通。自動では続かない)。

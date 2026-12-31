@@ -222,7 +222,7 @@ LINEの中のサービスなので、賞そのものには出せない。賞の�
 
 ## 1a-11. サービス説明書(利用する方向け。2026年12月25日 代表の指示)
 
-- **形**: HTMLのページが主(`src/pages/linebot/guide.astro` → `/linebot/guide/`)。検索には載せない。HPのメニューにも載せない。ヘッダー・フッターの回遊は置かない。同じ中身のPDF(スマホの縦長・27ページ)を `public/linebot/guide.pdf` に置き、ページのいちばん下から開ける
+- **形**: HTMLのページが主(`src/pages/linebot/guide/manual.astro` → `/linebot/guide/manual/`。2027年1月1日に `/linebot/guide/` から移した)。検索には載せない。HPのメニューにも載せない。ヘッダー・フッターの回遊は置かない。同じ中身のPDF(スマホの縦長・27ページ)を `public/linebot/guide.pdf` に置き、ページのいちばん下から開ける
 - **HTMLを主にしたわけ**: 画面の幅と文字の大きさの設定に合わせて組み直される。LINEの中のブラウザでそのまま開く。日数・通数・言葉を、プログラムと同じ場所(`limits.ts`・`lineMessages.ts`・`persona.ts`)から読み込むので、設定を変えても説明書がずれない
 - **開く場所**: はじめの案内(`WELCOME`)に1行。「使い方」の返事(`HOWTO`)に、「説明書を開く」のボタンとアドレス。アドレスは `persona.ts` の `LINKS.guide`
 - **説明書の作り方の決まり**(迷わせないため):
@@ -253,7 +253,14 @@ AI相談(説明書のページ・PDF、LINEの決まった文、AIへの指示�
 
 - AIへの指示の中の「1回の返事で、1歩だけ進む」は、AIに向けた決まりの言葉なので、そのまま。
 - (同日 追加)HP(トップ・サービス)と広告LP `/lp/yoyuu/`(本文・特別コラム)の「いま引っかかっている場面」も、「いま仕事で困っている場面」に直した。代表の note の記事(コラム)、広告の動画、営業資料の文は、変えていない。レンタルサーバーに置いた広告LPは、`npm run lp:export` で書き出して上げ直すまで、前の文のまま。
-- 説明書の文を変えたら、ページ(`src/pages/linebot/guide.astro`)とPDF(`scripts/service-deck/linebot_manual.py`)の両方を直す。
+- 説明書の文を変えたら、ページ(`src/pages/linebot/guide/manual.astro`)とPDF(`scripts/service-deck/linebot_manual.py`)の両方を直す。
+- (2027年1月1日 変更)**`/linebot/guide/` は、AI相談のLP(「maido! AIエージェント」)に変えた。説明書は `/linebot/guide/manual/` へ移した**(文・項目のid・PDFへのリンクは、そのまま。ページは `src/pages/linebot/guide/manual.astro`)。
+  - LPは、受け取った完成版のHTMLを、そのまま置いている。元は `docs/content/linebot-lp/original.html`(手を加えない)。置き場所は `public/linebot/guide/index.html`。書き出すのは `node scripts/linebot/lp-put.mjs`(計測を、目印のあいだに入れるだけ)。
+- (2027年1月1日 代表の指示)LPの場面の例にあった全角「？」の1か所を、半角にした(「何人が?どれだけ?」)。元のファイルは変えず、`lp-put.mjs` の `FIX` で書き出すときに直す
+  - LPの文や絵を変えるときは、元のファイルを差し替えて、書き出し直す。`public/` の側を直に書きかえない。Astro の部品に分けない。共通のレイアウト・CSS・文節の目印(`phrase.ts`)は、かけない(`public/` の中身は `src/middleware.ts` を通らない)。
+  - `public/` から配るので、このページには、middleware が付けるヘッダー(CSP など)が付かない。外から読み込むものは、ページの中にない。
+  - 前からある `#terms` などのリンク(LINEの「全文を読む」)は、LPの最初のスクリプトが、説明書の同じ場所へ送る。`#start`・`#consult` だけは、LPの中の場所。
+  - LINEの「説明書を開く」「使い方」は `LINKS.guide` のままなので、LPが開く(説明書へは、LPのいちばん下の「くわしい説明書」から)。
 
 ## 1a-21. 説明書へのレビューを受けた直し(2026年12月26日 代表の指示: 4点とも、推奨で進める。利用条件は版8)
 

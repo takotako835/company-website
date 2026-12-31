@@ -1,15 +1,15 @@
 ---
-import Base from '../../layouts/Base.astro';
-import BrandMark from '../../components/ui/BrandMark.astro';
-import ServiceName from '../../components/ui/ServiceName.astro';
-import LpFooter from '../../components/lp/LpFooter.astro';
-import { FREE_LIMIT, KEEP_DAYS, TRIAL_DAYS } from '../../lib/linebot/limits';
-import { COMMANDS, CONSENT_WORD, ERASE_ALL_WORD, ERASE_WORD, FEEDBACK_BONUS, STOP_WORD, TERMS_ITEMS, VOICE_WORD } from '../../lib/linebot/lineMessages';
-import { LINKS } from '../../lib/linebot/persona';
-import { POWER_FLOW } from '../../lib/fivePowers';
+import Base from '../../../layouts/Base.astro';
+import BrandMark from '../../../components/ui/BrandMark.astro';
+import ServiceName from '../../../components/ui/ServiceName.astro';
+import LpFooter from '../../../components/lp/LpFooter.astro';
+import { FREE_LIMIT, KEEP_DAYS, TRIAL_DAYS } from '../../../lib/linebot/limits';
+import { COMMANDS, CONSENT_WORD, ERASE_ALL_WORD, ERASE_WORD, FEEDBACK_BONUS, STOP_WORD, TERMS_ITEMS, VOICE_WORD } from '../../../lib/linebot/lineMessages';
+import { LINKS } from '../../../lib/linebot/persona';
+import { POWER_FLOW } from '../../../lib/fivePowers';
 
-// LINEのAI相談の、サービス説明書(利用する方向け)。2026年12月25日 作成
-// AI相談のトーク(「使い方」・はじめの案内)から開く。検索には載せない。ヘッダー・フッターの回遊は置かない。
+// maido! AIエージェント(前の呼び名は「AI相談」。2027年1月1日に統一)の、サービス説明書(利用する方向け)。2026年12月25日 作成
+// maido! AIエージェント(前の呼び名は「AI相談」。2027年1月1日に統一)のトーク(「使い方」・はじめの案内)から開く。検索には載せない。ヘッダー・フッターの回遊は置かない。
 // 説明書の作り方の決まり(docs/content/line-bot.md §1a-11):
 //   1. はじめに「まず、ここだけ」(これだけで始められる)。くわしいことは、そのあと
 //   2. 見出しは、したいこと・知りたいことの言葉で書く。目次から、1回で行ける
@@ -19,7 +19,7 @@ import { POWER_FLOW } from '../../lib/fivePowers';
 //   6. 困ったときは、「起きていること → すること」で引ける
 // 日数・通数・言葉は、プログラムと同じ場所から読み込む(ここに数字を直に書かない)。
 // 同じ中身のPDF: scripts/service-deck/linebot_manual.py → public/linebot/guide.pdf(変えたら、両方を直す)
-const UPDATED = '2026年12月26日';
+const UPDATED = '2027年1月1日';
 
 const TOC = [
   { id: 'about', label: 'どんなサービスか' },
@@ -60,7 +60,7 @@ const DISCLAIM = [
 ];
 
 const START = [
-  { head: '友だちに追加する', body: 'ご案内したリンクから、AI相談のアカウントを友だちに追加します。' },
+  { head: '友だちに追加する', body: 'ご案内したリンクから、maido! AIエージェントのアカウントを友だちに追加します。' },
   { head: '利用条件を読む', body: 'あいさつと、利用条件の要点が届きます。全文(12項目)は、この説明書の終わりに載せています。' },
   { head: `「${CONSENT_WORD}」を押す`, body: '押した日から、お試しが始まります。続けて、仕事で困った場面を1つ送ってください。' },
 ];
@@ -74,7 +74,7 @@ const DOES_NOT = ['資料やメールの文を、丸ごと代わりに書く', '
 // 力と型の組み合わせは persona.ts の「仕事が進む5つの順番」と同じ。片方を直したら、もう片方も直す
 const SCENE_BY_POWER: Record<string, { scene: string; kata: string }> = {
   goal: { scene: '頑張って作ったのに、「そうじゃないんだよな」と言われる', kata: '合格ラインの3点セット' },
-  analysis: { scene: '「みんな困っています」と伝えたら、「それ、何件?」と聞かれる', kata: '数える・分ける・分けて話す' },
+  analysis: { scene: '「みんな困っています」と伝えたら、「何人が?どれだけ?」と聞かれる', kata: '数える・分ける・分けて話す' },
   strategy: { scene: '一日中忙しいのに、いちばん大事な仕事が進まない', kata: '並べる・絞る・合意する' },
   solve: { scene: '対策を打ったのに、同じことがまた起きる', kata: 'さかのぼる・絞る・仕組みにする' },
   comm: { scene: '丁寧に説明したのに、「で、結論は?」と言われる', kata: '結論・理由・確認' },
@@ -183,7 +183,7 @@ const SAFE = [
   'メールアドレスと電話番号は、記録する前と、AIに送る前に、自動で伏せ字にします。',
   '名前や会社名は、自動では見分けられません。AIが気づいたときは、返事の中で「上司の方」「A社」のように言いかえ、書きかえをお願いします。相談は、そのまま続けられます。',
   `書いてしまったときは、「${ERASE_WORD}」と送ると、会話の文を、当社の記録からすぐに消せます。`,
-  'AI相談では、お名前をうかがいません。当社の記録に残るのは、LINEが利用者ごとに付ける番号です。個別相談を「内容を渡して、予約する」で予約したときだけ、予約のお名前と相談の記録を、代表が結びつけて読みます。',
+  'maido! AIエージェントでは、お名前をうかがいません。当社の記録に残るのは、LINEが利用者ごとに付ける番号です。個別相談を「内容を渡して、予約する」で予約したときだけ、予約のお名前と相談の記録を、代表が結びつけて読みます。',
 ];
 
 // お試しが終わったあと(2026年12月26日。終わったあとの道筋が、説明書になかったため)
@@ -194,7 +194,7 @@ const AFTER_KEEP = [
   { head: '個別相談の予約', body: '下のメニューの「個別相談」から、予約ページを開けます。' },
 ];
 const AFTER_NEXT = [
-  { head: '代表に、1対1で相談する', body: '個別相談(60分・3,000円・オンライン)です。AI相談で話した内容を、渡してから予約することもできます。', href: '#consult', link: '予約の手順を見る' },
+  { head: '代表に、1対1で相談する', body: '個別相談(60分・3,000円・オンライン)です。AIエージェントに相談した内容を、渡してから予約することもできます。', href: '#consult', link: '予約の手順を見る' },
   { head: '講座やコースで、続けて練習する', body: '内容は、ホームページに載せています。', href: LINKS.services, link: 'ホームページを開く' },
 ];
 
@@ -225,8 +225,8 @@ const note = 'text-xs leading-relaxed text-lp-muted';
 ---
 
 <Base
-  title="LINEのAI相談 サービス説明書|中身の、パーソナルジム"
-  description="LINEのAI相談の、はじめ方・使い方・回数の数え方・書かないでほしいこと・困ったときの対処をまとめた説明書です。"
+  title="maido! AIエージェント サービス説明書|中身の、パーソナルジム"
+  description="maido! AIエージェントの、はじめ方・使い方・回数の数え方・書かないでほしいこと・困ったときの対処をまとめた説明書です。"
   noindex
   bare
 >
@@ -244,7 +244,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
 
   <div class="bg-lp-cream text-lp-carbon">
     <article class="mx-auto max-w-[640px] px-5 pt-10 pb-20">
-      <h1 class="text-[32px] leading-[1.3] font-bold md:text-[40px]">LINEのAI相談<br />はじめての方へ</h1>
+      <h1 class="text-[28px] leading-[1.3] font-bold md:text-[40px]">maido! AIエージェント<br />はじめての方へ</h1>
       <p class={lead}>
         仕事で困った場面をLINEで送ると、考え方の「型」が1つ届きます。その型を使って、自分で書けるようになるまで練習するサービスです。型は、考える順番や伝える順番を、短い言葉にまとめたものです(例: 結論・理由・確認)。
       </p>
@@ -306,7 +306,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
             <h3 class="border-b border-lp-carbon pb-2 text-sm font-bold">できること</h3>
             <ul class="mt-3 space-y-2">
               {DOES.map((s) => (
-                <li class="flex gap-3 text-base/[1.7]"><span class="mt-[0.7em] h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span>{s}</li>
+                <li class="flex gap-3 text-base/[1.7]"><span class="mt-[0.7em] h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span><span>{s}</span></li>
               ))}
             </ul>
           </div>
@@ -314,7 +314,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
             <h3 class="border-b border-lp-carbon pb-2 text-sm font-bold">できないこと</h3>
             <ul class="mt-3 space-y-2">
               {DOES_NOT.map((s) => (
-                <li class="flex gap-3 text-base/[1.7]"><span class="mt-[0.7em] h-1.5 w-1.5 flex-none rounded-full bg-lp-muted" aria-hidden="true"></span>{s}</li>
+                <li class="flex gap-3 text-base/[1.7]"><span class="mt-[0.7em] h-1.5 w-1.5 flex-none rounded-full bg-lp-muted" aria-hidden="true"></span><span>{s}</span></li>
               ))}
             </ul>
           </div>
@@ -356,7 +356,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
 
         <h3 id="diff" class="mt-12 scroll-mt-6 text-xl leading-[1.5] font-bold">ChatGPT などとの違い</h3>
         <p class="mt-2 text-base/[1.8]">
-          ChatGPT などにも、指示のしかたによっては、練習の相手をしてもらえます。このAI相談のちがいは、次の3つです。
+          ChatGPT などにも、指示のしかたによっては、練習の相手をしてもらえます。maido! AIエージェントのちがいは、次の3つです。
         </p>
         <ol class="mt-5 border-t border-lp-carbon">
           {UNIQUE.map((u, i) => (
@@ -370,14 +370,14 @@ const note = 'text-xs leading-relaxed text-lp-muted';
           ))}
         </ol>
         <p class="mt-8 text-base/[1.8]">
-          何も指定せずに使ったときの違いを、表にまとめます。このAI相談は、代わりに作りません。次に同じ場面が来たときに、ご自身で書けるようになるための練習の相手です。
+          何も指定せずに使ったときの違いを、表にまとめます。maido! AIエージェントは、代わりに作りません。次に同じ場面が来たときに、ご自身で書けるようになるための練習の相手です。
         </p>
         <table class="mt-6 w-full table-fixed border-t border-lp-carbon text-left">
-          <caption class="sr-only">ChatGPT などと、このAI相談の違い</caption>
+          <caption class="sr-only">ChatGPT などと、maido! AIエージェントの違い</caption>
           <thead>
             <tr class="border-b border-lp-carbon/20 align-bottom">
               <th scope="col" class="w-1/2 py-3 pr-3 text-sm font-bold text-lp-muted">ChatGPT など</th>
-              <th scope="col" class="w-1/2 bg-lp-chalk px-3 py-3 text-sm font-bold">このAI相談</th>
+              <th scope="col" class="w-1/2 bg-lp-chalk px-3 py-3 text-sm font-bold">maido! AIエージェント</th>
             </tr>
           </thead>
           {DIFF.map((d) => (
@@ -405,12 +405,12 @@ const note = 'text-xs leading-relaxed text-lp-muted';
             </div>
             <div>
               <dt class="text-sm text-lp-muted">このあとすぐに使う、急ぎのとき</dt>
-              <dd class="text-base/[1.7] font-bold">このAI相談</dd>
+              <dd class="text-base/[1.7] font-bold">maido! AIエージェント</dd>
               <dd class="mt-1 text-sm/[1.7]">「30分後に報告があります」のように、いつ使うかを書いてください。型と、話す順番の骨組みを、1通でお渡しします(例は、<a href="#urgent" class="font-bold underline underline-offset-4">急ぎのとき</a>にあります)。文を仕上げるのは、ご自身です。</dd>
             </div>
             <div>
               <dt class="text-sm text-lp-muted">同じ場面で、また困らないようにしたいとき</dt>
-              <dd class="text-base/[1.7] font-bold">このAI相談</dd>
+              <dd class="text-base/[1.7] font-bold">maido! AIエージェント</dd>
             </div>
           </dl>
         </div>
@@ -497,7 +497,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
         <p class="mt-2 text-base/[1.8]">下のメニューの「相談を終える」を押してください。押すと、次のようになります。</p>
         <ul class="mt-3 space-y-2">
           {END_MID.map((s) => (
-            <li class="flex gap-3 text-base/[1.7]"><span class="mt-[0.7em] h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span>{s}</li>
+            <li class="flex gap-3 text-base/[1.7]"><span class="mt-[0.7em] h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span><span>{s}</span></li>
           ))}
         </ul>
       </section>
@@ -557,7 +557,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
         <h3 class="mt-6 border-b border-lp-carbon pb-2 text-sm font-bold">数えないもの</h3>
         <ul class="mt-3 space-y-2">
           {NOT_COUNTED.map((s) => (
-            <li class="flex gap-3 text-base/[1.7]"><span class="mt-[0.7em] h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span>{s}</li>
+            <li class="flex gap-3 text-base/[1.7]"><span class="mt-[0.7em] h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span><span>{s}</span></li>
           ))}
         </ul>
       </section>
@@ -595,7 +595,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
         <h3 class="mt-10 text-lg font-bold">当社の側でしていること</h3>
         <ul class="mt-3 space-y-2">
           {SAFE.map((s) => (
-            <li class="flex gap-3 text-base/[1.7]"><span class="mt-[0.7em] h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span>{s}</li>
+            <li class="flex gap-3 text-base/[1.7]"><span class="mt-[0.7em] h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span><span>{s}</span></li>
           ))}
         </ul>
 
@@ -656,7 +656,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
           ))}
         </ol>
         <div class="mt-6 rounded-md bg-lp-chalk p-5">
-          <p class="text-sm font-bold">AI相談を、続けて使いたいとき</p>
+          <p class="text-sm font-bold">maido! AIエージェントを、続けて使いたいとき</p>
           <p class="mt-2 text-base/[1.8]">
             続けて使える有料のプランは、いま準備をしています。まだ、始めていません。ご希望の方は、お試しが終わったときに届く案内から、お知らせください。準備ができたら、ご案内します。
           </p>
@@ -714,7 +714,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
           <p class="text-sm font-bold">免責事項の要点</p>
           <ul class="mt-3 space-y-2">
             {DISCLAIM.map((s) => (
-              <li class="flex gap-3 text-base/[1.7]"><span class="mt-[0.7em] h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span>{s}</li>
+              <li class="flex gap-3 text-base/[1.7]"><span class="mt-[0.7em] h-1.5 w-1.5 flex-none rounded-full bg-brand-orange" aria-hidden="true"></span><span>{s}</span></li>
             ))}
           </ul>
           <p class="mt-3 text-sm/[1.7]">正確な文は、下の全文の 1・2・3・11・12 をご覧ください。この要点と全文がちがうときは、全文によります。</p>
@@ -729,7 +729,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
                   <div class="min-w-0">
                     <p class="text-base/[1.8]"><span class="sr-only">{it.no}. </span>{it.body}</p>
                     {it.sub.map((s) => (s.startsWith('http')
-                      ? <p class="mt-2 text-sm break-all"><a href={s} class="font-bold underline underline-offset-4">{s}</a></p>
+                      ? <p class="mt-2 text-sm [overflow-wrap:anywhere]"><a href={s} class="font-bold underline underline-offset-4">{s.split('.com/')[0]}.com/<wbr />{s.split('.com/')[1] ?? ''}</a></p>
                       : s.startsWith('・')
                         ? <p class="mt-3 text-base/[1.8]">{s.includes(': ') ? <><span class="font-bold">{s.slice(1, s.indexOf(': '))}</span><br />{s.slice(s.indexOf(': ') + 2)}</> : s.slice(1)}</p>
                         : <p class="mt-2 text-sm/[1.7] text-lp-muted">{s}</p>))}
@@ -738,7 +738,7 @@ const note = 'text-xs leading-relaxed text-lp-muted';
               ))}
             </ol>
             {g.notes.map((n) => (n.startsWith('http')
-              ? <p class="mt-2 text-sm break-all"><a href={n} class="font-bold underline underline-offset-4">{n}</a></p>
+              ? <p class="mt-2 text-sm [overflow-wrap:anywhere]"><a href={n} class="font-bold underline underline-offset-4">{n.split('.com/')[0]}.com/<wbr />{n.split('.com/')[1] ?? ''}</a></p>
               : <p class="mt-3 text-base/[1.8]">{n}</p>))}
           </div>
         ))}
