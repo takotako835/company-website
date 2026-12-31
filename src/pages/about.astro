@@ -3,12 +3,10 @@ import Base from '../layouts/Base.astro';
 import Breadcrumb from '../components/layout/Breadcrumb.astro';
 import HomeSection from '../components/home/HomeSection.astro';
 import Button from '../components/ui/Button.astro';
-import { Image } from 'astro:assets';
 import DiagButton from '../components/home/DiagButton.astro';
 import MoreOnMobile from '../components/home/MoreOnMobile.astro';
 import ShopFront from '../components/home/illust/ShopFront.astro';
 import MethodCycle from '../components/home/illust/MethodCycle.astro';
-import tamaoka from '../assets/tamaoka.jpg';
 import CtaSection from '../components/sections/CtaSection.astro';
 import Positioning from '../components/sections/Positioning.astro';
 import VoicesStats from '../components/sections/VoicesStats.astro';
@@ -176,7 +174,9 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
         </div>
       ))}
     </dl>
-    <div class="mt-12 border-l-2 border-brand-orange pl-5" data-reveal>
+    {/* スマホでは、経営理念と指針をたたんでおく(押すと開く)。「人を遺す」は、すぐ下の濃い帯と 03 で読める */}
+    <MoreOnMobile id="about-philosophy-more" label="経営理念と指針を読む" class="mt-8 md:mt-12">
+    <div class="border-l-2 border-brand-orange pl-5">
       <p class={smallLabel}>その先に起きること(経営理念)</p>
       <p class="mt-3 max-w-[26em] text-xl leading-[1.6] font-bold md:text-2xl palt">人の成長が、価値を倍増させる。</p>
       <p class="mt-3 max-w-[38em] text-base/[1.8] text-lp-muted">
@@ -186,6 +186,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
       <p class="mt-3 max-w-[26em] text-xl leading-[1.6] font-bold md:text-2xl palt">人を遺す。</p>
       <p class="mt-3 max-w-[38em] text-base/[1.8] text-lp-muted">育った人が、次の人を育てる。そういう人を遺すことを、事業の指針にしています。</p>
     </div>
+    </MoreOnMobile>
     <p class="mt-8">
       <a href="/services/" class={textLink}>サービスの内容を見る</a>
     </p>
@@ -405,30 +406,6 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
       <Button href="/profile/" variant="secondary">代表プロフィールを見る</Button>
     </p>
   </HomeSection>
-
-  {/* 報道関係の方へ(2026年12月31日。PR TIMES への投稿に合わせて)。ボタンは、お問い合わせの種別「取材・掲載のご相談」を選んだ状態で開く */}
-  <section aria-labelledby="about-press" class="bg-white pb-16 text-lp-carbon md:pb-24">
-    <div class="mx-auto max-w-[1120px] px-5 lg:px-10">
-      <div class="border border-lp-carbon bg-lp-cream p-6 md:grid md:grid-cols-[auto_1fr_auto] md:items-center md:gap-10 md:p-8">
-        <Image src={tamaoka} alt="代表取締役 玉岡諒太の写真" width={192} height={192} class="h-20 w-20 flex-none rounded-md object-cover md:h-24 md:w-24" loading="lazy" />
-        <div class="mt-5 md:mt-0">
-          <p class={smallLabel}>報道関係の方へ</p>
-          <h2 id="about-press" class="mt-2 scroll-mt-24 text-xl leading-[1.5] font-bold md:text-2xl">取材・掲載のご相談は、<span class="inline-block">フォームからお送りください。</span></h2>
-          <p class="mt-3 max-w-[40em] text-base/[1.8] text-lp-muted">
-            種類で「取材・掲載のご相談」を選ぶと、代表に直接届きます。3営業日以内に、代表からご返信します。代表の写真とロゴの画像も、お送りします。
-          </p>
-        </div>
-        <a
-          href="/contact/?type=press#form-heading"
-          data-track="cta_contact_click"
-          data-loc="about_press"
-          class="mt-5 inline-flex min-h-12 items-center justify-center rounded-full border border-lp-carbon px-6 font-bold transition-colors duration-200 hover:bg-lp-chalk md:mt-0"
-        >
-          取材・掲載のご相談を送る
-        </a>
-      </div>
-    </div>
-  </section>
 
   <CtaSection />
 </Base>
