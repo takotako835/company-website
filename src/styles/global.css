@@ -651,6 +651,20 @@ body[data-lp-phrase] :is(a, button, dt, figcaption) {
 .illust-road {
   width: 100%;
 }
+.illust-shop {
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+  overflow: visible;
+}
+.illust-cycle {
+  width: 100%;
+  max-width: 300px;
+  overflow: visible;
+}
+.illust .il-orbit {
+  transform-origin: 180px 170px;
+}
 .illust .il-swing {
   transform-origin: 110px 120px;
 }
@@ -711,6 +725,15 @@ body[data-lp-phrase] :is(a, button, dt, figcaption) {
   @keyframes il-move {
     from {
       transform: translate(-26px, -20px);
+    }
+  }
+  /* 3つの輪の外を回る点(会社案内)。ゆっくり、一定の速さで */
+  .illust .il-orbit {
+    animation: il-orbit 14s linear infinite;
+  }
+  @keyframes il-orbit {
+    to {
+      transform: rotate(360deg);
     }
   }
   @keyframes il-pulse {

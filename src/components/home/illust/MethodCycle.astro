@@ -1,0 +1,26 @@
+---
+// 会社案内 05 の図。教育・実践・振り返りの3つが、輪になって回り続ける。オレンジの点が、輪の外を回る(このページでくり返す動きは、これ1つ。動きを減らす設定では止まる)。
+// 手本は docs/renewal/design/about.html(座標はそのまま)。色は global.css の変数
+const nodes = [
+  { x: 180, y: 70, label: '教育', size: 18 },
+  { x: 290, y: 236, label: '実践', size: 18 },
+  { x: 70, y: 236, label: '振り返り', size: 16 },
+];
+---
+
+<svg class="illust illust-cycle" role="img" aria-label="教育、実践、リフレクションの3つが、輪になって回り続ける図" viewBox="0 0 360 330">
+  <circle cx="180" cy="170" r="150" fill="none" stroke="var(--il-line)" stroke-width="1.5" stroke-dasharray="3 7"></circle>
+  <path class="il" d="M232 88C262 104 280 132 286 160"></path>
+  <path class="il" d="M276 150l10 12l6-14"></path>
+  <path class="il" d="M236 262C210 274 150 274 124 262"></path>
+  <path class="il" d="M136 256l-14 6l12 10"></path>
+  <path class="il" d="M74 160C80 132 98 104 128 88"></path>
+  <path class="il" d="M114 88l16-2l-6 15"></path>
+  {nodes.map((node) => (
+    <>
+      <circle class="il" cx={node.x} cy={node.y} r="46" style="fill: #fff" />
+      <text x={node.x} y={node.y + 6} text-anchor="middle" font-size={node.size} font-weight="700" fill="var(--color-lp-carbon)">{node.label}</text>
+    </>
+  ))}
+  <g class="il-orbit"><circle cx="180" cy="20" r="7" fill="var(--color-brand-orange)"></circle></g>
+</svg>
