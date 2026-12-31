@@ -1,10 +1,10 @@
 ---
-import { SITE } from '../../lib/site';
+import { DIAG_URL, SITE } from '../../lib/site';
 
 // 既存3ページの画面下固定CTAを踏襲(docs/content/contact.md §6)。
 // PCはヘッダー右端にCTAが常時あるためモバイルのみ表示
 interface Props {
-  /** 診断を先に出す(トップページ用)。押すと、冒頭の扉(診断)へ戻る。ボタンは診断の1つだけ(最初の行動を1つに絞る) */
+  /** 診断を先に出す(トップページ用)。押すと、診断のページへ進む(2026年12月31日: 冒頭の扉を外したので、直接送る)。ボタンは診断の1つだけ(最初の行動を1つに絞る) */
   diag?: boolean;
 }
 
@@ -18,7 +18,7 @@ const { diag = false } = Astro.props;
   {
     diag ? (
       <a
-        href="#home-doors"
+        href={DIAG_URL}
         data-track="home_shindan_cta"
         data-loc="sticky"
         class="flex min-h-12 items-center justify-center rounded-full bg-brand-orange px-4 py-3 text-center font-bold text-lp-ink"
@@ -43,11 +43,11 @@ const { diag = false } = Astro.props;
 {
   diag && (
     <script is:inline>
-      // トップ: 最初の画面には、同じ行き先の入口がすでに並んでいる。扉を通りすぎてから、下に固定のボタンを出す(2026年12月12日)。
+      // トップ: 最初の画面には、同じ行き先の入口がすでに並んでいる。入口(#home-entrance)を通りすぎてから、下に固定のボタンを出す(2026年12月12日。2026年12月31日: 目印を、扉から最初の画面の入口に変えた)。
       // スクリプトが動かないときは、出たままになる
       (() => {
         const bar = document.querySelector('[data-sticky-cta="after-doors"]');
-        const doors = document.getElementById('home-doors');
+        const doors = document.getElementById('home-entrance');
         if (!bar || !doors || !('IntersectionObserver' in window)) return;
         const set = (show) => {
           bar.style.transform = show ? '' : 'translateY(100%)';
