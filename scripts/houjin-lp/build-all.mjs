@@ -17,4 +17,4 @@ const step = (cmd, args) => {
 };
 step(process.execPath, [path.join(here, 'sync-price.mjs')]);
 for (const name of ['build_me.py', 'build_method.py', 'build_dist.py']) step(python, [path.join(here, name)]);
-console.log('できました。output/納品_20261210_BizDaneLP/houjin_アップ用.zip を、サーバーへ上げてください。');
+console.log('できました。output/納品_20261231_法人LP組み直し/houjin_アップ用.zip を、サーバーへ上げてください。');

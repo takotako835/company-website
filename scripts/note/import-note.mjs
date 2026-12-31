@@ -15,7 +15,8 @@ const INTERNAL_LABELS = [
   ['/interview/', 'インタビューを読む'],
 ];
 // このサイトにも同じページがある外部URLは、サイト内へ向け直す(読む人をサイトの外に出さない)
-const SAME_PAGE = [['https://ywc-maido-okini.com/shindan/', '/shindan/', '30秒診断を受ける']];
+// 2026年12月31日: /shindan/ は、いまの診断へ送るだけのページになった。リンクの文を、いまの診断に合わせる
+const SAME_PAGE = [['https://ywc-maido-okini.com/shindan/', '/shindan/', '診断を受ける(無料・約2分)']];
 // 生のURLがそのままリンクの文字になっているものに、呼び名を付ける(行き先は変えない)
 const LINK_LABELS = [
   ['https://line.me/', 'LINEで個別相談する'],

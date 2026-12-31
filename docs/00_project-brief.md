@@ -61,7 +61,7 @@
 | `/profile` | 代表プロフィール | 高 | 既存 profile.html を移植・拡充 |
 | `/contact` | 個別相談・お問い合わせ | 高 | `docs/content/contact.md` |
 | `/news` | お知らせ | 中 | `docs/content/news.md` |
-| `/shindan` | 30秒診断 | 中 | 既存 index.html を統合するか要相談 |
+| `/shindan` | 30秒診断 | 中 | 既存 index.html を統合するか要相談(2026年12月31日: ページをやめ、いまの診断 `/lp/yoyuu/?v=2&from=hp` へ送る) |
 
 ## 5. トーン・印象(既存資産から確定)
 

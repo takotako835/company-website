@@ -244,7 +244,7 @@ const bootcampCases = [
           <h3 class="mt-2 text-xl leading-[1.4] font-bold">1対1のコース</h3>
           <p class="mt-1 text-xs font-bold text-lp-muted">講座 全4回+隔週の1on1(1on1は、実践コースから)</p>
           <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">
-            題材は、あなたの実際の仕事です。講座で基本の型を学び、隔週の1on1で、その型を実際の仕事に使います。続けたい方だけが、3つのコースから選びます。
+            題材は、あなたの実際の仕事です。講座で基本の型を学び、隔週の1on1で、その型を実際の仕事に使います。続けたい方だけが、続ける長さを選びます。
           </p>
 
           <p class="mt-4"><a href="#plans" class={textLink}>コースと料金を見る</a></p>
@@ -252,7 +252,7 @@ const bootcampCases = [
           <div class="mt-8 border-t border-lp-carbon/20 pt-5">
             <h4 class="font-bold">講座と1on1の中身</h4>
             <p class="mt-2 max-w-[42em] text-base/[1.8] text-lp-muted">
-              講座 全4回は「社外参謀 1on1ブートキャンプ」、そのあとの隔週の1on1は「社外参謀 伴走プログラム」の内容です。4回の講座で、90日のアクションプランを作り切ります。
+              4回の講座で、90日のアクションプランを作り切ります。
             </p>
             <div class="mt-3 border-t border-lp-carbon/20">
               <Fold large title="コースの中で、やること">
@@ -323,7 +323,9 @@ const bootcampCases = [
         </span>
         <span class="h-px flex-1 bg-lp-carbon"></span>
       </p>
-      <h2 id="plans-heading" class="mt-8 text-2xl leading-[1.45] font-bold md:text-[32px] md:leading-[1.4]">続けたい方だけが、<span class="inline-block">3つから選びます</span></h2>
+      <h2 id="plans-heading" class="mt-8 text-2xl leading-[1.45] font-bold md:text-[32px] md:leading-[1.4]">続ける長さを、<span class="inline-block">選びます</span></h2>
+      {/* 2026年12月31日: 3つを「どれかを選ぶもの」ではなく「続ける長さ」として見せる。初めての方が迷わないよう、基礎から、と先に言う(文は yoyuuPlans.ts の約束と同じ) */}
+      <p class="mt-4 max-w-[42em] border-l-2 border-brand-orange pl-4 text-base/[1.8] font-bold">基礎から始めて、あとから実践へ進めます。最初から長く決める必要はありません。</p>
       <p class="mt-4 max-w-[42em]">{WHY_ONE_ON_ONE}</p>
       <p class="mt-2 max-w-[42em] font-bold">{PRICE_BASIS}</p>
       <div class="mt-8">
@@ -352,68 +354,95 @@ const bootcampCases = [
   </section>
 
   <HomeSection tone="white" labelledby="corporate" no="03" en="CORPORATE" label="法人の方">
-    <Fragment slot="title">会社で通う形は、<span class="block">3つです</span></Fragment>
+    {/* 2026年12月31日: 法人も、個人と同じ3歩の形で見せる(測る → 見てもらう → 続ける)。表に出すのは法人会員。チーム研修と伴走支援は、その先にあるものとして、開いて読む */}
+    <Fragment slot="title">会社で通う入口は、<span class="block">法人会員です</span></Fragment>
     <p class="max-w-[42em] border-l-2 border-brand-orange pl-4 text-base/[1.8] font-bold">法人の方の最初のご相談(30分・オンライン)は、無料です。</p>
     <p class="mt-4 max-w-[42em]">
-      どれも、現場の仕事を題材に進めます。1名から通える法人会員、3名程度のチーム研修、プロジェクトの伴走支援です。
+      進め方は、個人の方と同じ3歩です。社長ご自身や、次のリーダーにしたい社員の方が、1名から通えます。
     </p>
-    <div class="mt-8 border-t border-lp-carbon">
-      {/* 法人会員(2026年12月10日 追加)。中身は個人向けの1対1のコースと同じなので、ここでは違いだけを書き、詳しくはLPへ送る */}
-      <div class="border-b border-lp-carbon/20 py-7">
-        <h3 class="text-xl leading-[1.4] font-bold">法人会員(1対1のコースを、会社名義で)</h3>
-        <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">
-          社長ご自身や、次のリーダーにしたい社員の方が、1名から通えます。中身は、個人向けの1対1のコースと同じです。会社名義でのお申し込みと、請求書でのお支払いに対応します。社員の方が通う場合は、終了時に、経営者の方へご報告します。
-        </p>
-        <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">
-          始め方は、2分のズレ診断です。右腕にしたい人を測り、ご本人にも測ってもらうと、見え方のズレが数字で出ます。
-        </p>
-        <p class="mt-2 text-base/[1.8] font-bold">料金は、法人向けのページに載せています。法人の方の最初のご相談(30分・オンライン)は、無料です。</p>
-        <p class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1">
-          <a href={`${HOUJIN_LP_URL}#diag`} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="services_corporate_zure" class="inline-flex min-h-12 items-center rounded-full bg-lp-ink px-6 font-bold text-white transition-colors duration-200 hover:bg-lp-carbon">2分のズレ診断を、試す(無料)</a>
-          <a href={HOUJIN_LP_URL} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="services_corporate" class={textLink}>法人会員について、詳しく見る</a>
-        </p>
-      </div>
-      <div class="border-b border-lp-carbon/20 py-7">
-        <h3 class="text-xl leading-[1.4] font-bold">チーム研修(基本パッケージ)</h3>
-        <p class="mt-2 text-xs font-bold tracking-[0.12em] text-lp-muted">料金は、個別にお見積りします</p>
-        <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">
-          3名程度の少人数で、現場の仕事を題材に進めます。学ぶ、現場で使う、振り返る。この3つをくり返します。支援は段階的に減らし、最後は自分たちで進められる状態を目指します。内容は、貴社の状況に合わせて組み替えられます。
-        </p>
-        <div class="mt-4 border-t border-lp-carbon/20">
-          <Fold large title="進め方(00 キックオフ 〜 03 フォローアップ)">
-            <ol class="space-y-3">
-              {teamSteps.map(([title, body]) => (
-                <li>
-                  <p class="font-bold text-lp-carbon">{title}</p>
-                  <p class="mt-0.5">{body}</p>
-                </li>
-              ))}
-            </ol>
-            <p class="mt-3">支援の終わりには「卒業式」として成果発表会を行い、学びの定着と自信につなげます。</p>
-            <p class="mt-3 text-xs">※時間は3名で実施した場合の平均の目安です。状況に応じて、回数・時間は柔軟に調整します。</p>
-          </Fold>
-          <Fold large title="目指す変化">
-            <ul class="space-y-1.5">
-              {teamGoals.map((goal) => (
-                <li class="flex gap-2"><span class={dot} aria-hidden="true"></span>{goal}</li>
-              ))}
-            </ul>
-          </Fold>
+    <ol class="mt-8 border-t border-lp-carbon">
+      <li class="grid grid-cols-[40px_1fr] gap-x-4 border-b border-lp-carbon/20 py-7">
+        <p class="font-display text-[32px] leading-none" aria-hidden="true">1</p>
+        <div>
+          <div class="mb-3 w-[72px]"><StepIcon kind="measure" /></div>
+          <p class={groupLabel}>測定</p>
+          <h3 class="mt-2 text-xl leading-[1.4] font-bold">ズレ診断</h3>
+          <p class="mt-1 text-xs font-bold text-lp-muted">全10問・約2分・無料・登録不要</p>
+          <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">
+            右腕にしたい人を測り、ご本人にも測ってもらうと、見え方のズレが数字で出ます。
+          </p>
+          <p class="mt-4">
+            <a href={`${HOUJIN_LP_URL}#diag`} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="services_corporate_zure" class="inline-flex min-h-12 items-center rounded-full bg-lp-ink px-6 font-bold text-white transition-colors duration-200 hover:bg-lp-carbon">2分のズレ診断を、試す(無料)</a>
+          </p>
         </div>
-      </div>
-      <div class="border-b border-lp-carbon/20 py-7">
-        <h3 class="text-xl leading-[1.4] font-bold">プロジェクト伴走支援・コンサルティング</h3>
-        <p class="mt-2 text-xs font-bold tracking-[0.12em] text-lp-muted">料金は、個別にお見積りします</p>
-        <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">
-          「はい、わかりました」とは言いません。代わりにやるのではなく、一緒につくります。ノウハウが社内に残り、自分たちで進められる状態をゴールにします。
-        </p>
-        <p class="mt-2 text-base/[1.8] font-bold">足りない形を見つけ、その形になり、共に完成させる。</p>
-        <p class="mt-1"><a href="/news/2026-project-approach/" class={textLink}>コラム「私たちのプロジェクト支援アプローチ」を読む</a></p>
-      </div>
-    </div>
+      </li>
+      <li class="grid grid-cols-[40px_1fr] gap-x-4 border-b border-lp-carbon/20 py-7">
+        <p class="font-display text-[32px] leading-none" aria-hidden="true">2</p>
+        <div>
+          <div class="mb-3 w-[72px]"><StepIcon kind="check" /></div>
+          <p class={groupLabel}>読み解き</p>
+          <h3 class="mt-2 text-xl leading-[1.4] font-bold">ズレの読み解き</h3>
+          <p class="mt-1 text-xs font-bold text-lp-muted">代表と・30分・無料・オンライン</p>
+          <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">
+            診断の結果を、代表が一緒に読みます。どこから手を付けるかを、1枚にしてお渡しします。売り込みはしません。
+          </p>
+          <p class="mt-2"><a href={`${HOUJIN_LP_URL}#contact`} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="services_corporate_yomitoki" class={textLink}>読み解きの予約について見る</a></p>
+        </div>
+      </li>
+      <li class="grid grid-cols-[40px_1fr] gap-x-4 border-b border-lp-carbon/20 py-7">
+        <p class="font-display text-[32px] leading-none" aria-hidden="true">3</p>
+        <div>
+          <div class="mb-3 w-[72px]"><StepIcon kind="continue" /></div>
+          <p class={groupLabel}>パーソナルトレーニング</p>
+          {/* 法人会員(2026年12月10日 追加)。中身は個人向けの1対1のコースと同じなので、ここでは違いだけを書き、詳しくはLPへ送る */}
+          <h3 class="mt-2 text-xl leading-[1.4] font-bold">法人会員(1対1のコースを、会社名義で)</h3>
+          <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">
+            中身は、個人向けの1対1のコースと同じです。会社名義でのお申し込みと、請求書でのお支払いに対応します。社員の方が通う場合は、終了時に、経営者の方へご報告します。
+          </p>
+          <p class="mt-2 text-base/[1.8] font-bold">料金は、法人向けのページに載せています。</p>
+          <p class="mt-2"><a href={HOUJIN_LP_URL} target="_blank" rel="noopener" data-track="houjin_lp_click" data-loc="services_corporate" class={textLink}>法人会員について、詳しく見る</a></p>
+        </div>
+      </li>
+    </ol>
 
-    <div class="mt-10 border-t border-lp-carbon/20">
-      <Fold large title="支援実績を見る"><CaseList /></Fold>
+    {/* その先にあるもの。数名で取り組む・プロジェクトを一緒に進める、という方だけが開く */}
+    <div class="mt-10">
+      <h3 class="text-xl leading-[1.4] font-bold">その先に、あるもの</h3>
+      <p class="mt-3 max-w-[42em] text-base/[1.8] text-lp-muted">
+        数名のチームで取り組みたい場合と、プロジェクトを一緒に進めたい場合は、こちらです。どちらも、内容を伺ったうえで、個別にお見積りします。
+      </p>
+      <div class="mt-4 border-t border-lp-carbon/20">
+        <Fold large title="チーム研修(基本パッケージ)">
+          <p>
+            3名程度の少人数で、現場の仕事を題材に進めます。学ぶ、現場で使う、振り返る。この3つをくり返します。支援は段階的に減らし、最後は自分たちで進められる状態を目指します。内容は、貴社の状況に合わせて組み替えられます。
+          </p>
+          <p class="mt-5 font-bold text-lp-carbon">進め方(00 キックオフ 〜 03 フォローアップ)</p>
+          <ol class="mt-2 space-y-3">
+            {teamSteps.map(([title, body]) => (
+              <li>
+                <p class="font-bold text-lp-carbon">{title}</p>
+                <p class="mt-0.5">{body}</p>
+              </li>
+            ))}
+          </ol>
+          <p class="mt-3">支援の終わりには「卒業式」として成果発表会を行い、学びの定着と自信につなげます。</p>
+          <p class="mt-3 text-xs">※時間は3名で実施した場合の平均の目安です。状況に応じて、回数・時間は柔軟に調整します。</p>
+          <p class="mt-5 font-bold text-lp-carbon">目指す変化</p>
+          <ul class="mt-2 space-y-1.5">
+            {teamGoals.map((goal) => (
+              <li class="flex gap-2"><span class={dot} aria-hidden="true"></span>{goal}</li>
+            ))}
+          </ul>
+        </Fold>
+        <Fold large title="プロジェクト伴走支援・コンサルティング">
+          <p>
+            「はい、わかりました」とは言いません。代わりにやるのではなく、一緒につくります。ノウハウが社内に残り、自分たちで進められる状態をゴールにします。
+          </p>
+          <p class="mt-2 font-bold text-lp-carbon">足りない形を見つけ、その形になり、共に完成させる。</p>
+          <p class="mt-1"><a href="/news/2026-project-approach/" class={textLink}>コラム「私たちのプロジェクト支援アプローチ」を読む</a></p>
+        </Fold>
+        <Fold large title="支援実績を見る"><CaseList /></Fold>
+      </div>
     </div>
 
     <p class="mt-8">

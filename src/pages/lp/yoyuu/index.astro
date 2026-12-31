@@ -1838,7 +1838,10 @@ const beforeAfter = [
         ${lineHelp}
         ${sender}
 
-        <div class="mx-auto mt-4 grid max-w-[420px] grid-cols-2 gap-3">
+        <details class="group mx-auto mt-6 max-w-[420px] border-y border-lp-carbon/20">
+          <summary data-track="lp_diag_keep" class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 font-bold text-lp-carbon [&::-webkit-details-marker]:hidden"><span>結果を、残す・測り直す<span class="mt-0.5 block text-xs font-bold text-lp-muted">PDF・3か月後の予定・友だちに送る</span></span><span class="flex-none text-xl font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span></summary>
+          <div class="pb-5">
+        <div class="mx-auto mt-2 grid max-w-[420px] grid-cols-2 gap-3">
           <button type="button" id="lp-diag-pdf" class="${secondaryClass}">PDFで保存</button>
           <button type="button" id="lp-diag-retry" class="${secondaryClass}">測り直す</button>
         </div>
@@ -1847,12 +1850,14 @@ const beforeAfter = [
         </div>
         <p id="lp-diag-ics-note" class="mx-auto mt-2 max-w-[420px] text-xs text-lp-muted" aria-live="polite"></p>
         <p id="lp-diag-pdf-note" class="mx-auto mt-2 max-w-[420px] text-xs text-lp-muted" aria-live="polite"></p>
+        <button type="button" id="lp-diag-share" class="mt-2 inline-flex min-h-11 cursor-pointer items-center text-sm font-bold text-lp-muted underline underline-offset-4" data-text="${esc(words.shareText)}">友だちにも、測ってもらう</button>
+          </div>
+        </details>
 
         ${attrBlock}
 
         <div class="mt-10 rounded-md bg-lp-chalk px-6 py-2"><p class="pt-4 text-xs font-bold tracking-[0.2em] text-lp-muted">よくある質問</p>${faq}</div>
         <p class="mt-4 text-xs text-lp-muted"><a href="/lp/method/" target="_blank" rel="noopener" class="font-bold underline underline-offset-4">診断の作り方</a>を、公開しています。※あなたの回答だけにもとづく目安です。ほかの人との比較や、能力の判定ではありません。5つの力は、当社の講座で扱っている内容にもとづいています。</p>
-        <button type="button" id="lp-diag-share" class="mt-2 inline-flex min-h-11 cursor-pointer items-center text-sm font-bold text-lp-muted underline underline-offset-4" data-text="${esc(words.shareText)}">友だちにも、測ってもらう</button>
       `;
 
       // 「くわしい結果」の中へ飛ぶリンクは、先に開いてから移る

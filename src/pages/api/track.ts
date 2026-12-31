@@ -38,6 +38,7 @@ const EVENT_TYPES = new Set([
   'lp_diag_record_delete',
   'lp_diag_ics',
   'lp_diag_point',
+  'lp_diag_keep',
   // HPから法人向けLPへ/メールの連絡先
   'houjin_lp_click',
   // トップの最初の画面で、個人か会社かを選んだ(2026年12月12日)

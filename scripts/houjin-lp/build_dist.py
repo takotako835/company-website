@@ -1,11 +1,11 @@
 """サーバーに上げる版を作る。
-docs/content/Houjin/(手を入れる元)から、output/納品_20261210_BizDaneLP/01_サーバーにアップ/houjin/ へ。
+docs/content/Houjin/(手を入れる元)から、output/納品_20261231_法人LP組み直し/01_サーバーにアップ/houjin/ へ。
 HTML・CSS・スクリプトの中の、内部向けの注記(コメント)と、行頭の空白・空行を取り除く。動きは変えない。
 使い方: python scripts/houjin-lp/build_dist.py   (元を直したら、毎回流す。zip も作り直す)"""
 import re,shutil,pathlib,sys
 root=pathlib.Path(__file__).resolve().parents[2]
 src=root/'docs/content/Houjin'
-out=root/'output/納品_20261210_BizDaneLP/01_サーバーにアップ/houjin'
+out=root/'output/納品_20261231_法人LP組み直し/01_サーバーにアップ/houjin'
 BS=chr(92)
 NOTICE='<!-- (c) maido&crafts strategy株式会社。診断の問い・文・構成の、無断での転載と複製を禁じます。 -->\n'
 
