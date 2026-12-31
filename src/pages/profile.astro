@@ -44,7 +44,7 @@ const threeAxes = [
 const values = [
   {
     title: '先生の顔をしない(対話型)',
-    body: '「コンサルタントが、こうです！と教えるスタイルではありません」。1つの課題を同じ側から一緒に見て、お互いの知見で解決策を共創します。まいど！の精神=横の関係です。',
+    body: '「コンサルタントが、こうです！と教えるスタイルではありません」。1つの課題を、同じ側から一緒に見ます。お互いの知見を出し合って、解決策をつくります。「まいど！」の精神は、横の関係です。',
   },
   {
     title: '行動がすべて(行動重視)',
@@ -52,7 +52,7 @@ const values = [
   },
   {
     title: '釣りを教える(自走支援)',
-    body: '業務の代行はしません。あなた自身が再現できるスキルと手法を残すことが支援のゴール。最終的に私が不要になる状態を目指します。',
+    body: '業務の代行はしません。あなた自身が再現できるスキルと手法を残すことが、支援のゴールです。最後は、私が要らなくなる状態を目指します。',
   },
 ];
 
@@ -66,6 +66,7 @@ const personLd = {
 };
 
 // 2026年12月9日: トップページと同じ組み方に作り直した(docs/02_design-system.md §2c)。
+// 2026年12月31日(代表の決定): 文を平らな言葉に直し、経歴を1本の線に、章の番号を外した。くわしくは docs/content/profile.md
 //   章は HomeSection(左に見出し、右に中身)。箱で囲まず、罫線と余白で区切る。文は変えていない
 const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4';
 ---
@@ -106,50 +107,51 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
     </div>
   </div>
 
-  <HomeSection tone="white" labelledby="profile-origin" no="01" label="原点">
+  <HomeSection tone="white" labelledby="profile-origin" en="ORIGIN" label="原点">
     <Fragment slot="title">原点は、<span class="block">大阪の商店街</span></Fragment>
     <div class="read max-w-[36em] space-y-7 border-t border-lp-carbon pt-6 text-base/[1.9] md:text-lg/[2]">
       <p>
-        「まいど！」が飛び交う大阪の商店街で育ちました。八百屋のおっちゃんは「今日は何しましょ？」だけでなく、「最近、元気ないな？」と体調まで気遣ってくれる。魚屋さんは「ええの入ってるで！」と自慢する一方で、「兄ちゃん、大きくなったなぁ」と成長を喜んでくれる。
+        「まいど！」が飛び交う大阪の商店街で育ちました。八百屋のおっちゃんは「今日は何しましょ？」だけでなく、「最近、元気ないな？」と体調まで気遣ってくれる。魚屋さんは「兄ちゃん、大きくなったなぁ」と成長を喜んでくれる。
       </p>
       <p>
-        そこにあったのは売買関係ではなく、<strong>互いに認め合い、成長を喜び合う、人間本来の温かなつながり</strong>でした。
+        そこにあったのは、売り買いの関係ではありません。<strong>互いに認め合い、成長を喜び合う、人の温かなつながり</strong>でした。
       </p>
       <p>
-        社会に出て気づいたのは、どんな設備・資金・情報があっても、それを活かすのは「人」だということ。人は数字ではなく、他のあらゆる資源の価値を何倍にもする「係数」として機能する。この確信が、社名と事業の原点です。
+        社会に出て気づいたのは、どんな設備・資金・情報があっても、それを活かすのは「人」だということです。人は数字ではなく、ほかのあらゆる資源の価値を何倍にもする「係数」として働く。この確信が、社名と事業の原点です。
       </p>
     </div>
+    <p class="mt-6">
+      <a href="/story/" class={textLink}>この原点から続く物語「私たちがこの仕事をする理由」を読む</a>
+    </p>
   </HomeSection>
 
-  <HomeSection tone="cream" labelledby="profile-path" no="02" label="経歴">
+  <HomeSection tone="cream" labelledby="profile-path" en="CAREER" label="経歴">
     <Fragment slot="title">歩んできた道</Fragment>
-    <ol class="border-t border-lp-carbon">
+    <p class="max-w-[42em] border-t border-lp-carbon pt-6 font-bold">
+      大手SE、戦略コンサル、ベンチャー、カスタマーサクセス。「作る側」と「支える側」、その両方を歩いてきました。
+    </p>
+    {/* 経歴は、番号つきの1本の線。最後(いま)だけ、印をオレンジにする */}
+    <ol class="mt-8 ml-4 border-l border-lp-carbon/40">
       {timeline.map((item, i) => (
-        <li
-          class:list={[
-            'grid grid-cols-[32px_1fr] items-baseline gap-x-4 border-b border-lp-carbon/20 py-5 md:grid-cols-[32px_260px_1fr]',
-            item.now && 'border-l-2 border-l-brand-orange bg-white pl-4',
-          ]}
-        >
-          <span class="font-display text-2xl leading-none font-normal text-lp-muted" aria-hidden="true">{i + 1}</span>
-          <p class="font-bold">{item.title}</p>
-          <p class="col-start-2 mt-1 text-base/[1.8] text-lp-muted md:col-start-3 md:mt-0">{item.body}</p>
+        <li class="relative pb-7 pl-9 last:pb-0">
+          <span
+            class:list={[
+              'font-display absolute top-0 -left-4 flex h-8 w-8 items-center justify-center rounded-full border border-lp-carbon text-sm leading-none font-normal',
+              item.now ? 'bg-brand-orange' : 'bg-white',
+            ]}
+            aria-hidden="true"
+          >0{i + 1}</span>
+          <p class="pt-0.5 font-bold">{item.title}</p>
+          <p class="mt-1 max-w-[42em] text-base/[1.8] text-lp-muted">{item.body}</p>
         </li>
       ))}
     </ol>
-    <p class="mt-8 max-w-[42em] font-bold">
-      大手SE、戦略コンサル、ベンチャー、カスタマーサクセス。<br />
-      「作る側」と「支える側」、その両方を歩いてきました。
-    </p>
   </HomeSection>
 
-  <HomeSection tone="white" labelledby="profile-mission" no="03" label="使命">
-    <Fragment slot="title">私のミッション</Fragment>
-    <p class="border-t border-lp-carbon pt-6 text-xl leading-[1.6] font-bold md:text-2xl palt">
-      「社外参謀」として、クライアントのキャリアと人生の変革を支援する。
-    </p>
-    <p class="mt-6 max-w-[42em] text-base/[1.8] text-lp-muted">
-      成果を出すだけでも、キャリアを描くだけでもなく。3つの軸を統合的に磨くことが、私の仕事だと考えています。
+  <HomeSection tone="white" labelledby="profile-mission" en="MISSION" label="使命">
+    <Fragment slot="title">「社外参謀」として、<span class="block">クライアントのキャリアと</span><span class="block">人生の変革を支援する。</span></Fragment>
+    <p class="max-w-[42em] border-t border-lp-carbon pt-6 text-base/[1.8] text-lp-muted">
+      成果を出すだけでも、キャリアを描くだけでもありません。3つの軸をまとめて磨くことが、私の仕事だと考えています。
     </p>
     <ul class="mt-4 border-t border-lp-carbon/20" data-reveal="group">
       {threeAxes.map((axis) => (
@@ -165,7 +167,7 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
     <p><a href="/about/#legacy" class={textLink}>指針の全文を読む</a></p>
   </HomeSection>
 
-  <HomeSection tone="chalk" labelledby="profile-values" no="04" label="姿勢">
+  <HomeSection tone="chalk" labelledby="profile-values" en="STANCE" label="姿勢">
     <Fragment slot="title">支援で<span class="block">大切にしていること</span></Fragment>
     <ol class="border-t border-lp-carbon">
       {values.map((value, i) => (
@@ -180,26 +182,27 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
     </ol>
   </HomeSection>
 
-  <HomeSection tone="white" labelledby="profile-stance" no="05" label="答え方">
+  <HomeSection tone="white" labelledby="profile-stance" en="ANSWER" label="答え方">
     <Fragment slot="title">「はい、わかりました」<span class="block">とは言いません</span></Fragment>
     <blockquote class="max-w-[42em] space-y-4 border-l-2 border-brand-orange pl-5">
       <p>
         依頼をそのまま引き受けて代行することは、あなたの成長機会を奪うことだと考えています。
       </p>
-      <p>
-        なので、こう答えるようにしています。「一緒に作りましょう。まず目的と構成を30分話して、作り方をお伝えします。<strong>次回からは、ご自身で作れるようになります</strong>」
+      <p class="text-lg leading-[1.8] font-bold md:text-xl">
+        「一緒に作りましょう。まず目的と構成を30分話して、作り方をお伝えします。次回からは、ご自身で作れるようになります」
       </p>
+      <p>こう答えるようにしています。</p>
     </blockquote>
   </HomeSection>
 
-  <HomeSection tone="cream" labelledby="profile-message" no="06" label="あなたへ">
+  <HomeSection tone="cream" labelledby="profile-message" en="MESSAGE" label="あなたへ">
     <Fragment slot="title">あなたへのメッセージ</Fragment>
     <div class="read max-w-[36em] space-y-7 border-t border-lp-carbon pt-6 text-base/[1.9] md:text-lg/[2]">
       <p>
         やりたいことも、センスもスキルも、人それぞれ違います。全員が4番バッターになる必要はありません。人も組織も、思い通りには動きません。
       </p>
       <p>
-        だからこそ、あきらめずに、小さな一歩を積み重ねてほしい。当たり前に見える小さな行動が、3か月後、半年後、1年後の大きな成果と成長に、必ずつながります。
+        だからこそ、あきらめずに、小さな一歩を積み重ねてほしい。当たり前に見える小さな行動が、3か月後、半年後、1年後の成果と成長につながっていきます。
       </p>
       <p class="text-xl leading-[1.6] font-bold md:text-2xl palt">まとまっていなくて構いません。まず、聴かせてください。</p>
       <p class="font-bold">玉岡 諒太</p>

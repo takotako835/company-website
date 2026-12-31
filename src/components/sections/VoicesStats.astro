@@ -1,5 +1,5 @@
 ---
-import { TRAINING_VOICES } from '../../lib/trainingVoices';
+import { TRAINING_VOICES, TRAINING_VOICES_NOTE_CORPORATE, TRAINING_VOICES_NOTE_SUMMARY } from '../../lib/trainingVoices';
 // 実績数値は brief §6 の確定値のみ。注記必須(01_brand-guidelines §6)
 const stats = [
   { value: '32', unit: '名', label: '社外メンターサービスの受講生(2026年10月時点)' },
@@ -48,7 +48,7 @@ const { plain = false } = Astro.props;
 {
   plain ? (
     /* スマホでは、横に送って読む(縦に3件並べると長くなるため。2026年12月31日)。PC幅では、罫線の行 */
-    <ul class="-mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto border-t border-lp-carbon/20 px-5 md:mx-0 md:block md:overflow-visible md:px-0" tabindex="0" aria-label="受講した方の声(3件。横に送って読めます)" data-reveal>
+    <ul class="-mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto border-t border-lp-carbon/20 px-5 md:mx-0 md:block md:overflow-visible md:px-0" aria-label="受講した方の声" data-reveal>
       {voices.map((voice) => (
         <li class="w-[82%] flex-none snap-start py-5 md:w-auto md:border-b md:border-lp-carbon/20">
           <blockquote>
@@ -73,6 +73,6 @@ const { plain = false } = Astro.props;
 }
 
 <ul class="mt-6 space-y-1 text-xs leading-relaxed text-muted">
-  <li>※満足度は受講者アンケートで「価値があった」以上と回答した割合(受講32名のうち、アンケート回答30名。30名中30名)。受講生の数と満足度は、いまの1対1のコースの前身にあたる「社外メンターサービス」のものです。感想は一部要約・和訳しています。</li>
-  <li>※企業研修は実績のご紹介です。1対1のコース・個別相談は、個人でそのままお申し込みいただけます。</li>
+  <li>※満足度は受講者アンケートで「価値があった」以上と回答した割合(受講32名のうち、アンケート回答30名。30名中30名)。受講生の数と満足度は、いまの1対1のコースの前身にあたる「社外メンターサービス」のものです。{TRAINING_VOICES_NOTE_SUMMARY}</li>
+  <li>{TRAINING_VOICES_NOTE_CORPORATE}</li>
 </ul>

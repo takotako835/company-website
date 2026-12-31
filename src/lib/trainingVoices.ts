@@ -17,3 +17,8 @@ export const TRAINING_VOICES = [
     who: '企業研修 受講者',
   },
 ];
+
+/** 声に添える注記(会社案内の「数字と、声。」と、トップで同じ文を使う) */
+export const TRAINING_VOICES_NOTE_SUMMARY = '感想は一部要約・和訳しています。';
+export const TRAINING_VOICES_NOTE_CORPORATE =
+  '※企業研修は実績のご紹介です。1対1のコース・個別相談は、個人でそのままお申し込みいただけます。';

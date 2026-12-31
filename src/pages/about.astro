@@ -103,7 +103,7 @@ const methodSteps = [
 
 // 2026年12月9日: トップページと同じ組み方に作り直した(docs/02_design-system.md §2c)。
 // 2026年12月31日(代表の決定): 題と文を書き直し、10章を8章にまとめた(05 に、土台・やり方・立ち位置)。id は前の名前のまま。くわしくは docs/content/about.md の末尾
-//   章は HomeSection(左に見出し、右に中身)。箱で囲まず、罫線と余白で区切る。文は変えていない
+//   章は HomeSection(左に見出し、右に中身)。箱で囲まず、罫線と余白で区切る
 const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4';
 const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
 ---
@@ -123,7 +123,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
         </p>
         {/* 題は2行。1行目は薄い色(トップの題と同じ組み方) */}
         <h1 class="mt-5 font-bold">
-          <span class="block text-[22px] leading-[1.4] text-lp-muted md:text-[28px]">「まいど！」から、</span>
+          <span class="block text-xl leading-[1.4] text-lp-muted md:text-2xl">「まいど！」から、</span>
           <span class="mt-1 block text-[32px] leading-[1.3] md:text-[44px]">始まった会社です。</span>
         </h1>
         <p class="mt-6 text-xl leading-[1.5] font-bold md:text-2xl palt">できないのは、教わっていないだけ。</p>
@@ -137,7 +137,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
     </div>
   </div>
 
-  <HomeSection tone="white" labelledby="about-origin" no="01" label="原点">
+  <HomeSection tone="white" labelledby="about-origin" no="01" en="ORIGIN" label="原点">
     <Fragment slot="title">「まいど！」に<span class="block">込めた想い</span></Fragment>
     <p class="border-t border-lp-carbon pt-6 text-xl leading-[1.6] font-bold md:text-2xl palt">「まいど！最近、元気ないな？」</p>
     <div class="read mt-6 max-w-[36em] space-y-7 text-base/[1.9] md:text-lg/[2]">
@@ -157,7 +157,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
   </HomeSection>
 
   {/* 会社の軸(なぜ・どうやって・何を)。2026年12月22日 決定。docs/01_brand-guidelines.md §1b。経営理念は、その先にあるものとして置く */}
-  <HomeSection tone="chalk" labelledby="about-circle" no="02" label="考え方">
+  <HomeSection tone="chalk" labelledby="about-circle" no="02" en="WHY" label="考え方">
     <Fragment slot="title">私たちの仕事を、<span class="block">4つの問いで</span></Fragment>
     <dl class="border-t border-lp-carbon" data-reveal="group">
       {goldenCircle.map((row) => (
@@ -220,7 +220,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
     </div>
   </section>
 
-  <HomeSection tone="cream" labelledby="about-legacy" no="03" label="指針">
+  <HomeSection tone="cream" labelledby="about-legacy" no="03" en="LEGACY" label="指針">
     <Fragment slot="title">「人を遺す」<span class="block">という指針</span></Fragment>
     <p class="border-t border-lp-carbon pt-6 text-base/[1.8] text-lp-muted">経営の言葉に置き換えると、こうなります。</p>
     <ol class="mt-3 border-t border-lp-carbon/20" data-reveal="group">
@@ -264,7 +264,7 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
     </div>
   </HomeSection>
 
-  <HomeSection tone="white" labelledby="about-mission" no="04" label="理念">
+  <HomeSection tone="white" labelledby="about-mission" no="04" en="MISSION" label="理念">
     <Fragment slot="title">何を目指し、<span class="block">何をお約束するか</span></Fragment>
     <div class="border-t border-lp-carbon">
       <div class="border-b border-lp-carbon/20 py-7" data-reveal>
@@ -313,13 +313,13 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
   </HomeSection>
 
   {/* 05 やり方。前の 05 土台・06 やり方・07 立ち位置を、1つの章にまとめた(2026年12月31日)。id は前の名前を残している */}
-  <HomeSection tone="chalk" labelledby="about-method" no="05" label="やり方">
+  <HomeSection tone="chalk" labelledby="about-method" no="05" en="METHOD" label="やり方">
     <Fragment slot="title">「わかる」を、<span class="block">「できる」に変える</span></Fragment>
-    <div class="border-t border-lp-carbon pt-6 md:grid md:grid-cols-[1fr_240px] md:items-center md:gap-10">
+    <div class="border-t border-lp-carbon pt-6 md:grid md:grid-cols-[1fr_300px] md:items-center md:gap-10">
       <p class="max-w-[42em]">
         知識を教えて終わりにはしません。教育、実践、リフレクション。この3つを、くり返します。
       </p>
-      <div class="mx-auto mt-6 w-[220px] md:mt-0 md:w-auto"><MethodCycle /></div>
+      <div class="mx-auto mt-6 w-[300px] max-w-full md:mt-0 md:w-auto"><MethodCycle /></div>
     </div>
     <ol class="mt-6 border-t border-lp-carbon/20">
       {methodSteps.map((step, i) => (
@@ -356,13 +356,13 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
     </MoreOnMobile>
   </HomeSection>
 
-  <HomeSection tone="white" labelledby="about-voices" no="06" label="実績">
+  <HomeSection tone="white" labelledby="about-voices" no="06" en="PROOF" label="実績">
     <Fragment slot="title">数字と、声。</Fragment>
     <VoicesStats plain />
   </HomeSection>
 
   {/* 未来を語る、感情のクライマックス。事実の主張はせず、目指す情景と信念だけを書く */}
-  <HomeSection tone="chalk" labelledby="about-future" no="07" label="未来">
+  <HomeSection tone="chalk" labelledby="about-future" no="07" en="FUTURE" label="未来">
     <Fragment slot="title">私たちが<span class="block">見ている未来</span></Fragment>
     <div class="read max-w-[36em] space-y-7 text-base/[1.9] md:text-lg/[2] border-t border-lp-carbon pt-6" data-reveal>
       <p>
@@ -376,16 +376,16 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
       </p>
       <p class="text-xl leading-[1.6] font-bold md:text-2xl palt">あなたの現場から、始めませんか。</p>
     </div>
-    <div class="mt-10 flex items-end gap-4" data-reveal aria-hidden="true">
-      <span class="h-px flex-1 bg-lp-carbon/25"></span>
-      <span class="h-2.5 w-2.5 flex-none bg-brand-orange"></span>
-      <span class="flex-none text-xs font-bold tracking-[0.24em] text-lp-muted">まいど、から始まる未来</span>
-    </div>
   </HomeSection>
 
-  <HomeSection tone="white" labelledby="about-overview" no="08" label="概要">
+  <HomeSection tone="white" labelledby="about-overview" no="08" en="OVERVIEW" label="概要">
     <Fragment slot="title">会社概要</Fragment>
-    <dl class="border-t border-lp-carbon text-base/[1.8]">
+    <p class="max-w-[42em] border-t border-lp-carbon pt-6 leading-loose text-lp-muted">
+      想いから始まる、すべて。<br />
+      理性を超えた情熱が行動を生み、人から人へと響き合う。<br />
+      私たちが、その架け橋になります。
+    </p>
+    <dl class="mt-8 border-t border-lp-carbon/20 text-base/[1.8]">
       {overview.map(([label, value]) => (
         <div class="grid gap-1 border-b border-lp-carbon/20 py-4 md:grid-cols-[140px_1fr] md:gap-6">
           <dt class="font-bold text-lp-muted">{label}</dt>
@@ -394,11 +394,6 @@ const smallLabel = 'text-xs font-bold tracking-[0.2em] text-lp-muted';
       ))}
     </dl>
 
-    <p class="mt-12 max-w-[42em] leading-loose text-lp-muted">
-      想いから始まる、すべて。<br />
-      理性を超えた情熱が行動を生み、人から人へと響き合う。<br />
-      私たちが、その架け橋になります。
-    </p>
     <p class="mt-8">
       <Button href="/profile/" variant="secondary">代表プロフィールを見る</Button>
     </p>

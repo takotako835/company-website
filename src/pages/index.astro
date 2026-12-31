@@ -14,7 +14,7 @@ import { SKILLS } from '../lib/lp/yoyuuDiag';
 import { POWER_FLOW } from '../lib/fivePowers';
 import { FORM_LENGTH } from '../lib/lp/diagItems';
 import { VOICES, VOICES_NOTE } from '../lib/lp/yoyuuVoices';
-import { TRAINING_VOICES } from '../lib/trainingVoices';
+import { TRAINING_VOICES, TRAINING_VOICES_NOTE_CORPORATE, TRAINING_VOICES_NOTE_SUMMARY } from '../lib/trainingVoices';
 import { PLANS, formatYen } from '../lib/lp/yoyuuPlans';
 import tamaoka from '../assets/tamaoka.jpg';
 
@@ -245,9 +245,8 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
     </ol>
 
     {/* コース3つの違い。文は yoyuuPlans.ts の「めざす状態」(サービスのページ・広告LPと同じ文)。料金は、よくある質問とサービスのページに置く */}
-    {/* スマホでは、コース3つの違いをたたんでおく(押すと開く)。PC幅では、いつも見えている */}
+    {/* スマホでは、コース3つの違いの一覧だけをたたんでおく(押すと開く)。PC幅では、いつも見えている */}
     <MoreOnMobile id="home-plans-more" label="コース3つの違いを見る" class="mt-8 md:mt-14">
-    <div data-reveal>
       <ul class="border-t border-lp-carbon">
         {PLANS.map((plan) => (
           <li class="border-b border-lp-carbon/20 py-4 md:grid md:grid-cols-[150px_130px_1fr] md:items-baseline md:gap-x-6 md:py-5">
@@ -257,6 +256,9 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
           </li>
         ))}
       </ul>
+    </MoreOnMobile>
+    {/* 申し込む前の約束は、スマホでもたたまない(docs/renewal/SITE_REDESIGN.md §10-a) */}
+    <div data-reveal>
       <div class="mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-1">
         <p class="flex items-baseline gap-3 text-sm/[1.7] font-bold">
           <span class="h-2.5 w-2.5 flex-none translate-y-px bg-brand-orange" aria-hidden="true"></span>
@@ -273,7 +275,6 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
         型は、教えます。答えは、渡しません。一人でできるようになったら、卒業です。
       </p>
     </div>
-    </MoreOnMobile>
     <p class="mt-6">
       <a href="/services/" class={textLink}>サービスの詳細を見る</a>
     </p>
@@ -340,7 +341,7 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
         スマホでは、横に送って読む(縦に3件並べると長くなるため)。PC幅では、3列 */}
     <div class="mt-12 border-t border-lp-carbon pt-6" data-reveal>
       <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">受講した方の声</p>
-      <ul class="-mx-5 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-10 md:overflow-visible md:px-0 md:pb-0" tabindex="0" aria-label="受講した方の声(3件。横に送って読めます)">
+      <ul class="-mx-5 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-10 md:overflow-visible md:px-0 md:pb-0" aria-label="受講した方の声">
         {TRAINING_VOICES.map((item) => (
           <li class="w-[82%] flex-none snap-start md:w-auto">
             <figure>
@@ -351,7 +352,8 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
         ))}
       </ul>
       {/* 注記は、会社案内の「数字と、声。」と同じ文 */}
-      <p class="mt-4 text-xs text-lp-muted">※企業研修は実績のご紹介です。1対1のコース・個別相談は、個人でそのままお申し込みいただけます。</p>
+      <p class="mt-4 text-xs text-lp-muted">※{TRAINING_VOICES_NOTE_SUMMARY}</p>
+      <p class="mt-1 text-xs text-lp-muted">{TRAINING_VOICES_NOTE_CORPORATE}</p>
     </div>
   </HomeSection>
 
@@ -395,9 +397,9 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
     </div>
   </HomeSection>
 
-  <HomeSection quiet labelledby="home-faq-heading" no="05" label="質問">
+  <HomeSection full labelledby="home-faq-heading" no="05" en="FAQ" label="質問">
     <Fragment slot="title">よくある質問</Fragment>
-    <div class="border-t border-lp-carbon">
+    <div class="max-w-[860px] border-t border-lp-carbon">
       {faqs.map((faq) => (
         <details class="group border-b border-lp-carbon/20">
           <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-4 font-bold [&::-webkit-details-marker]:hidden">

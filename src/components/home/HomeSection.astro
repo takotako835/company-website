@@ -8,14 +8,15 @@
 interface Props {
   tone?: 'cream' | 'white' | 'chalk' | 'band';
   labelledby: string;
-  no: string;
+  /** 章の番号。読み物のページ(代表プロフィール・この仕事をする理由)では付けない */
+  no?: string;
   label: string;
   /** LpSection から置き換えたときの名残。ここでは使わない */
   quiet?: boolean;
   wide?: boolean;
   /** 全幅の型。見出しを上に置き、中身を枠いっぱいに使う */
   full?: boolean;
-  /** 英字の札(全幅の型だけ。例: SYMPTOM)。飾りなので、読み上げない */
+  /** 英字の札(例: SYMPTOM)。飾りなので、読み上げない */
   en?: string;
 }
 
@@ -28,7 +29,7 @@ const surface = { cream: 'bg-lp-cream', white: 'bg-white', chalk: 'bg-lp-chalk',
     <section aria-labelledby={labelledby} class:list={['py-16 text-lp-carbon md:py-24', surface]}>
       <div class="mx-auto max-w-[1120px] px-5 lg:px-10">
         <p class="flex items-center gap-4" aria-hidden="true">
-          <span class="font-display text-[44px] leading-[0.8] font-normal md:text-[56px]">{no}</span>
+          {no && <span class="font-display text-[44px] leading-[0.8] font-normal md:text-[56px]">{no}</span>}
           <span class="flex flex-col gap-1.5">
             {en && <span class="font-display text-xs leading-none font-normal tracking-[0.18em] text-lp-carbon">{en}</span>}
             <span class="text-xs leading-none font-bold tracking-[0.2em] text-lp-muted">{label}</span>
@@ -48,9 +49,13 @@ const surface = { cream: 'bg-lp-cream', white: 'bg-white', chalk: 'bg-lp-chalk',
       <div class="mx-auto max-w-[1120px] px-5 lg:grid lg:grid-cols-[300px_1fr] lg:gap-20 lg:px-10">
         <header class="lg:sticky lg:top-28 lg:self-start">
           <p class="flex items-end gap-4 lg:block" aria-hidden="true">
-            <span class="font-display text-[44px] leading-[0.8] font-normal md:text-[56px] lg:block">{no}</span>
+            {no && <span class="font-display text-[44px] leading-[0.8] font-normal md:text-[56px] lg:block">{no}</span>}
+            {!no && en && <span class="font-display text-base leading-none font-normal tracking-[0.18em] lg:block">{en}</span>}
             <span class="mb-0.5 h-px flex-1 bg-lp-carbon/25 lg:hidden"></span>
-            <span class="text-xs leading-none font-bold tracking-[0.2em] text-lp-muted lg:mt-5 lg:block">{label}</span>
+            <span class:list={['text-xs leading-none font-bold tracking-[0.2em] text-lp-muted lg:block', no ? 'lg:mt-5' : 'lg:mt-3']}>
+              {no && en && <span class="font-display mr-3 font-normal tracking-[0.18em] text-lp-carbon lg:mr-0 lg:mb-2 lg:block">{en}</span>}
+              {label}
+            </span>
           </p>
           <h2 id={labelledby} class="mt-6 scroll-mt-24 text-2xl leading-[1.5] font-bold md:text-[32px] md:leading-[1.4] lg:mt-5 lg:border-t lg:border-lp-carbon lg:pt-5 lg:text-2xl lg:leading-[1.5]">
             <slot name="title" />

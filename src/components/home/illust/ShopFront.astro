@@ -4,19 +4,19 @@
 ---
 
 <svg class="illust illust-shop" role="img" aria-label="商店街の店先と、「まいど」の吹き出し" viewBox="0 20 520 330">
-  <path class="il" d="M150 100h324v230h-324z" style="fill: #fff"></path>
-  <path class="il" d="M236 36h112v34h-112z" style="fill: #fff"></path>
+  <path class="il" d="M150 100h324v230h-324z" style="fill: var(--color-white)"></path>
+  <path class="il" d="M236 36h112v34h-112z" style="fill: var(--color-white)"></path>
   <path class="il" d="M256 53h72"></path>
   <path class="il" d="M262 70v14M322 70v14"></path>
   {[130, 182, 234, 286, 338, 390, 442].map((x, i) => (
-    <path class="il" d={`M${x} 84h52v40a26 15 0 0 1-52 0z`} style={`fill: ${i % 2 === 0 ? 'var(--color-illust-soft)' : '#fff'}`} />
+    <path class="il" d={`M${x} 84h52v40a26 15 0 0 1-52 0z`} style={`fill: ${i % 2 === 0 ? 'var(--color-illust-soft)' : 'var(--color-white)'}`} />
   ))}
   <path class="il" d="M168 250h288v80h-288z" style="fill: var(--color-illust-soft)"></path>
-  <path class="il" d="M380 250h92v-8h-92z" style="fill: #fff"></path>
+  <path class="il" d="M380 250h92v-8h-92z" style="fill: var(--color-white)"></path>
   {[[396, 236], [424, 236], [452, 236], [410, 214], [438, 214]].map(([cx, cy]) => (
     <circle class="il" cx={cx} cy={cy} r="13" style="fill: var(--color-brand-orange)" />
   ))}
-  <path class="il" d="M24 150h118a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12h-10l14 20-34-20h-88a12 12 0 0 1-12-12v-40a12 12 0 0 1 12-12z" style="fill: #fff"></path>
+  <path class="il" d="M24 150h118a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12h-10l14 20-34-20h-88a12 12 0 0 1-12-12v-40a12 12 0 0 1 12-12z" style="fill: var(--color-white)"></path>
   <text x="83" y="192" text-anchor="middle" font-size="27" font-weight="700" letter-spacing="0.04em" fill="var(--color-lp-carbon)">まいど！</text>
   <path class="il" d="M-40 330H1200"></path>
   <path class="il" d="M60 87v18M51 96h18" style="stroke: var(--color-brand-orange)"></path>
