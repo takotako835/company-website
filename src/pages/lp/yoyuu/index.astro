@@ -1524,21 +1524,21 @@ const beforeAfter = [
       // LINEで届くプレゼント(伸びしろの力ごとの7日間メニュー。PDFは yoyuu/pdf/ に置く)
       // 2026年12月31日: 絵を実物(表紙と中のページ。public/menu/。作り直しは scripts/lp-static/menu_thumbs.py)に変え、
       // 置き場所を、最初のLINEのボタンのすぐ上に移した(広告の結果: 結果を見た19人のうち、ボタンを押したのは3人。届くものが見えていなかった)
-      const giftTitle = `${grow.name}を鍛える 7日間メニュー`;
       // 2027年1月1日: 中のページ(4ページ目の1日目〜)を、字が読める大きさで見せる(menu-<力のid>-days.webp)。下は白へ消して、続きがあると分かるようにする
-      const gift = `<div class="mt-8 border-y border-lp-carbon/20 py-5">
-          <div class="grid grid-cols-[auto_1fr] items-center gap-4">
+      // 2027年1月2日(見た目だけ): 外側の罫線は、LINEの案内のまとまり(下の resultBox.innerHTML の lp-r-gift)に移した。中のページの絵は、上の部分だけを見せる(ボタンを、説明のすぐ下に置くため)
+      const gift = `<div>
+          <div class="grid grid-cols-1 items-center gap-3 min-[360px]:grid-cols-[auto_1fr] min-[360px]:gap-4">
             <img src="/menu/menu-${grow.id}.webp" alt="7日間メニューの表紙と、中のページ" width="72" height="86" class="flex-none" style="width:72px;height:auto" loading="lazy">
             <div>
-              <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">LINEで届くプレゼント</p>
-              <p class="mt-1.5 leading-[1.5] font-bold text-lp-carbon">「${esc(giftTitle)}」</p>
+              <p id="lp-r-gift-heading" class="text-xs font-bold tracking-[0.2em] text-lp-muted">LINEで届くプレゼント</p>
+              <p class="mt-1.5 leading-[1.5] font-bold text-lp-carbon"><span class="inline-block">「${esc(grow.name)}を</span><span class="inline-block">鍛える</span> <span class="inline-block">7日間メニュー」</span></p>
               <p class="mt-1 text-sm text-lp-muted">無料・PDF 6ページ・1日5分</p>
             </div>
           </div>
           <figure class="mx-auto mt-4 max-w-[420px]">
-            <div class="relative overflow-hidden rounded-md border border-lp-carbon/20">
+            <div class="relative max-h-[190px] overflow-hidden rounded-md border border-lp-carbon/20 md:max-h-[250px]">
               <img src="/menu/menu-${grow.id}-days.webp" alt="7日間メニューの4ページ目。1日目から順に、その日にやることが1つずつ書いてあります" width="760" height="657" class="block h-auto w-full" loading="lazy">
-              <span class="pointer-events-none absolute inset-x-0 bottom-0 block h-1/4 bg-gradient-to-t from-white to-transparent" aria-hidden="true"></span>
+              <span class="pointer-events-none absolute inset-x-0 bottom-0 block h-1/3 bg-gradient-to-t from-white to-transparent" aria-hidden="true"></span>
             </div>
             <figcaption class="mt-2 text-sm text-lp-muted">中のページです。7日目まで続きます。セルフチェックと、そのまま使える言い回しも入っています。</figcaption>
           </figure>
@@ -1782,14 +1782,17 @@ const beforeAfter = [
           <p class="mt-3 text-sm">${esc(verdict(result.total))}</p>
           ${compare}
         </div>
-        ${gift}
-        <div class="mx-auto mt-5 max-w-[420px]">
-          <a href="${lineUrl}" target="_blank" rel="noopener" data-track="cta_line_click" data-loc="lp_yoyuu_result_top" class="js-result-line ${lineClass}">
-            ${lineIcon}<span><span class="inline-block"><span class="inline-block">7日間</span><span class="inline-block">メニューを、</span></span><span class="inline-block">LINEで受け取る</span><small>無料・PDF 6ページ</small></span>${lineChev}
-          </a>
-        </div>
-        ${lineSteps}
         ${points}
+        <!-- LINEの案内(2027年1月2日 見た目だけの組み替え): 結果の要点のすぐあとに置く。届くものの説明・ボタン・手順を、上下の濃い罫線で1つのまとまりにする。文・リンク先・計測の名前は前のまま -->
+        <section id="lp-r-gift" class="mt-8 border-y border-lp-carbon py-6" aria-labelledby="lp-r-gift-heading">
+          ${gift}
+          <div class="mx-auto mt-5 max-w-[420px]">
+            <a href="${lineUrl}" target="_blank" rel="noopener" data-track="cta_line_click" data-loc="lp_yoyuu_result_top" class="js-result-line ${lineClass}">
+              ${lineIcon}<span><span class="inline-block"><span class="inline-block">7日間</span><span class="inline-block">メニューを、</span></span><span class="inline-block">LINEで受け取る</span><small>無料・PDF 6ページ</small></span>${lineChev}
+            </a>
+          </div>
+          ${lineSteps}
+        </section>
         <p class="mt-6 text-sm text-lp-muted">「${esc(grow.name)}」が、仕事のどの場面で出ているかは、回答からは分かりません。個別相談(${consult})で、一緒に特定します。<a href="#lp-consult-heading" class="font-bold whitespace-nowrap text-lp-carbon underline underline-offset-4">個別相談のこと</a></p>
 
         <details id="lp-r-more" class="group mt-6 border-y border-lp-carbon/20">
@@ -1839,7 +1842,8 @@ const beforeAfter = [
         </details>
 
         <div id="lp-r-line" class="mx-auto mt-8 max-w-[420px] scroll-mt-24">
-          <a href="${lineUrl}" target="_blank" rel="noopener" data-track="cta_line_click" data-loc="lp_yoyuu_result" class="js-result-line ${lineClass}">
+          <!-- 2027年1月2日(見た目だけ): 下のボタンは、枠だけの形にした(上の案内のボタンと、同じ強さで並ばないように。文・リンク先・計測の名前は前のまま) -->
+          <a href="${lineUrl}" target="_blank" rel="noopener" data-track="cta_line_click" data-loc="lp_yoyuu_result" class="js-result-line ${lineClass} lp-line-btn--line">
             ${lineIcon}<span><span class="inline-block"><span class="inline-block">7日間</span><span class="inline-block">メニューを、</span></span><span class="inline-block">LINEで受け取る</span><small>無料・送信するだけ</small></span>${lineChev}
           </a>
         </div>
