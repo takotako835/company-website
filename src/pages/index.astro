@@ -308,7 +308,8 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
             <p class="text-lg font-bold whitespace-nowrap">{plan.name}</p>
             <p class="col-span-2 row-start-2 mt-0.5 text-sm text-lp-muted lg:col-span-1 lg:row-start-auto lg:mt-0 lg:font-bold lg:text-lp-carbon"><span class="inline-block">{plan.stage}</span><span class="inline-block">({plan.mix})</span></p>
             <p class="col-start-2 row-start-1 text-base font-bold whitespace-nowrap lg:col-start-auto lg:row-start-auto">{formatYen(plan.price)}円<span class="text-xs font-normal text-lp-muted">(税込)</span></p>
-            <p class="col-span-2 mt-2 text-base/[1.7] lg:col-span-1 lg:mt-0">{plan.goal}</p>
+            {/* 「めざす状態」の見出しを付ける(2027年1月2日)。結果の約束に読めないようにする決まり(yoyuuPlans.ts の goal) */}
+            <p class="col-span-2 mt-2 text-base/[1.7] lg:col-span-1 lg:mt-0"><span class="block text-xs font-bold text-lp-muted">めざす状態</span>{plan.goal}</p>
           </li>
         ))}
       </ul>
