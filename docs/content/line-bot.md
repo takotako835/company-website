@@ -257,6 +257,7 @@ AI相談(説明書のページ・PDF、LINEの決まった文、AIへの指示�
 - (2027年1月1日 変更)**`/linebot/guide/` は、AI相談のLP(「maido! AIエージェント」)に変えた。説明書は `/linebot/guide/manual/` へ移した**(文・項目のid・PDFへのリンクは、そのまま。ページは `src/pages/linebot/guide/manual.astro`)。
   - LPは、受け取った完成版のHTMLを、そのまま置いている。元は `docs/content/linebot-lp/original.html`(手を加えない)。置き場所は `public/linebot/guide/index.html`。書き出すのは `node scripts/linebot/lp-put.mjs`(計測を、目印のあいだに入れるだけ)。
 - (2027年1月1日 代表の指示)LPの場面の例にあった全角「？」の1か所を、半角にした(「何人が?どれだけ?」)。元のファイルは変えず、`lp-put.mjs` の `FIX` で書き出すときに直す
+- (2027年1月1日 代表の指示)LPを、改行を直した版に丸ごと差し替えた。iPhoneのSafariで「1/つ」「お渡/しします」のように、言葉の途中で折れていたため。元は `docs/content/linebot-lp/v2-kaigyo.html`(手を加えない。計測と、半角の「?」は、このファイルにすでに入っている)。`lp-put.mjs` は、このファイルを1バイトも変えずに写すだけになった(上の2行にある「計測を入れる」「`FIX`」は、前の版の話)。中の `<wbr>` と `class="nb"` が改行の位置を決めているので、消したり増やしたりしない。差し替える前に公開していた版の控えは `docs/content/linebot-lp/published-v1-20270101.html`
   - LPの文や絵を変えるときは、元のファイルを差し替えて、書き出し直す。`public/` の側を直に書きかえない。Astro の部品に分けない。共通のレイアウト・CSS・文節の目印(`phrase.ts`)は、かけない(`public/` の中身は `src/middleware.ts` を通らない)。
   - `public/` から配るので、このページには、middleware が付けるヘッダー(CSP など)が付かない。外から読み込むものは、ページの中にない。
   - 前からある `#terms` などのリンク(LINEの「全文を読む」)は、LPの最初のスクリプトが、説明書の同じ場所へ送る。`#start`・`#consult` だけは、LPの中の場所。
