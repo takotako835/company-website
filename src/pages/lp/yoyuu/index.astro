@@ -1003,7 +1003,7 @@ const beforeAfter = [
   <LpFooter stickySpace />
 
   <!-- モバイルの固定CTA。診断カードやページ内の診断ボタンが見えていない間だけ表示する。
-       診断前は「測る」と「コラムだけ読む」、結果が出たあとは「伸ばし方の続きを、LINEで受け取る」に変わる -->
+       診断前は「測る」と「コラムだけ読む」、結果が出たあとは「7日間メニューを、LINEで受け取る」に変わる(下の小さい字に、次に鍛える力の名前が入る。2027年1月1日) -->
   <div
     id="lp-sticky"
     hidden
@@ -1039,7 +1039,7 @@ const beforeAfter = [
       data-loc="lp_yoyuu_sticky"
       class="lp-line-btn"
     >
-      <Fragment set:html={`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.6 1.6 4.9 4 6.3-.2.9-.7 2.3-1.5 3.2 1.9-.2 3.6-1 4.8-1.9.9.2 1.8.3 2.7.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg>`} /><span>伸ばし方の続きを、LINEで受け取る</span><Fragment set:html={`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`} />
+      <Fragment set:html={`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.6 1.6 4.9 4 6.3-.2.9-.7 2.3-1.5 3.2 1.9-.2 3.6-1 4.8-1.9.9.2 1.8.3 2.7.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg>`} /><span><span class="inline-block"><span class="inline-block">7日間</span><span class="inline-block">メニューを、</span></span><span class="inline-block">LINEで受け取る</span><small id="lp-sticky-line-note">無料・PDF 6ページ</small></span><Fragment set:html={`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`} />
     </a>
   </div>
 
@@ -1525,13 +1525,23 @@ const beforeAfter = [
       // 2026年12月31日: 絵を実物(表紙と中のページ。public/menu/。作り直しは scripts/lp-static/menu_thumbs.py)に変え、
       // 置き場所を、最初のLINEのボタンのすぐ上に移した(広告の結果: 結果を見た19人のうち、ボタンを押したのは3人。届くものが見えていなかった)
       const giftTitle = `${grow.name}を鍛える 7日間メニュー`;
-      const gift = `<div class="mt-8 grid grid-cols-[auto_1fr] items-center gap-4 border-y border-lp-carbon/20 py-5">
-          <img src="/menu/menu-${grow.id}.webp" alt="7日間メニューの表紙と、中のページ" width="96" height="114" class="flex-none" style="width:96px;height:auto" loading="lazy">
-          <div>
-            <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">LINEで届くプレゼント</p>
-            <p class="mt-1.5 leading-[1.5] font-bold text-lp-carbon">「${esc(giftTitle)}」</p>
-            <p class="mt-1.5 text-sm text-lp-muted">PDF・6ページ。セルフチェック、そのまま使える言い回し、1日5分のメニューが入っています。</p>
+      // 2027年1月1日: 中のページ(4ページ目の1日目〜)を、字が読める大きさで見せる(menu-<力のid>-days.webp)。下は白へ消して、続きがあると分かるようにする
+      const gift = `<div class="mt-8 border-y border-lp-carbon/20 py-5">
+          <div class="grid grid-cols-[auto_1fr] items-center gap-4">
+            <img src="/menu/menu-${grow.id}.webp" alt="7日間メニューの表紙と、中のページ" width="72" height="86" class="flex-none" style="width:72px;height:auto" loading="lazy">
+            <div>
+              <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">LINEで届くプレゼント</p>
+              <p class="mt-1.5 leading-[1.5] font-bold text-lp-carbon">「${esc(giftTitle)}」</p>
+              <p class="mt-1 text-sm text-lp-muted">無料・PDF 6ページ・1日5分</p>
+            </div>
           </div>
+          <figure class="mx-auto mt-4 max-w-[420px]">
+            <div class="relative overflow-hidden rounded-md border border-lp-carbon/20">
+              <img src="/menu/menu-${grow.id}-days.webp" alt="7日間メニューの4ページ目。1日目から順に、その日にやることが1つずつ書いてあります" width="760" height="657" class="block h-auto w-full" loading="lazy">
+              <span class="pointer-events-none absolute inset-x-0 bottom-0 block h-1/4 bg-gradient-to-t from-white to-transparent" aria-hidden="true"></span>
+            </div>
+            <figcaption class="mt-2 text-sm text-lp-muted">中のページです。7日目まで続きます。セルフチェックと、そのまま使える言い回しも入っています。</figcaption>
+          </figure>
         </div>`;
       const consult = esc(card.dataset.consult ?? '');
       // LINEのボタン。形は global.css の .lp-line-btn(吹き出しの印・右向きの矢印・下の段)。2026年12月23日
@@ -1775,7 +1785,7 @@ const beforeAfter = [
         ${gift}
         <div class="mx-auto mt-5 max-w-[420px]">
           <a href="${lineUrl}" target="_blank" rel="noopener" data-track="cta_line_click" data-loc="lp_yoyuu_result_top" class="js-result-line ${lineClass}">
-            ${lineIcon}<span>7日間メニューを、LINEで受け取る<small>無料・PDF 6ページ</small></span>${lineChev}
+            ${lineIcon}<span><span class="inline-block"><span class="inline-block">7日間</span><span class="inline-block">メニューを、</span></span><span class="inline-block">LINEで受け取る</span><small>無料・PDF 6ページ</small></span>${lineChev}
           </a>
         </div>
         ${lineSteps}
@@ -1830,7 +1840,7 @@ const beforeAfter = [
 
         <div id="lp-r-line" class="mx-auto mt-8 max-w-[420px] scroll-mt-24">
           <a href="${lineUrl}" target="_blank" rel="noopener" data-track="cta_line_click" data-loc="lp_yoyuu_result" class="js-result-line ${lineClass}">
-            ${lineIcon}<span>続きとPDFを、LINEで受け取る<small>無料・送信するだけ</small></span>${lineChev}
+            ${lineIcon}<span><span class="inline-block"><span class="inline-block">7日間</span><span class="inline-block">メニューを、</span></span><span class="inline-block">LINEで受け取る</span><small>無料・送信するだけ</small></span>${lineChev}
           </a>
         </div>
         <p class="mx-auto mt-3 max-w-[420px] text-center text-sm text-lp-muted">LINEが開きます。「${esc(diagLineMessage(grow))}」と入力済みなので、送信するだけです。</p>
@@ -1896,13 +1906,24 @@ const beforeAfter = [
         }
       }
 
-      // 以後、固定CTAは「伸ばし方の続きを、LINEで受け取る」にする
+      // 以後、固定CTAは「7日間メニューを、LINEで受け取る」にする。小さい字に、次に鍛える力の名前を入れる(何が届くかを、最初の画面で見せる)
       const stickyDiag = document.getElementById('lp-sticky-diag');
       const stickyLine = document.getElementById('lp-sticky-line') as HTMLAnchorElement | null;
       if (stickyDiag && stickyLine) {
         stickyDiag.hidden = true;
         stickyLine.hidden = false;
         stickyLine.href = lineUrl;
+        const stickyNote = document.getElementById('lp-sticky-line-note');
+        if (stickyNote) {
+          // 力の名前と「無料・PDF 6ページ」を、それぞれ1かたまりにする(幅が狭いときは、かたまりの間でだけ折れる)
+          stickyNote.textContent = '';
+          for (const [i, t] of [grow.name, '無料・PDF 6ページ'].entries()) {
+            const part = document.createElement('span');
+            part.className = i === 0 ? 'mr-2 inline-block' : 'inline-block';
+            part.textContent = t;
+            stickyNote.append(part);
+          }
+        }
       }
       watchSticky([...resultBox.querySelectorAll('.js-result-line')]);
 
