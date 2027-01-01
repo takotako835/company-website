@@ -39,6 +39,18 @@ import { KATA_EXAMPLE } from '../lib/kataExample';
 const totalQuestions = FORM_LENGTH + 1;
 const consult = `${CONSULT.minutes}分・${CONSULT.normal}(税込)`;
 
+// 1対1で何を練習するかの例(2027年1月1日)。架空のケース。受講した方の声や、実績ではない(注記を必ず付ける)。
+// 完成した文を代わりに作るサービスに見せない(「相手に何を決めてほしいか」を整理して、本人が組み立て直す)
+const practice = {
+  note: 'トレーニング例(架空のケース)',
+  rows: [
+    { label: '練習前', text: '「現場の負担が大きいので、新しいツールの導入を検討したいです」', strong: false },
+    { label: '一緒に見直す点', text: 'ツールの説明を増やす前に、「今日、相手に何を決めてほしいか」を先に置きます。', strong: false },
+    { label: '練習後', text: '「今日は、1チームで2週間試す承認をお願いします。試行後に、作業時間と手戻りを比較して、本導入を判断します」', strong: true },
+  ],
+  close: ['文を代わりに作ることはしません。', '相手に何を決めてほしいかを整理して、', 'ご自身で組み立て直せるようにします。'],
+} as const;
+
 // 症状(広告LPと同じ3つ)。文は、意味の切れ目で2つに分けて持つ(それぞれをひとかたまりにして、「聞かれ、」だけが1行に残るのを防ぐ。2027年1月1日)
 const scenes = [
   { kind: 'tangled', text: ['会議で「で、何が言いたいの?」と', '聞かれ、自分でも分からなくなる。'] },
@@ -53,7 +65,7 @@ const menu = [
     gym: '測定',
     name: '診断',
     meta: `全${totalQuestions}問・約2分・無料・登録不要`,
-    body: '500点満点の点数と、次に鍛える1か所が、その場で分かります。名前もメールアドレスも聞きません。',
+    body: '次に鍛える1か所が、その場で分かります。500点満点の点数も出ます。名前もメールアドレスも聞きません。',
   },
   {
     icon: 'check',
@@ -86,7 +98,7 @@ const faqs = [
   },
   {
     q: '診断は無料ですか。何が分かりますか',
-    a: `無料です。全${totalQuestions}問・約2分で、登録は要りません。500点満点の点数と、5つの力のうち次に鍛える1か所が、その場で表示されます。`,
+    a: `無料です。全${totalQuestions}問・約2分で、登録は要りません。5つの力のうち次に鍛える1か所と、500点満点の点数が、その場で表示されます。`,
   },
   {
     q: '筋トレをしていなくても、利用できますか',
@@ -162,7 +174,8 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
           <span class="mt-1 block text-[clamp(28px,8.6vw,40px)] leading-[1.15] md:text-[64px] lg:text-[clamp(44px,4.6vw,56px)]">だから、鍛えられる。</span>
         </h1>
         <p class="mt-6 max-w-[36em]">
-          <strong>仕事の考え方と伝え方を、1対1で鍛える</strong>サービスです。運動の施設ではありません。仕事の進め方は、誰からも教わりません。だから、体のジムと同じやり方で鍛えます。
+          {/* 2027年1月1日: 持ち込める仕事を、先に具体的に言う。「運動の施設ではありません」は、中身を言ったあとに置く */}
+          <strong>会議での報告、上司への提案、顧客への説明。</strong>実際の仕事を題材に、何から考え、どう伝えるかを、1対1で練習します。体のジムと同じやり方で進めます。運動の施設ではありません。
         </p>
         {/* 入口。計測の目印は、前の「個人で通う/会社で通う」と同じ(home_choose の personal・company)。前の数字とくらべられるように */}
         <nav id="home-entrance" aria-label="最初の入口" class="mt-8 grid max-w-[440px] gap-3">
@@ -256,7 +269,7 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
         <li class="grid grid-cols-[72px_1fr] gap-x-4 md:block">
           <div class="w-[72px] md:w-auto"><StepIcon kind={item.icon} /></div>
           <div>
-          <p class="flex items-baseline gap-3 text-xs font-bold tracking-[0.2em] text-lp-muted md:mt-4">
+          <p class="flex flex-wrap items-baseline gap-x-3 text-xs font-bold tracking-[0.2em] text-lp-muted md:mt-4">
             <span class="font-display flex-none text-base font-normal tracking-[0.12em] whitespace-nowrap text-lp-carbon">STEP {index + 1}</span>
             {item.gym}
           </p>
@@ -268,25 +281,44 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
       ))}
     </ol>
 
-    {/* コース3つの違い。文は yoyuuPlans.ts の「めざす状態」(サービスのページ・広告LPと同じ文)。料金は、よくある質問とサービスのページに置く */}
-    {/* スマホでは、コース3つの違いの一覧だけをたたんでおく(押すと開く)。PC幅では、いつも見えている */}
-    <MoreOnMobile id="home-plans-more" label="コース3つの違いを見る" class="mt-8 md:mt-14">
-      <ul class="border-t border-lp-carbon">
+    {/* 1対1で何を練習するかの例(2027年1月1日)。コースを選ぶ直前に、中身を1件だけ見せる。架空のケース(注記を必ず付ける) */}
+    <div class="mt-10 border-t border-lp-carbon/20 pt-8 md:mt-14" data-reveal>
+      <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">{practice.note}</p>
+      <h3 class="mt-2 text-lg leading-[1.7] font-bold md:text-xl"><span class="inline-block">たとえば、上司への提案を、</span><span class="inline-block">こう組み立て直します</span></h3>
+      <dl class="mt-5 border-t border-lp-carbon">
+        {practice.rows.map((row) => (
+          <div class="border-b border-lp-carbon/20 py-3.5 md:grid md:grid-cols-[150px_1fr] md:items-baseline md:gap-x-6">
+            <dt class:list={['text-sm font-bold', row.strong ? 'text-lp-carbon' : 'text-lp-muted']}>
+              {row.strong ? <span class="inline-block border border-brand-orange px-2 leading-[1.7]">{row.label}</span> : row.label}
+            </dt>
+            <dd class:list={['mt-1 text-base/[1.8] md:mt-0', row.strong ? 'font-bold' : 'text-lp-muted']}>{row.text}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="mt-4 text-sm/[1.8] text-lp-muted">{practice.close.map((part) => <span class="inline-block">{part}</span>)}</p>
+    </div>
+
+    {/* コース3つを、同じ項目の順で並べる(2027年1月1日): 名前/期間と回数(内訳)/料金(税込)/めざす状態。文と金額は yoyuuPlans.ts から読む(サービスのページ・広告LPと同じ)。
+        料金を載せたので、スマホでもたたまない(料金と、申し込む前の約束は、たたまない決まり) */}
+    <div class="mt-10 md:mt-14" data-reveal>
+      <h3 class="text-lg leading-[1.7] font-bold md:text-xl">続ける長さは、3つから選べます</h3>
+      <ul class="mt-4 border-t border-lp-carbon">
         {PLANS.map((plan) => (
-          <li class="border-b border-lp-carbon/20 py-4 md:grid md:grid-cols-[150px_130px_1fr] md:items-baseline md:gap-x-6 md:py-5">
+          <li class="border-b border-lp-carbon/20 py-4 lg:grid lg:grid-cols-[120px_270px_140px_1fr] lg:items-baseline lg:gap-x-6 lg:py-5">
             <p class="text-lg font-bold whitespace-nowrap">{plan.name}</p>
-            <p class="text-sm font-bold whitespace-nowrap text-lp-muted md:text-lp-carbon">{plan.stage}</p>
-            <p class="mt-1 text-base/[1.7] md:mt-0">{plan.goal}</p>
+            <p class="text-sm font-bold text-lp-muted lg:text-lp-carbon"><span class="inline-block">{plan.stage}</span><span class="inline-block">({plan.mix})</span></p>
+            <p class="text-sm font-bold whitespace-nowrap">{formatYen(plan.price)}円<span class="font-normal text-lp-muted">(税込)</span></p>
+            <p class="mt-1 text-base/[1.7] lg:mt-0">{plan.goal}</p>
           </li>
         ))}
       </ul>
-    </MoreOnMobile>
-    {/* 申し込む前の約束は、スマホでもたたまない(docs/renewal/SITE_REDESIGN.md §10-a) */}
+    </div>
+    {/* 申し込む前の約束は、スマホでもたたまない(docs/renewal/SITE_REDESIGN.md §10-a)。文は、yoyuuPlans.ts の planTerms の2つ目と同じ中身 */}
     <div data-reveal>
       <div class="mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-1">
         <p class="flex items-baseline gap-3 text-sm/[1.7] font-bold">
           <span class="h-2.5 w-2.5 flex-none translate-y-px bg-brand-orange" aria-hidden="true"></span>
-          1回目の講座を受けて、合わないと感じたら、コースの料金はいただきません。
+          <span>1回目の講座を受けて、合わないと感じたら、2回目の前までにお知らせください。コースの料金はいただきません。</span>
         </p>
         <a href="/services/#plans" class={textLink}>料金と、くわしい内容を見る</a>
       </div>
