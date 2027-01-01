@@ -44,9 +44,9 @@ const consult = `${CONSULT.minutes}分・${CONSULT.normal}(税込)`;
 const practice = {
   note: 'トレーニング例(架空のケース)',
   rows: [
-    { label: '練習前', text: '「現場の負担が大きいので、新しいツールの導入を検討したいです」', strong: false },
-    { label: '一緒に見直す点', text: 'ツールの説明を増やす前に、「今日、相手に何を決めてほしいか」を先に置きます。', strong: false },
-    { label: '練習後', text: '「今日は、1チームで2週間試す承認をお願いします。試行後に、作業時間と手戻りを比較して、本導入を判断します」', strong: true },
+    { label: '練習前', text: '「現場の負担が大きいので、新しいツールの導入を検討したいです」', tone: 'before' },
+    { label: '一緒に見直す点', text: 'ツールの説明を増やす前に、「今日、相手に何を決めてほしいか」を先に置きます。', tone: 'point' },
+    { label: '練習後', text: '「今日は、1チームで2週間試す承認をお願いします。試行後に、作業時間と手戻りを比較して、本導入を判断します」', tone: 'after' },
   ],
   close: ['文を代わりに作ることはしません。', '相手に何を決めてほしいかを整理して、', 'ご自身で組み立て直せるようにします。'],
 } as const;
@@ -148,8 +148,9 @@ const serviceLd = {
   areaServed: 'JP',
 };
 
+// 2027年1月2日: 主のボタン(診断)より控えめにした(高さ 60px → 52px、字 16px → 14px、枠線を墨色の60%に。幅は同じ。枠線は、生成りの地に対して 3:1 を保つ)
 const companyButton =
-  'group flex min-h-[60px] items-center justify-between gap-3 rounded-full border border-lp-carbon py-2 pr-6 pl-6 text-left font-bold transition-colors duration-200 hover:bg-lp-chalk';
+  'group flex min-h-[52px] items-center justify-between gap-3 rounded-full border border-lp-carbon/60 py-1.5 pr-6 pl-6 text-left text-sm font-bold transition-colors duration-200 hover:border-lp-carbon hover:bg-lp-chalk';
 const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4';
 ---
 
@@ -274,7 +275,7 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
             {item.gym}
           </p>
           <h3 class="mt-2 text-2xl leading-[1.4] font-bold">{item.name}</h3>
-          <p class="mt-3 border-t border-b border-t-lp-carbon border-b-lp-carbon/20 py-2.5 text-sm leading-[1.7] font-bold">{item.meta}</p>
+          <p class="mt-3 border-t border-b border-t-lp-carbon border-b-lp-carbon/20 py-2.5 text-sm leading-[1.7] font-bold md:min-h-[calc(3.4em+1.25rem+2px)]">{item.meta}</p>
           <p class="mt-3 text-base/[1.8] text-lp-muted">{item.body}</p>
           </div>
         </li>
@@ -287,11 +288,10 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
       <h3 class="mt-2 text-lg leading-[1.7] font-bold md:text-xl"><span class="inline-block">たとえば、上司への提案を、</span><span class="inline-block">こう組み立て直します</span></h3>
       <dl class="mt-5 border-t border-lp-carbon">
         {practice.rows.map((row) => (
-          <div class="border-b border-lp-carbon/20 py-3.5 md:grid md:grid-cols-[150px_1fr] md:items-baseline md:gap-x-6">
-            <dt class:list={['text-sm font-bold', row.strong ? 'text-lp-carbon' : 'text-lp-muted']}>
-              {row.strong ? <span class="inline-block border border-brand-orange px-2 leading-[1.7]">{row.label}</span> : row.label}
-            </dt>
-            <dd class:list={['mt-1 text-base/[1.8] md:mt-0', row.strong ? 'font-bold' : 'text-lp-muted']}>{row.text}</dd>
+          /* 強弱(2027年1月2日): いちばん強いのは「一緒に見直す点」(左にオレンジの線・太字)。練習前は薄く、練習後はふつうの濃さ */
+          <div class:list={['border-b border-lp-carbon/20 py-3.5 md:grid md:items-baseline md:gap-x-6', row.tone === 'point' ? 'border-l-[3px] border-l-brand-orange pl-4 md:grid-cols-[131px_1fr]' : 'md:grid-cols-[150px_1fr]']}>
+            <dt class:list={['text-sm font-bold', row.tone === 'before' ? 'text-lp-muted' : 'text-lp-carbon']}>{row.label}</dt>
+            <dd class:list={['mt-1 text-base/[1.8] md:mt-0', row.tone === 'before' && 'text-lp-muted', row.tone === 'point' && 'font-bold']}>{row.text}</dd>
           </div>
         ))}
       </dl>
@@ -304,11 +304,11 @@ const textLink = 'inline-flex min-h-11 items-center text-sm font-bold text-lp-ca
       <h3 class="text-lg leading-[1.7] font-bold md:text-xl">続ける長さは、3つから選べます</h3>
       <ul class="mt-4 border-t border-lp-carbon">
         {PLANS.map((plan) => (
-          <li class="border-b border-lp-carbon/20 py-4 lg:grid lg:grid-cols-[120px_270px_140px_1fr] lg:items-baseline lg:gap-x-6 lg:py-5">
+          <li class="grid grid-cols-[1fr_auto] items-baseline gap-x-4 border-b border-lp-carbon/20 py-4 lg:grid-cols-[120px_270px_140px_1fr] lg:gap-x-6 lg:py-5">
             <p class="text-lg font-bold whitespace-nowrap">{plan.name}</p>
-            <p class="text-sm font-bold text-lp-muted lg:text-lp-carbon"><span class="inline-block">{plan.stage}</span><span class="inline-block">({plan.mix})</span></p>
-            <p class="text-sm font-bold whitespace-nowrap">{formatYen(plan.price)}円<span class="font-normal text-lp-muted">(税込)</span></p>
-            <p class="mt-1 text-base/[1.7] lg:mt-0">{plan.goal}</p>
+            <p class="col-span-2 row-start-2 mt-0.5 text-sm text-lp-muted lg:col-span-1 lg:row-start-auto lg:mt-0 lg:font-bold lg:text-lp-carbon"><span class="inline-block">{plan.stage}</span><span class="inline-block">({plan.mix})</span></p>
+            <p class="col-start-2 row-start-1 text-base font-bold whitespace-nowrap lg:col-start-auto lg:row-start-auto">{formatYen(plan.price)}円<span class="text-xs font-normal text-lp-muted">(税込)</span></p>
+            <p class="col-span-2 mt-2 text-base/[1.7] lg:col-span-1 lg:mt-0">{plan.goal}</p>
           </li>
         ))}
       </ul>
