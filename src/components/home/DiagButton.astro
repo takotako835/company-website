@@ -1,6 +1,7 @@
 ---
 // 診断へ進むボタン(トップで4か所: 最初の画面・症状のあと・5つの力のあと・結び)。オレンジの面の塗りは、このボタンだけ。
-// 文は全ページで同じ(「仕事の戦闘力を、測ってみる/無料・登録不要・約2分・全◯問」)。文節の途中で折れないよう、区切りごとに折る
+// 文は全ページで同じ(「無料で、次に鍛える1か所を見つける/約2分・全◯問・登録不要」)。文節の途中で折れないよう、区切りごとに折る
+// 2027年1月1日(代表の決定): 前の「仕事の戦闘力を、測ってみる」から変えた。初めての方には、名前より「何が分かるか」のほうが伝わるため。行き先と計測の名前は変えていない
 import { DIAG_URL } from '../../lib/site';
 import { FORM_LENGTH } from '../../lib/lp/diagItems';
 
@@ -25,8 +26,8 @@ const totalQuestions = FORM_LENGTH + 1;
   ]}
 >
   <span>
-    <span class="inline-block">仕事の戦闘力を、</span><span class="inline-block">測ってみる</span>
-    <span class="mt-0.5 block text-xs font-bold text-lp-ink/80">無料・登録不要・約2分・全{totalQuestions}問</span>
+    <span class="inline-block">無料で、次に鍛える</span><span class="inline-block">1か所を見つける</span>
+    <span class="mt-0.5 block text-xs font-bold text-lp-ink/80">約2分・全{totalQuestions}問・登録不要</span>
   </span>
   <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lp-ink text-white" aria-hidden="true">
     <svg class="transition-transform duration-200 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
