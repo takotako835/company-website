@@ -297,6 +297,8 @@ export interface PeriodReport {
   scores: (number | null)[];
   /** いちばん低い力が、どれだったかの数(SKILL_KEYS の順) */
   weakest: number[];
+  /** いちばん低い点だった数(同点の力を、すべて数える。1回の測定で、2つ以上の力に入ることがある。SKILL_KEYS の順)。5つが同じ点の回は、数えない */
+  lowestAny: number[];
   /** 合計点の区切りごとの数(TOTAL_BANDS の順) */
   bands: number[];
   /** 測り直しの数 */
@@ -308,10 +310,18 @@ export interface PeriodReport {
 /** 設問が同じもの同士のまとめ(設問の違うものを、足し合わせない。呼ぶ側で分けてから渡す) */
 export function periodReport(results: ResultRow[]): PeriodReport {
   const weakest = SKILL_KEYS.map(() => 0);
+  const lowestAny = SKILL_KEYS.map(() => 0);
   const bands = TOTAL_BANDS.map(() => 0);
   for (const row of results) {
     const key = weakestOf(row);
-    if (key) weakest[SKILL_KEYS.indexOf(key)]!++;
+    if (key) {
+      weakest[SKILL_KEYS.indexOf(key)]!++;
+      const scores = SKILL_KEYS.map((skill) => scoreOf(row, skill));
+      const low = Math.min(...scores);
+      scores.forEach((value, index) => {
+        if (value === low) lowestAny[index]!++;
+      });
+    }
     const index = TOTAL_BANDS.findIndex(([low, high]) => row.total >= low && row.total <= high);
     if (index >= 0) bands[index]!++;
   }
@@ -320,6 +330,7 @@ export function periodReport(results: ResultRow[]): PeriodReport {
     total: mean(results.map((row) => row.total)),
     scores: SKILL_KEYS.map((key) => mean(results.map((row) => scoreOf(row, key)))),
     weakest,
+    lowestAny,
     bands,
     retest: results.filter((row) => row.retest).length,
     tied: results.filter((row) => weakestTied(row)).length,
