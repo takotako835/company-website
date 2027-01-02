@@ -1093,7 +1093,7 @@ const beforeAfter = [
       type SkillId,
     } from '../../../lib/lp/diagItems';
     import { AnswerTimer, attrBlockHtml, handleAttrClick, newRid, postDiag } from '../../../lib/lp/diagSend';
-    import { handlePracticeClick, practiceHtml, practiceNextHtml } from '../../../lib/lp/diagPractice';
+    import { consultCardHtml, handlePracticeClick, practiceHtml, type Recommended } from '../../../lib/lp/diagPractice';
     import { buildResultPdf } from '../../../lib/lp/resultPdf';
     import { applyPhrases } from '../../../lib/lp/phrase';
     import { POWER_FLOW } from '../../../lib/fivePowers';
@@ -1439,6 +1439,8 @@ const beforeAfter = [
     let tiePick = '';
     /** 今回の測定で、選ぶ画面を出したか */
     let tieAsked = false;
+    /** いま出ている結果の「診断からのおすすめ」(場面から、おすすめへ戻すときに使う。HPから来た方の診断だけ) */
+    let practiceRec: Recommended | null = null;
     const tieClass =
       'flex min-h-16 w-full cursor-pointer items-center rounded-md border-2 border-lp-carbon bg-white px-4 py-3 text-left text-base leading-[1.6] font-bold transition-[background-color,color,transform] duration-150 hover:bg-lp-chalk active:scale-[0.99] aria-pressed:bg-lp-carbon aria-pressed:text-white';
     function afterLastAnswer(): void {
@@ -1833,7 +1835,7 @@ const beforeAfter = [
         `<li class="grid grid-cols-[24px_1fr] gap-x-3 border-b border-lp-carbon/20 py-3 last:border-b-0"><span class="font-display pt-0.5 text-xl leading-none font-normal text-lp-carbon" aria-hidden="true">${no}</span><div><p class="text-xs font-bold text-lp-muted">${label}</p><p class="mt-1 font-bold text-lp-carbon">${body}</p>${link}</div></li>`;
       const pointLink = (href: string, text: string): string =>
         `<a href="${href}" data-track="lp_diag_point" data-loc="${href.slice(1)}" class="mt-1 inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4">${text}</a>`;
-      // HPから来た方の診断(from=hp)か。練習の枠を出す版では、「明日からの一歩」(点数で決まる一歩)を要点から外す(持ち帰る行動を、練習の1つに絞る。くわしい結果の中には残る)
+      // HPから来た方の診断(from=hp)か。この版では、「明日からの一歩」を、要点の上の枠(場面で選び直せる)で見せるので、要点の2行目には重ねて出さない
       const practiceOn = card.dataset.practice === '1';
       const points = `<section class="mt-6 rounded-md bg-lp-chalk px-5 pt-5 pb-2" aria-labelledby="lp-points-heading">
           <h3 id="lp-points-heading" class="text-xs font-bold tracking-[0.2em] text-lp-muted">この結果の、要点</h3>
@@ -1856,19 +1858,26 @@ const beforeAfter = [
       // 「自分の仕事のどの場面で出ているか」は相談で見る、と正直に書く。主のボタンは、上のLINEのまま(ここは線のボタン)
       const consultBlock = `<section class="mt-10 border-t border-lp-carbon pt-6" aria-labelledby="lp-consult-heading">
           <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">個別相談(フォームチェック)</p>
-          <h3 id="lp-consult-heading" class="mt-3 text-[22px] leading-[1.45] font-black text-lp-carbon"><span class="block">診断で分かるのは、</span><span class="block">どこを伸ばすか、までです。</span></h3>
-          <p class="mt-4">「${esc(grow.name)}」が、あなたの仕事のどの場面でつまずいているのか。それは、回答からは分かりません。</p>
+          ${
+            practiceOn
+              ? `<h3 id="lp-consult-heading" class="mt-3 scroll-mt-24 text-[22px] leading-[1.45] font-black text-lp-carbon"><span class="block">実際の仕事を1つ、</span><span class="block">一緒に整理します。</span></h3>
+          <p class="mt-4">報告・提案・説明など、実際の仕事の場面を、1つ持ち込んでください。</p>`
+              : `<h3 id="lp-consult-heading" class="mt-3 text-[22px] leading-[1.45] font-black text-lp-carbon"><span class="block">診断で分かるのは、</span><span class="block">どこを伸ばすか、までです。</span></h3>
+          <p class="mt-4">「${esc(grow.name)}」が、あなたの仕事のどの場面でつまずいているのか。それは、回答からは分かりません。</p>`
+          }
           <p class="mt-3">個別相談では、最近うまく話せなかった場面を1つ伺い、どこで詰まったかを一緒に特定して、明日からやることを1つ決めます。</p>
           <p class="mt-4 text-sm font-bold text-lp-carbon">代表と1対1・${consult}・オンライン</p>
           <p class="mt-2 border-l-2 border-brand-orange pl-4 text-sm text-lp-muted">相談だけで終えて、構いません。申し込みを迫ることはありません。準備も、要りません。</p>
-          <p class="mt-5"><a href="${consultUrl}" target="_blank" rel="noopener" data-nosrc data-track="cta_line_click" data-loc="lp_yoyuu_result_consult" class="inline-flex min-h-12 items-center rounded-md border border-lp-carbon bg-white px-5 font-bold text-lp-carbon transition-colors duration-200 hover:bg-lp-chalk">この結果を、60分で一緒に見る</a></p>
+          <p class="mt-5"><a href="${consultUrl}" target="_blank" rel="noopener" data-nosrc data-track="cta_line_click" data-loc="lp_yoyuu_result_consult" class="inline-flex min-h-12 items-center rounded-md border border-lp-carbon bg-white px-5 font-bold text-lp-carbon transition-colors duration-200 hover:bg-lp-chalk">${practiceOn ? '実際の仕事を1つ持ち込んで、相談する' : 'この結果を、60分で一緒に見る'}</a></p>
           <p class="mt-2 text-xs text-lp-muted">LINEが開きます。「個別相談」と入力済みなので、送信するだけです。予約フォームが届きます。</p>
         </section>`;
 
       // ----- 仕事で使える練習と、2つの道(2027年1月3日)。HPから来た方の診断(from=hp)だけに出す。広告LPの結果の画面は、変えない -----
       const chipClass =
         'min-h-11 cursor-pointer rounded-full border border-lp-carbon bg-white px-4 text-sm font-bold text-lp-carbon aria-pressed:border-lp-carbon aria-pressed:bg-lp-carbon aria-pressed:text-white';
-      const practiceBlock = practiceOn ? practiceHtml(chipClass) + practiceNextHtml(consult, consultUrl) : '';
+      practiceRec = practiceOn ? { skillName: grow.name, step: grow.step1 } : null;
+      const practiceBlock = practiceRec ? practiceHtml(chipClass, practiceRec) : '';
+      const consultCard = practiceOn ? consultCardHtml(consult, consultUrl) : '';
       // 点数の近くに置く断り書き。同じ点の力がほかにもあるときは、「次に鍛える1か所」が1つに決まったように読めないよう、そのことも書く
       const sameLow = SKILLS.filter((skill) => powers[skill.id] === powers[grow.id]).length > 1;
       const growTieNote = !practiceOn || !sameLow
@@ -1902,9 +1911,10 @@ const beforeAfter = [
           ${scoreNote}
         </div>
         ${practiceBlock}
-        ${points}
         <!-- LINEの案内(2027年1月2日 見た目だけの組み替え): 結果の要点のすぐあとに置く。届くものの説明・ボタン・手順を、上下の濃い罫線で1つのまとまりにする。文・リンク先・計測の名前は前のまま -->
-        <section id="lp-r-gift" class="mt-8 border-y border-lp-carbon py-6" aria-labelledby="lp-r-gift-heading">
+        ${practiceOn ? '' : points}
+        <section id="lp-r-gift" class="mt-8 scroll-mt-24 border-y border-lp-carbon py-6" aria-labelledby="lp-r-gift-heading">
+          ${practiceOn ? '<p class="mb-4 text-xs font-bold tracking-[0.2em] text-lp-muted">自分で続けたい方へ</p>' : ''}
           ${gift}
           <div class="mx-auto mt-5 max-w-[420px]">
             <a href="${lineUrl}" target="_blank" rel="noopener" data-track="cta_line_click" data-loc="lp_yoyuu_result_top" class="js-result-line ${lineClass}">
@@ -1912,7 +1922,18 @@ const beforeAfter = [
             </a>
           </div>
           ${lineSteps}
+          ${
+            practiceOn
+              ? `<p class="mx-auto mt-3 max-w-[420px] text-center text-sm text-lp-muted">LINEが開きます。「${esc(diagLineMessage(grow))}」と入力済みなので、送信するだけです。</p>
+          ${lineHelp}
+          ${sender}
+          <p class="mx-auto mt-4 max-w-[420px] text-center text-xs text-lp-muted">この結果を残すPDFは、別です。<span class="whitespace-nowrap">LINEなしで保存できます。</span></p>
+          <p class="mx-auto max-w-[420px] text-center"><a href="#lp-r-keep" class="inline-flex min-h-11 items-center text-sm font-bold text-lp-carbon underline underline-offset-4">結果を、PDFで保存する</a></p>`
+              : ''
+          }
         </section>
+        ${consultCard}
+        ${practiceOn ? points : ''}
 ${practiceOn ? '' : `<p class="mt-6 text-sm text-lp-muted">「${esc(grow.name)}」が、仕事のどの場面で出ているかは、回答からは分かりません。個別相談(${consult})で、一緒に特定します。<a href="#lp-consult-heading" class="font-bold whitespace-nowrap text-lp-carbon underline underline-offset-4">個別相談のこと</a></p>`}
 
         <!-- 職種と年数(任意)。2027年1月3日: 結果のいちばん下から、ここへ移した(LINEの案内のあと・くわしい結果の前)。答える方が少なかったため -->
@@ -1964,7 +1985,11 @@ ${practiceOn ? '' : `<p class="mt-6 text-sm text-lp-muted">「${esc(grow.name)}�
           </div>
         </details>
 
-        <div id="lp-r-line" class="mx-auto mt-8 max-w-[420px] scroll-mt-24">
+        <!-- 2027年1月3日: HPから来た方の診断(from=hp)では、同じ行き先の大きなボタンを、上の案内の1つにまとめる(手順・開かないとき・届ける人も、上へ移してある) -->
+        ${
+          practiceOn
+            ? ''
+            : `        <div id="lp-r-line" class="mx-auto mt-8 max-w-[420px] scroll-mt-24">
           <!-- 2027年1月2日(見た目だけ): 下のボタンは、枠だけの形にした(上の案内のボタンと、同じ強さで並ばないように。文・リンク先・計測の名前は前のまま) -->
           <a href="${lineUrl}" target="_blank" rel="noopener" data-track="cta_line_click" data-loc="lp_yoyuu_result" class="js-result-line ${lineClass} lp-line-btn--line">
             ${lineIcon}<span><span class="inline-block"><span class="inline-block">7日間</span><span class="inline-block">メニューを、</span></span><span class="inline-block">LINEで受け取る</span><small>無料・送信するだけ</small></span>${lineChev}
@@ -1973,7 +1998,8 @@ ${practiceOn ? '' : `<p class="mt-6 text-sm text-lp-muted">「${esc(grow.name)}�
         <p class="mx-auto mt-3 max-w-[420px] text-center text-sm text-lp-muted">LINEが開きます。「${esc(diagLineMessage(grow))}」と入力済みなので、送信するだけです。</p>
         ${lineSteps}
         ${lineHelp}
-        ${sender}
+        ${sender}`
+        }
 
         <details id="lp-r-keep" class="group mx-auto mt-6 max-w-[420px] scroll-mt-24 border-y border-lp-carbon/20">
           <summary data-track="lp_diag_keep" class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 font-bold text-lp-carbon [&::-webkit-details-marker]:hidden"><span>結果を、残す・測り直す<span class="mt-0.5 block text-xs font-bold text-lp-muted">PDF・3か月後の予定・友だちに送る</span></span><span class="flex-none text-xl font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span></summary>
@@ -2236,12 +2262,8 @@ ${practiceOn ? '' : `<p class="mt-6 text-sm text-lp-muted">「${esc(grow.name)}�
       const target = (event.target as Element | null)?.closest<HTMLButtonElement>('button');
       if (!target) return;
       if (handleAttrClick(target, rid)) return;
-      // 練習する場面を選んだ(例を入れ替える。数えるのは、場面の名前だけ)
-      const scene = handlePracticeClick(target, resultBox);
-      if (scene) {
-        track('lp_diag_practice', { scene });
-        return;
-      }
+      // 「明日からの一歩」を、場面で選び直した(画面の中で入れ替えるだけ。どこにも送らない)
+      if (handlePracticeClick(target, resultBox, practiceRec)) return;
       // いつ試すかを選んだ
       if (target.classList.contains('js-lp-when')) {
         resultBox.querySelectorAll('.js-lp-when').forEach((other) => other.setAttribute('aria-pressed', String(other === target)));
