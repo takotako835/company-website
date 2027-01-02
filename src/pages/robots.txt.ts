@@ -6,6 +6,7 @@ export const GET: APIRoute = ({ site }) => {
 Allow: /
 Disallow: /admin/
 Disallow: /api/
+Disallow: /jikan-src/
 
 Sitemap: ${new URL('sitemap-index.xml', site)}
 `;

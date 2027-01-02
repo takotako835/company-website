@@ -1,0 +1,10 @@
+# /jikan/ 配下は、WordPress の書き換えを使わない
+<IfModule mod_rewrite.c>
+  RewriteEngine Off
+</IfModule>
+
+# 受け取り役(index.php)を先に使う。index.php を消すと、index.html がそのまま開く
+DirectoryIndex index.php index.html
+
+# 文字化け防止
+AddDefaultCharset UTF-8

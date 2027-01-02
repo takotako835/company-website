@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/jikan-sync/prepare.mjs && astro build",
     "preview": "astro preview",
     "lint": "astro check",
     "tidy:output": "node scripts/tidy-output.mjs",

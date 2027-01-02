@@ -5,18 +5,21 @@
 - 相談の入口: HPのお問い合わせフォーム(`/contact/?type=houjin`)と、メール。このページには、個人向けの診断・個別相談の導線を置かない
 - 料金: 法人会員の料金は載せず、法人向けのページ(`/houjin/#price`)へ送る。2つ目からの自動化は、都度お見積り
 
-## 上げ方(2027年1月3日 決定: GitHub から自動で上げる)
+## 上げ方(2027年1月3日 決定: HPと同じく、コミットして push するだけ)
 
-- `docs/content/Jikan/` の中を変えて main に push すると、レンタルサーバーの `/jikan/` へ自動で上がる(`.github/workflows/deploy-jikan.yml`)。配信するのは、これまでと同じレンタルサーバーなので、アドレスも速さも変わらない
-- GitHub の Actions の画面から、手で動かすこともできる。「確認だけ」にすると、何が上がるかを見るだけで、上げない
-- GitHub に登録するもの(Settings → Secrets and variables → Actions → Secrets)。**鍵は、チャットに貼らず、GitHub の画面に直接入れる**
-  - `JIKAN_FTP_HOST`: レンタルサーバーのFTPのホスト名
-  - `JIKAN_FTP_USER`: FTPのユーザー名(`/jikan/` だけに入れる、追加のFTPアカウントにする)
-  - `JIKAN_FTP_PASSWORD`: そのパスワード
-  - `JIKAN_FTP_DIR`: そのアカウントで入ったときの、`/jikan/` のフォルダの場所(`/jikan/` だけに入れるアカウントなら `/`)
-- 4つがそろうまでは、何もしないで終わる
-- 安全のための作り: 上げる前に、上げ先の `index.html` がこのLPのものかを確かめる(違えば、何も上げない)/サーバーのファイルは消さない/暗号化したFTPだけ/上げたあと、公開のページが同じ中身になったかを確かめる
-- 元に戻すとき: 戻したいコミットを `git revert` して push する
+- `docs/content/Jikan/` の中を変えて main に push すると、HPの反映(Render)と一緒に、LPも数分で切り替わる。レンタルサーバーへ、手で上げない
+- 公開のアドレスは変わらない。ページを配るのも、これまでと同じレンタルサーバー(速さも同じ。HPのサーバーが止まっていても、ページは開く)
+- 仕組み:
+  1. HPのビルドの最初に、`scripts/jikan-sync/prepare.mjs` が `docs/content/Jikan/` を `public/jikan-src/` へ写し、一覧(`manifest.json`。ファイルの名前・大きさ・目印)を作る(`npm run build` に入れてある)
+  2. レンタルサーバーの `/jikan/` に置いた受け取り役(`index.php`。原本は `scripts/jikan-sync/server/index.php`)が、ページを返したあとで、HPの一覧を見に行き、変わったファイルだけを受け取って、自分のフォルダに置く(5分に1回まで)
+- 反映までの時間: push → HPの反映(数分) → そのあと最初に誰かがページを開いたとき(5分に1回まで)。急ぐときは、`https://ywc-maido-okini.com/jikan/?sync=1` を開く(30秒に1回まで)
+- ようすを見る: `https://ywc-maido-okini.com/jikan/?sync=status`(最後に確かめた時刻と、結果)
+- 受け取り役の、安全のための決まり: 受け取る先はHPだけ(外から変えられない)/置けるのは html・書体・画像・動画だけ(PHP などは置けない)/大きさと目印(SHA-256)が一覧と合うときだけ置く/index.html は、このLPのものであることを確かめる/サーバーのファイルは消さない/失敗しても、ページはこれまでの中身のまま
+- 最初に1度だけ、レンタルサーバーの `/jikan/` に、`index.php` と `.htaccess` を上げる(`output/jikan_自動更新_アップ用/`)。FTPの情報を、GitHub やこのリポジトリに置く必要はない
+- 止めるとき: サーバーの `/jikan/index.php` を消す(`index.html` が、そのまま開く)。元の版へ戻すとき: 戻したいコミットを `git revert` して push する
+- 受け取り役そのもの(`index.php`)を直したときだけは、手で上げ直す
+- HPの `https://www.ywc-maido-okini.com/jikan-src/` は、受け取り用の置き場所。案内しない(`robots.txt` で、検索に載せない設定)
+- (同日・取りやめ)はじめに作った「GitHub から FTP で上げる」形(`.github/workflows/deploy-jikan.yml`)は、FTPの情報の登録が手間なので、やめて消した
 
 ## 見出しの文を変えたとき
 
