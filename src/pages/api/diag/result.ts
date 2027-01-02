@@ -112,6 +112,14 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     device: deviceOf(request),
   };
   for (const key of SKILL_KEYS) row[`s_${key}`] = scores[key];
+  // 同じ点で並んだ力の中から、ご本人が選んだ力(広告LPの診断だけ。2027年1月3日)。いちばん低い点で並んだ力の1つであることを、確かめてから残す
+  if (source === 'yoyuu') {
+    const pick = oneOf(body.pick, [...SKILL_KEYS, 'skip']);
+    const values = SKILL_KEYS.map((key) => scores[key]!);
+    const low = Math.min(...values);
+    const tied = values.filter((value) => value === low).length > 1;
+    if (pick && tied && (pick === 'skip' || scores[pick] === low)) row.grow_pick = pick;
+  }
   if (body.zure && typeof body.zure === 'object' && JSON.stringify(body.zure).length < 400) row.zure = body.zure;
 
   let phase: string | null = null;
@@ -130,7 +138,12 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     row.team_code = member.team_code;
   }
 
-  const saved = await sbFetch(config, 'diag_results', { method: 'POST', body: row });
+  let saved = await sbFetch(config, 'diag_results', { method: 'POST', body: row });
+  // 置き場所に grow_pick の列がまだ無いあいだ(supabase/diag.sql を流し直す前)は、その欄だけ外して残す。測定の記録そのものを、落とさない
+  if (!saved.ok && saved.status !== 409 && 'grow_pick' in row) {
+    delete row.grow_pick;
+    saved = await sbFetch(config, 'diag_results', { method: 'POST', body: row });
+  }
   // 同じ測定が2回届いたとき(送り直し)は、成功として扱う
   if (!saved.ok && saved.status !== 409) return done({ ok: false }, 503);
   return done({ ok: true, phase });

@@ -54,8 +54,11 @@ create table if not exists diag_results (
   retest boolean not null default false,
   zure jsonb,                         -- ふたりで測ったときの差(法人向け)
   src text,                           -- 広告の経路タグ
-  device text
+  device text,
+  grow_pick text                      -- 同じ点で並んだ力の中から、ご本人が選んだ力(goal など)。選ばずに進んだら skip。選ぶ画面が出なかった回は空
 );
+-- 2027年1月3日: すでに表があるところへ、列だけ足す(何度流しても、同じ結果になる)
+alter table diag_results add column if not exists grow_pick text;
 create index if not exists diag_results_ts_idx on diag_results (ts);
 create index if not exists diag_results_member_idx on diag_results (member_id);
 create index if not exists diag_results_team_idx on diag_results (team_code);

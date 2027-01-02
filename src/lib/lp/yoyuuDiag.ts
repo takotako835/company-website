@@ -159,10 +159,29 @@ export interface DiagResult {
   best: Skill;
   /** 伸びしろ(同点のときは SKILLS の並び順で先のもの=仕事が進む順で手前の力。best と重ならないようにする) */
   grow: Skill;
+  /** 同じ点で並んだ力の中から、ご本人が選んだときだけ true(2027年1月3日) */
+  picked?: boolean;
 }
 
-/** 5つの力の点数から、結果(合計・いちばん高い力・伸びしろ)を出す */
-export function resultFromPowers(powers: Record<SkillId, number>): DiagResult {
+/**
+ * 「次に鍛える1か所」の候補(いちばん高い力をのぞいて、いちばん低い点で並んだ力。仕事が進む順)。
+ * 2つ以上あるときは、広告LPの診断では、ご本人に場面で選んでもらう(2027年1月3日)。1つなら、選ぶ画面は出さない
+ */
+export function growCandidates(powers: Record<SkillId, number>): Skill[] {
+  let best = SKILLS[0]!;
+  for (const skill of SKILLS) {
+    if (powers[skill.id] > powers[best.id]) best = skill;
+  }
+  const rest = SKILLS.filter((skill) => skill.id !== best.id);
+  const low = Math.min(...rest.map((skill) => powers[skill.id]));
+  return rest.filter((skill) => powers[skill.id] === low);
+}
+
+/**
+ * 5つの力の点数から、結果(合計・いちばん高い力・伸びしろ)を出す。
+ * pick = 同じ点で並んだときに、ご本人が選んだ力(候補の中にあるときだけ使う。無ければ、これまでどおり仕事が進む順で手前の力)
+ */
+export function resultFromPowers(powers: Record<SkillId, number>, pick?: string | null): DiagResult {
   let best = SKILLS[0]!;
   let grow = SKILLS[SKILLS.length - 1]!;
   for (const skill of SKILLS) {
@@ -175,7 +194,11 @@ export function resultFromPowers(powers: Record<SkillId, number>): DiagResult {
   for (const skill of rest) {
     if (powers[skill.id] < powers[grow.id]) grow = skill;
   }
-  return { powers, total: SKILLS.reduce((sum, skill) => sum + powers[skill.id], 0), best, grow };
+  // 同じ点で並んだ力の中から、ご本人が選んだもの(広告LPの診断だけ。受講する方の測定 /m/ は、上の決め方のまま)
+  const candidates = growCandidates(powers);
+  const chosen = pick && candidates.length > 1 ? candidates.find((skill) => skill.id === pick) : undefined;
+  if (chosen) grow = chosen;
+  return { powers, total: SKILLS.reduce((sum, skill) => sum + powers[skill.id], 0), best, grow, ...(chosen ? { picked: true } : {}) };
 }
 
 /** answers[i] は、出題の i 番目で選んだ選択肢の点数(力の順番は diagItems.ts の FORM_SKILLS) */
@@ -229,6 +252,7 @@ export const LIKE_LABEL = '筋トレでいえば';
  * - 5つとも同じ点数のときは、どれか1つを武器と呼ばない
  * - 伸びしろの力が85点以上のときは、弱いところとして書かない(十分に高いため)
  * - いちばん上、またはいちばん下に同じ点数の力が複数あるときは、その中から選んだことを断る
+ *   (ご本人が場面で選んだときは、そのことを書く。2027年1月3日)
  */
 export function resultWords(result: DiagResult): ResultWords {
   const { best, grow, powers } = result;
@@ -236,19 +260,21 @@ export function resultWords(result: DiagResult): ResultWords {
   const top = Math.max(...values);
   const bottom = Math.min(...values);
   const allEqual = top === bottom;
-  const tie = values.filter((value) => value === top).length > 1 || values.filter((value) => value === bottom).length > 1;
+  const topTie = values.filter((value) => value === top).length > 1;
+  const tie = topTie || values.filter((value) => value === bottom).length > 1;
+  const picked = result.picked === true;
   const bestStrong = powers[best.id] >= 70;
   const growHigh = powers[grow.id] >= 85;
-  const picked = !bestStrong ? null : allEqual ? BALANCED_TYPE : best;
-  const typeName = picked ? picked.type : '';
+  const shown = !bestStrong ? null : allEqual ? BALANCED_TYPE : best;
+  const typeName = shown ? shown.type : '';
   return {
     typeHeading: typeName ? `あなたは「${typeName}」です` : 'あなたのタイプは、まだ決まっていません',
     typeName,
-    typeLead: picked ? 'あなたは、' : 'あなたの',
-    typeLines: picked ? [picked.typeHead, picked.type.slice(picked.typeHead.length)] : ['タイプは、まだ', '決まっていません'],
-    likeLabel: picked ? LIKE_LABEL : '',
-    typeQuip: picked ? picked.typeLike : '飛び抜けた力が、まだ出ていない状態です。ここから決まっていきます。',
-    typeBasis: !picked
+    typeLead: shown ? 'あなたは、' : 'あなたの',
+    typeLines: shown ? [shown.typeHead, shown.type.slice(shown.typeHead.length)] : ['タイプは、まだ', '決まっていません'],
+    likeLabel: shown ? LIKE_LABEL : '',
+    typeQuip: shown ? shown.typeLike : '飛び抜けた力が、まだ出ていない状態です。ここから決まっていきます。',
+    typeBasis: !shown
       ? ''
       : allEqual
         ? '5つの力が同じ点数の人の、タイプです。'
@@ -276,11 +302,17 @@ export function resultWords(result: DiagResult): ResultWords {
     growBody: growHigh ? '点数は高いので、弱点ではありません。さらに磨くなら、という話です。' : grow.grow,
     growScenes: growHigh ? [] : grow.growScenes,
     growReassure: growHigh ? '' : '弱点ではありません。負荷のかけ方を、まだ教わっていないだけです。',
-    tieNote: allEqual
-      ? '5つとも同じ点数でした。下の「次に鍛えるなら」は、仕事が進む順で、いちばん手前の力を選んでいます。'
-      : tie
-        ? '同じ点数の力が、複数あります。上の2つは、その中から、仕事が進む順で手前の力を選んだものです。'
-        : '',
+    tieNote: picked
+      ? allEqual
+        ? '5つとも同じ点数でした。下の「次に鍛えるなら」は、あなたが選んだ場面の力です。'
+        : topTie
+          ? '同じ点数の力が、複数あります。「次に鍛えるなら」は、その中から、あなたが選んだ場面の力です。いちばん高い力は、仕事が進む順で手前の力を出しています。'
+          : '同じ点数の力が、複数あります。「次に鍛えるなら」は、その中から、あなたが選んだ場面の力です。'
+      : allEqual
+        ? '5つとも同じ点数でした。下の「次に鍛えるなら」は、仕事が進む順で、手前の力を選んでいます。'
+        : tie
+          ? '同じ点数の力が、複数あります。上の2つは、その中から、仕事が進む順で手前の力を選んだものです。'
+          : '',
   };
 }
 

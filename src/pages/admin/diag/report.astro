@@ -3,7 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import AdminNav from '../../../components/admin/AdminNav.astro';
 import { isAuthenticated } from '../../../lib/analytics/auth';
 import { SKILL_KEYS, SKILL_NAMES, dateStr, db, jobName, rows, tablesReady, yearsName, type ResultRow } from '../../../lib/diag/server';
-import { ENOUGH, TOTAL_BANDS, groupMeans, inPeriod, jstDate, periodReport, round1, weeklyCounts, type GroupMean } from '../../../lib/diag/stats';
+import { ENOUGH, TOTAL_BANDS, groupMeans, inPeriod, isTestLike, jstDate, periodReport, round1, weeklyCounts, type GroupMean } from '../../../lib/diag/stats';
 
 // 診断の結果レポート(2026年12月22日)。期間を決めて、印刷(PDFに保存)できる形で出す。
 // 設問の違うもの(個人向け10問・法人向け10問・受講する方20問)は、足し合わせない。
@@ -20,7 +20,11 @@ const from = fromParam ?? (toParam ? null : `${today.slice(0, 8)}01`);
 const to = toParam ?? (fromParam ? null : today);
 
 const all = config && ready ? await rows<ResultRow>(config, 'diag_results?select=*&order=ts.asc') : [];
-const list = inPeriod(all, from, to);
+// テストらしい回答(20秒未満・経路が test)は、まとめからのぞく(2027年1月3日)。記録は消さない。?test=1 で、入れたまとめも見られる
+const withTest = Astro.url.searchParams.get('test') === '1';
+const inRange = inPeriod(all, from, to);
+const testCount = inRange.filter(isTestLike).length;
+const list = withTest ? inRange : inRange.filter((row) => !isTestLike(row));
 
 // いちばん新しい版だけでまとめる(設問を変える前の記録を、足し合わせない)
 const latest = (rowsIn: ResultRow[], numeric: boolean): { ver: string | undefined; now: ResultRow[]; older: number } => {
@@ -51,6 +55,9 @@ const query = new URLSearchParams();
 if (from) query.set('from', from);
 if (to) query.set('to', to);
 const csvHref = `/admin/diag/export.csv${query.size ? `?${query}` : ''}`;
+const toggle = new URLSearchParams(query);
+if (!withTest) toggle.set('test', '1');
+const toggleHref = `/admin/diag/report/${toggle.size ? `?${toggle}` : ''}`;
 const percent = (n: number, total: number): string => (total ? `${Math.round((n / total) * 100)}%` : '—');
 
 const th = 'px-3 py-2 text-left text-xs font-bold text-muted whitespace-nowrap';
@@ -79,6 +86,7 @@ const button = 'inline-flex min-h-12 items-center rounded-md border border-edge 
           いつまで
           <input type="date" name="to" value={to ?? ''} max={today} class={input} />
         </label>
+        {withTest && <input type="hidden" name="test" value="1" />}
         <button type="submit" class="inline-flex min-h-12 items-center rounded-md bg-primary-700 px-5 text-sm font-bold text-white">この期間で出す</button>
       </form>
       <p class="mt-2 text-xs text-muted">両方を空にすると、最初の記録から今日までを出します。</p>
@@ -87,9 +95,21 @@ const button = 'inline-flex min-h-12 items-center rounded-md border border-edge 
         <a href={csvHref} class={button} download>1件ずつの結果を、CSVで保存する</a>
       </div>
       <p class="mt-2 text-xs text-muted">
-        CSVは、1回の測定が1行です。お名前・連絡先は、もともと集めていません。受講する方の番号と、会社・部署の番号は、入れていません。
+        CSVは、1回の測定が1行です。お名前・連絡先は、もともと集めていません。受講する方の番号と、会社・部署の番号は、入れていません。テストらしい回答も、CSVには入れています(最後の列に、印があります)。
       </p>
     </section>
+
+    {
+      testCount > 0 && (
+        <p class="mt-4 rounded-md border border-edge bg-paper-subtle px-3 py-2 text-sm">
+          {withTest
+            ? `この期間のテストらしい回答 ${testCount} 回を、入れて数えています。`
+            : `この期間のテストらしい回答 ${testCount} 回は、のぞいて数えています。`}
+          20秒未満で終えた回答と、経路が test で始まる回答です。記録は、消していません。
+          <a href={toggleHref} class="font-bold underline underline-offset-4 print:hidden">{withTest ? 'のぞいて数える' : '入れて数える'}</a>
+        </p>
+      )
+    }
 
     {
       !config ? (
@@ -163,7 +183,7 @@ const button = 'inline-flex min-h-12 items-center rounded-md border border-edge 
               ) : (
                 <>
                   <p class="mt-1 text-sm">
-                    <b>{report.n}</b> 回(設問の版 {data.ver ?? '—'})。合計の平均: <b>{round1(report.total)}</b> / 500。うち、測り直し {report.retest} 回。いちばん低い力が、同点の中から選ばれたもの {report.tied} 回(同点のときは、結果の画面と同じく、仕事が進む順で手前の力を数えています)。
+                    <b>{report.n}</b> 回(設問の版 {data.ver ?? '—'})。合計の平均: <b>{round1(report.total)}</b> / 500。うち、測り直し {report.retest} 回。いちばん低い力が、同点の中から選ばれたもの {report.tied} 回(うち、ご本人が場面で選んだもの {report.picked} 回、選ばずに進んだもの {report.pickSkipped} 回。ご本人が選んでいない回は、結果の画面と同じく、仕事が進む順で手前の力を数えています)。
                     {data.older > 0 && `設問を変える前の記録 ${data.older} 回は、足していません。`}
                   </p>
                   {report.n < ENOUGH && (

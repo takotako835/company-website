@@ -530,6 +530,30 @@ const beforeAfter = [
         </div>
       </div>
 
+      <!-- 同じ点で並んだ力があるときだけ出す、最後の1タップ(2027年1月3日)。次に鍛える1か所を、ご本人の実感で決める。選ばずに進むこともできる -->
+      <div id="lp-diag-tie" hidden>
+        <p class="text-xs font-bold tracking-[0.2em] text-lp-muted">最後に、もう1つだけ</p>
+        <h3 id="lp-diag-tie-heading" tabindex="-1" class="mt-3 text-[22px] leading-[1.45] font-bold md:text-2xl">
+          いまの仕事で、いちばん近い場面は、どれですか。
+        </h3>
+        <p id="lp-diag-tie-lead" class="mt-2 text-sm text-lp-muted"></p>
+        <div id="lp-diag-tie-options" class="mt-5 grid gap-3"></div>
+        <button
+          type="button"
+          id="lp-diag-tie-skip"
+          class="mt-4 flex min-h-12 w-full cursor-pointer items-center justify-center rounded-md border border-lp-carbon bg-white px-4 py-3 text-center text-sm font-bold text-lp-carbon transition-colors duration-200 hover:bg-lp-chalk"
+        >
+          選ばずに、結果を見る
+        </button>
+        <button
+          type="button"
+          id="lp-diag-tie-back"
+          class="mt-2 inline-flex min-h-11 cursor-pointer items-center text-sm font-bold text-lp-muted underline underline-offset-4"
+        >
+          1つ前に戻る
+        </button>
+      </div>
+
       <!-- 測定中(結果の前の、短い間) -->
       <div id="lp-diag-measure" hidden>
         <canvas
@@ -1049,6 +1073,7 @@ const beforeAfter = [
       cheer,
       diagLineMessage,
       resultFromPowers,
+      growCandidates,
       resultWords,
       score,
       verdict,
@@ -1276,6 +1301,8 @@ const beforeAfter = [
       /** 出た問いの id(版1の記録にはない) */
       items: string[];
       answers: number[];
+      /** 同じ点で並んだ力の中から、ご本人が選んだ力(選んだときだけ。2027年1月3日) */
+      grow?: string;
     }
     function loadHistory(): Saved[] {
       try {
@@ -1306,6 +1333,7 @@ const beforeAfter = [
           total: result.total,
           items: form.map((item) => item.id),
           answers: [...answers],
+          ...(result.picked ? { grow: result.grow.id } : {}),
         };
         localStorage.setItem(STORE_KEY, JSON.stringify({ history: [...loadHistory(), entry].slice(-10) }));
         localStorage.removeItem(LEGACY_KEY);
@@ -1345,6 +1373,12 @@ const beforeAfter = [
     window.addEventListener('popstate', () => {
       if (!backHeld) return;
       backHeld = false;
+      // 同じ点の力から選ぶ画面では、最後の問いへ戻る
+      if (!tieBox.hidden) {
+        tieBack();
+        holdBack();
+        return;
+      }
       if (quiz.hidden) return; // 結果や最初の画面では、何もしない(ページはそのまま残る)
       backButton.click();
       if (!quiz.hidden) holdBack();
@@ -1359,9 +1393,12 @@ const beforeAfter = [
       // 前回出た問いは後ろに回す(答えを覚えていても、点が上がらないようにする)
       form = buildForm(loadSaved()?.items ?? []);
       current = 0;
+      tiePick = '';
+      tieAsked = false;
       intro.hidden = true;
       resultBox.hidden = true;
       measureBox.hidden = true;
+      tieBox.hidden = true;
       quiz.hidden = false;
       watchSticky([card, ...document.querySelectorAll('.js-lp-diag-link')]);
       showQuestion(true);
@@ -1383,12 +1420,74 @@ const beforeAfter = [
             current++;
             showQuestion(true);
           } else {
-            measureThen(() => showResult(false));
+            afterLastAnswer();
           }
         },
         reduced ? 0 : 180,
       );
     });
+
+    // ===== 同じ点で並んだ力があるとき: 次に鍛える1か所を、ご本人に場面で選んでもらう(2027年1月3日) =====
+    // これまでは、仕事が進む順で手前の力を自動で出していて、同点が多いぶん、出る力が手前に偏っていた。
+    // 出すのは、同点があるときだけ。選ばずに進んだときは、これまでどおりの決め方。受講する方の測定(/m/)には入れていない
+    const tieBox = document.getElementById('lp-diag-tie')!;
+    const tieOptions = document.getElementById('lp-diag-tie-options')!;
+    const tieHeading = document.getElementById('lp-diag-tie-heading')!;
+    /** ご本人が選んだ力(選んでいなければ空) */
+    let tiePick = '';
+    /** 今回の測定で、選ぶ画面を出したか */
+    let tieAsked = false;
+    const tieClass =
+      'flex min-h-16 w-full cursor-pointer items-center rounded-md border-2 border-lp-carbon bg-white px-4 py-3 text-left text-base leading-[1.6] font-bold transition-[background-color,color,transform] duration-150 hover:bg-lp-chalk active:scale-[0.99] aria-pressed:bg-lp-carbon aria-pressed:text-white';
+    function afterLastAnswer(): void {
+      const candidates = growCandidates(powersOf(answers));
+      tiePick = '';
+      tieAsked = candidates.length > 1;
+      if (!tieAsked) {
+        measureThen(() => showResult(false));
+        return;
+      }
+      // 並びは毎回入れ替える(上にあるものが選ばれやすいため)
+      const shuffled = [...candidates].sort(() => Math.random() - 0.5);
+      const lead = document.getElementById('lp-diag-tie-lead');
+      if (lead) lead.textContent = `同じ点数の力が、${candidates.length}つありました。次に鍛える1か所を、あなたの実感で決めます。点数は、変わりません。`;
+      tieOptions.innerHTML = shuffled
+        .map((skill) => `<button type="button" class="${tieClass}" data-skill="${skill.id}" aria-pressed="false"><span>${esc(skill.growScenes[0])}</span></button>`)
+        .join('');
+      quiz.hidden = true;
+      tieBox.hidden = false;
+      locked = false;
+      track('lp_diag_tie', { n: candidates.length });
+      tieHeading.focus({ preventScroll: true });
+      card.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+    }
+    function tieDone(pick: string): void {
+      if (locked) return;
+      locked = true; // 連打で2回進まないようにする
+      tiePick = pick;
+      setTimeout(
+        () => {
+          tieBox.hidden = true;
+          measureThen(() => showResult(false));
+        },
+        reduced ? 0 : 180,
+      );
+    }
+    function tieBack(): void {
+      tieBox.hidden = true;
+      quiz.hidden = false;
+      tiePick = '';
+      tieAsked = false;
+      showQuestion(true);
+    }
+    tieOptions.addEventListener('click', (event) => {
+      const button = (event.target as Element | null)?.closest<HTMLButtonElement>('button[data-skill]');
+      if (!button || locked) return;
+      tieOptions.querySelectorAll('button').forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+      tieDone(button.dataset.skill ?? '');
+    });
+    document.getElementById('lp-diag-tie-skip')?.addEventListener('click', () => tieDone(''));
+    document.getElementById('lp-diag-tie-back')?.addEventListener('click', tieBack);
 
     backButton.addEventListener('click', () => {
       if (current === 0) {
@@ -1453,7 +1552,7 @@ const beforeAfter = [
 
     /** restored = 端末に残っていた前回の結果を開いたとき(記録や計測をやり直さない) */
     function showResult(restored: boolean, record?: Saved): void {
-      const result = record ? resultFromPowers(record.powers) : resultFromPowers(powersOf(answers));
+      const result = record ? resultFromPowers(record.powers, record.grow) : resultFromPowers(powersOf(answers), tiePick);
       lastResult = result;
       const { best, grow, powers } = result;
       // 点数に合わせた言い方(満点の力を「弱点」と書かない、など)
@@ -1467,6 +1566,7 @@ const beforeAfter = [
         : attrBlockHtml(
             'min-h-11 cursor-pointer rounded-full border border-lp-carbon bg-white px-4 text-sm font-bold text-lp-carbon aria-pressed:border-lp-carbon aria-pressed:bg-lp-carbon aria-pressed:text-white',
             'text-lp-muted',
+            'mt-6 rounded-md bg-lp-chalk px-5 pt-5 pb-3',
           );
       const signed = (value: number): string => (value > 0 ? `+${value}` : value === 0 ? '±0' : `−${Math.abs(value)}`);
       const compare = previous
@@ -1795,6 +1895,9 @@ const beforeAfter = [
         </section>
         <p class="mt-6 text-sm text-lp-muted">「${esc(grow.name)}」が、仕事のどの場面で出ているかは、回答からは分かりません。個別相談(${consult})で、一緒に特定します。<a href="#lp-consult-heading" class="font-bold whitespace-nowrap text-lp-carbon underline underline-offset-4">個別相談のこと</a></p>
 
+        <!-- 職種と年数(任意)。2027年1月3日: 結果のいちばん下から、ここへ移した(LINEの案内のあと・くわしい結果の前)。答える方が少なかったため -->
+        ${attrBlock}
+
         <details id="lp-r-more" class="group mt-6 border-y border-lp-carbon/20">
           <summary data-track="lp_diag_more" class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 font-bold text-lp-carbon [&::-webkit-details-marker]:hidden"><span>くわしい結果を見る<span class="mt-0.5 block text-xs font-bold text-lp-muted">5つの力の図・よいところ・伸ばし方・個別相談</span></span><span class="flex-none text-xl font-normal text-lp-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span></summary>
           <div class="pb-8">
@@ -1868,8 +1971,6 @@ const beforeAfter = [
           </div>
         </details>
 
-        ${attrBlock}
-
         <div class="mt-10 rounded-md bg-lp-chalk px-6 py-2"><p class="pt-4 text-xs font-bold tracking-[0.2em] text-lp-muted">よくある質問</p>${faq}</div>
         <p class="mt-4 text-xs text-lp-muted"><a href="/lp/method/" target="_blank" rel="noopener" class="font-bold underline underline-offset-4">診断の作り方</a>を、公開しています。※あなたの回答だけにもとづく目安です。ほかの人との比較や、能力の判定ではありません。5つの力は、当社の講座で扱っている内容にもとづいています。</p>
       `;
@@ -1940,6 +2041,8 @@ const beforeAfter = [
           v: FORM_VERSION,
           retest: previous ? 1 : 0,
           items: form.map((item, index) => `${item.id}:${answers[index] ?? 0}`).join(','),
+          // 同じ点の力から選ぶ画面を出したときだけ: 選んだ力、または skip(選ばずに進んだ)
+          ...(tieAsked ? { pick: result.picked ? grow.id : 'skip' } : {}),
         });
         // 消えない置き場所にも残す(レンタルサーバーに置いた写しからも届く。名前や連絡先は送らない)
         void postDiag('result', {
@@ -1949,6 +2052,8 @@ const beforeAfter = [
           items: form.map((item, index) => ({ id: item.id, pick: answers[index] ?? 1, ...timer.of(index) })),
           ms: timer.total(),
           retest: previous ? 1 : 0,
+          // 同じ点の力から選ぶ画面を出したときだけ送る(選んだ力、または skip)
+          pick: tieAsked ? (result.picked ? grow.id : 'skip') : undefined,
           // 経路タグ。Base.astro が、最初のページの ?src=(無ければ ?utm_source=)を覚えている
           src: (window as unknown as { __adSrc?: string }).__adSrc || undefined,
         });
@@ -2086,6 +2191,7 @@ const beforeAfter = [
     /** 最初の画面に戻る(測っている途中からも、結果からも)。途中までの答えと、記録の案内を出し直す */
     function goHome(): void {
       quiz.hidden = true;
+      tieBox.hidden = true;
       resultBox.hidden = true;
       measureBox.hidden = true;
       intro.hidden = false;

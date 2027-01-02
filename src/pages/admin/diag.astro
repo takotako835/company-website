@@ -16,14 +16,14 @@ import {
   type ResultRow,
   type SessionRow,
 } from '../../lib/diag/server';
-import { ENOUGH, groupMeans, itemStats, round1, selfVsTrainer, skillEffects, tally, type GroupMean } from '../../lib/diag/stats';
+import { ENOUGH, groupMeans, isTestLike, itemStats, round1, selfVsTrainer, skillEffects, tally, type GroupMean } from '../../lib/diag/stats';
 
 // 診断のデータの集計(2026年12月12日)。件数が少ないうちは、あてにならない。件数を、必ず一緒に見せる
 if (!isAuthenticated(Astro.request.headers.get('cookie'))) return Astro.redirect('/admin/');
 const config = db();
 const ready = config ? await tablesReady(config) : false;
 
-const [results, sessions, ratings, followups] =
+const [allResults, sessions, ratings, followups] =
   config && ready
     ? await Promise.all([
         rows<ResultRow>(config, 'diag_results?select=*&order=ts.asc'),
@@ -32,6 +32,10 @@ const [results, sessions, ratings, followups] =
         rows<FollowupRow>(config, 'diag_followups?select=*'),
       ])
     : [[], [], [], []];
+
+// テストらしい回答(20秒未満・経路が test)は、この画面の数字からのぞく(2027年1月3日)。記録は消さない。CSVには、印を付けて入れている
+const results = allResults.filter((row) => !isTestLike(row));
+const testCount = allResults.length - results.length;
 
 // 版をまたいで足し合わせない: 問いの集計は、入口ごとに、いちばん新しい版だけ。
 // 2026年12月23日: 広告LPの診断(筋トレ版・美容版)が2択になったので、受講する方の20問(3択)と分けた。それまでは、同じ3択なので一緒に数えていた
@@ -80,6 +84,13 @@ const few = (n: number): string => (n < ENOUGH ? 'text-muted' : '');
     <p class="mt-1 text-sm text-muted">
       {ENOUGH}件に届いていない数字は、うすい色で出しています(参考)。その数字を、サイトや資料に載せないでください。
     </p>
+    {
+      testCount > 0 && (
+        <p class="mt-1 text-sm text-muted">
+          テストらしい回答 {testCount} 件(20秒未満で終えたもの・経路が test で始まるもの)は、のぞいて数えています。記録は、消していません。
+        </p>
+      )
+    }
     <p class="mt-4">
       <a href="/admin/diag/report/" class="inline-flex min-h-12 items-center rounded-md border border-edge bg-white px-4 text-sm font-bold">結果レポートを出す(期間を選んで、印刷・CSV)</a>
     </p>

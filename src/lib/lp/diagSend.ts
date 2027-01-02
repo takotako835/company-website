@@ -80,15 +80,18 @@ export class AnswerTimer {
 /**
  * 結果のあとに任意で聞く、職種と経験年数の枠。押さなくても、何も困らない場所に置く。
  * chip は、選択肢のボタンに付ける class(LPごとの見た目に合わせる)
+ * 2027年1月3日: 答える方が少なかった(結果のいちばん下にあり、何のために聞くのかが伝わりにくかった)。
+ * 結果の要点のすぐあとに置けるよう、枠を小さくし、聞く理由を先に書いた。「同じ職種の方とくらべる」とは書かない
+ * (くらべられる件数がまだ無く、結果の画面でも「ほかの人との比較ではありません」と断っているため)
  */
-export function attrBlockHtml(chip: string, muted: string): string {
+export function attrBlockHtml(chip: string, muted: string, wrap = 'mt-10 border-t border-current/20 pt-6'): string {
   const row = (kind: string, legend: string, list: [string, string][]): string =>
     `<fieldset class="mt-4"><legend class="text-sm font-bold">${legend}</legend><div class="mt-2 flex flex-wrap gap-2">${list
       .map(([value, label]) => `<button type="button" class="js-diag-attr ${chip}" data-kind="${kind}" data-value="${value}" aria-pressed="false">${label}</button>`)
       .join('')}</div></fieldset>`;
-  return `<section class="mt-10 border-t border-current/20 pt-6" aria-labelledby="diag-attr-h">
-    <h3 id="diag-attr-h" class="text-base font-bold">よければ、2つだけ教えてください(任意)</h3>
-    <p class="mt-2 text-xs leading-relaxed ${muted}">お仕事の種類や年数ごとの傾向を見て、診断を直すために使います。お名前や連絡先とは、結びつきません。答えなくても、結果は変わりません。</p>
+  return `<section class="${wrap}" aria-labelledby="diag-attr-h">
+    <h3 id="diag-attr-h" class="text-base font-bold">この診断を直すために、2つだけ教えてください(任意・2タップ)</h3>
+    <p class="mt-2 text-xs leading-relaxed ${muted}">お仕事の種類や年数によって、つまずく場面が違うのかを調べています。分かったことは、問いと、結果の文を直すのに使います。お名前や連絡先とは、結びつきません。答えなくても、結果は変わりません。</p>
     ${row('job', 'お仕事の種類', JOBS)}
     ${row('years', '働きはじめてから', YEARS)}
     <p id="diag-attr-note" class="mt-3 min-h-5 text-xs ${muted}" role="status"></p>
@@ -102,7 +105,10 @@ export function handleAttrClick(target: HTMLElement, rid: string): boolean {
   const value = target.dataset.value ?? '';
   target.parentElement?.querySelectorAll('.js-diag-attr').forEach((other) => other.setAttribute('aria-pressed', String(other === target)));
   const note = document.getElementById('diag-attr-note');
-  if (note) note.textContent = 'ありがとうございます。記録しました。';
+  // 2つとも選んだら、お礼だけにする(片方だけのときは、もう片方があることを伝える)
+  const section = target.closest('section');
+  const chosen = new Set([...(section?.querySelectorAll<HTMLElement>('.js-diag-attr[aria-pressed="true"]') ?? [])].map((el) => el.dataset.kind));
+  if (note) note.textContent = chosen.size >= 2 ? 'ありがとうございます。2つとも、記録しました。' : 'ありがとうございます。記録しました。よければ、もう1つもお願いします。';
   if (rid) void postDiag('attr', { rid, [kind]: value });
   return true;
 }

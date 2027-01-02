@@ -267,12 +267,37 @@ export function inPeriod(results: ResultRow[], from: string | null, to: string |
  * 同じ点で並んだときは、先に出る力=仕事が進む順で手前の力(2026年12月24日。結果の画面の決め方を変えたのに合わせた)。
  * 前の決め方: あとに出る力(2026年12月23日 修正。診断の結果の画面で「次に鍛える1か所」として出る力と、同じにする。
  * 決め方は src/lib/lp/yoyuuDiag.ts の resultFromPowers。前は先に出る力を数えていて、画面に出た力と食い違っていた)
+ * 2027年1月3日: 広告LPの診断では、同じ点で並んだときに、ご本人が場面で選ぶ。選んだ記録(grow_pick)があれば、その力を返す
  */
 export function weakestOf(row: ResultRow): SkillKey | null {
   const scores = SKILL_KEYS.map((key) => scoreOf(row, key));
   if (scores.every((value) => value === scores[0])) return null;
-  return SKILL_KEYS[scores.indexOf(Math.min(...scores))] ?? null;
+  const low = Math.min(...scores);
+  const picked = pickedOf(row);
+  if (picked && scoreOf(row, picked) === low) return picked;
+  return SKILL_KEYS[scores.indexOf(low)] ?? null;
 }
+
+/** 同じ点で並んだ力の中から、ご本人が選んだ力(選んでいなければ、なし) */
+export function pickedOf(row: ResultRow): SkillKey | null {
+  const pick = row.grow_pick ?? '';
+  return (SKILL_KEYS as readonly string[]).includes(pick) ? (pick as SkillKey) : null;
+}
+
+/**
+ * テストらしい回答か(2027年1月3日)。消さずに残し、まとめの数字からだけ、のぞく。
+ * - 20秒未満で終えている(10問は、読むだけでも20秒では終わらない。動作確認や、自動のアクセスとみる)
+ * - 経路タグが test で始まる(動作確認のときに付けるタグ)
+ * 受講する方の測定は、番号を入れて測るので、ここでは見ない
+ */
+export const TEST_FAST_MS = 20000;
+export function testReason(row: ResultRow): string {
+  if (row.source === 'member' || row.member_id) return '';
+  if (/^test/i.test(row.src ?? '')) return '経路が test';
+  if (row.duration_ms !== null && row.duration_ms !== undefined && row.duration_ms < TEST_FAST_MS) return '20秒未満';
+  return '';
+}
+export const isTestLike = (row: ResultRow): boolean => testReason(row) !== '';
 
 /** いちばん低い点の力が、2つ以上あるか(「次に鍛える1か所」が、同点の中から選ばれたもの) */
 export function weakestTied(row: ResultRow): boolean {
@@ -305,6 +330,10 @@ export interface PeriodReport {
   retest: number;
   /** いちばん低い力が、同点の中から選ばれた数 */
   tied: number;
+  /** そのうち、ご本人が場面で選んだ数(2027年1月3日から) */
+  picked: number;
+  /** そのうち、選ぶ画面で、選ばずに進んだ数 */
+  pickSkipped: number;
 }
 
 /** 設問が同じもの同士のまとめ(設問の違うものを、足し合わせない。呼ぶ側で分けてから渡す) */
@@ -334,6 +363,8 @@ export function periodReport(results: ResultRow[]): PeriodReport {
     bands,
     retest: results.filter((row) => row.retest).length,
     tied: results.filter((row) => weakestTied(row)).length,
+    picked: results.filter((row) => pickedOf(row) !== null).length,
+    pickSkipped: results.filter((row) => row.grow_pick === 'skip').length,
   };
 }
 

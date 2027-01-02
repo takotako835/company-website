@@ -2,11 +2,12 @@
  * 診断の結果を、CSV で出す(管理画面の中。2026年12月22日)。
  * 1回の測定で1行。お名前・連絡先は、もともと集めていない。
  * 受講する方の番号と、会社・部署の番号は、出さない(少ない人数だと、誰の答えかが分かってしまうため)
+ * テストらしい回答(20秒未満・経路が test)も、行は出す。最後の列に印を付ける(2027年1月3日)
  */
 import type { APIRoute } from 'astro';
 import { isAuthenticated } from '../../../lib/analytics/auth';
 import { SKILL_KEYS, SKILL_NAMES, dateStr, db, jobName, rows, yearsName, type ResultRow } from '../../../lib/diag/server';
-import { inPeriod, jstDateTime, weakestOf, weakestTied } from '../../../lib/diag/stats';
+import { inPeriod, jstDateTime, testReason, weakestOf, weakestTied } from '../../../lib/diag/stats';
 
 export const prerender = false;
 
@@ -45,10 +46,12 @@ export const GET: APIRoute = async ({ request, url }) => {
     ...SKILL_KEYS.map((key) => SKILL_NAMES[key]),
     'いちばん低い力',
     '同点から選んだ',
+    '同点のとき、ご本人が選んだ',
     'かかった時間(秒)',
     '測り直し',
     '端末',
     'どこから来たか',
+    'テストらしい(まとめから、のぞく)',
   ];
   const lines = list.map((row) => {
     const weakest = weakestOf(row);
@@ -69,10 +72,12 @@ export const GET: APIRoute = async ({ request, url }) => {
       row.s_comm,
       weakest ? SKILL_NAMES[weakest] : '',
       weakestTied(row) ? 'はい' : '',
+      row.grow_pick === 'skip' ? '選ばずに進んだ' : row.grow_pick ? 'はい' : '',
       row.duration_ms && row.duration_ms > 0 ? Math.round(row.duration_ms / 1000) : '',
       row.retest ? 'はい' : '',
       row.device === 'mobile' ? 'スマホ' : row.device === 'desktop' ? 'パソコン' : '',
       row.src,
+      testReason(row),
     ]
       .map(cell)
       .join(',');

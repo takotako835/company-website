@@ -37,6 +37,8 @@ export interface ResultRow {
   zure: Record<string, unknown> | null;
   src: string | null;
   device: string | null;
+  /** 同じ点で並んだ力の中から、ご本人が選んだ力(goal など)。選ばずに進んだときは skip。選ぶ画面が出なかった回と、前の記録は空(2027年1月3日) */
+  grow_pick?: string | null;
 }
 
 export interface MemberRow {
