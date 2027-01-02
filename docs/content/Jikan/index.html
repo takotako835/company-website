@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>社長の時間を、取り戻す。仕事の棚卸しと、最初の自動化を1つ|maido&amp;crafts strategy株式会社</title>
+<meta name="description" content="考える時間が、作業で埋まっていませんか。道具を入れるだけでは、時間は戻りません。仕事を棚卸しして、最初の自動化を1つ。右腕にしたい方と一緒に作り、動くところまで、無償でお手伝いします。">
+<meta name="robots" content="index, follow">
+<!-- 置く場所を変えたら、下の3つのアドレス(canonical・og:image・og:url)を直す -->
+<link rel="canonical" href="https://ywc-maido-okini.com/jikan/">
+<link rel="icon" href="./img/favicon.png" type="image/png" sizes="32x32">
+<meta name="theme-color" content="#2F2A26">
+<meta property="og:title" content="社長の時間を、取り戻す。|仕事の棚卸しと、最初の自動化を1つ">
+<meta property="og:description" content="仕事を棚卸しして、生成AIのかんたんな道具を1つ。右腕にしたい方と一緒に作り、動くところまで、無償でお手伝いします。">
+<meta property="og:image" content="https://ywc-maido-okini.com/jikan/img/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ywc-maido-okini.com/jikan/">
+<meta property="og:site_name" content="maido&amp;crafts strategy株式会社">
+<script>
+/* 計測(Google アナリティクス)。下の '' に、測定ID(G- で始まる番号)を入れると、数え始めます。空のままなら、何も送りません。
+   送るのは、「開いた」「相談の入口を押した」の回数だけです。金額の計算に入れた数字は、送りません。 */
+window.JIKAN_GA_ID='';
+(function(){var id=window.JIKAN_GA_ID;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+window.jkTrack=function(n,p){try{if(id)gtag('event',n,p||{})}catch(e){}};if(!id)return;
+var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});gtag('set','allow_google_signals',false);gtag('set','allow_ad_personalization_signals',false);gtag('js',new Date());gtag('config',id);})();
+</script>
+<link rel="preload" href="./fonts/notosansjp-black-subset.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* 色・線・角・書体は、法人向けLP(docs/content/Houjin/index.html)と同じものだけを使う。
+   見出しの書体は、このページの見出しの文字だけを抜き出したもの。見出しの文を変えたら、python scripts/jikan-lp/build.py で抜き出し直す */
+@font-face{font-family:Anton;font-style:normal;font-weight:400;font-display:swap;src:url(./fonts/anton-latin.woff2)format("woff2");unicode-range:U+20-7E,U+A0-FF}
+@font-face{font-family:"LP Gothic Black";font-style:normal;font-weight:700 900;font-display:swap;src:url(./fonts/notosansjp-black-subset.woff2)format("woff2")}
+:root{
+  --cream:#fdf9f3;--chalk:#f6efe6;--carbon:#2f2a26;--muted:#6a625a;--accent:#c2571e;
+  --orange:#f39800;--orange-h:#d98a1f;--rule:rgba(47,42,38,.2);--ink:#2f2a26;
+  --sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+  --disp:"LP Gothic Black",var(--sans);
+  --num:Anton,"Arial Narrow",var(--sans);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--cream);color:var(--carbon);font-family:var(--sans);font-size:16px;line-height:1.9;font-feature-settings:"palt";word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,dl,dd,figure,table{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit}
+img{max-width:100%;height:auto}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.dark :focus-visible{outline-color:var(--orange)}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:16px;top:16px;z-index:100;background:#fff;color:var(--ink);padding:12px 16px}
+.nw{display:inline-block}
+.dark{--carbon:#fdf9f3;--muted:#d8cec2;--accent:#f39800;--rule:rgba(253,249,243,.25);background:#2f2a26;color:var(--carbon)}
+.in{max-width:800px;margin:0 auto;padding:0 20px}
+.in.wide{max-width:1120px}
+@media(min-width:1024px){.in{padding:0 40px}}
+
+/* 上の帯 */
+.top{position:sticky;top:0;z-index:20;background:#2f2a26;color:#fdf9f3;border-bottom:1px solid rgba(253,249,243,.25)}
+.top .in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+.top .brand{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;line-height:1.4;text-decoration:none}
+.top nav ul{display:none}
+.top .go{font-size:14px;font-weight:700;text-underline-offset:4px;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+@media(min-width:1024px){
+  .top nav{flex:1;display:flex;justify-content:flex-end;margin-right:16px}
+  .top nav ul{display:flex;gap:0 28px}
+  .top nav a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;text-decoration:none;color:#d8cec2}
+  .top nav a:hover{color:#fdf9f3;text-decoration:underline;text-underline-offset:4px}
+  .top .go{background:var(--orange);color:#2f2a26;text-decoration:none;padding:0 20px;border-radius:9999px}
+  .top .go:hover{background:var(--orange-h)}
+}
+
+/* 先頭 */
+.hero{padding:48px 0 64px}
+.hero .grid{display:grid;gap:48px}
+.tag{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--muted)}
+.tag::before{content:"";width:28px;height:2px;background:var(--orange)}
+h1{font-family:var(--disp);font-weight:900;font-size:clamp(36px,10.4vw,44px);line-height:1.28;margin-top:20px;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--accent)}
+.hero .lead{margin-top:24px;font-size:20px;line-height:1.7;font-weight:700;max-width:24em}
+.hero .hsub{margin-top:14px;color:var(--muted);max-width:30em}
+.btn{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;border-radius:9999px;background:var(--orange);color:var(--ink);font-weight:700;text-decoration:none;padding:12px 12px 12px 28px;line-height:1.5;min-height:56px;transition:background-color .2s}
+.btn:hover{background:var(--orange-h)}
+.btn small{display:block;font-size:13px;font-weight:700;opacity:.85}
+.btn .arr{flex:none;width:44px;height:44px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.btn:hover .arr{transform:translateX(3px)}
+.btn .arr::after{content:"";width:9px;height:9px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg);margin-left:-3px}
+.hero .btn{margin-top:32px}
+.hero .txt{margin-top:14px;font-size:14px}
+.hero .txt a{font-weight:700;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}
+.trust{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;font-weight:700}
+.trust li{display:inline-flex;align-items:center;gap:8px}
+.trust li::before{content:"";width:8px;height:8px;background:var(--orange)}
+/* 先頭の要点(対象・最初の60分・無償の範囲)と、対象の条件 */
+.pts{margin-top:24px;max-width:34em;border-bottom:1px solid var(--rule)}
+.pts li{position:relative;border-top:1px solid var(--rule);padding:12px 0 12px 20px;font-size:16px;line-height:1.7;font-weight:700}
+.pts li::before{content:"";position:absolute;left:0;top:23px;width:8px;height:8px;background:var(--orange)}
+.pts small{display:block;margin-top:2px;font-size:13px;font-weight:400;line-height:1.7;color:var(--muted)}
+.ckh{margin-top:24px;font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--muted)}
+.ck{margin-top:8px;display:grid;gap:4px;font-size:15px;font-weight:700}
+.ck li{position:relative;padding-left:26px;line-height:1.7}
+.ck li::before{content:"";position:absolute;left:4px;top:6px;width:7px;height:12px;border-right:2px solid var(--orange);border-bottom:2px solid var(--orange);transform:rotate(45deg)}
+/* 先頭の右:棚卸しの見本(紙の伝票の形) */
+.slip{--carbon:#2f2a26;--muted:#6a625a;--rule:rgba(47,42,38,.2);background:#fff;color:#2f2a26;border-top:6px solid var(--orange);padding:24px 20px 20px;max-width:440px}
+.slip .sh{font-size:13px;font-weight:700;letter-spacing:.2em;text-align:center}
+.slip .ss{margin-top:4px;font-size:13px;color:var(--muted);text-align:center}
+.slip dl{margin:16px 0 0;border-top:1px solid var(--rule)}
+.slip dl div{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;border-bottom:1px dotted var(--rule);padding:9px 0}
+.slip dt{font-size:14px;font-weight:700;line-height:1.5}
+.slip dd{margin:0;font-family:var(--num);font-size:22px;line-height:1;white-space:nowrap}
+.slip dd i{font-style:normal;font-family:var(--sans);font-size:12px;font-weight:700;margin-left:2px}
+.slip .tg{font-size:12px;padding:4px 8px;min-width:5.6em;text-align:center}
+.slip .sum{display:grid;grid-template-columns:1fr auto;align-items:end;margin-top:14px}
+.slip .sum p{font-size:13px;font-weight:700}
+.slip .sum b{font-family:var(--num);font-weight:400;font-size:48px;line-height:1;color:#c2571e}
+.slip .sum b i{font-style:normal;font-family:var(--sans);font-size:14px;font-weight:700;margin-left:4px;color:#2f2a26}
+.slip .rf{margin-top:14px;border-top:1px dashed var(--rule);padding-top:10px;font-size:12px;line-height:1.7;color:var(--muted)}
+@media(min-width:768px){
+  .hero{padding:80px 0 104px}
+  h1{font-size:60px;line-height:1.22}
+  .hero .lead{font-size:24px}
+  .pts li{font-size:17px}
+  .pts li::before{top:24px}
+  .slip{padding:32px 28px 24px}
+}
+@media(min-width:1024px){.hero .grid{grid-template-columns:1.1fr .9fr;gap:64px;align-items:center}.slip{justify-self:end;width:100%}}
+
+/* 1分の動画 */
+.mvs{padding:56px 0 64px;background:#fff}
+.mvs h2{margin-top:12px}
+.mv{margin-top:24px}
+.mv video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#2f2a26}
+.mvtx{margin-top:8px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.mvtx summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;font-size:14px;font-weight:700}
+.mvtx summary::-webkit-details-marker{display:none}
+.mvtx summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--carbon);border-bottom:2px solid var(--carbon);transform:rotate(45deg);margin:0 8px 4px 0;transition:transform .2s}
+.mvtx[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.mvtx ol{list-style:decimal;padding:0 0 16px 1.6em;font-size:14px;line-height:1.9;color:var(--muted)}
+@media(min-width:768px){.mvs{padding:88px 0 96px}}
+
+/* 章 */
+.sec{padding:64px 0}
+.sec.chalk{background:var(--chalk)}
+.sec.white{background:#fff}
+@media(min-width:768px){.sec{padding:112px 0}}
+.no{display:flex;align-items:flex-end;gap:16px}
+.no b{font-family:var(--num);font-weight:400;font-size:56px;line-height:.9}
+.no i{flex:1;height:1px;background:var(--rule);margin-bottom:6px}
+.no span{font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--muted)}
+h2{font-family:var(--disp);font-weight:900;font-size:30px;line-height:1.4;margin-top:24px}
+@media(min-width:768px){h2{font-size:42px;line-height:1.35}}
+.lead{margin-top:20px;max-width:36em}
+.note{font-size:13px;line-height:1.8;color:var(--muted);margin-top:12px}
+.nx{margin-top:48px}
+.nx a{display:inline-flex;align-items:center;gap:14px;min-height:48px;text-decoration:none;font-size:16px;font-weight:700;border-bottom:2px solid var(--carbon);padding:0 4px 6px 0}
+.nx small{font-size:13px;letter-spacing:.2em;color:var(--muted)}
+.nx a::after{content:"";width:9px;height:9px;border-right:2px solid var(--carbon);border-bottom:2px solid var(--carbon);transform:rotate(45deg);margin-top:-4px;transition:transform .2s}
+.nx a:hover::after{transform:translateY(4px) rotate(45deg)}
+
+/* 章の途中の入口(進め方を読んだあと・条件を読んだあと) */
+.mid{margin-top:48px;border-top:2px solid var(--carbon);padding-top:24px}
+.mid .mh{font-size:18px;font-weight:700;line-height:1.6}
+.mid .btn{margin-top:16px}
+/* 見本: 現状 → 試す道具 → 測ること */
+.ex{margin-top:16px;display:grid;gap:0;border-bottom:2px solid var(--carbon)}
+.ex li{border-top:2px solid var(--carbon);padding:14px 0 18px}
+.ex small{display:block;font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--accent)}
+.ex b{display:block;margin-top:6px;font-size:17px;line-height:1.6}
+.ex span{display:block;font-size:14px;line-height:1.7;color:var(--muted)}
+@media(min-width:768px){.ex{grid-template-columns:repeat(3,1fr);gap:0 24px;border-bottom:0}}
+/* 別のページへの案内(押しやすい高さにする) */
+.fit .lk{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;text-underline-offset:4px}
+/* ご連絡から、60分までの流れ */
+.flow{margin-top:28px;max-width:480px;border-bottom:1px solid var(--rule)}
+.flow li{display:grid;grid-template-columns:2rem 1fr;gap:0 8px;border-top:1px solid var(--rule);padding:12px 0;font-size:15px;font-weight:700;line-height:1.7}
+.flow .n{font-family:var(--num);font-style:normal;font-weight:400;font-size:22px;line-height:1.25;color:var(--accent)}
+.flow small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+
+/* 行の一覧 */
+.rows{margin-top:32px;border-bottom:1px solid var(--rule)}
+.rows > li{display:grid;grid-template-columns:3.25rem 1fr;gap:16px;align-items:start;border-top:1px solid var(--rule);padding:20px 0}
+.rows .k{font-family:var(--num);font-size:32px;line-height:1.1;color:var(--accent)}
+.rows h3{font-size:18px;line-height:1.6}
+.rows p{margin-top:4px;color:var(--muted);font-size:15px;line-height:1.8}
+.rows .fee{display:inline-block;margin-top:10px;padding:4px 10px;border:2px solid var(--carbon);font-size:13px;font-weight:700;line-height:1.4;color:var(--carbon)}
+.rows .when{display:inline-block;margin:10px 0 0 8px;font-size:13px;font-weight:700;color:var(--muted)}
+.pain{margin-top:32px;border-bottom:1px solid var(--rule)}
+.pain li{border-top:1px solid var(--rule);padding:18px 0;font-size:18px;font-weight:700;line-height:1.6}
+.pain li small{display:block;font-size:14px;font-weight:400;color:var(--muted);margin-top:2px}
+
+/* 理由の帯 */
+.stm .key,.keyline{margin-top:40px;font-size:22px;line-height:1.5;font-weight:700}
+.stm .key{padding-top:32px;border-top:1px solid var(--rule);color:var(--accent)}
+@media(min-width:768px){.stm .key{font-size:30px}}
+.keyline{max-width:30em;font-size:20px;line-height:1.7}
+
+/* つながりの図 */
+.chain{margin-top:40px;display:grid;gap:0}
+.chain li{border-top:2px solid var(--carbon);padding:14px 0 18px}
+.chain small{display:block;font-family:var(--num);font-size:20px;line-height:1;color:var(--accent)}
+.chain b{display:block;margin-top:6px;font-size:18px;line-height:1.5}
+.chain span{display:block;font-size:14px;line-height:1.7;color:var(--muted)}
+.chain li.goal{background:var(--orange);border-top-color:var(--orange);padding-left:16px;padding-right:16px}
+.chain li.goal small,.chain li.goal span{color:#2f2a26}
+@media(min-width:768px){.chain{grid-template-columns:repeat(4,1fr);gap:0 24px;border-bottom:0}}
+
+/* 3つの段階・5つの力 */
+.stage{margin-top:32px;display:grid;gap:0;border-bottom:2px solid var(--carbon)}
+.stage li{border-top:2px solid var(--carbon);padding:16px 0 20px}
+.stage small{display:block;font-family:var(--num);font-size:20px;line-height:1;color:var(--accent)}
+.stage b{display:block;margin-top:6px;font-size:20px;line-height:1.5}
+.stage span{display:block;font-size:14px;line-height:1.7;color:var(--muted)}
+.stage span.tg{display:inline-block;margin-top:12px;font-size:13px;line-height:1.2;color:var(--carbon)}
+.stage span.tg.au{color:#2f2a26}
+.stage li.out b,.stage li.out small{color:var(--muted)}
+@media(min-width:768px){.stage{grid-template-columns:repeat(3,1fr);gap:0 24px;border-bottom:0}}
+.say{margin-top:32px;border-left:4px solid var(--orange);padding-left:16px;font-size:20px;line-height:1.7;font-weight:700;max-width:30em}
+.pw{margin-top:16px;border-bottom:1px solid var(--rule)}
+.pw li{display:grid;grid-template-columns:2.75rem 1fr;gap:0 12px;border-top:1px solid var(--rule);padding:16px 0}
+.pw .n{grid-row:1/3;font-family:var(--num);font-style:normal;font-size:26px;line-height:1.15;color:var(--accent)}
+.pw .nm{font-size:16px;font-weight:700;line-height:1.6}
+.pw .nm small{font-size:13px;font-weight:400;color:var(--muted);margin-left:10px;white-space:nowrap}
+.pw .do{grid-column:2;font-size:15px;line-height:1.7;color:var(--muted)}
+@media(min-width:768px){
+  .pw li{grid-template-columns:2.75rem 19em 1fr;gap:0 16px;align-items:baseline}
+  .pw .n{grid-row:auto}
+  .pw .do{grid-column:3;color:var(--carbon)}
+}
+
+/* 棚卸しの表 */
+.inv{width:100%;border-collapse:collapse;margin-top:32px}
+.inv th{text-align:left;font-size:13px;letter-spacing:.06em;color:var(--muted);padding:0 8px 10px;border-bottom:2px solid var(--carbon);white-space:nowrap}
+.inv td{padding:14px 8px;border-bottom:1px solid var(--rule);font-size:15px;line-height:1.6;vertical-align:middle}
+.inv td:first-child{font-weight:700}
+.inv .h{font-family:var(--num);font-size:24px;line-height:1;white-space:nowrap}
+.inv .h i{font-style:normal;font-family:var(--sans);font-size:13px;font-weight:700;margin-left:2px}
+.tg{display:inline-block;padding:6px 10px;border:2px solid var(--carbon);font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap}
+.tg.au{background:var(--orange);border-color:var(--orange);color:#2f2a26}
+@media(max-width:767px){
+  .inv thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .inv,.inv tbody,.inv td{display:block}
+  .inv tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;border-top:1px solid var(--rule);padding:14px 0}
+  .inv tbody tr:last-child{border-bottom:1px solid var(--rule)}
+  .inv td{border:0;padding:0}
+  .inv td:nth-child(1){grid-column:1}
+  .inv td:nth-child(4){grid-column:2;grid-row:1;text-align:right}
+  .inv td:nth-child(2),.inv td:nth-child(3){grid-column:1;font-size:13px;color:var(--muted)}
+  .inv td:nth-child(2)::before{content:"誰が:"}
+  .inv td:nth-child(5){grid-column:1/-1;margin-top:8px}
+}
+.q3{margin-top:32px;display:grid;gap:0}
+.q3 li{border-top:2px solid var(--carbon);padding:14px 0 18px}
+.q3 b{display:block;font-size:17px;line-height:1.6}
+.q3 span{display:block;font-size:14px;color:var(--muted)}
+@media(min-width:768px){.q3{grid-template-columns:repeat(3,1fr);gap:0 32px}}
+
+/* 金額に直す */
+.calc{margin-top:32px;border:2px solid var(--carbon);padding:24px 20px;background:#fff}
+.calc .f{display:grid;gap:16px}
+.calc label{display:block;font-size:14px;font-weight:700}
+.calc .ip{display:flex;align-items:baseline;gap:8px;margin-top:6px}
+.calc input{width:100%;max-width:9em;font:inherit;font-size:20px;font-weight:700;padding:10px 12px;min-height:48px;border:2px solid var(--carbon);border-radius:0;background:var(--cream);color:var(--ink)}
+.calc .oh{margin-top:24px;border-top:1px solid var(--rule);padding-top:20px;font-size:15px;font-weight:700;line-height:1.6}
+.calc .out{margin-top:12px;display:grid;gap:16px}
+.calc .cv{margin-top:16px;font-size:14px;font-weight:700;line-height:1.7}
+.calc .out p{font-size:14px;font-weight:700;color:var(--muted)}
+.calc .out b{display:block;font-family:var(--num);font-weight:400;font-size:48px;line-height:1.1;color:var(--ink)}
+.calc .out b i{font-style:normal;font-family:var(--sans);font-size:16px;font-weight:700;margin-left:4px}
+.calc .out .yr b{color:var(--accent)}
+@media(min-width:768px){.calc{padding:32px}.calc .f,.calc .out{grid-template-columns:1fr 1fr;gap:24px 32px}}
+
+/* 例・条件・相性 */
+.eg{margin-top:32px;border-bottom:1px solid var(--rule)}
+.eg li{border-top:1px solid var(--rule);padding:16px 0}
+.eg b{display:block;font-size:17px;line-height:1.6}
+.eg span{display:block;font-size:14px;color:var(--muted)}
+@media(min-width:768px){.eg{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}}
+.fit{margin-top:32px;display:grid;gap:40px}
+.fit h3{font-size:14px;letter-spacing:.12em;border-bottom:2px solid var(--carbon);padding-bottom:10px}
+.fit .ng h3{color:var(--muted);border-bottom-color:var(--rule)}
+.fit li{border-bottom:1px solid var(--rule);padding:14px 0}
+.fit b{display:block;font-size:17px;line-height:1.6}
+.fit span{display:block;font-size:14px;color:var(--muted)}
+@media(min-width:768px){.fit{grid-template-columns:1fr 1fr}}
+.offer{margin-top:32px;display:grid;gap:0;border:2px solid var(--carbon);background:#fff}
+.offer > div{padding:24px 20px}
+.offer > div + div{border-top:2px solid var(--carbon)}
+.offer h3{font-size:14px;letter-spacing:.12em}
+.offer .big{display:block;margin-top:6px;font-family:var(--disp);font-weight:900;font-size:28px;line-height:1.3}
+.offer li{position:relative;padding:8px 0 8px 18px;font-size:15px;line-height:1.7;border-top:1px solid var(--rule)}
+.offer ul{margin-top:14px;border-bottom:1px solid var(--rule)}
+.offer li::before{content:"";position:absolute;left:0;top:19px;width:8px;height:8px;background:var(--orange)}
+@media(min-width:768px){.offer{grid-template-columns:1fr 1fr}.offer > div{padding:32px}.offer > div + div{border-top:0;border-left:2px solid var(--carbon)}}
+
+/* 担当 */
+.rep{margin-top:32px;display:grid;gap:24px}
+.rep img{width:160px;height:160px;object-fit:cover;border-radius:50%}
+.rep .nm{font-size:24px;font-weight:700;line-height:1.4}
+.rep .co{font-size:13px;color:var(--muted)}
+.rep .tx{margin-top:14px}
+@media(min-width:768px){.rep{grid-template-columns:160px 1fr;gap:40px;align-items:start}}
+.proof{margin-top:28px;border-top:1px solid var(--rule)}
+.proof li{border-bottom:1px solid var(--rule);padding:12px 0;font-size:15px;line-height:1.7}
+.sub{margin-top:56px;font-size:20px;line-height:1.5}
+.more{margin-top:16px;border-bottom:1px solid var(--rule)}
+.more a{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;border-top:1px solid var(--rule);padding:18px 0;text-decoration:none;min-height:64px}
+.more b{font-size:18px;line-height:1.5}
+.more span{grid-column:1;font-size:14px;color:var(--muted);line-height:1.7}
+.more a::after{content:"";grid-column:2;grid-row:1/3;width:9px;height:9px;border-right:2px solid var(--carbon);border-bottom:2px solid var(--carbon);transform:rotate(-45deg);margin-right:6px;transition:transform .2s}
+.more a:hover::after{transform:translateX(4px) rotate(-45deg)}
+.more a:hover b{text-decoration:underline;text-underline-offset:4px}
+@media(min-width:768px){.more{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}}
+
+/* よくある質問 */
+.faq{margin-top:32px;border-bottom:1px solid var(--rule)}
+.faq details{border-top:1px solid var(--rule)}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;font-size:17px;font-weight:700;line-height:1.6;min-height:64px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:10px;height:10px;border-right:2px solid var(--carbon);border-bottom:2px solid var(--carbon);transform:rotate(45deg);margin:0 8px 6px 0;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.faq details p{padding:0 0 22px;max-width:38em;color:var(--muted)}
+
+/* 最後 */
+.close{padding:72px 0 88px}
+.close h2{margin-top:16px}
+.acts{margin-top:32px;display:grid;gap:12px;max-width:480px}
+.acts .btn{display:flex}
+.acts .ghost{background:none;border:2px solid var(--carbon);color:var(--carbon)}
+.acts .ghost:hover{background:rgba(253,249,243,.12)}
+.acts .ghost .arr{background:var(--carbon)}
+.acts .ghost .arr::after{border-color:#2f2a26}
+footer{padding:40px 0 48px;font-size:13px;line-height:1.8;color:var(--muted)}
+footer b{display:block;color:var(--carbon);font-size:14px}
+footer ul{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}
+footer li a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
+footer small{display:block;margin-top:12px;font-size:12px}
+
+/* スマホの下に付く入口 */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--cream);border-top:1px solid var(--rule);padding:10px 16px calc(10px + env(safe-area-inset-bottom));transform:translateY(110%);visibility:hidden;transition:transform .25s,visibility .25s}
+.dock.on{transform:none;visibility:visible}
+.dock a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:9999px;background:var(--orange);color:#2f2a26;font-weight:700;text-decoration:none}
+@media(min-width:1024px){.dock{display:none}}
+@media(max-width:1023px){body{padding-bottom:72px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+<header class="top">
+  <div class="in wide">
+    <a class="brand" href="https://www.ywc-maido-okini.com/" target="_blank" rel="noopener">maido&amp;crafts strategy株式会社</a>
+    <nav aria-label="会社のページ"><ul>
+      <li><a href="https://www.ywc-maido-okini.com/" target="_blank" rel="noopener">ホームページ</a></li>
+      <li><a href="https://www.ywc-maido-okini.com/about/" target="_blank" rel="noopener">会社案内</a></li>
+      <li><a href="https://www.ywc-maido-okini.com/profile/" target="_blank" rel="noopener">代表プロフィール</a></li>
+      <li><a href="https://ywc-maido-okini.com/houjin/" target="_blank" rel="noopener">法人会員</a></li>
+    </ul></nav>
+    <a class="go" href="#contact" data-ev="top">棚卸しを相談する</a>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero dark" aria-labelledby="h1">
+  <div class="in wide grid">
+    <div>
+      <p class="tag">仕事の棚卸しと、最初の自動化</p>
+      <h1 id="h1"><span class="nw">社長の時間を、</span><span class="nw"><em>取り戻す。</em></span></h1>
+      <ul class="pts">
+        <li>見積書、問い合わせへの返信、集計など、毎月くり返している仕事が対象です。</li>
+        <li>最初の60分で、仕事を「やめる・任せる・自動化する」に分けます。</li>
+        <li>最初の道具を1つ、社内の担当の方と一緒に作り、実際の仕事で試して、時間を測ります。ここまで、無償です。<small>生成AIなどの利用料がかかる道具は、作る前にご相談します。</small></li>
+      </ul>
+      <p class="ckh">こういう会社が、対象です</p>
+      <ul class="ck">
+        <li>毎月、くり返している作業がある</li>
+        <li>一緒に進める方を、1名決められる(ITの経験は、問いません)</li>
+      </ul>
+      <a class="btn" href="#contact" data-ev="hero"><span>60分の棚卸しを、相談する<small>無償・オンライン</small></span><span class="arr" aria-hidden="true"></span></a>
+      <p class="txt"><a href="#h-what">進め方を、3つの手順で見る</a></p>
+      <ul class="trust">
+        <li>売り込みは、しません</li>
+        <li>代表が、担当します</li>
+      </ul>
+    </div>
+    <figure class="slip" aria-label="棚卸しの見本。4つの仕事と、月の作業時間、分け方が並びます。社長と担当の方の作業を合わせて、月に33時間。戻る時間の見込みではありません。">
+      <p class="sh">棚卸しの見本</p>
+      <p class="ss">60分で、この形にします</p>
+      <dl>
+        <div><dt>見積書の作成</dt><dd>10<i>時間</i></dd><span class="tg au">自動化する</span></div>
+        <div><dt>問い合わせへの返信</dt><dd>10<i>時間</i></dd><span class="tg au">自動化する</span></div>
+        <div><dt>請求書の内容の確認</dt><dd>7<i>時間</i></dd><span class="tg">任せる</span></div>
+        <div><dt>週ごとの売上の集計</dt><dd>6<i>時間</i></dd><span class="tg au">自動化する</span></div>
+      </dl>
+      <div class="sum"><p>4つの仕事の、月の作業時間(見本)</p><b>33<i>時間</i></b></div>
+      <p class="rf">社長と担当の方の作業を、合わせた時間です。戻る時間の見込みではありません。数字は見本で、実際の表は、御社の仕事で作ります。この中から1つを選んで、最初の道具にします。</p>
+    </figure>
+  </div>
+</section>
+
+<section class="sec white" aria-labelledby="h-what">
+  <div class="in">
+    <p class="no" aria-hidden="true"><b>01</b><i></i><span>進め方</span></p>
+    <h2 id="h-what">小さく作って、<span class="nw">早く動かす。</span></h2>
+    <p class="lead">手順は、3つです。棚卸しをする。1つ選んで、社内の担当の方と一緒に作る。実際の仕事で試して、戻った時間を測る。提案書を出して終わり、にはしません。</p>
+    <ol class="rows">
+      <li><span class="k" aria-hidden="true">1</span><div><h3>60分で、仕事を棚卸しします</h3><p>社長と、右腕にしたい方の1週間を伺います。時間のかかっている仕事を一覧にし、やめる・任せる・自動化する、に分けます。</p><span class="fee">無償</span><span class="when">はじめの60分</span></div></li>
+      <li><span class="k" aria-hidden="true">2</span><div><h3>1つ選んで、一緒に作ります</h3><p>効果が大きく、すぐ作れるものを1つ選びます。生成AIで、かんたんな道具にします。たとえば、見積書の下書き、会議の記録からの宿題の一覧、問い合わせへの返信の下書き、売上の集計などです。</p><span class="fee">無償</span><span class="when">最初の版は、1週間以内が目安</span></div></li>
+      <li><span class="k" aria-hidden="true">3</span><div><h3>実際の仕事で試して、戻った時間を測ります</h3><p>実際の仕事で動かします。見込みと違ったところは、その場で直します。続けるかどうかは、結果を見てから決めてください。</p><span class="fee">無償</span><span class="when">測り終えるまで、2〜4週間ほど</span></div></li>
+    </ol>
+    <p class="note">期間は目安です。道具は例で、当社の実績として挙げているものではありません。何を作るかは、お話を伺ってから決めます。</p>
+    <div class="mid">
+      <p class="mh">まず、棚卸しの60分から始めます。</p>
+      <a class="btn" href="#contact" data-ev="steps"><span>60分の棚卸しを、相談する<small>無償・オンライン</small></span><span class="arr" aria-hidden="true"></span></a>
+      <p class="note">ご連絡のあと、日程をご相談します。話を聞くだけでも、大丈夫です。</p>
+    </div>
+    <p class="nx"><a href="#h-inv"><small>次</small>棚卸しは、どんな表になるのか</a></p>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-inv">
+  <div class="in">
+    <p class="no" aria-hidden="true"><b>02</b><i></i><span>棚卸しの見本</span></p>
+    <h2 id="h-inv">棚卸しは、<span class="nw">こんな表になります。</span></h2>
+    <p class="lead">先週の仕事を、書き出します。月に何時間かかっているかを出し、3つの問いで分けます。予定表や送ったメールを見ながら進めるので、準備は要りません。</p>
+    <table class="inv" aria-label="棚卸しの表の見本">
+      <thead><tr><th scope="col">仕事</th><th scope="col">誰が</th><th scope="col">月の回数 × 1回の時間</th><th scope="col">月の時間</th><th scope="col">分け方</th></tr></thead>
+      <tbody>
+        <tr><td>見積書の作成</td><td>社長</td><td>20件 × 30分</td><td class="h">10<i>時間</i></td><td><span class="tg au">自動化する(下書き)</span></td></tr>
+        <tr><td>問い合わせへの返信</td><td>担当の方</td><td>60件 × 10分</td><td class="h">10<i>時間</i></td><td><span class="tg au">自動化する(下書き)</span></td></tr>
+        <tr><td>請求書の内容の確認</td><td>社長</td><td>40件 × 10分</td><td class="h">7<i>時間</i></td><td><span class="tg">任せる</span></td></tr>
+        <tr><td>週ごとの売上の集計</td><td>担当の方</td><td>4回 × 90分</td><td class="h">6<i>時間</i></td><td><span class="tg au">自動化する</span></td></tr>
+        <tr><td>定例の報告資料づくり</td><td>担当の方</td><td>4回 × 60分</td><td class="h">4<i>時間</i></td><td><span class="tg">やめる</span></td></tr>
+        <tr><td>採用の面接</td><td>社長</td><td>4回 × 60分</td><td class="h">4<i>時間</i></td><td><span class="tg">そのまま</span></td></tr>
+      </tbody>
+    </table>
+    <p class="note">※見本です。数字は、説明のために置いたものです。月の時間は、いまその仕事にかかっている時間で、戻る時間の見込みではありません。実際の表は、御社の仕事で作ります。</p>
+    <ol class="q3">
+      <li><b>1 やめたら、誰が困りますか。</b><span>困る人がいなければ、「やめる」。</span></li>
+      <li><b>2 ご本人でなくても、できますか。</b><span>手順が言葉にできれば、「任せる」。</span></li>
+      <li><b>3 毎回、同じ手順ですか。</b><span>材料と仕上がりが決まっていれば、「自動化する」。</span></li>
+    </ol>
+    <h3 class="sub">表から1つ選ぶと、こう進みます(見本)</h3>
+    <ol class="ex" aria-label="見積書の作成を選んだ場合の見本。現状、試す道具、測ること。">
+      <li><small>現状</small><b>見積書の作成に、月10時間</b><span>社長が、月に20件。1件に30分かけて、作っている。</span></li>
+      <li><small>試す道具</small><b>見積書の下書きを出す道具</b><span>過去の見積書と、依頼の内容から、生成AIで下書きを作る。確かめて仕上げるのは、人。</span></li>
+      <li><small>実際の仕事で測ること</small><b>1件にかかる時間と、手直しの回数</b><span>道具を使った見積書で記録し、使う前とくらべる。合わないところは、直す。</span></li>
+    </ol>
+    <p class="note">※上の表の1行目を使った見本です。当社の実績や、戻る時間の見込みではありません。どの仕事を選ぶかは、棚卸しのあとで一緒に決めます。</p>
+    <p class="nx"><a href="#h-calc"><small>次</small>その仕事の時間を、金額に直す</a></p>
+  </div>
+</section>
+
+<section class="sec chalk" aria-labelledby="h-calc">
+  <div class="in">
+    <p class="no" aria-hidden="true"><b>03</b><i></i><span>金額に直す</span></p>
+    <h2 id="h-calc">その仕事の時間を、<span class="nw">金額に直してみてください。</span></h2>
+    <p class="lead">いちばん時間のかかっている仕事を、1つ思い浮かべてください。いま、その仕事に使っている時間が、金額にするといくらになるかを、その場で計算します。</p>
+    <div class="calc">
+      <div class="f">
+        <div><label for="c-h">その仕事にかかる時間(月)</label><div class="ip"><input id="c-h" type="number" inputmode="decimal" min="0" step="1" value="10"><span>時間</span></div></div>
+        <div><label for="c-y">1時間あたりの人件費</label><div class="ip"><input id="c-y" type="number" inputmode="numeric" min="0" step="100" value="3000"><span>円</span></div></div>
+      </div>
+      <p class="oh">その仕事に使っている時間の、金額換算(概算)</p>
+      <div class="out" aria-live="polite">
+        <div><p>月に</p><b><span id="c-m">30,000</span><i>円</i></b></div>
+        <div class="yr"><p>1年で</p><b><span id="c-a">360,000</span><i>円</i></b></div>
+      </div>
+      <p class="cv">削減できる経費や、当社のサービスの効果の金額では、ありません。</p>
+    </div>
+    <p class="note">計算は、「月の時間 × 1時間あたりの人件費」です。はじめに入っている数字は、入力の例です。その仕事にかかっている時間が、すべて戻るとは限りません。入れた数字は、どこにも送られません。</p>
+    <p class="nx"><a href="#h-pain"><small>次</small>なぜ、時間が戻らないのか</a></p>
+  </div>
+</section>
+
+<section class="mvs" aria-labelledby="h-mv">
+  <div class="in">
+    <p class="tag">1分の動画(見なくても、進めます)</p>
+    <h2 id="h-mv">1分で、<span class="nw">全体を見る。</span></h2>
+    <p class="lead">このページの内容を、1分にまとめた動画です。文字で読む方は、そのまま先へ進んでください。</p>
+    <div class="mv">
+      <video id="mv" controls playsinline preload="none" poster="./movie/jikan-explain.jpg" width="1280" height="720" aria-describedby="mv-note">
+        <source src="./movie/jikan-explain.mp4" type="video/mp4">
+      </video>
+      <p class="note" id="mv-note">音は出ません。字幕だけの動画です(1分)。</p>
+      <details class="mvtx">
+        <summary>動画の内容を、文字で読む</summary>
+        <ol>
+          <li>社長の時間を、取り戻す。仕事の棚卸しと、最初の自動化。</li>
+          <li>考える時間が、作業で埋まっている。日中は、作業と確認で終わる。同じ作業に、毎月、時間が出ていく。任せたい。でも、自分でやったほうが早い。</li>
+          <li>道具を入れても、時間は戻らない。足りないのは、道具ではありません。仕事を組み立てる力です。生成AIは、手段です。</li>
+          <li>道具を仕事に生かすまでの、3つの段階。決める、作る、広めて回す。外に頼めるのは、真ん中の「作る」だけです。</li>
+          <li>小さく作って、早く動かす。60分で、仕事を棚卸しします。1つ選んで、一緒に作ります。動かして、戻った時間を測ります。最初の1つは、費用をいただきません。</li>
+          <li>棚卸しの見本。4つの仕事で、月に33時間(数字は見本)。この中から1つを選んで、最初の道具にします。</li>
+          <li>なぜ、一緒に作るのか。右腕を、育てるためです。一緒に作る。右腕が育つ。任せられる。社長と会社が伸びる。</li>
+          <li>まずは、60分。無償・オンライン。話を聞くだけでも、大丈夫です。</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-pain">
+  <div class="in">
+    <p class="no" aria-hidden="true"><b>04</b><i></i><span>こんなこと</span></p>
+    <h2 id="h-pain">考える時間が、<span class="nw">作業で埋まっている。</span></h2>
+    <ul class="pain">
+      <li>日中は、作業と確認で終わる。<small>次の一手を考えるのは、夜か休日になっている。</small></li>
+      <li>同じ作業に、毎月、時間が出ていく。<small>集計、転記、確認、下書き。やり方は決まっているのに、人の手で行っている。</small></li>
+      <li>任せたい。でも、自分でやったほうが早い。<small>教える時間が取れず、仕事が自分の手に戻ってくる。</small></li>
+      <li>お客様に会う時間、人と話す時間が、後回しになる。<small>大事だと分かっているのに、急ぎの作業が先に来る。</small></li>
+    </ul>
+    <p class="lead">社長でなくてもできる仕事が、社長の手に残っています。次の一手を考える。お客様に会う。人に任せて、育てる。社長にしかできない仕事の時間は、作業を引き取った分だけ減ります。</p>
+    <p class="say" id="h-why">だから、最初に取り戻すのは、<span class="nw">社長の時間です。</span></p>
+    <p class="nx"><a href="#h-root"><small>次</small>道具を入れても、戻らないのはなぜか</a></p>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-root">
+  <div class="in">
+    <p class="no" aria-hidden="true"><b>05</b><i></i><span>戻らない理由</span></p>
+    <h2 id="h-root"><span class="nw">足りないのは、</span><span class="nw">道具ではありません。</span><span class="nw">仕事を組み立てる力です。</span></h2>
+    <p class="lead">時間を取り戻そうと、すでに手を打った会社は多いはずです。それでも、こうなっていませんか。</p>
+    <ul class="pain">
+      <li>道具を入れた。使っているのは、一部の人だけ。<small>入れたときは、盛り上がった。いまは、元のやり方に戻っている。</small></li>
+      <li>外に頼んだ。出てきたものが、現場に合わない。<small>よその会社のやり方を、そのまま持ち込まれた。</small></li>
+      <li>頼むたびに費用がかかり、社内には残らない。<small>次も、その次も、外に聞かないと進まない。</small></li>
+      <li>生成AIが気になる。何から試せばよいかが、分からない。<small>くわしい人が、社内にいない。</small></li>
+    </ul>
+    <p class="lead">道具を替えても、同じことが起きます。道具を仕事に生かすまでには、3つの段階があり、外に頼めるのは、真ん中の1つだけだからです。</p>
+    <ol class="stage" aria-label="道具を仕事に生かすまでの、3つの段階">
+      <li><small aria-hidden="true">1</small><b>決める</b><span>何のために、どの仕事から、どこまで。</span><span class="tg au">社内でしか、決められない</span></li>
+      <li class="out"><small aria-hidden="true">2</small><b>作る</b><span>道具そのものを、用意する。</span><span class="tg">外に頼める</span></li>
+      <li><small aria-hidden="true">3</small><b>広めて、回す</b><span>実際の仕事で試し、直し、ほかの仕事へ広げる。</span><span class="tg au">社内でしか、続けられない</span></li>
+    </ol>
+    <p class="lead">「決める」と「広めて、回す」まで外に任せると、現場に合わない道具が届きます。使われないまま、費用だけがかかります。</p>
+    <p class="lead">「決める」と「広めて、回す」は、ITにくわしくなくてもできます。要るのは、目的を決める、事実を見る、絞る、詰まりを抜く、人に渡す、という仕事の組み立て方です。専門の知識は、仕事をしていれば身につきます。組み立て方は、教わる機会がほとんどありません。</p>
+    <p class="say">生成AIは、手段です。仕事を組み立てる力があって、はじめて時間が戻ります。</p>
+    <p class="note">※3つの段階は、当社の整理です。厚生労働省は、業種や職種が変わっても持ち運びができる職務遂行上のスキルを「<a href="https://www.mhlw.go.jp/stf/newpage_23112.html" target="_blank" rel="noopener">ポータブルスキル</a>」と呼んでいます。</p>
+    <p class="nx"><a href="#h-tog"><small>次</small>だから、一緒に作ります</a></p>
+  </div>
+</section>
+
+<section class="sec chalk" aria-labelledby="h-tog">
+  <div class="in">
+    <p class="no" aria-hidden="true"><b>06</b><i></i><span>一緒に作る理由</span></p>
+    <h2 id="h-tog"><span class="nw">なぜ、一緒に作るのか。</span><span class="nw">右腕を、育てるためです。</span></h2>
+    <p class="lead">当社だけで作ってお渡しするほうが、早く終わります。それでも一緒に作るのは、道具よりも、作れる人を会社に残したいからです。</p>
+    <ol class="rows">
+      <li><span class="k" aria-hidden="true">1</span><div><h3>作った方が、ご自分で直せるように</h3><p>当社だけで作った道具は、当社が離れたときに止まります。一緒に作ると、仕事が変わったときに、ご自分で直す手がかりが残ります。</p></div></li>
+      <li><span class="k" aria-hidden="true">2</span><div><h3>仕事を組み立てる力を、実際の仕事で使います</h3><p>道具を1つ作るあいだに、下の5つの力を一通り使います。ほかの仕事にも、当てはめられる考え方です。</p></div></li>
+      <li><span class="k" aria-hidden="true">3</span><div><h3>2つ目からは、その方に任せていけるように</h3><p>次の自動化を進める役を、社長から、その方へ移していくのがねらいです。どこまで任せられるかは、最初の1つを作ってみて、一緒に確かめます。</p></div></li>
+    </ol>
+    <p class="ckh">一緒に作ることで、めざす流れ</p>
+    <ol class="chain" aria-label="一緒に作ることで、めざす流れ" style="margin-top:12px">
+      <li><small aria-hidden="true">1</small><b>一緒に、作る</b><span>右腕にしたい方と、最初の道具を1つ。</span></li>
+      <li><small aria-hidden="true">2</small><b>右腕が、育つ</b><span>仕事を見直して、形にする力がつく。</span></li>
+      <li><small aria-hidden="true">3</small><b>任せられる</b><span>次の改善を、その方が進める。</span></li>
+      <li class="goal"><small aria-hidden="true">4</small><b>社長と会社が、伸びる</b><span>戻った時間を、次の一手に。</span></li>
+    </ol>
+    <h3 class="sub">道具づくりで使う、5つの力</h3>
+    <ol class="pw">
+      <li><i class="n" aria-hidden="true">01</i><p class="nm">目標設定力<small>どこへ、行くのか</small></p><p class="do">何のために、どの時間を取り戻すかを決める。</p></li>
+      <li><i class="n" aria-hidden="true">02</i><p class="nm">現状分析力<small>いま、どこにいるのか</small></p><p class="do">棚卸しで、思い込みではなく事実を書き出す。</p></li>
+      <li><i class="n" aria-hidden="true">03</i><p class="nm">戦略思考力<small>どの道で、行くのか</small></p><p class="do">やめる・任せる・自動化する、に分けて、1つに絞る。</p></li>
+      <li><i class="n" aria-hidden="true">04</i><p class="nm">問題解決力<small>詰まったら、どう抜くか</small></p><p class="do">動かしてみて、合わないところを直す。</p></li>
+      <li><i class="n" aria-hidden="true">05</i><p class="nm">コミュニケーション力<small>人に、どう渡すか</small></p><p class="do">社内の人が動ける形で、道具と手順を渡す。</p></li>
+    </ol>
+    <p class="note">※5つの力は、当社の整理です。</p>
+    <p class="keyline">めざすのは、任せられる人が1人増えることです。</p>
+    <p class="note">上の流れは、この進め方のねらいです。人が育つことや、任せられるようになることを、約束するものではありません。</p>
+    <p class="nx"><a href="#h-pro"><small>次</small>費用と、お約束</a></p>
+  </div>
+</section>
+
+<section class="sec white" aria-labelledby="h-pro">
+  <div class="in">
+    <p class="no" aria-hidden="true"><b>07</b><i></i><span>費用とお約束</span></p>
+    <h2 id="h-pro">最初の1つは、<span class="nw">費用をいただきません。</span></h2>
+    <p class="lead">合うかどうかは、やってみないと分かりません。だから、費用をいただく前に、結果を見ていただきます。</p>
+    <div class="offer">
+      <div><h3>無償でお手伝いする範囲</h3><span class="big">0円</span>
+        <ul><li>60分の棚卸し</li><li>最初の道具を1つ、一緒に作るところまで</li><li>動かして、戻った時間を測るところまで</li></ul>
+        <p class="note">最初の版は<span class="nw">1週間以内、</span>測り終えるまでは<span class="nw">2〜4週間ほどが</span>目安です。生成AIなどの利用料がかかる道具は、作る前にご相談します。</p></div>
+      <div><h3>御社にお願いすること</h3><span class="big">3つ</span>
+        <ul><li>社長の60分(はじめの棚卸し)</li><li>一緒に作る方を、1名(右腕にしたい方)</li><li>生成AIに入れてよい情報の取り決め</li></ul>
+        <p class="note">取り決めは、作る前に一緒に行います。</p></div>
+    </div>
+    <ol class="rows">
+      <li><span class="k" aria-hidden="true">1</span><div><h3>作るのは、御社の方と一緒です</h3><p>当社だけで作って、お渡しすることはしません。右腕にしたい方が、ご自分で直せて、次を作れる状態を残します。</p></div></li>
+      <li><span class="k" aria-hidden="true">2</span><div><h3>うかがった内容は、外に出しません</h3><p>生成AIに入れてよい情報と、入れない情報を、作る前に一緒に決めます。</p></div></li>
+      <li><span class="k" aria-hidden="true">3</span><div><h3>売り込みは、しません</h3><p>続きのご提案は、ご希望があったときだけにします。続けるかどうかは、御社が決めてください。</p></div></li>
+    </ol>
+    <h3 class="sub" id="h-after">最初の1つの、そのあと</h3>
+    <p class="lead">続けるかどうかは、測った結果を見てから、御社が決めてください。</p>
+    <div class="fit">
+      <div><h3>最初の1つで、終える場合</h3><ul>
+        <li><b>作った道具は、そのままお使いいただけます</b><span>費用は、いただきません。</span></li>
+        <li><b>続きのご提案は、ご希望があったときだけ</b><span>当社から、続きを売り込むことはしません。</span></li>
+      </ul></div>
+      <div><h3>続ける場合(選べる道は、2つ)</h3><ul>
+        <li><b>人を鍛える:中身の、パーソナルジム 法人会員</b><span>仕事の考え方と伝え方を、代表が1対1で鍛えます。題材は、その方の実際の仕事です。1名から、会社のお名前でお申し込みいただけます。</span><a class="lk" href="https://ywc-maido-okini.com/houjin/#price" target="_blank" rel="noopener">料金は、法人向けのページに載せています</a></li>
+        <li><b>仕事を広げる:2つ目からの自動化</b><span>棚卸しで出てきた、ほかの仕事に広げます。進めるのは、一緒に作った方です。当社は、横に付きます。内容を伺って、その都度お見積りします。</span></li>
+      </ul></div>
+    </div>
+    <p class="note">2つは、別々に選べます。どちらも選ばずに、最初の1つで終えることもできます。</p>
+    <p class="nx"><a href="#h-fit"><small>次</small>合う会社、合わない会社</a></p>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-fit">
+  <div class="in">
+    <p class="no" aria-hidden="true"><b>08</b><i></i><span>相性</span></p>
+    <h2 id="h-fit">合う会社、<span class="nw">合わない会社。</span></h2>
+    <div class="fit">
+      <div><h3>向いている会社</h3><ul>
+        <li><b>毎月、同じ作業に時間が出ている</b><span>集計、転記、確認、下書きなど、くり返しの仕事がある会社。</span></li>
+        <li><b>右腕にしたい方を、1人決められる</b><span>道具を一緒に作り、社内で動かす役の方です。これから任せていきたい方を、選んでください。ITの経験は、問いません。</span></li>
+        <li><b>まず1つ、試してみたい</b><span>大きな計画より、小さく始めたい会社。</span></li>
+      </ul></div>
+      <div class="ng"><h3>お受けしていないこと</h3><ul>
+        <li><b>作業の代行</b><span>道具づくりや日々の作業を、当社だけで引き受けることはしません。</span></li>
+        <li><b>大がかりなシステムの開発</b><span>基幹システムの入れ替えなどは、対象外です。ご相談には乗れます。</span></li>
+        <li><b>効果の金額の、お約束</b><span>戻る時間は、見込みと、実際に測った結果でお伝えします。金額は約束しません。</span></li>
+      </ul></div>
+    </div>
+    <div class="mid">
+      <p class="mh">条件が合いそうでしたら、60分の棚卸しからどうぞ。</p>
+      <a class="btn" href="#contact" data-ev="terms"><span>60分の棚卸しを、相談する<small>無償・オンライン</small></span><span class="arr" aria-hidden="true"></span></a>
+      <p class="note">合うかどうか分からない場合も、ご相談ください。合わないと思えば、そうお伝えします。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec white" aria-labelledby="h-rep">
+  <div class="in">
+    <p class="no" aria-hidden="true"><b>09</b><i></i><span>担当</span></p>
+    <h2 id="h-rep">担当するのは、<span class="nw">代表です。</span></h2>
+    <div class="rep">
+      <img src="./tamaoka.jpg" alt="代表 玉岡 諒太" width="160" height="160" decoding="async">
+      <div>
+        <p class="nm">玉岡 諒太</p>
+        <p class="co">maido&amp;crafts strategy株式会社 代表取締役</p>
+        <p class="tx">大阪の商店街で育ち、富士通、ベイカレント・コンサルティング、RPAテクノロジーズ、NECを経て独立。システムをつくる側、業務を見直す側、自動化を広める側、お客様の成果を支える側。立場の違う4つの現場で、プロジェクトを進める側にいました。</p>
+      </div>
+    </div>
+    <ul class="proof" aria-label="これまでの支援">
+      <li>大手企業向け 新システム・サービスの構想・立ち上げ、PM・PMO支援</li>
+      <li>大手企業・ベンチャー向け カスタマーサクセスの立ち上げ・仕組み化支援</li>
+      <li>大手企業向け DX人材育成サービスの企画・開発・実行支援</li>
+      <li>若手・中堅の個人の方向け 社外メンターサービス(2026年10月時点 32名が受講)</li>
+    </ul>
+    <p class="note">お話を伺うところから、道具が動くところまで、代表が担当します。同時にお受けできる会社の数には、限りがあります。</p>
+    <h3 class="sub" id="h-more">どんな会社かを、先に見る</h3>
+    <div class="more">
+      <a href="https://www.ywc-maido-okini.com/" target="_blank" rel="noopener"><b>ホームページ</b><span>サービスの全体と、考え方。</span></a>
+      <a href="https://www.ywc-maido-okini.com/about/" target="_blank" rel="noopener"><b>会社案内</b><span>会社の概要と、指針「人を遺す」。</span></a>
+      <a href="https://www.ywc-maido-okini.com/profile/" target="_blank" rel="noopener"><b>代表プロフィール</b><span>代表の経歴と、これまでの仕事。</span></a>
+      <a href="https://ywc-maido-okini.com/houjin/" target="_blank" rel="noopener"><b>中身の、パーソナルジム 法人会員</b><span>仕事の考え方と伝え方を、1対1で鍛える。</span></a>
+    </div>
+    <p class="note">どれも、別の画面で開きます。</p>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-faq">
+  <div class="in">
+    <p class="no" aria-hidden="true"><b>10</b><i></i><span>よくある質問</span></p>
+    <h2 id="h-faq">ご相談の前に。</h2>
+    <div class="faq">
+      <details><summary>相談すると、そのあとどうなりますか。</summary><p>フォームかメールでご連絡をいただいたあと、3営業日以内に、代表からお返事します。そこで日程をご相談し、オンラインで60分の棚卸しを行います。ご連絡の時点では、日時は決まりません。話を聞くだけでも、大丈夫です。</p></details>
+      <details><summary>なぜ、無償なのですか。</summary><p>始めたばかりのサービスだからです。まず、結果を見ていただきたいと考えています。続けるかどうかは、そのあとで決めてください。</p></details>
+      <details><summary>ITにくわしい人が、社内にいません。</summary><p>大丈夫です。作るのは、表計算やチャットに生成AIを組み合わせた、かんたんなものです。進め方から、一緒に作る方にお伝えします。</p></details>
+      <details><summary>生成AIの使い方を、教えてもらえますか。</summary><p>はい。操作は、一緒に作る中でお伝えします。いちばん時間をかけるのは、どの仕事に、何のために使うかを決めるところです。決め方が身につくと、道具が変わっても、ご自分たちで進められます。</p></details>
+      <details><summary>道具だけ作ってもらうことは、できますか。</summary><p>お受けしていません。当社だけで作った道具は、当社が離れたときに止まるからです。一緒に作る方を、1名お願いしています。</p></details>
+      <details><summary>一緒に作る人は、誰がよいですか。</summary><p>これから仕事を任せていきたい方を、1名選んでください。役職や職種は、問いません。社長ご自身が作ることもできます。</p></details>
+      <details><summary>会社の情報は、大丈夫ですか。</summary><p>生成AIに入れてよい情報と、入れない情報を、作る前に一緒に決めます。うかがった内容を、外に出すことはありません。</p></details>
+      <details><summary>2つ目からは、いくらですか。</summary><p>内容を伺ったうえで、その都度お見積りします。最初の1つで終わりにしても、費用はいただきません。</p></details>
+      <details><summary>60分は、どこで行いますか。</summary><p>オンラインで行います。訪問をご希望の場合は、ご相談ください。</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="close dark" id="contact" aria-labelledby="h-close">
+  <div class="in">
+    <p class="tag">このあと</p>
+    <h2 id="h-close">まずは、60分。</h2>
+    <p class="lead">話を聞くだけでも、大丈夫です。その場で決める必要は、ありません。「毎月、時間がかかっている仕事」を、3つだけ思い浮かべておいてください。</p>
+    <ol class="flow" aria-label="ご連絡から、60分の棚卸しまでの流れ">
+      <li><i class="n" aria-hidden="true">1</i><span>フォームかメールで、ご連絡ください<small>この時点では、日時は決まりません。</small></span></li>
+      <li><i class="n" aria-hidden="true">2</i><span>代表から、日程のご相談をお返しします<small>3営業日以内に、お返事します。</small></span></li>
+      <li><i class="n" aria-hidden="true">3</i><span>オンラインで、60分の棚卸し<small>訪問をご希望の場合は、ご相談ください。</small></span></li>
+    </ol>
+    <div class="acts">
+      <a class="btn" href="https://www.ywc-maido-okini.com/contact/?type=houjin#form-heading" target="_blank" rel="noopener" data-ev="form"><span>フォームで、相談する<small>3営業日以内に、代表がお返事します</small></span><span class="arr" aria-hidden="true"></span></a>
+      <a class="btn ghost" href="mailto:support@ywc-maido.com?subject=%E4%BB%95%E4%BA%8B%E3%81%AE%E6%A3%9A%E5%8D%B8%E3%81%97%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6" data-ev="mail"><span>メールで、相談する<small>support@ywc-maido.com</small></span><span class="arr" aria-hidden="true"></span></a>
+    </div>
+    <p class="note">最初の1つで終わりにした場合も、作った道具は、そのままお使いいただけます。費用は、いただきません。</p>
+    <p class="note">売り込みは、しません。合わないと思えば、そうお伝えします。</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="in">
+    <b>maido&amp;crafts strategy株式会社</b>
+    <p>東京都台東区浅草1丁目13番5号 井門浅草すしや通りビル</p>
+    <ul>
+      <li><a href="https://www.ywc-maido-okini.com/" target="_blank" rel="noopener">ホームページ</a></li>
+      <li><a href="https://www.ywc-maido-okini.com/about/" target="_blank" rel="noopener">会社案内</a></li>
+      <li><a href="https://www.ywc-maido-okini.com/profile/" target="_blank" rel="noopener">代表プロフィール</a></li>
+      <li><a href="https://ywc-maido-okini.com/houjin/" target="_blank" rel="noopener">法人会員</a></li>
+      <li><a href="https://www.ywc-maido-okini.com/privacy/" target="_blank" rel="noopener">個人情報の取り扱い</a></li>
+    </ul>
+    <small>&copy; maido&amp;crafts strategy株式会社</small>
+  </div>
+</footer>
+
+<div class="dock" id="dock"><a href="#contact" data-ev="dock">60分の棚卸しを、相談する(無償)</a></div>
+
+<script>
+(function(){
+  /* 金額の計算(入れた数字は、どこにも送らない) */
+  var h=document.getElementById('c-h'),y=document.getElementById('c-y'),m=document.getElementById('c-m'),a=document.getElementById('c-a');
+  function n(v){v=parseFloat(v);return isFinite(v)&&v>0?v:0}
+  function upd(){var x=Math.round(n(h.value)*n(y.value));m.textContent=x.toLocaleString('ja-JP');a.textContent=(x*12).toLocaleString('ja-JP')}
+  h.addEventListener('input',upd);y.addEventListener('input',upd);upd();
+  /* スマホの下の入口: 先頭と、相談の入口が見えているあいだは隠す */
+  var dock=document.getElementById('dock'),hero=document.querySelector('.hero'),close=document.getElementById('contact'),see={};
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){see[e.target===hero?'h':'c']=e.isIntersecting});dock.classList.toggle('on',!see.h&&!see.c)},{threshold:0});
+    io.observe(hero);io.observe(close);
+  }else{dock.classList.add('on')}
+  var mv=document.getElementById('mv');if(mv)mv.addEventListener('play',function(){window.jkTrack&&window.jkTrack('jikan_video_play')},{once:true});
+  /* 入口が押された回数だけを数える(測定IDが空なら、何も送らない) */
+  document.querySelectorAll('[data-ev]').forEach(function(el){el.addEventListener('click',function(){window.jkTrack&&window.jkTrack('jikan_cta',{place:el.getAttribute('data-ev')})})});
+})();
+</script>
+</body>
+</html>
