@@ -36,3 +36,11 @@
 - 「右腕を育てる」は、進め方のねらいとして書く。結果を約束する言い方にしない
 - 計測のイベント名(`jikan_cta`・`place`)は変えていない。`place` に `steps`・`terms` が増えた
 - 公開文に足していないもの(決まっていないため): 無償で作る道具の工数の上限、打合せの回数、担当の方に必要な時間、測り終えたとみなす条件、試作に進まない場合にお渡しするもの、生成AIなどの利用料の負担
+
+## 2027年1月3日: www 付きのアドレスでも表示する(ユーザー決定)
+
+- `https://www.ywc-maido-okini.com/jikan/` でも、同じLPを、HPのサーバーがそのまま表示する。前は、www 付きで開くと、www なしへ送っていた
+- 仕組み: ビルドの最初に流れる `scripts/jikan-sync/prepare.mjs` が、`docs/content/Jikan/` を `public/jikan/` にも写す(git には入れない。ビルドのたびに作り直す)
+- www なしの `https://ywc-maido-okini.com/jikan/` は、これまでどおり(レンタルサーバーが表示し、HPから新しい版を受け取る)。push すれば、両方に反映される
+- 検索向けの正式なアドレス(canonical・og:url)は、www なしのまま。広告や資料に載せるアドレスも、www なしのままでよい
+- やめるとき: `prepare.mjs` から `public/jikan/` へ写す行を外して push する(www 付きは、また www なしへ送られる)

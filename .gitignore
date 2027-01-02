@@ -22,3 +22,5 @@ scripts/ad-video/.cache/
 
 # LP /jikan/ の、HPから受け取れる形(npm run build の最初に、docs/content/Jikan/ から作り直す)
 public/jikan-src/
+# 同じLPを、www 付きの /jikan/ でも表示するための写し(これも、ビルドのたびに作り直す)
+public/jikan/
